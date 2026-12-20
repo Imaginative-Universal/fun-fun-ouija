@@ -412,6 +412,27 @@ class CoreTest {
         assertEquals(Pact.RUNS, p.run)
     }
 
+    @Test fun aLessonTakenUpPartWayIsSetOutAsItWas() {
+        val l = lesson("""{"do":"board_out"},{"say":"a","text":"x"},{"do":"board_in","if":"seen"},{"say":"b","text":"y"}""")
+        assertEquals(null, Runner.last(l, 0, emptyMap(), "board_in", "board_out"))
+        assertEquals("put away", false, Runner.last(l, 2, emptyMap(), "board_in", "board_out"))
+        assertEquals("not brought back unless it was", false, Runner.last(l, 4, emptyMap(), "board_in", "board_out"))
+        assertEquals(true, Runner.last(l, 4, mapOf("seen" to "1"), "board_in", "board_out"))
+    }
+
+    @Test fun somebodyWithNoNameYetIsKept() {
+        val b = Book()
+        val first = b.fresh(); first.lesson = 0; first.beat = 18
+        b.keep(first); b.keep(first)
+        assertEquals(listOf(Book.NAMELESS), b.names)
+        val c = Book.read(b.write())
+        assertEquals("quit before the name, and gone back to", 18, c[Book.NAMELESS]!!.beat)
+        val again = c.fresh(); c.keep(again)
+        assertTrue("a new game in their place", c[Book.NAMELESS] === again && c.names.size == 1)
+        c.enter(again, "MAY")
+        assertEquals("named, they are no longer nameless", listOf("MAY"), c.names)
+    }
+
     @Test fun theBookKeepsEveryoneApart() {
         val b = Book()
         val may = b.fresh(); may.lastSeen = 10; b.enter(may, "MAY"); may.lesson = 3; may.facts["odd"] = "a \"b\" \\ \n"

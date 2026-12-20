@@ -593,9 +593,14 @@ class Ouija : FuiScene() {
         if (starting && !looking && !speech.speaking && cast == story.pact.run) {
             starting = false
             val p = story.pact
-            // The board and the guide are put out again when a lesson is taken up part way.
-            if (p.beat > 0) { koko.shown = true; table.shown = true }
             story.begin(p.lesson, p.beat)
+            // The board and the guide are put out again when a lesson is taken up part way, as the lesson had left them:
+            // one that put the board away (the cards, the spells) must not bring it back.
+            if (p.beat > 0) {
+                val (board, her) = story.setOut()
+                koko.shown = her ?: true; table.shown = board ?: true
+                Log.i(Kit.TAG, "story: taken up at beat ${p.beat}, board ${if (table.shown) "out" else "away"}")
+            }
         }
         ctx.show(TITLE, if (onTitle && titled) ctx.ahead(1.0f, ctx.eyeHeight + 0.02f) else null)
         ctx.show(LOOK, lead(dt))

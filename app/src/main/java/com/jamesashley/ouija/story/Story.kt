@@ -98,6 +98,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     fun begin(n: Int, beat: Int = 0) {
         val l = lesson(n) ?: return
         pact.lesson = n
+        book.keep(pact)
         koko.act = l.stage
         val (name, tall) = dress(l.stage)
         koko.wear(name, tall)
@@ -109,6 +110,12 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         playing = null
         Log.i(Kit.TAG, "story: ${l.id} '${l.title}' from beat $beat")
         save()
+    }
+
+    /** Whether, part way into the current lesson, the board is out, and she is; null where the lesson has not said. */
+    fun setOut(): Pair<Boolean?, Boolean?> {
+        val r = runner ?: return null to null
+        return Runner.last(r.lesson, r.index, pact.facts, "board_in", "board_out") to Runner.last(r.lesson, r.index, pact.facts, "koko_enter", "koko_leave")
     }
 
     /** What she says on seeing the player again, or null the first time. Asked once, before [save] moves the clock on. */
@@ -155,8 +162,13 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
             if (now.kind == "say") { for ((_, what) in cues) cue(what); cues.clear() }
             playing = null
             r.done()
-            // Come back to the last line spoken, not into the middle of a gesture.
-            if (r.current?.kind == "say") pact.beat = r.index
+            // Come back to the last line spoken, not into the middle of a gesture; and to what was set out for that line
+            // just before it (the mirror she is about to talk of), so that it is there again.
+            if (r.current?.kind == "say") {
+                val at = r.index.let { i -> var k = i; while (k > 0 && r.lesson.beats[k - 1].kind in SETUP) k--; k }
+                // Kept at once: a game quit between the timed saves came back to a line well before.
+                if (at != pact.beat) { pact.beat = at; save() }
+            }
         }
     }
 
@@ -306,6 +318,8 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         private const val BOOK = "book"
         private const val KEYS = "pact.keys"
         private const val LONGEST = 12
+        /** Beats that set things out, gone through again when a lesson is taken up at the line after them. */
+        private val SETUP = setOf("do", "label")
         private const val AUTO_NAME = "MAY"
     }
 }

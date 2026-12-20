@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jamesashley.ouija.Ouija
+import com.jamesashley.ouija.core.Book
 import com.jamesashley.ouija.core.Pact
 import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.kit.ui.Display
@@ -98,7 +99,7 @@ private fun WhoPanel(game: Ouija) {
             Text("Have you played before?", fontSize = 40.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
             Text("I don't think we've met. But is one of these you?", fontSize = 21.sp, color = Ink.Text2, textAlign = TextAlign.Center)
             for (row in shown.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                for (n in row) Press(n, false, Modifier.width(280.dp)) { game.pick(n) }
+                for (n in row) Press(if (n == Book.NAMELESS) "No name yet" else n, false, Modifier.width(280.dp)) { game.pick(n) }
             }
             if (all.size > PAGE) Press("More names", false, Modifier.width(280.dp)) { from = if (from + PAGE < all.size) from + PAGE else 0 }
             Press("No. New game", true, Modifier.width(320.dp)) { game.pick(null) }

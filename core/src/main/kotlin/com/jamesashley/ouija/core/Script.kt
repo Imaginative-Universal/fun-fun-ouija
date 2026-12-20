@@ -93,6 +93,14 @@ class Runner(val lesson: Lesson, val facts: MutableMap<String, String>, start: I
     fun fill(s: String) = FACT.replace(s) { facts[it.groupValues[1]] ?: "" }
 
     companion object {
+        /**
+         * Taken up at beat [at] of [lesson]: whether the "do" [on] or [off] came last before it (of those whose "if" holds
+         * of [facts]): true for [on], false for [off], null if neither did. So a lesson taken up part way is set out as it was.
+         */
+        fun last(lesson: Lesson, at: Int, facts: Map<String, String>, on: String, off: String): Boolean? =
+            lesson.beats.take(at.coerceIn(0, lesson.beats.size)).lastOrNull { it.kind == "do" && (it.what == on || it.what == off) && holds(it.text("if"), facts) }
+                ?.let { it.what == on }
+
         private val FACT = Regex("\\{(\\w+)\\}")
         /** Whether the condition [c] ("fact", "!fact" or "fact=value"; empty: always) is true of [facts]. */
         fun holds(c: String, facts: Map<String, String>): Boolean {

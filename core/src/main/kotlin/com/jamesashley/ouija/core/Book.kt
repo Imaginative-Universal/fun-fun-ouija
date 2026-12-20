@@ -36,6 +36,15 @@ class Book {
 
     fun strike(name: String) { pages.remove(name) }
 
+    /**
+     * [p] has begun to play: it is kept, so that it can be gone back to, even before it has a name. Somebody with no name
+     * yet is kept under [NAMELESS], and only one: a new game in their place puts them out.
+     */
+    fun keep(p: Pact) {
+        if (pages.values.any { it === p }) return
+        pages[NAMELESS] = p
+    }
+
     /** Whoever had reached an end when the app was last closed has forgotten it by now, or is free. */
     fun settle() {
         for (p in pages.values.toList()) when (p.ended) {
@@ -48,6 +57,9 @@ class Book {
     fun write(): String = Json.write(pages.mapValues { it.value.facts })
 
     companion object {
+        /** The page of somebody who began and has not yet said who they are. */
+        const val NAMELESS = ""
+
         fun read(text: String): Book {
             val b = Book()
             if (text.isBlank()) return b
