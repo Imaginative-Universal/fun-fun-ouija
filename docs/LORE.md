@@ -1,0 +1,44 @@
+# Lore
+
+What the script borrows, and what it changes. Keep new lines consistent with this.
+
+## Borrowed
+
+- **Kokkuri-san** (the Japanese table game behind Koko): a coin on a sheet of letters, yes and no, a spirit of fox, dog
+  and tanuki. The rules the script uses: never play alone, never lift your finger before it is over, always send the
+  spirit home. Sources: Wikipedia "Kokkuri"; theghostinmymachine.com; yokai.jp.
+- **Talking-board lore**: a figure eight, or a countdown through the numbers, means something is trying to leave the
+  board; end every session at GOODBYE.
+- **Kitsune**: a fox gains tails with age and power, nine at most. Koko's tails are the game's quiet progress meter.
+- **The hour of the ox** (1 to 3 in the morning): the hour of curses. A session then gets an extra line in lesson 7.
+- **Tarot**: the 22 major cards with their usual pictures and order. The 23rd, *The Guest*, is ours.
+- **Sigils** after Austin Osman Spare: strike the vowels and the repeats of a word, and join what is left in one line.
+- **The Solomonic pattern** for calling a spirit: the caller stands in a circle, the spirit comes into a triangle
+  outside it, a seal compels it, and a *licence to depart* sends it home. Source: the Lesser Key of Solomon
+  (sacred-texts.com/grim/lks/lks25.htm); also gutenberg.org/ebooks/72679.
+
+- **Kitsunebi**, fox fire: lights seen at night without a source, said to go before foxes. They open the game.
+- **Pazuzu** (playthrough 2): a wind demon of Mesopotamia, hung up in houses because he frightened worse things away. Ours
+  follows the ancient bronzes (dog's face, wings, raised hand), not any film.
+- **Lilith** (playthrough 3): a night figure of Jewish folklore, said in some tales to live in mirrors. Joined here to the
+  children's game of saying a name to a mirror. Robed, with an owl's feet; never sexualised.
+- **Buer** (playthrough 4): from the Lesser Key of Solomon, a healer who appears when the Sun is in Sagittarius. The
+  wheel of legs round a lion's face is from the 19th-century engraving in the *Dictionnaire Infernal*.
+- **The Inugami** (playthrough 5): a dog spirit of western Japan, made by burying a dog to the neck with food out of reach.
+  It is the middle of Kokkuri's own name (fox, dog, tanuki). The making is told in two sentences and never shown.
+
+## Ours
+
+- Koko is not a fox spirit. She is older, and wears whatever game a culture offers her.
+- Her refrain, "nothing here can touch the real world", is turned round in lesson 8: mixed reality is how they come in.
+- The player draws a salt circle in lesson 5 and is told that she is inside it too. In lesson 8 the circle turns out to
+  be hers, and the triangle is round the player's chair: the player is the thing that was called.
+- The licence to depart fails because it is spoken by the one in the triangle.
+- GOODBYE is the one rule she had to teach: it is the rule of the game she is wearing. She does not let it work until the
+  fifth playthrough, when she has been beaten and there is nothing left for her to hold on with.
+- The forgetting is a trade: the player's memory and a promise, for being let go. It is why every playthrough is the first.
+- Her book holds the name of everyone who has played. To be crossed out of it is to be free of her.
+- She left the dog out of her own name, and taught the player to fight him because paper has no hands. The spells work on
+  anything that has a name, and she has one.
+- The Tally: each power costs something that cannot be checked (a memory, a shadow, a reflection, a name).
+- All signs, seals and spoken words are invented. No real conjuration is quoted.

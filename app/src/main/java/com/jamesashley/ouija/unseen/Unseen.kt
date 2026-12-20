@@ -1,0 +1,150 @@
+package com.jamesashley.ouija.unseen
+
+import android.util.Log
+import com.jamesashley.ouija.core.Apparition
+import com.jamesashley.ouija.core.Pact
+import com.jamesashley.ouija.core.SightRule
+import com.jamesashley.ouija.core.UnseenDirector
+import com.jamesashley.ouija.kit.Kit
+import com.jamesashley.ouija.kit.SceneContext
+import com.pico.spatial.core.math.Vector3
+import com.jamesashley.ouija.kit.scene.move
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.acos
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlin.random.Random
+
+/**
+ * The things at the edge of vision: filmed figures ([Ghosts]) standing in the room, and a [Shade] that crawls on its walls,
+ * shown by core's rules. [guide]: a
+ * point of the root's frame they must not be seen behind (Koko is paper: whatever stood behind her showed through), or null.
+ */
+class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private val guide: () -> Vector3?) {
+    private class Figure(val film: Ghosts.Film) { var life: Apparition? = null; var heading = 0f }
+
+    private val rnd = Random(System.nanoTime())
+    val director = UnseenDirector(rnd)
+    var rule = SightRule.SHY
+    var gentle = false
+    /** Set by runs with no player: stands in for the line of sight. */
+    var gaze: Vector3? = null
+    /** Called as one comes or draws nearer, with its place, for its sound. */
+    var stirs: (Vector3) -> Unit = {}
+
+    // Made at the start: the first shader of a kind holds up the frames.
+    private val figures = (0 until 3).mapNotNull { ghosts.film(1.85f, -30f - it)?.let { f -> Figure(f) } }
+    private val look get() = gaze ?: ctx.look
+    /** No wall is further than this: the basement's stones stand nearer than the room's walls. */
+    var within = 4f
+    private val shade = Shade(ctx, { h -> room(h, within) }, { h -> open(h, 1f) }) { look }
+    private var since = 0
+    /** What came through in this player's earlier playthroughs: only these of the demons are ever met out here. */
+    var followers: List<String> = emptyList()
+    private val common get() = ghosts.names.filter { it != "walk" && it !in Pact.DEMONS }
+
+    /** Which side of the line of sight: with a stand-in for the eyes, the side the head is turned to, so that it is seen. */
+    private fun side(): Float {
+        val s = director.side() * PI.toFloat() / 180f
+        val g = gaze ?: return s
+        val over = g.x * ctx.look.z - g.z * ctx.look.x
+        return if (over > 0f) -abs(s) else abs(s)
+    }
+
+    /** Brings [name], or any that is ready, out where it is not seen to arrive, or [aside] radians from the line of sight. */
+    fun bring(name: String? = null, aside: Float? = null) {
+        // Soot is what it is called while it is still small.
+        val black = name == "soot" || name == "shade" || name == null && aside == null && (since >= 2 || rnd.nextFloat() < 0.35f)
+        if (black && !shade.busy) {
+            since = 0
+            val s = aside ?: side()
+            shade.gentle = gentle
+            shade.bring(open(atan2(-look.x, -look.z) + s, if (s < 0f) -1f else 1f), rule, if (name == "soot") 0.55f else 0.85f + 0.35f * rnd.nextFloat())
+            Log.i(Kit.TAG, "unseen: shade %.0f deg aside".format(s * 180f / PI.toFloat()))
+            stirs(shade.middle)
+            return
+        }
+        since++
+        val f = figures.firstOrNull { it.life == null } ?: return
+        val about = figures.mapNotNull { if (it.life != null) it.film.name else null }
+        val n = name?.takeIf { ghosts.has(it) } ?: followers.filter { ghosts.has(it) && it !in about }.randomOrNull(rnd)?.takeIf { rnd.nextFloat() < 0.3f }
+            ?: common.filter { it !in about }.randomOrNull(rnd) ?: return
+        val side = aside ?: side()
+        f.heading = open(atan2(-look.x, -look.z) + side, if (side < 0f) -1f else 1f)
+        f.life = Apparition(n, rule, room(f.heading, 2.2f + rnd.nextFloat() * 1.2f))
+        f.film.wear(n)
+        f.film.soft = gentle
+        // Seen out of the corner of the eye it only moves; looked at, the picture itself begins to break.
+        f.film.broken = rule != SightRule.SHY && n !in Pact.DEMONS
+        f.film.others = if (rule == SightRule.SHY) emptyList() else common.filter { it != "crawl" && n != "crawl" }
+        val p = place(f)
+        Log.i(Kit.TAG, "unseen: $n %.0f deg aside, %.1f m".format(side * 180f / PI.toFloat(), f.life!!.distance))
+        stirs(p)
+    }
+
+    /** [heading], or the nearest one past Koko on the side [way] if it would put a figure behind her. */
+    private fun open(heading: Float, way: Float): Float {
+        val k = guide() ?: return heading
+        val to = atan2(-(k.x - ctx.eye.x), -(k.z - ctx.eye.z))
+        var d = heading - to
+        while (d > PI) d -= 2 * PI.toFloat()
+        while (d < -PI) d += 2 * PI.toFloat()
+        return if (abs(d) >= BERTH) heading else to + BERTH * (if (abs(d) < 0.03f) way else if (d < 0f) -1f else 1f)
+    }
+
+    private fun place(f: Figure): Vector3 { val d = f.life!!.distance; return Vector3(ctx.eye.x - sin(f.heading) * d, ctx.floor, ctx.eye.z - cos(f.heading) * d) }
+
+    /** [want] metres along [heading], or just short of the first real wall that way. */
+    private fun room(heading: Float, want: Float): Float {
+        val dx = -sin(heading); val dz = -cos(heading)
+        var d = want
+        for (w in ctx.walls.spans(ctx.root)) {
+            val along = dx * w.normal.x + dz * w.normal.z
+            if (abs(along) < 0.05f) continue
+            val t = ((w.base.x - ctx.eye.x) * w.normal.x + (w.base.z - ctx.eye.z) * w.normal.z) / along
+            if (t <= 0.3f) continue
+            val u = (ctx.eye.x + dx * t - w.base.x) * w.along.x + (ctx.eye.z + dz * t - w.base.z) * w.along.z
+            if (abs(u) < w.width / 2) d = minOf(d, t - 0.15f)
+        }
+        return d.coerceAtLeast(0.9f)
+    }
+
+    fun update(dt: Float) {
+        if (director.due(dt, figures.count { it.life != null } + if (shade.busy) 1 else 0)) bring()
+        if (shade.update(dt, angle(shade.middle))) stirs(shade.middle)
+        for (f in figures) {
+            val a = f.life ?: continue
+            // The table moves and so does the player: it keeps clear of her all the while.
+            f.heading = open(f.heading, 1f)
+            val p = place(f)
+            val was = a.steps
+            a.update(dt, angle(Vector3(p.x, ctx.floor + if (f.film.name == "crawl") 0.5f else 1.3f, p.z)))
+            if (a.gone) {
+                Log.i(Kit.TAG, "unseen: ${a.kind} gone after %.1f s%s".format(a.age, if (a.caught) ", looked at" else ""))
+                f.life = null; f.film.hide(); f.film.update(0f); continue
+            }
+            if (a.steps != was) stirs(p)
+            f.film.entity.move(p, ctx.facing(p))
+            f.film.opacity = a.opacity
+            f.film.update(dt)
+        }
+    }
+
+    /** Degrees between the line of sight and the nearest part of a thing at [p]: level sight of its middle height counts. */
+    fun angle(p: Vector3): Float {
+        val x = p.x - ctx.eye.x; val y = p.y - ctx.eye.y; val z = p.z - ctx.eye.z
+        val l = sqrt(x * x + y * y + z * z).coerceAtLeast(0.01f)
+        val g = look
+        return acos(((x * g.x + y * g.y + z * g.z) / l).coerceIn(-1f, 1f)) * 180f / PI.toFloat()
+    }
+
+    fun clear() { shade.clear(); for (f in figures) { f.life = null; f.film.hide(); f.film.update(0f) } }
+
+    private companion object {
+        /** Radians kept between a figure and Koko, as the player sees them. */
+        const val BERTH = 0.42f
+    }
+}

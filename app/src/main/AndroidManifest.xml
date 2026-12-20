@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:name=".App"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_spatial_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.Fui">
+
+        <activity
+            android:name=".Launch"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|locale|layoutDirection"
+            android:exported="true"
+            android:theme="@style/Theme.Fui">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- One Stage, Mixed: drawn in the player's own room. -->
+            <meta-data android:name="pico.spatial.stage.id" android:value="FunFunOuijaStage" />
+            <meta-data android:name="pico.spatial.stage.style" android:value="1" />
+        </activity>
+    </application>
+</manifest>

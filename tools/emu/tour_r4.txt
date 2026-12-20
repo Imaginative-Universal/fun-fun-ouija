@@ -1,0 +1,18 @@
+# Playthrough 4 (RUN=4): the birth chart, the paper door, the plain, Buer.
+4 say:r4_l4_stars|2|0|-18|r4_chart
+4 say:r4_l4_one|1|8|-30|r4_touch
+4 say:r4_l4_someone|2|8|-30|r4_window
+5 say:r4_l5_rolls|1|8|-30|r4_rolls
+5 say:r4_l5_stopped|1|8|-30|r4_stopped
+5 say:r4_l5_big|1|12|25|r4_near
+6 say:r4_l6_lay|1|10|-22|r4_leaves
+6 say:r4_l6_three|2|20|0|r4_door
+6 say:r4_l6_look|1|20|0|r4_open
+6 say:r4_l6_walls|1|20|0|r4_half
+6 say:r4_l6_dust|1|0|0|r4_plain
+7 say:r4_l7_nearer|1|0|0|r4_ring
+7 say:r4_l7_behind|1|120|0|r4_behind
+8 say:r4_l8_cure|1|15|0|r4_lion
+8 say:r4_l8_b4|1|15|0|r4_bill
+8 steer:choice|2|0|0|r4_ask
+8 do:forget|5|0|0|r4_forget

@@ -1,0 +1,61 @@
+# Gradle files
+.gradle/
+build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log/OS Files
+*.log
+.DS_Store
+
+# Android Studio generated files and folders
+captures/
+.externalNativeBuild/
+.cxx/
+
+output.json
+
+# IntelliJ
+*.iml
+.idea/
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Keystore files
+*.jks
+*.keystore
+
+# Google Services (e.g. APIs or Firebase)
+google-services.json
+
+# Android Profiling
+*.hprof
+
+# Generated media (audio sources, recordings)
+media/*
+!media/music/
+media/music/*
+!media/music/SOURCES.md
+
+# Kotlin compiler session data and Python caches
+.kotlin/
+__pycache__/
+
+release/*.apk
+release/*.mp4
+
+
+shots/
+release/submission/
+.env*
+keystore.properties
+
+tools/vo/takes/
+build.log
+shots_build.log
+
+# Spatial Editor caches and window settings (rebuilt when the shaders are packed)
+tools/shaders/OuijaShaders/.CacheData/
+tools/shaders/OuijaShaders/UserSettings/

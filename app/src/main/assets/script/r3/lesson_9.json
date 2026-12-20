@@ -1,0 +1,31 @@
+{
+  "id": "l9",
+  "title": "Thanks for Playing!",
+  "stage": 0,
+  "music": "toybox",
+  "dread": 0.0,
+  "rule": "stalk",
+  "beats": [
+    {"do": "credits"},
+    {"say": "r3_l9_thanks", "text": "Thanks for playing! You've never played before, and it showed. In a good way.", "face": "joy"},
+    {"wait": 7},
+    {"say": "r3_l9_safe", "text": "See? Your room's the right way round. Your left's on your left. I checked. It was only a game.", "face": "happy"},
+    {"wait": 14},
+    {"do": "credits_out"},
+    {"wait": 3},
+    {"do": "koko_enter"},
+    {"wait": 1.5},
+    {"say": "r3_l9_hi", "text": "Hi! I'm Koko! Have we met?", "face": "joy"},
+    {"say": "r3_l9_card", "text": "Let's make you a stamp card! Sign anywhere there's still room.", "face": "happy"},
+    {"do": "signed"},
+    {"wait": 4},
+    {"say": "r3_l9_oh", "text": "Three of you! And they've all got the same handwriting. Isn't that funny?", "face": "joy"},
+    {"do": "names"},
+    {"wait": 7},
+    {"say": "r3_l9_ask", "text": "When you take this off, there'll be a dark screen. Don't look in it straight away.", "face": "stern", "stage": 5},
+    {"wait": 3},
+    {"do": "koko_leave"},
+    {"do": "signed_out"},
+    {"wait": 3}
+  ]
+}

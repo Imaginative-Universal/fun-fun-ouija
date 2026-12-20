@@ -1,0 +1,33 @@
+{
+  "id": "l9",
+  "title": "Thanks for Playing!",
+  "stage": 0,
+  "music": "toybox",
+  "dread": 0.0,
+  "rule": "stalk",
+  "beats": [
+    {"do": "credits"},
+    {"say": "l9_thanks", "text": "Thanks for playing! You were the best player I ever had.", "face": "joy"},
+    {"wait": 7},
+    {"say": "l9_safe", "text": "See? Your room's just the same. Your walls are fine. It was only a game.", "face": "happy"},
+    {"wait": 12},
+    {"wait": 4},
+    {"do": "credits_out"},
+    {"wait": 3},
+    {"do": "koko_enter"},
+    {"wait": 1.5},
+    {"say": "l9_hi", "text": "Hi! I'm Koko! Have we met?", "face": "joy"},
+    {"say": "l9_card", "text": "Let's make you a stamp card! You just sign here, on the line.", "face": "happy"},
+    {"do": "signed"},
+    {"wait": 4},
+    {"say": "l9_oh", "text": "Oh! You already did.", "face": "happy"},
+    {"do": "names"},
+    {"wait": 7},
+    {"say": "l9_ask", "text": "Is it only a game? You always ask me that.", "face": "stern", "stage": 5},
+    {"wait": 3},
+    {"do": "koko_leave"},
+    {"do": "signed_out"},
+    {"wait": 2},
+    {"wait": 1}
+  ]
+}

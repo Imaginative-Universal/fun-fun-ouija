@@ -1,0 +1,131 @@
+package com.jamesashley.ouija.acts
+
+import android.util.Log
+import com.jamesashley.ouija.core.Approach
+import com.jamesashley.ouija.core.Periphery
+import com.jamesashley.ouija.kit.Kit
+import com.jamesashley.ouija.kit.SceneContext
+import com.jamesashley.ouija.kit.scene.PARKED
+import com.jamesashley.ouija.kit.scene.Shaders
+import com.jamesashley.ouija.kit.scene.meshEntity
+import com.jamesashley.ouija.kit.scene.move
+import com.jamesashley.ouija.kit.scene.place
+import com.jamesashley.ouija.kit.scene.smooth
+import com.jamesashley.ouija.kit.scene.yawQuat
+import com.jamesashley.ouija.room.Prop
+import com.jamesashley.ouija.room.prop
+import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.math.Color4
+import com.pico.spatial.core.math.Vector2
+import com.pico.spatial.core.math.Vector3
+import kotlin.math.atan2
+import kotlin.math.hypot
+import kotlin.math.sin
+
+/**
+ * The bronze from the trunk (tools/models/herself.py with the name pazuzu; one metre tall as made, feet at the origin).
+ * He never moves. He is only larger, or nearer, when he is looked at again. [angle]: degrees of a point from the line of
+ * sight. Places are in the root's frame.
+ */
+class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, private val angle: (Vector3) -> Float) {
+    private val root = Entity().place(PARKED).also { ctx.root.addChild(it) }
+    private val lights = List(2) { Shaders.params("Soft") { set("Color", Color4(1f, 0.42f, 0.08f, 1f)); set("Gain", 0f); set("Core", 0f) } }
+    private var body: Prop? = null
+
+    /** Where he stands at each size. */
+    private var places: List<Vector3> = emptyList()
+    private var size = -1
+    private var want = -1
+    private var waited = 0f
+    private var age = 0f
+    /** He has turned to look at the player. */
+    private var faced = false
+    /** Seconds since his eyes opened; negative: they are shut. */
+    private var awake = -1f
+    private var leaving = -1f
+    private var taken = 0
+    private var seat = Vector3(0f, 0f, 0f)
+    private var from = PARKED
+    private var away = 0f
+    private var goal = 0f
+
+    val here get() = size >= 0
+    var mouth: Vector3? = null
+        private set
+
+    suspend fun load() {
+        if (body != null) return
+        val p = ctx.prop("pazuzu") ?: return
+        root.addChild(p.root.place(Vector3(0f, 0f, 0f)))
+        for ((l, at) in lights.zip(EYES)) l?.let { root.addChild(meshEntity("pazuzu-eye", it.material) {
+            val w = 0.020f
+            quadUv(Vector3(-w, -w, 0f), Vector3(w, -w, 0f), Vector3(w, w, 0f), Vector3(-w, w, 0f), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
+        }.place(at, yawQuat(-HEAD))) }
+        body = p
+    }
+
+    /** He is there, [n] sizes up, at the first of [at] for the smallest and so on. */
+    fun stand(at: List<Vector3>, n: Int) { places = at; size = n; want = n; waited = 0f; awake = -1f; leaving = -1f; taken = 0; mouth = null; faced = false }
+
+    /** He will be [n] sizes up once nobody is looking. */
+    fun grow(n: Int) { if (here && n > want) { want = n.coerceAtMost(SIZES.size - 1); waited = 0f } }
+
+    fun wake() {
+        if (!here) return
+        awake = 0f; seat = ctx.eye; from = places[size]
+        away = hypot(from.x - seat.x, from.z - seat.z); goal = away
+    }
+    /** One thing more is his, and he is nearer by it. */
+    fun haul() { if (awake >= 0f) { taken++; goal = minOf(goal, Approach.metres(taken, gentle()) + 0.35f); waited = 0f } }
+    fun nearer() { if (awake >= 0f) { goal = (goal * 0.75f).coerceAtLeast(NEAREST); waited = 0f } }
+    fun banish() { if (here) leaving = 0f }
+    fun clear() { size = -1; want = -1; awake = -1f; leaving = -1f; mouth = null; root.move(PARKED) }
+
+    fun update(dt: Float) {
+        val b = body ?: return
+        if (!here) return
+        age += dt
+        if (leaving >= 0f) { leaving += dt; if (leaving > 2.5f) { clear(); return } }
+        val unseen = angle(middle()) > Periphery.BLIND
+        if (want > size || awake >= 0f && away > goal) {
+            waited += dt
+            // Never while he is watched, unless it is all the player does.
+            if (unseen && waited > 0.4f || waited > PATIENCE) {
+                waited = 0f
+                if (want > size) { size++; if (awake < 0f) from = places[size] } else away = goal
+                Log.i(Kit.TAG, "pazuzu: size $size, %.1f m away".format(hypot(at().x - ctx.eye.x, at().z - ctx.eye.z)))
+            }
+        }
+        // He is never seen to turn either.
+        if (awake >= 0f && !faced && (unseen || awake > 5f)) faced = true
+        val p = at(); val tall = SIZES[size]
+        val sink = if (leaving > 0f) leaving * leaving * 0.5f else 0f
+        val f = 0.95f + 0.04f * sin(age * 4.7f)
+        b.skin.setBaseColor(Color4(f, f * 0.98f, f * 0.95f, 1f))
+        val glow = if (awake < 0f) 0f else smooth(awake / 6f) * (0.9f + 0.1f * sin(age * 2.1f)) * (1f - (leaving / 1.5f).coerceIn(0f, 1f))
+        if (awake >= 0f) awake += dt
+        for (l in lights) { l?.set("Gain", (if (gentle()) 0.6f else 1.1f) * glow); l?.set("Core", glow) }
+        val d = hypot(ctx.eye.x - p.x, ctx.eye.z - p.z).coerceAtLeast(0.1f)
+        mouth = if (awake < 0f) null else Vector3(p.x + (ctx.eye.x - p.x) / d * 0.25f, p.y + tall * 0.80f - sink, p.z + (ctx.eye.z - p.z) / d * 0.25f)
+        root.move(Vector3(p.x, p.y - sink, p.z), yawQuat(atan2(ctx.eye.x - p.x, ctx.eye.z - p.z) + if (faced) HEAD else 0f), tall)
+    }
+
+    private fun at(): Vector3 {
+        if (awake < 0f) return places[size]
+        val dx = from.x - seat.x; val dz = from.z - seat.z; val l = hypot(dx, dz).coerceAtLeast(0.1f)
+        return Vector3(seat.x + dx / l * away, from.y, seat.z + dz / l * away)
+    }
+    private fun middle(): Vector3 { val p = at(); return Vector3(p.x, p.y + SIZES[size] * 0.6f, p.z) }
+
+    companion object {
+        /** How tall he is in the trunk, beside it, as tall as a person sitting, and at the last. */
+        val SIZES = floatArrayOf(0.24f, 0.62f, 1.35f, 2.35f)
+        private const val NEAREST = 0.95f
+        /** Seconds he will wait for the player to look away. */
+        private const val PATIENCE = 12f
+        /** His head is turned this far from his body (radians): he looks past the player, until he is awake. */
+        private const val HEAD = 0.785f
+        /** In front of his sockets, on the model one metre tall (measured on shots/pazuzu_heads.png). */
+        private val EYES = listOf(Vector3(-0.087f, 0.834f, 0.021f), Vector3(-0.001f, 0.834f, 0.065f))
+    }
+}

@@ -1,0 +1,36 @@
+package com.jamesashley.ouija.acts
+
+import com.jamesashley.ouija.core.Beat
+import com.jamesashley.ouija.core.Lesson
+import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.math.Vector3
+
+/**
+ * One of the experiences that only some playthroughs have. The game asks every act about each beat before it does the
+ * beat itself; an act answers for the beats it knows and leaves the rest alone.
+ */
+abstract class Act {
+    /** A lesson starts: put away what the last one left, and fetch what this one needs. */
+    open fun began(l: Lesson) {}
+    /** A "do" beat. True if this act did it. */
+    open fun perform(b: Beat): Boolean = false
+    /** A "rite" beat, asked each frame: true when it is done, false while it is not, null if it is not this act's. */
+    open fun rite(b: Beat, dt: Float): Boolean? = null
+    /** A "do" beat this act took is still going on (or what it needs is still being fetched). */
+    open fun busy(b: Beat): Boolean = false
+    /** Does a rite for a run with no player. True if it is this act's. */
+    open fun auto(b: Beat, dt: Float): Boolean = false
+    /** The hands are at it: she does not hurry them. */
+    open val atWork: Boolean get() = false
+    /** Where what she owes is drawn to, if this act's demon is here to take it. */
+    open val mouth: Vector3? get() = null
+    /** Metres to the nearest walls, if this act has put its own round the player. */
+    open val within: Float? get() = null
+    /** Something of this act's stands on the table where her words would be: they go above it. */
+    open val tall: Boolean get() = false
+    /** Lesson [lesson] (0 first) of playthrough [run] is not far off: fetch what it will need. */
+    open fun ahead(run: Int, lesson: Int) {}
+    open fun update(dt: Float) {}
+    open fun pinch(e: Entity): Boolean = false
+    open fun clear() {}
+}

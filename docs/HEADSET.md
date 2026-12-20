@@ -1,0 +1,71 @@
+# To check on the headset
+
+The owner played it through on the headset on 19 December 2026. What has changed since then has run only on the
+emulator, with fake hands, a fake line of sight and a stand-in table. New or changed:
+
+a. **Scan**: after Play, a ring of light over your real floor, walls and table; then your table outlined. Is the outline
+   on its edge?
+b. **Planchette** glows when you touch it.
+c. **The wax seal** at the end of lessons 1 to 7: press and hold. Easy to reach, easy to hit?
+d. **Salt** (lesson 5): hold a hand out low and sweep it round the chair. Can you close the ring sitting down? It closes
+   itself at 58 % (`Circle.ENOUGH`). Does the real table hide the part under it?
+e. **Sounds** behind you, and the breath in your ear: right place, right loudness? Nobody has heard these files.
+f. **Veins**: on the skin, not floating over it? The heights are `thick` and 0.0125 in `HandMark.row`.
+g. **Blood** (lesson 7): look up. Does it look wet? Does it land on your real table?
+h. **Smoothness**: lessons 5 and 7 carry the most.
+i. **Opening**: foxfires come out of your room, lean to a hand held out, and gather into the title. Too long? Too dark?
+   One stays at your side: does it go out when you look at it?
+j. **The bill** (lesson 8): threads drawn out of your palms into her. Do they start at your hands?
+k. **The three ways out**: YES, NO and GOODBYE. Can you steer to each? After NO, look at the next title.
+l. **Her name game** (lesson 9, after YES): your name burning on your real walls, flat on them, readable.
+m. **Again**: play a second round. She should act as if you had never met, and the questions should differ.
+n. **Her reminders** late in the game (take your hand away): the dark voice, not the child's. And "Wee-jee".
+o. **The window** (lessons 5 and 7): a wooden sash set into your real wall, not a screen hung on it?
+p. **Her shadow** (lesson 5): once the candle burns, it falls away from the flame.
+q. **The great seal** (lesson 7): draw the star, then keep a hand on it. Do the threads reach your palm? Too bright?
+s. **She comes nearer** (lesson 8) each time she takes something, and ends face to face. Too near, or not near enough?
+   `Approach.metres` in core `Unseen.kt`. Can you still reach Quit, on the right, and the whole board?
+r. **Shades**: smoke figures at the edge of sight. Do they go when you look?
+
+k, l and m above are out of date: there is now one way out of playthroughs 1 to 4 (YES), and "again" is the next playthrough.
+
+## The five playthroughs (new, no real hand has tried any of it)
+
+To go straight to one: an empty file `run2` to `run5`, and `lesson1` to `lesson9`, beside the app's `autoplay` flag (see
+`tools/emu/check_app.sh`). With `autoplay` the hands play by themselves, so for a real try play it through.
+
+1. **Menu and Quit** lie flat on the table, to the left. Easy to read and to press? Ever in the way of a hand?
+2. **Who is playing**: names in the list, and New game. Two names, each with its own progress. Restart empties the list.
+3. **Seance** (2, lessons 4 and 5): a fingertip to each wick; both hands flat on the table; both hands raised to the face.
+4. **Attic** (2, lessons 6 to 8): lift the trunk's lid with a hand. Is the sloping roof too close?
+5. **Mirror** (3, lessons 4 and 5): a hand on the glass, six times. When it bursts, do pieces come too near the face?
+6. **Behind the glass** (3, lessons 6 to 8): look away from the tall mirror, then back at it.
+7. **Birth chart** (4, lessons 4 and 5): turn the wheel with a hand; touch a star. Is the far side in reach?
+8. **Paper door** (4, lesson 6): touch each heap of leaves. When the walls go, is the plain comfortable?
+9. **Buer** (4, lessons 7 and 8) rolls round you. Does following him make you dizzy?
+10. **Ward** (5, lesson 4): one flat palm held out. Too strict? `Arms.hands`: 0.62 for the way it faces, 0.24 m from the head.
+11. **Bolt**: palms facing each other for a second, then push. Does it go off by itself, or not at all? (0.45 m/s, 5 cm)
+12. **Sign** (5, lesson 5): trace it in the air with a fingertip. `SIZE`, and 4.5 cm of slack.
+13. **Salt**: a hand in the bowl on the right, then throw. Hand tracking may lose a fast hand: pinching the bowl throws too.
+14. **The fights** (5, lessons 7 and 8): is 1.8 s enough to get a palm up? Too long? The dog stops 0.72 m from the face
+    (1.05 m in the gentle setting): too near? Can it be followed while Koko is calling out?
+15. **The end** (5, lesson 8): GOODBYE works at the first try, the name is crossed out on the card, and is gone from the title.
+
+From the first version, still worth a look:
+
+1. **Table**: sit at a real table and start. The board should lie flat on it, the right way round, within reach.
+   Koko should say "That one is perfect". Then try away from any table: she says she brought her own.
+2. **Planchette**: rest your fingers on it. It moves; lift them and it stops. In lesson 1, can you spell your name?
+3. **Edge of vision** (lessons 2 and 3): something to the side that goes when you look at it.
+4. **Holes**: the eye in lesson 3 and the window in lesson 5 sit on a real wall, with depth behind them.
+5. **Hands**: touch the tarot deck; trace the sigil; light the candle; pull the coin; flick at the window; a palm on the
+   book (lesson 6) and on the seal (lesson 7). Are the ink veins on your hands, not beside them?
+6. **Basement** (lesson 6): look down and left for the trapdoor. Is the room comfortable once it has closed in?
+   Does the floor look like a floor?
+7. **Ceiling** (lesson 7): look up.
+8. **Last choice** (lesson 8): can you drag it to GOODBYE and keep it there for 14 seconds? Too hard, or too easy?
+   `influence` in `lesson_8.json` sets it: nearer 1 is easier, and it must stay above 0.5 to be winnable.
+9. **Sound**: her voice against the music, knocks from the right direction, nothing painfully loud.
+10. **Leaving**: the quit button, whatever it says, and the system's own exit, at any moment. Then come back.
+11. **Smoothness**: any stutter at the start of a lesson, above all 5 (the basement is being fetched) and 6.
+- Play for more than an hour in one go: on the emulator the system ends the game for low memory after about 68 minutes.

@@ -1,0 +1,68 @@
+"""Moving pictures of the figures: each still from ghosts.py brought to life by Wan 2.2 through ComfyUI, first frame the
+same as the last, so that it loops.
+
+    python tools/art/footage.py [name ...]      writes media/ghost/<name>.mp4
+"""
+import io, json, sys, time, urllib.parse, urllib.request, uuid
+from pathlib import Path
+from PIL import Image
+sys.path.insert(0, str(Path(__file__).parent))
+from ghosts import HOST, OUT, ROOT, call
+STILL = " The camera is locked off and does not move. The background stays perfectly flat plain bright green. Photorealistic horror film."
+# name: (still, width, height, frames, motion)
+CLIPS = {
+    "tall": ("tall", 560, 1120, 49, "The ghost woman stands and sways very slowly, her shoulders lift with a slow breath, wet hair and gown stir as if under water, her fingers curl and uncurl." + STILL),
+    "walk": ("tall", 560, 1120, 49, "The ghost woman walks slowly straight toward the camera on the spot with stiff dragging steps, first one bare foot and then the other stepping forward, knees lifting under the gown, hips and shoulders lurching, arms hanging, hair swinging." + STILL),
+    "old": ("old", 560, 1120, 49, "The old man ghost's jaw slowly opens wider and closes, his head tilts in small jerks from side to side, his bony fingers twitch, his white hair drifts." + STILL),
+    "veil": ("veil", 560, 1120, 49, "The shrouded figure writhes slowly inside the wet cloth, the face pushes forward against it screaming and sinks back, the torn cloth drifts." + STILL),
+    "bent": ("bent", 560, 1120, 49, "The ghost woman's broken head rolls slowly on her shoulder with sudden small jerks, her body sways, her fingers spread, her hair swings." + STILL),
+    "lilith": ("lilith", 560, 1120, 49, "The robed owl woman stands almost perfectly still and watches the camera, her head turns slowly a little too far to one side and back again, the feathers of her robe stir in a faint wind." + STILL),
+    "pazuzu": ("pazuzu", 560, 1120, 49, "The bronze winged demon stands watching the camera, its folded wings open a little and close, its head tilts slowly, its chest lifts with a slow breath, the fringe of its kilt blows in a wind." + STILL),
+    "crawl": ("crawl", 960, 752, 49, "The ghost woman crawls on the spot toward the camera, hand over hand, shoulders rolling, hair swaying, with sudden jerks, staring into the camera." + STILL),
+    "face": ("face", 720, 720, 81, "The dead woman stares straight into the camera without blinking, then her head tilts slowly, her black mouth opens far too wide in a silent scream, and closes again. Wet hair moves. The camera does not move. The background stays black. Photorealistic horror film."),
+}
+
+
+def upload(path):
+    b = uuid.uuid4().hex
+    buf = io.BytesIO()
+    Image.open(path).convert("RGB").save(buf, "PNG")
+    body = (f'--{b}\r\nContent-Disposition: form-data; name="image"; filename="ouija_{Path(path).name}"\r\nContent-Type: image/png\r\n\r\n').encode() + buf.getvalue() + \
+           (f'\r\n--{b}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n--{b}--\r\n').encode()
+    r = urllib.request.Request(HOST + "/upload/image", body, {"Content-Type": f"multipart/form-data; boundary={b}"})
+    return json.load(urllib.request.urlopen(r, timeout=60))["name"]
+
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or list(CLIPS):
+        still, w, h, frames, text = CLIPS[name]
+        pic = upload(OUT / f"{still}.png")
+        g = json.loads((ROOT / "tools/art/wan_flf.json").read_text(encoding="utf-8"))
+        for n in g.values():
+            c, i = n["class_type"], n["inputs"]
+            if c == "LoadImage":
+                i["image"] = pic
+            if c == "ImageScale":
+                i.update(width=w, height=h)
+            if c == "WanFirstLastFrameToVideo":
+                i.update(width=w, height=h, length=frames)
+            if "noise_seed" in i:
+                i["noise_seed"] = 77 if len(sys.argv) < 2 else int(time.time())
+            if "filename_prefix" in i:
+                i["filename_prefix"] = f"ouija_clip_{name}"
+        g["6"]["inputs"]["text"] = text
+        t0 = time.time()
+        pid = call("/prompt", {"prompt": g})["prompt_id"]
+        while True:
+            x = call(f"/history/{pid}").get(pid)
+            if x and x["status"]["completed"]:
+                break
+            if x and x["status"]["status_str"] == "error" or time.time() > t0 + 900:
+                print(name, "failed", flush=True); break
+            time.sleep(2)
+        else:
+            continue
+        for o in (x or {}).get("outputs", {}).values():
+            for v in [q for k in ("images", "videos", "gifs") for q in o.get(k, [])]:
+                (OUT / f"{name}.mp4").write_bytes(urllib.request.urlopen(HOST + "/view?" + urllib.parse.urlencode({k: v[k] for k in ("filename", "subfolder", "type")}), timeout=120).read())
+                print(name, v["filename"], f"{time.time() - t0:.0f} s", flush=True)

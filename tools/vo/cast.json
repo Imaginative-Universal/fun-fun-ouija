@@ -1,0 +1,8 @@
+{
+ "koko": {
+  "voice_name": "Pico - Kawaii Anime & Cute AI Mascot (shared library)",
+  "voice_id": "wkyfpSVS1EtOu9lggzhJ",
+  "model": "eleven_multilingual_v2",
+  "settings": {"stability": 0.42, "similarity_boost": 0.75, "style": 0.35, "use_speaker_boost": true, "speed": 0.97}
+ }
+}

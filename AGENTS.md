@@ -1,0 +1,97 @@
+# Fun Fun Ouija!
+
+A mixed-reality game for PICO (Spatial SDK, Kotlin). It starts as a cute lesson in how to play with a Ouija board and
+ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows and darkens over nine lessons. Package
+`com.jamesashley.ouija`.
+
+## Rules that hold everywhere
+
+- Quitting always works, at once. The words on the button may change; what it does may not. Nothing touches the
+  system's own exit. Restart really wipes everything she knows (`Save.reset`).
+- A plain content note comes before the first lesson, outside the fiction. No strobing in any mode. The gentle
+  setting means fewer and softer sudden scares.
+- Koko is a mascot-style child who turns into a monster. Never sexualised, at any stage.
+- No notifications.
+- The ghosts' tape breaks come at least 1.3 s apart (`Ghosts.LEAST`), and are fades in the gentle setting: that is how
+  the no-strobing rule is kept.
+
+## Five playthroughs, and Koko's book
+
+- The title asks who is playing, from the names in Koko's book (core `Book`), or a new game. Each name has its own
+  progress. Every playthrough has nine lessons and starts again as "only a game"; `Pact.run` says which it is.
+- Playthroughs 1 to 4 end one way: the player promises the first letter of somebody else's name and forgets (`ended` =
+  `Pact.PROMISED`). NO and GOODBYE are answered and asked again. `Pact.again` then keeps the name, the count and who came through.
+
+  | | Lessons 4-5 | Lessons 6-8 | Who comes through | Code in `acts/` |
+  |---|---|---|---|---|
+  | 1 | tarot, table spells | the basement | Koko herself | (in `Game.kt`) |
+  | 2 | a seance | the attic | Pazuzu | `Seance`, `Attic`, `Pazuzu` |
+  | 3 | a mirror, six times | behind the glass | Lilith | `Glass`, `Behind` |
+  | 4 | a birth chart | a paper door onto a plain | Buer | `Chart`, `Beyond`, `Buer` |
+  | 5 | battle spells | every door at once | the Inugami, then Koko | `Battle`, `Arms`, `Openings`, `Inugami` |
+
+- Whoever came through is met again at the edge of sight in that name's later playthroughs (`Pact.followers`).
+- The fifth is the real end (`Pact.FREE`): the spells she taught are used on her, the others flee, and the name is
+  struck from the book. Core `Duel` keeps the score of a fight: it can be won and never lost.
+- Scripts: `script/lesson_N.json` is playthrough 1, `script/rK/lesson_N.json` the others. Line ids are unique across all.
+- An `Act` is asked about every beat before `Game` does it itself. A rite must have an `auto`, or the emulator stops there.
+  A lesson can be taken up in the middle, so an act sets its scene in `began`, not only in `perform`.
+- The promised letter is fiction: it is kept in the app's own save on the headset, and nothing is ever sent.
+
+## Where things are
+
+- `core/`: plain Kotlin, no Android: board layout, planchette, lesson script and runner, the edge-of-vision rules,
+  sigils and tracing, the save model, the rigged deck. Tests in `CoreTest`.
+- `app/src/main/assets/script/lesson_N.json`: the lessons. Beat kinds are documented in `core/.../Script.kt`.
+- `app/`: the game. `kit/`: shared building blocks copied from bridge-pico (its hands, head, walls, audio, meshes).
+- `app/.../`: `story/` plays the beats, `board/`, `guide/` (Koko, and Herself, the 3D figure), `unseen/` (edge of vision: filmed figures, and Shade, after arcana-lab's Umbra),
+  `breach/` (holes, windows, the black mirror, the ceiling), `tarot/`, `spell/` (table magics, ink veins, book, ritual),
+  `room/` (Basement; Foxfire, the opening before the title; Survey, the scan after Play; Names, the name on the walls), `audio/` (Around: sounds with a place in the room),
+  `ui/Panels.kt`. `spell/Seal.kt` is the wax seal that ends lessons 1 to 7; `spell/Ring.kt` the salt round the chair; `spell/Siphon.kt` collects the bill in lesson 8, and each time `Herself.haul` brings her nearer (distances in core `Approach`; the menu buttons move to the right while she is there, so that she never covers Quit); `spell/Mandala.kt` is the great seal alight (lesson 7; its light is additive, so it is drawn only once the basement has closed in). `Game.kt` joins them: `perform` is every "do", `rite` every "rite".
+- `tools/art/`: `board.py`, `cards.py`, `pages.py`, `last.py` (pictures from ComfyUI), `cutout.py` (figure off a green
+  ground), `ghosts.py` -> `footage.py` -> `atlas.py` (the filmed figures: stills, loops, sheets of frames), `veins.py`,
+  `fangs.py` (Koko's last look, k5), `sfx_fetch.py`, `faces.py` (Koko's eyes and mouths), `scorch.py` (her later stage, from the earlier one), `fetch.py` (sounds).
+- `tools/art/stills.py` and `buer.py`: the single pictures of playthroughs 3 to 5, out of `ghosts.py`'s stills. `tools/models/attic.py`: the attic and Pazuzu.
+- `tools/shaders/`: the Shader Graph materials (`make_shaders.py`, then `pack.ps1`); the route is in
+  `D:/Source/Repos/PICO-SHADER-GRAPH.md`.
+- `tools/models/`: `basement.py`, `props.py` (candles, window, book) and `herself.py` (Blender, light baked in, shown unlit). `media/`: sources, not in git.
+- The graphs Flow, FlowAdd, Puff, Mote, Spark, Wheel, Dissolve and Phosphor (`tools/shaders/magic.py`) and kit `Ribbons.kt`, `Embers.kt` and `BakeMesh.wheel` come from arcana-lab.
+- `BoundingBox` is a centre and half a size, not two corners: with corners a mesh vanishes from some views.
+- Restart calls `wiped()` before the save is emptied, so that the closing game does not write everybody back.
+- A mesh, material or texture is freed with the last entity that wore it. Call `toGlobal()` on anything used again later: without it the window lost its frame.
+- `tools/vo/vo.py`: her voice. Lines in `common.json` can come in any lesson, so each is built in all her later voices
+  (`<id>_s3` to `_s6`) and `Story.say` picks one. `record` speaks only new or changed lines (the month's quota is small), `build` writes the
+  files. Run both after changing a "say" line.
+- `docs/SPIKES.md`: what was proven, and what was not. `docs/LORE.md`: what the script borrows, and what is ours.
+
+## Working here
+
+- Build and test, in the foreground, one Gradle at a time (rules in `D:\Source\Repos\CLAUDE.md`):
+  `./gradlew --no-daemon --no-watch-fs "-Pkotlin.compiler.execution.strategy=in-process" :core:test :app:assembleDebug`
+  with `JAVA_HOME` set to Android Studio's `jbr`. Something on this PC suspends Gradle's JVMs: run
+  `tools/gradle/unsuspend.ps1` beside the build and stop it after.
+- Emulator: `bash tools/emu/check_app.sh <name> <seconds> [first lesson 1-9]` (`RUN=2` to `5` for a later playthrough, with a tour each: `tour_r2.txt` to `tour_r5.txt`;
+  `PROBE=tools/emu/look.sh LOOKS=...` for stills in other directions) takes the shared lock, runs, records to `shots/<name>/`,
+  stops the emulator and frees the lock. `PROBE=tools/emu/tour.sh TOUR=tools/emu/tour.txt` takes stills and clips through
+  several lessons in one run (`tour2.txt`: the opening, a second round, all three endings; `tour3.txt`: the late lessons first; `tour4.txt`, `tour5.txt`: the great seal and the bill). Not while ComfyUI is generating: both use the GPU.
+- `PROBE=tools/emu/names.sh` checks two names with separate progress, and that Restart empties the book. `PROBE=tools/emu/whole.sh
+  FRESH=1` plays one name from playthrough 1 to the end of 5 and sums up the log.
+- Stills come seconds after the beat they wait for. For anything short (a spell, the give-back) use a `rec` line in the tour.
+- The emulator has no hands and no eyes, and no table in reach: lessons are played there by fake hands (`autoplay`).
+
+## Status
+
+- 19 Dec 2026: playthroughs 2 to 5 written; the lessons that are new in each ran on the emulator by fake hands, and no real hand has tried
+  them. Voiced: 1 and 2 and the shared lines. 3 to 5 have captions only (about 21,700 characters to record, more than the
+  month's quota had left; it resets on 26 December).
+- 20 Dec 2026: one name played from playthrough 1 to the true ending by fake hands, in four sittings on the same save (the emulator
+  restarted between them); the book was empty afterwards. It had stuck in playthrough 5, lesson 5, where the board was away when
+  she asked for an answer: put right, and `CoreTest.theBoardIsOutWheneverItIsNeeded` now looks for that in every lesson.
+- The emulator's `com.pico.spatial.runtime` gains about 43 MB a minute even with the game closed, and after about an hour the
+  system ends the game for low memory. The game's own process stayed under 360 MB. Not known whether a headset does this.
+- 19 Dec 2026: the old one-playthrough game was played from a wiped save to the epilogue in one run (19 minutes with fake hands: `FRESH=1 WAIT=5000`).
+- 19 Dec 2026: all nine lessons written, voiced and played to the end on the emulator by fake hands, both endings too.
+  The owner then played that version on the headset. What has changed since, and needs checking there: `docs/HEADSET.md`.
+- The basement's two 4096 pictures take 10 to 15 s each to hand to the runtime on the emulator (off the main thread), so
+  they are fetched a lesson early: `Game.ahead`. Her costumes and
+  the tarot cards too: read at the start of a lesson they cost 1 to 3 s.

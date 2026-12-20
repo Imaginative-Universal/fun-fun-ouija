@@ -1,0 +1,598 @@
+"""The candles, the window and the book (Blender 5.1, background), with their light baked into their pictures.
+
+    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- candle|window|book [--draft]
+
+Writes app/src/main/assets/props/<name>.glb and <name>.jpg (candle_lit.jpg too: the same candles with the flame inside the
+wax) and shots/prop_<name>_*.png, the baked thing as the game shows it. App axes: x right, y up, z toward the player.
+- candle: objects "ivory" (0.10 m to the rim, in a brass pan) and "blood" (0.06 m), each with its foot at the origin.
+- window: objects "casing" (on the wall: old wood, with what is left of the curtains) and "sash" (the boards that line the
+  hole and the panes, set 0.10 m back in the wall), facing +z round an opening 0.68 by 0.92 m.
+- book: objects "right" and "left", a cover with its half of the leaves, the spine at x = 0, lying open.
+"""
+import math
+import random
+import sys
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Vector, noise as mn
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT, SHOTS = ROOT / "app/src/main/assets/props", ROOT / "shots"
+what = sys.argv[sys.argv.index("--") + 1]
+DRAFT = "--draft" in sys.argv
+rnd = random.Random(7)
+
+
+def app(x, y, z): return Vector((x, -z, y))
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+S = bpy.context.scene
+S.render.engine = "CYCLES"
+S.view_settings.view_transform = "Standard"
+pref = bpy.context.preferences.addons["cycles"].preferences
+pref.compute_device_type = "OPTIX"
+pref.get_devices()
+for d in pref.devices:
+    d.use = d.type == "OPTIX"
+S.cycles.device = "GPU"
+S.cycles.samples = 48 if DRAFT else 384
+S.cycles.use_denoising = True
+W = bpy.data.worlds.new("w")
+W.use_nodes = True
+S.world = W
+BG = next(n for n in W.node_tree.nodes if n.type == "BACKGROUND")
+
+
+def sky(c, k): BG.inputs[0].default_value, BG.inputs[1].default_value = (*c, 1), k
+
+
+def lamp(x, y, z, watts, c=(1, 0.55, 0.24), r=0.02):
+    d = bpy.data.lights.new("lamp", "POINT")
+    d.energy, d.color, d.shadow_soft_size = watts, c, r
+    o = bpy.data.objects.new("lamp", d)
+    o.location = app(x, y, z)
+    bpy.context.collection.objects.link(o)
+    return o
+
+
+def mat(name, build):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    build(n, l, next(x for x in n if x.type == "BSDF_PRINCIPLED"))
+    return m
+
+
+def tex(n, l, scale, stretch=(1, 1, 1), detail=8, rough=0.65):
+    c, p, t = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeMapping"), n.new("ShaderNodeTexNoise")
+    p.inputs["Scale"].default_value = stretch
+    l.new(c.outputs["Object"], p.inputs[0]); l.new(p.outputs[0], t.inputs["Vector"])
+    t.inputs["Scale"].default_value, t.inputs["Detail"].default_value, t.inputs["Roughness"].default_value = scale, detail, rough
+    return t.outputs[0]
+
+
+def ramp(n, l, src, stops):
+    r = n.new("ShaderNodeValToRGB")
+    e = r.color_ramp.elements
+    while len(e) < len(stops):
+        e.new(0.5)
+    for k, (p, c) in zip(e, stops):
+        k.position, k.color = p, (*c, 1)
+    l.new(src, r.inputs[0])
+    return r.outputs[0]
+
+
+def bump(n, l, b, h, strength, dist):
+    u = n.new("ShaderNodeBump")
+    u.inputs["Strength"].default_value, u.inputs["Distance"].default_value = strength, dist
+    l.new(h, u.inputs["Height"]); l.new(u.outputs[0], b.inputs["Normal"])
+
+
+def mesh(name, verts, faces, m, smooth=True):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([app(*v) for v in verts], [], faces)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    me.materials.append(m)
+    for p in me.polygons:
+        p.use_smooth = smooth
+    return o
+
+
+def lathe(name, prof, m, seg=64, wob=None):
+    """prof: (radius, height) from the bottom up."""
+    v, f = [], []
+    for r, y in prof:
+        for i in range(seg):
+            a = 2 * math.pi * i / seg
+            k = r * (1 + (wob(a, y) if wob else 0))
+            v.append((k * math.cos(a), y, k * math.sin(a)))
+    for j in range(len(prof) - 1):
+        for i in range(seg):
+            q = (i + 1) % seg
+            f.append((j * seg + i, (j + 1) * seg + i, (j + 1) * seg + q, j * seg + q))
+    f.append(tuple(range(seg))); f.append(tuple((len(prof) - 1) * seg + i for i in reversed(range(seg))))
+    return mesh(name, v, f, m)
+
+
+def box(x, y, z, sx, sy, sz, m, bevel=0.004, seg=3, rz=0.0):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=app(x, y, z))
+    o = bpy.context.object
+    o.scale = (sx, sz, sy)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    o.rotation_euler = (0, -rz, 0)
+    b = o.modifiers.new("b", "BEVEL")
+    b.width, b.segments = bevel, seg
+    bpy.ops.object.modifier_apply(modifier="b")
+    o.data.materials.append(m)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+
+def join(objs, name):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    if len(objs) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.object
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT")
+    o.name = o.data.name = name
+    return o
+
+
+def atlas(objs, angle=62, margin=0.004):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+        u = o.data.uv_layers.new(name="atlas")
+        o.data.uv_layers.active = u
+        u.active_render = True
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin, area_weight=0.0, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def bake(objs, file, size, lift=1.5, clear=True, img=None, hide=()):
+    size = size // 4 if DRAFT else size
+    img = img or bpy.data.images.new(file, size, size)
+    for m in {m for o in objs for m in o.data.materials}:
+        t = m.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = img
+        m.node_tree.nodes.active = t
+    for h in hide:
+        h.hide_render = True
+    for i, o in enumerate(objs):
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.bake(type="COMBINED", margin=8, use_clear=clear and i == 0)
+    for h in hide:
+        h.hide_render = False
+    return img
+
+
+def save(img, file, lift=1.5):
+    S.render.image_settings.file_format = "JPEG"
+    S.render.image_settings.quality = 93
+    a = np.empty(img.size[0] * img.size[1] * 4, np.float32)
+    img.pixels.foreach_get(a)
+    a = a.reshape(-1, 4)
+    a[:, :3] = 1 - (1 - np.clip(a[:, :3], 0, 1)) ** lift
+    img.pixels.foreach_set(a.ravel())
+    img.filepath_raw, img.file_format = str(OUT / f"{file}.jpg"), "JPEG"
+    img.save()
+    print("baked", file, img.size[0])
+
+
+def finish(objs, name, img, views, extra=None):
+    """Puts the baked picture on, takes the views as the game will show it, and exports."""
+    def shown(i):
+        m = bpy.data.materials.new("baked")
+        m.use_nodes = True
+        n, l = m.node_tree.nodes, m.node_tree.links
+        n.clear()
+        t, e, out = n.new("ShaderNodeTexImage"), n.new("ShaderNodeEmission"), n.new("ShaderNodeOutputMaterial")
+        t.image = i
+        l.new(t.outputs[0], e.inputs[0]); l.new(e.outputs[0], out.inputs[0])
+        return m
+    for o in objs:
+        for u in [u.name for u in o.data.uv_layers if u.name != "atlas"]:
+            o.data.uv_layers.remove(o.data.uv_layers[u])
+    for k, (eye, at, fov, im) in enumerate(views):
+        m = shown(im)
+        for o in objs:
+            o.data.materials.clear(); o.data.materials.append(m)
+        c = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+        bpy.context.collection.objects.link(c)
+        c.location = app(*eye)
+        c.rotation_euler = (app(*at) - app(*eye)).to_track_quat("-Z", "Y").to_euler()
+        c.data.angle, c.data.clip_start = math.radians(fov), 0.005
+        S.camera = c
+        sky((0.12, 0.12, 0.14), 1.0)
+        S.render.resolution_x, S.render.resolution_y = 800, 800
+        S.cycles.samples = 24
+        S.render.image_settings.file_format = "PNG"
+        S.render.filepath = str(SHOTS / f"prop_{name}_{k}.png")
+        bpy.ops.render.render(write_still=True)
+    for o in objs:
+        o.data.materials.clear()
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=str(OUT / f"{name}.glb"), export_format="GLB", use_selection=True, export_yup=True,
+                              export_apply=True, export_materials="NONE", export_animations=False)
+    print("exported", name, [(o.name, len(o.data.polygons)) for o in objs])
+
+
+# ---------------------------------------------------------------- the candles
+def wax(name, c, sub):
+    def build(n, l, b):
+        g = tex(n, l, 90)
+        l.new(ramp(n, l, g, [(0.3, tuple(v * 0.82 for v in c)), (0.7, c)]), b.inputs["Base Color"])
+        b.inputs["Subsurface Weight"].default_value = 0.85
+        b.inputs["Subsurface Radius"].default_value = sub
+        b.inputs["Subsurface Scale"].default_value = 0.020
+        b.inputs["Roughness"].default_value = 0.38
+        bump(n, l, b, g, 0.12, 0.0006)
+    return mat(name, build)
+
+
+def candle(name, tall, r, m, seed, runs):
+    """A candle that has burned a while: a hollow of melted wax round the wick, a low place in the rim, runs down the side."""
+    q = random.Random(seed)
+    low = q.random() * 6.28
+
+    def rim(a): return 0.0035 * math.cos(a - low) + 0.0012 * math.sin(3 * a + seed)
+    seg, v, f = 72, [], []
+    prof = [(1.10, 0.0), (1.06, 0.05), (1.0, 0.15), (0.985, 0.4), (0.975, 0.7), (0.97, 0.9), (0.985, 0.965), (0.96, 0.992), (0.86, 1.0), (0.74, 0.975), (0.5, 0.93), (0.2, 0.918)]
+    for k, h in prof:
+        for i in range(seg):
+            a = 2 * math.pi * i / seg
+            n = mn.noise(Vector((math.cos(a) * 1.6, math.sin(a) * 1.6, h * 5 + seed)))
+            rr = r * k * (1 + 0.035 * n)
+            v.append((rr * math.cos(a), tall * h - (rim(a) + 0.002) * max(0, (h - 0.6) / 0.4) ** 2 * (1 if k > 0.6 else 0.45), rr * math.sin(a)))
+    for j in range(len(prof) - 1):
+        for i in range(seg):
+            p = (i + 1) % seg
+            f.append((j * seg + i, (j + 1) * seg + i, (j + 1) * seg + p, j * seg + p))
+    f.append(tuple(range(seg))); f.append(tuple((len(prof) - 1) * seg + i for i in reversed(range(seg))))
+    parts = [mesh("body", v, f, m)]
+    for k in range(runs):
+        # A run of wax: a chain of balls close enough to melt together, fattest at its end.
+        a = low + math.pi + q.gauss(0, 0.9) if k < runs * 0.6 else q.random() * 6.28
+        top, end = 0.985, q.uniform(0.02, 0.72) if k else 0.0
+        n = 34
+        for i in range(n + 1):
+            t = i / n
+            h = top + (end - top) * t
+            w = r * (0.15 + 0.07 * (k % 3 == 0)) * (0.8 + 0.35 * math.sin(t * 9 + k) * 0.4 + 0.9 * max(0, t - 0.86) / 0.14)
+            aa = a + 0.10 * math.sin(t * 5 + k * 2)
+            rr = r * (1.03 + 0.12 * max(0, 0.12 - h) / 0.12)
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=w, location=app(rr * math.cos(aa), tall * h - (rim(aa) + 0.002) * max(0, (h - 0.6) / 0.4) ** 2, rr * math.sin(aa)))
+            o = bpy.context.object
+            o.scale = (1, 1, 1.5)
+            o.data.materials.append(m)
+            parts.append(o)
+    # What has run down to the foot lies there in a skirt.
+    parts.append(lathe("skirt", [(r * 1.34, 0.0), (r * 1.32, 0.0014), (r * 1.18, 0.0030), (r * 0.9, 0.0050)], m, 64, lambda a, y: 0.13 * mn.noise(Vector((math.cos(a) * 1.4, math.sin(a) * 1.4, seed * 3.3)))))
+    o = join(parts, "wax")
+    k = o.modifiers.new("r", "REMESH")
+    k.mode, k.voxel_size = "VOXEL", r * 0.022
+    bpy.ops.object.modifier_apply(modifier="r")
+    k = o.modifiers.new("s", "CORRECTIVE_SMOOTH" if False else "SMOOTH")
+    k.factor, k.iterations = 0.5, 4
+    bpy.ops.object.modifier_apply(modifier="s")
+    k = o.modifiers.new("d", "DECIMATE")
+    k.ratio = min(1.0, 5200 / len(o.data.polygons))
+    bpy.ops.object.modifier_apply(modifier="d")
+    for p in o.data.polygons:
+        p.use_smooth = True
+    o.data.materials.clear(); o.data.materials.append(m)
+    # The wick: burnt, bent at its end.
+    v, f, n = [], [], 9
+    for i in range(n):
+        t = i / (n - 1)
+        c = Vector((0.0032 * t * t, tall * 0.90 + 0.017 * t * (1 - 0.18 * t), 0.0))
+        w = 0.00095 * (1 - 0.35 * t)
+        for j in range(8):
+            a = math.tau * j / 8
+            v.append((c.x + w * math.cos(a), c.y, c.z + w * math.sin(a)))
+    for i in range(n - 1):
+        for j in range(8):
+            f.append((i * 8 + j, (i + 1) * 8 + j, (i + 1) * 8 + (j + 1) % 8, i * 8 + (j + 1) % 8))
+    f.append(tuple((n - 1) * 8 + j for j in reversed(range(8))))
+    return [o, mesh("wick", v, f, MATS["char"])]
+
+
+def candles():
+    global MATS
+    MATS = {
+        "char": mat("char", lambda n, l, b: (setattr(b.inputs["Base Color"], "default_value", (0.012, 0.010, 0.009, 1)), setattr(b.inputs["Roughness"], "default_value", 0.95))),
+        "brass": mat("brass", lambda n, l, b: (l.new(ramp(n, l, tex(n, l, 60), [(0.32, (0.07, 0.045, 0.018)), (0.62, (0.42, 0.27, 0.085))]), b.inputs["Base Color"]), setattr(b.inputs["Roughness"], "default_value", 0.35), bump(n, l, b, tex(n, l, 110), 0.2, 0.0006))),
+    }
+    ivory, blood = wax("ivory", (0.80, 0.68, 0.46), (1.0, 0.42, 0.14)), wax("bloodwax", (0.115, 0.006, 0.007), (1.0, 0.12, 0.05))
+    pan = lathe("pan", [(0.030, 0.0), (0.036, 0.0005), (0.0425, 0.0028), (0.0468, 0.0083), (0.0474, 0.0094), (0.0464, 0.0098), (0.0446, 0.0086), (0.0405, 0.0050), (0.0262, 0.0040), (0.0256, 0.0092), (0.0248, 0.0097), (0.0240, 0.0092), (0.0236, 0.0040)], MATS["brass"])
+    # Its handle: a ring standing off the side.
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.011, minor_radius=0.0019, major_segments=32, minor_segments=10, location=app(0.0555, 0.010, 0), rotation=(math.pi / 2, 0, 0))
+    ring = bpy.context.object
+    ring.data.materials.append(MATS["brass"])
+    a = candle("ivory", 0.096, 0.0155, ivory, 3, 9)
+    for o in a:
+        o.location.z += 0.004
+    ob = join(a + [pan, ring], "ivory")
+    bl = join(candle("blood", 0.06, 0.0135, blood, 8, 7), "blood")
+    bl.location.x = 1.0
+    atlas([ob, bl])
+    floor = box(0.5, -0.02, 0, 4, 0.04, 4, mat("table", lambda n, l, b: setattr(b.inputs["Base Color"], "default_value", (0.10, 0.06, 0.035, 1))))
+    sky((1.0, 0.82, 0.62), 0.42)
+    lamps = [lamp(0.4 + x, 0.5, 0.5, 5.5, (1, 0.78, 0.55), 0.15) for x in (0, 1)]
+    off = bake([ob, bl], "candle", 2048)
+    for x in lamps:
+        x.data.energy = 0.9
+    sky((1.0, 0.75, 0.5), 0.13)
+    for x, top in ((0.0, 0.121), (1.0, 0.079)):
+        lamp(x, top, 0, 0.085, (1, 0.52, 0.17), 0.004)
+    lit = bake([ob, bl], "candle_lit", 2048)
+    bl.location.x = 0.16
+    save(off, "candle"); save(lit, "candle_lit")
+    floor.hide_render = True
+    finish([ob, bl], "candle", off, [((0.08, 0.16, 0.30), (0.07, 0.05, 0), 38, off), ((0.08, 0.16, 0.30), (0.07, 0.05, 0), 38, lit), ((0.02, 0.20, 0.12), (0.0, 0.08, 0), 40, lit)])
+
+
+# ---------------------------------------------------------------- the window
+def window():
+    w, h = 0.34, 0.46
+
+    def painted(n, l, b):
+        grain = tex(n, l, 9, (9, 9, 1.2))
+        wood = ramp(n, l, grain, [(0.28, (0.060, 0.030, 0.014)), (0.5, (0.17, 0.088, 0.041)), (0.74, (0.31, 0.175, 0.088))])
+        paint = ramp(n, l, tex(n, l, 30), [(0.3, (0.30, 0.29, 0.245)), (0.7, (0.50, 0.485, 0.42))])
+        flake = ramp(n, l, tex(n, l, 13, (1.6, 1.6, 0.7), 12, 0.74), [(0.375, (0, 0, 0)), (0.40, (1, 1, 1))])
+        mx = n.new("ShaderNodeMix")
+        mx.data_type = "RGBA"
+        cols = [s for s in mx.inputs if s.type == "RGBA"]
+        l.new(flake, mx.inputs[0]); l.new(paint, cols[0]); l.new(wood, cols[1])
+        l.new(next(s for s in mx.outputs if s.type == "RGBA"), b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.62
+        inv = n.new("ShaderNodeMath")
+        inv.operation = "MULTIPLY_ADD"
+        l.new(flake, inv.inputs[0]); inv.inputs[1].default_value = -1.0; l.new(grain, inv.inputs[2])
+        bump(n, l, b, inv.outputs[0], 0.55, 0.0035)
+    P = mat("painted", painted)
+    iron = mat("iron", lambda n, l, b: (l.new(ramp(n, l, tex(n, l, 70), [(0.35, (0.02, 0.014, 0.010)), (0.7, (0.13, 0.06, 0.03))]), b.inputs["Base Color"]), setattr(b.inputs["Roughness"], "default_value", 0.55)))
+
+    def cloth(n, l, b):
+        c = n.new("ShaderNodeTexCoord")
+        g = tex(n, l, 5, (1, 1, 0.5))
+        l.new(ramp(n, l, g, [(0.3, (0.16, 0.13, 0.10)), (0.72, (0.46, 0.42, 0.34))]), b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.95
+        bump(n, l, b, tex(n, l, 420), 0.25, 0.0008)
+    C = mat("cloth", cloth)
+    parts = []
+    back_z = -0.10
+    # The casing: three steps of moulding round the opening, a head board and a sill on brackets.
+    for out, wide, deep, z in ((0.0, 0.030, 0.056, 0.012), (0.030, 0.066, 0.036, 0.012), (0.096, 0.022, 0.054, 0.018)):
+        for s in (-1, 1):
+            parts.append(box(s * (w + out + wide / 2), 0, z, wide, 2 * h + 2 * out + (0 if out == 0 else 0.02), deep, P, 0.006, 4))
+        parts.append(box(0, h + out + wide / 2, z, 2 * w + 2 * (out + wide), wide, deep, P, 0.006, 4))
+    parts.append(box(0, h + 0.138, 0.030, 2 * w + 0.31, 0.036, 0.088, P, 0.008, 4))
+    parts.append(box(0, h + 0.163, 0.036, 2 * w + 0.36, 0.016, 0.112, P, 0.005, 3))
+    parts.append(box(0, -h - 0.020, 0.052, 2 * w + 0.33, 0.040, 0.160, P, 0.011, 5))
+    parts.append(box(0, -h - 0.083, 0.018, 2 * w + 0.23, 0.086, 0.034, P, 0.008, 4))
+    casing, parts = parts, []
+    # The wall is thick: boards line the hole, and a stop runs round it before the panes.
+    for s in (-1, 1):
+        parts.append(box(s * (w + 0.006), 0, -0.088, 0.020, 2 * h + 0.02, 0.200, P, 0.003, 2))
+        parts.append(box(s * (w - 0.010), 0, back_z + 0.026, 0.014, 2 * h, 0.014, P, 0.003, 2))
+    for s in (-1, 1):
+        parts.append(box(0, s * (h + 0.006), -0.088, 2 * w + 0.02, 0.020, 0.200, P, 0.003, 2))
+    parts.append(box(0, h - 0.010, back_z + 0.026, 2 * w, 0.014, 0.014, P, 0.003, 2))
+    # Two sashes, the lower in front, each with its bars.
+    for y0, y1, z in ((-h, 0.022, back_z), (-0.012, h, back_z - 0.030)):
+        ym, hh = (y0 + y1) / 2, y1 - y0
+        for s in (-1, 1):
+            parts.append(box(s * (w - 0.017), ym, z, 0.036, hh, 0.030, P, 0.005, 3))
+        parts.append(box(0, y0 + 0.018 if y0 < -0.1 else y0 + 0.014, z, 2 * w, 0.038 if y0 < -0.1 else 0.030, 0.030, P, 0.005, 3))
+        parts.append(box(0, y1 - 0.015, z, 2 * w, 0.032, 0.030, P, 0.005, 3))
+        for x in (-w / 3, w / 3):
+            parts.append(box(x, ym, z, 0.015, hh, 0.022, P, 0.005, 3))
+    parts.append(box(0, 0.030, back_z + 0.012, 0.050, 0.013, 0.026, iron, 0.004, 3))
+    parts.append(box(0.012, 0.041, back_z + 0.016, 0.034, 0.010, 0.010, iron, 0.004, 3, 0.35))
+    for x in (-0.17, 0.17):
+        parts.append(box(x, -h + 0.040, back_z + 0.020, 0.060, 0.011, 0.016, iron, 0.004, 3))
+    sash, parts = parts, casing
+    # The rod, and what is left of the curtains, drawn back so that the wood is seen.
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.0065, depth=2 * w + 0.60, vertices=20, location=app(0, h + 0.072, 0.105), rotation=(0, math.pi / 2, 0))
+    bpy.context.object.data.materials.append(iron)
+    parts.append(bpy.context.object)
+    for s in (-1, 1):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.015, segments=20, ring_count=12, location=app(s * (w + 0.305), h + 0.072, 0.105))
+        bpy.context.object.data.materials.append(iron)
+        parts.append(bpy.context.object)
+        q = random.Random(31 + s)
+        nu, nv = 110, 80
+        v, f = [], []
+        x0, x1 = w + 0.285, w + 0.098
+        long = [1.02 + 0.05 * math.sin(i * 0.21) + 0.10 * mn.noise(Vector((i * 0.09, s * 5.0, 0))) + (0.05 * mn.noise(Vector((i * 0.8, s * 2.0, 3)))) for i in range(nu + 1)]
+        for j in range(nv + 1):
+            t = j / nv
+            for i in range(nu + 1):
+                u = i / nu
+                # Gathered at the rod, hanging in folds that widen and wander; drawn in a little half way down.
+                fold = math.sin(u * 34 + 0.9 * math.sin(t * 2.2 + s) + 0.5 * mn.noise(Vector((u * 4, t * 2, s))))
+                pinch = 1 - 0.22 * math.exp(-((t - 0.55) / 0.22) ** 2)
+                x = x0 + (x1 - x0) * u * pinch
+                v.append((s * x, h + 0.072 - t * long[i] * 0.93, 0.105 + fold * (0.009 + 0.010 * t) + 0.012 * mn.noise(Vector((u * 2, t * 3, 9 + s)))))
+        for j in range(nv):
+            for i in range(nu):
+                # Holes, and long tears that run up from the hem.
+                c = Vector((i * 0.10, j * 0.035, s * 7))
+                if mn.noise(c) > 0.46 or (j > nv * 0.5 and mn.noise(Vector((i * 0.21, 0.02 * j, s * 11.0))) > 0.52 - 0.18 * (j / nv)):
+                    continue
+                a = j * (nu + 1) + i
+                f.append((a, a + 1, a + nu + 2, a + nu + 1))
+        parts.append(mesh("curtain", v, f, C))
+    o, q = join(parts, "casing"), join(sash, "sash")
+    print("window faces", len(o.data.polygons), len(q.data.polygons))
+    atlas([o, q], 50, 0.002)
+    # The wall it hangs on, for the shadows round it; the moon behind, a little lamplight in front.
+    wall = mat("wall", lambda n, l, b: setattr(b.inputs["Base Color"], "default_value", (0.5, 0.48, 0.44, 1)))
+    W0, H0 = w + 0.020, h + 0.020
+    back = [box(s * (W0 + 1.0), 0, -0.11, 2.0, 4, 0.20, wall) for s in (-1, 1)] + [box(0, s * (H0 + 1.0), -0.11, 2 * W0, 2.0, 0.20, wall) for s in (-1, 1)]
+    sky((0.42, 0.52, 0.72), 0.30)
+    moon = bpy.data.lights.new("moon", "AREA")
+    moon.energy, moon.color, moon.size = 20, (0.42, 0.62, 1.0), 0.7
+    mo = bpy.data.objects.new("moon", moon)
+    mo.location = app(0.5, 0.9, -1.3)
+    mo.rotation_euler = (app(0, 0, 0) - app(0.5, 0.9, -1.3)).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.collection.objects.link(mo)
+    lamp(-0.5, 0.25, 1.5, 34, (1, 0.72, 0.46), 0.2)
+    img = bake([o, q], "window", 2048)
+    for b in back:
+        b.hide_render = True
+    save(img, "window", 1.4)
+    finish([o, q], "window", img, [((0, 0.05, 1.9), (0, 0.02, 0), 46, img), ((0.75, 0.2, 0.9), (0.1, 0, 0), 46, img), ((-0.28, 0.2, 0.45), (-0.25, 0.1, 0), 46, img)])
+
+
+# ---------------------------------------------------------------- the book
+def book():
+    BW, D, T = 0.200, 0.280, 0.026
+    photo = bpy.data.images.load(str(ROOT / "media/ghost/leather.png"))
+
+    def cover(n, l, b):
+        u = n.new("ShaderNodeUVMap")
+        u.uv_map = "photo"
+        t = n.new("ShaderNodeTexImage")
+        t.image = photo
+        t.extension = "EXTEND"
+        l.new(u.outputs[0], t.inputs[0])
+        l.new(t.outputs[0], b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.42
+        bw = n.new("ShaderNodeRGBToBW")
+        l.new(t.outputs[0], bw.inputs[0])
+        bump(n, l, b, bw.outputs[0], 0.35, 0.002)
+    L = mat("cover", cover)
+
+    def hide(n, l, b):
+        g = tex(n, l, 55, detail=12, rough=0.72)
+        l.new(ramp(n, l, g, [(0.30, (0.012, 0.006, 0.005)), (0.58, (0.060, 0.022, 0.014)), (0.74, (0.19, 0.085, 0.035))]), b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.45
+        bump(n, l, b, g, 0.5, 0.0012)
+    K = mat("hide", hide)
+
+    def leaves(n, l, b):
+        # Hundreds of leaves, seen on edge: lines that run level and waver, darker where fingers have been.
+        g = tex(n, l, 10, (3, 3, 330), 6, 0.7)
+        st = tex(n, l, 16, detail=8)
+        a = ramp(n, l, g, [(0.30, (0.10, 0.060, 0.026)), (0.52, (0.46, 0.34, 0.19)), (0.75, (0.66, 0.54, 0.35))])
+        s = ramp(n, l, st, [(0.34, (0.30, 0.22, 0.15)), (0.62, (1, 1, 1))])
+        m = n.new("ShaderNodeMix")
+        m.data_type, m.blend_type = "RGBA", "MULTIPLY"
+        m.inputs[0].default_value = 1.0
+        c = [q for q in m.inputs if q.type == "RGBA"]
+        l.new(a, c[0]); l.new(s, c[1])
+        l.new(next(q for q in m.outputs if q.type == "RGBA"), b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.95
+        bump(n, l, b, g, 0.9, 0.0014)
+    E = mat("leaves", leaves)
+    brass = mat("brass", lambda n, l, b: (l.new(ramp(n, l, tex(n, l, 80), [(0.34, (0.045, 0.034, 0.016)), (0.64, (0.50, 0.33, 0.11))]), b.inputs["Base Color"]), setattr(b.inputs["Roughness"], "default_value", 0.3), bump(n, l, b, tex(n, l, 130), 0.25, 0.0006)))
+
+    def half(s, name):
+        parts = []
+        board = box(s * (BW / 2 + 0.004), 0.0035, 0, BW + 0.010, 0.007, D + 0.018, L, 0.0026, 4)
+        uv = board.data.uv_layers.new(name="photo")
+        for lp in board.data.loops:
+            c = board.data.vertices[lp.vertex_index].co
+            px, pz = board.location.x + c.x, -(board.location.y + c.y)
+            # The photograph's cover, in pixels of 1024 x 1408: the spine's joint at 112, the fore edge at 962.
+            k = min(max(abs(px) / (BW + 0.009), 0), 1)
+            uv.data[lp.index].uv = ((112 + 850 * k) / 1024, 1 - (74 + 1248 * min(max((pz + (D + 0.018) / 2) / (D + 0.018), 0), 1)) / 1408)
+        parts.append(board)
+        # The leaves: a block whose sides wander in and out, sheaf by sheaf.
+        nx, ny, nz = 24, 14, 40
+        v, f, idx = [], [], {}
+
+        def at(i, j, k):
+            key = (i, j, k)
+            if key not in idx:
+                x, y, z = i / nx, j / ny, k / nz * 2 - 1
+                n = mn.noise(Vector((y * 9, z * 1.5 + x * 2, s * 4.0))) * 0.0016 + mn.noise(Vector((y * 30, z * 6, s))) * 0.0007
+                ex = (BW - 0.004) * x + (n if i == nx else 0)
+                ez = z * (D / 2) + (n * (1 if z > 0 else -1) if k in (0, nz) else 0)
+                idx[key] = len(v)
+                v.append((s * ex, 0.007 + (T - 0.0072) * y + (0.0032 * math.sin(math.pi * x) if j == ny else 0), ez))
+            return idx[key]
+        for i in range(nx):
+            for k in range(nz):
+                f.append((at(i, ny, k), at(i + 1, ny, k), at(i + 1, ny, k + 1), at(i, ny, k + 1)))
+        for j in range(ny):
+            for k in range(nz):
+                f.append((at(nx, j, k), at(nx, j + 1, k), at(nx, j + 1, k + 1), at(nx, j, k + 1)))
+            for i in range(nx):
+                for k in (0, nz):
+                    f.append((at(i, j, k), at(i + 1, j, k), at(i + 1, j + 1, k), at(i, j + 1, k)))
+        parts.append(mesh("block", v, f, E))
+        # Its half of the spine, rounded, with raised cords across it.
+        n, v, f = 10, [], []
+        for k in range(61):
+            z = (k / 60 * 2 - 1) * (D + 0.016) / 2
+            cord = sum(math.exp(-((z - c) / 0.0042) ** 2) for c in (-0.105, -0.052, 0.0, 0.052, 0.105))
+            for i in range(n + 1):
+                a = i / n * math.pi / 2
+                r = 0.0105 + 0.0026 * cord
+                v.append((-s * r * math.sin(a), T - T * math.cos(a), z))
+        for k in range(60):
+            for i in range(n):
+                q = k * (n + 1) + i
+                f.append((q, q + 1, q + n + 2, q + n + 1))
+        sp = mesh("spine", v, f, K)
+        m = sp.modifiers.new("s", "SOLIDIFY")
+        m.thickness = 0.0022
+        bpy.context.view_layer.objects.active = sp
+        bpy.ops.object.modifier_apply(modifier="s")
+        parts.append(sp)
+        # Brass on the corners, cut to a point and studded; and half a clasp.
+        for z in (-1, 1):
+            X, Z = s * (BW + 0.0105), z * (D / 2 + 0.0105)
+            for y0, y1 in ((-0.0012, 0.0004),):
+                pts = [(X, Z), (X - s * 0.040, Z), (X - s * 0.034, Z - z * 0.010), (X - s * 0.020, Z - z * 0.013), (X - s * 0.013, Z - z * 0.020), (X - s * 0.010, Z - z * 0.034), (X, Z - z * 0.040)]
+                v = [(x, y0, q) for x, q in pts] + [(x, y1, q) for x, q in pts]
+                k = len(pts)
+                parts.append(mesh("corner", v, [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))] + [(i, (i + 1) % k, (i + 1) % k + k, i + k) for i in range(k)], brass, False))
+            parts.append(box(X + s * 0.0004, 0.0034, Z - z * 0.020, 0.0018, 0.0090, 0.040, brass, 0.0005, 2))
+            parts.append(box(X - s * 0.020, 0.0034, Z + z * 0.0004, 0.040, 0.0090, 0.0018, brass, 0.0005, 2))
+            for dx, dz in ((0.007, 0.007), (0.028, 0.006), (0.006, 0.028)):
+                bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0026, segments=14, ring_count=8, location=app(X - s * dx, -0.0012, Z - z * dz))
+                bpy.context.object.scale.z = 0.55
+                bpy.context.object.data.materials.append(brass)
+                parts.append(bpy.context.object)
+        for z in (-0.062, 0.062):
+            parts.append(box(s * (BW + 0.0100), T * 0.52, z, 0.0024, T * 1.0, 0.020, brass, 0.0008, 2))
+            parts.append(box(s * (BW - 0.008), -0.0010, z, 0.038, 0.0024, 0.020, brass, 0.0008, 2))
+        return join(parts, name)
+    right, left = half(1, "right"), half(-1, "left")
+    atlas([right, left], 60, 0.003)
+    # Each side of it will be uppermost in turn, so it is lit from all round, a little more from the player's left.
+    sky((1.0, 0.86, 0.70), 0.42)
+    lamp(-0.5, 0.5, 0.45, 9, (1, 0.74, 0.48), 0.06)
+    lamp(0.45, -0.55, 0.40, 11, (1, 0.74, 0.48), 0.06)
+    left.hide_render = True
+    img = bake([right], "book", 2048)
+    left.hide_render, right.hide_render = False, True
+    bake([left], "book", 2048, clear=False, img=img)
+    right.hide_render = False
+    save(img, "book", 1.2)
+    views = [((0.0, 0.42, 0.34), (0, 0, 0), 42, img)]
+    finish([right, left], "book", img, views + [((-0.12, -0.45, 0.22), (-0.1, 0, 0), 40, img), ((0.34, 0.10, 0.28), (0.1, 0.01, 0.05), 36, img)])
+
+
+{"candle": candles, "window": window, "book": book}[what]()

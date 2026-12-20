@@ -1,0 +1,19 @@
+# What the second tour did not reach, and what has changed since. See tour.sh.
+# lesson beat|seconds after|right|up|name
+7 rite:trace|3|0|-42|7trace
+7 rite:hold|3|0|-42|7hold
+7 do:climb|0|-60|12|7stairs
+7 do:ceiling|7|0|40|7ceiling
+7 say:l7_seen|0|0|-35|7pool
+8 do:herself|2|-20|-5|8her
+8 say:l8_bill|1|rec|20|v_bill
+8 steer:choice|1|0|-30|8choice
+8 do:forget|0|rec|16|v_forget
+8 9.say:l9_hi|0|rec|24|v_names
+5 rite:light|4|-8|-32|5shadow
+5 do:breach|3|-34|0|5winL
+5 do:breach|0|34|0|5winR
+2 log:kind=soot|1|rec|20|v_edge
+3 log:what=static|5|0|0|3hole
+3 log:what=static|5|-35|0|3holeL
+3 log:what=static|5|35|0|3holeR

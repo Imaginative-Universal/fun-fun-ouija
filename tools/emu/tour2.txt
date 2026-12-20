@@ -1,0 +1,21 @@
+# Playthrough 1 from the opening to the forgetting. See tour.sh.
+# lesson beat|seconds after|right|up|name
+1 log:built in|0|rec|17|v_intro
+1 rite:press|0.5|0|-35|1seal
+2 do:unseen|5|75|0|2edgeR
+2 do:unseen|1|-75|0|2edgeL
+3 do:breach|6|0|0|3hole
+3 do:breach|1|35|0|3holeR
+3 do:breach|1|-35|0|3holeL
+5 rite:light|2|0|-25|5caption
+5 do:breach|4|-34|0|5winL
+5 do:breach|1|34|0|5winR
+7 do:climb|0.5|-60|12|7stairs
+7 do:climb|1|-90|0|7stairs2
+7 do:ceiling|7|0|40|7ceiling
+7 say:l7_seen|1|0|-35|7pool
+8 do:herself|2|-20|-5|8her
+8 say:l8_bill|1|rec|20|v_bill
+8 steer:choice|1|0|-30|8choice
+8 do:forget|0|rec|16|v_forget
+8 9.say:l9_hi|0|rec|24|v_names

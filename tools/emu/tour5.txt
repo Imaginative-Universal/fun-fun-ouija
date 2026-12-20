@@ -1,0 +1,5 @@
+# She bends face to face at the end of the bill, rises over the board, and the last name on the walls. See tour.sh.
+8 say:l8_b4|0|-25|8|8bend
+8 say:l8_only|0|-28|8|8face
+8 steer:choice|1|-8|-22|8choice
+8 9.do:names|6|0|5|9names

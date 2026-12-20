@@ -1,0 +1,19 @@
+# Playthrough 5 (RUN=5): the battle lessons, every door at once, the dog, and Koko.
+4 rite:cast|1|0|0|r5_ward
+4 rite:parry|2|0|0|r5_parry
+4 say:r5_l4_bolt_done|0|0|0|r5_bolt
+5 rite:cast|1|0|0|r5_sign
+5 say:r5_l5_salt|2|5|-25|r5_bowl
+6 say:r5_l6_floor|2|0|-22|r5_floor
+6 say:r5_l6_four|1|0|0|r5_four
+6 say:r5_l6_friends|2|35|0|r5_left
+6 say:r5_l6_times|1|-35|0|r5_right
+7 say:r5_l7_him|1|0|0|r5_dog
+7 rite:fight|6|0|0|r5_fight
+7 say:r5_l7_down|1|0|-10|r5_down
+8 say:r5_l8_taught|1|0|0|r5_tails
+8 rite:fight|8|0|0|r5_turn
+8 do:give_back|3|0|0|r5_give
+8 do:flee|2|0|0|r5_flee
+8 do:strike_name|3|0|-10|r5_struck
+8 do:koko_burn|3|0|0|r5_burn

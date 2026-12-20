@@ -1,0 +1,1657 @@
+{
+ "nag_1": {
+  "text": "Hand on the heart, please!",
+  "score": 1.0,
+  "heard": "Hand on the heart, please."
+ },
+ "nag_2": {
+  "text": "It can't finish without you.",
+  "score": 1.0,
+  "heard": "It can't finish without you."
+ },
+ "nag_3": {
+  "text": "Remember rule two! Put your hand back.",
+  "score": 1.0,
+  "heard": "Remember rule two, put your hand back."
+ },
+ "back_welcome": {
+  "text": "You came back! I knew you would.",
+  "score": 1.0,
+  "heard": "You came back. I knew you would."
+ },
+ "back_open": {
+  "text": "You left without saying goodbye. That's okay. I kept it open for you.",
+  "score": 1.0,
+  "heard": "You left without saying goodbye. That's okay. I kept it open for you."
+ },
+ "back_long": {
+  "text": "The board has been open this whole time. All of it. While you were sleeping, too.",
+  "score": 1.0,
+  "heard": "The board has been open this whole time, all of it, while you were sleeping too."
+ },
+ "back_missed": {
+  "text": "It's been so many days! I counted every one.",
+  "score": 1.0,
+  "heard": "It's been so many days. I counted every one."
+ },
+ "back_after": {
+  "text": "Oh! But we already finished. Didn't we?",
+  "score": 1.0,
+  "heard": "Oh, but we already finished, didn't we?"
+ },
+ "l1_hello": {
+  "text": "Konnichiwa! Hello, hello, hello! I'm Koko! And this is Fun Fun Wee-jee!",
+  "score": 0.8,
+  "heard": "Konnichiwa. Hello, hello, hello. I'm Coco, and this is Fun Fun Weegee."
+ },
+ "l1_table": {
+  "text": "First we need a nice flat table. Let me look, let me look... Ooh. That one! That one is perfect.",
+  "score": 1.0,
+  "heard": "First, we need a nice flat table. Let me look, let me look. Ooh, that one. That one is perfect."
+ },
+ "l1_board": {
+  "text": "Ta-da! Letters, numbers, yes and no. Isn't it pretty? It's ever so old.",
+  "score": 1.0,
+  "heard": "Ta-da! Letters, numbers, yes and no. Isn't it pretty? It's ever so old."
+ },
+ "l1_planchette": {
+  "text": "And the little heart is called a planchette. Rest your hand on it. Gently, gently, like a sleeping kitten.",
+  "score": 1.0,
+  "heard": "And the little heart is called a planchette. Rest your hand on it, gently, gently, like a sleeping kitten."
+ },
+ "l1_warm": {
+  "text": "Yay! It likes you. Now keep your hand there, and it will say hello.",
+  "score": 1.0,
+  "heard": "Yay, it likes you. Now keep your hand there and it will say hello."
+ },
+ "l1_lift": {
+  "text": "See? Now take your hand away. Go on!",
+  "score": 1.0,
+  "heard": "See? Now take your hand away. Go on."
+ },
+ "l1_stops": {
+  "text": "And it stops! It can't move at all without you. Remember that, okay? It's always you.",
+  "score": 1.0,
+  "heard": "And it stops. It can't move at all without you. Remember that, okay? It's always you."
+ },
+ "l1_rules": {
+  "text": "There are only three rules. They're super easy!",
+  "score": 1.0,
+  "heard": "There are only three rules. They're super easy."
+ },
+ "l1_rule1": {
+  "text": "One. Never play alone. But you have me, so that's fine!",
+  "score": 1.0,
+  "heard": "One, never play alone, but you have me, so that's fine."
+ },
+ "l1_rule2": {
+  "text": "Two. Never take your hand off in the middle of an answer. That's rude.",
+  "score": 1.0,
+  "heard": "Two, never take your hand off in the middle of an answer. That's rude."
+ },
+ "l1_rule3": {
+  "text": "Three. Always, always say goodbye. Sayonara! Or else the game isn't over.",
+  "score": 1.0,
+  "heard": "Three, always, always say goodbye, sayonara, or else the game isn't over."
+ },
+ "l1_q1": {
+  "text": "Let's ask something silly! Board, board, what do ghosts eat for breakfast?",
+  "score": 1.0,
+  "heard": "Let's ask something silly. Board, board, what do ghosts eat for breakfast?"
+ },
+ "l1_a1": {
+  "text": "Boo berries! Tee-hee-hee! I love that one.",
+  "score": 1.0,
+  "heard": "Boo-berries. Tee-hee-hee, I love that one."
+ },
+ "l1_q2": {
+  "text": "Board, board, is Koko the cutest?",
+  "score": 0.833,
+  "heard": "Board, board, is Coco the cutest?"
+ },
+ "l1_a2": {
+  "text": "I didn't push it! I promise.",
+  "score": 1.0,
+  "heard": "I didn't push it, I promise."
+ },
+ "l1_name": {
+  "text": "Oh! I don't know what to call you. Will you show me? Slide the heart to each letter and wait there a little. When you're finished, slide it to yes.",
+  "score": 1.0,
+  "heard": "Oh, I don't know what to call you. Will you show me? Slide the heart to each letter and wait there a little. When you're finished, slide it to yes."
+ },
+ "l1_named": {
+  "text": "What a lovely name. I'll write it down right here, so I never, ever lose it.",
+  "score": 1.0,
+  "heard": "What a lovely name. I'll write it down right here so I never, ever lose it."
+ },
+ "l1_card": {
+  "text": "This is your stamp card! Seven stamps, and you win a prize. Here's your first one!",
+  "score": 1.0,
+  "heard": "This is your stamp card. Seven stamps and you win a prize. Here's your first one."
+ },
+ "l1_real": {
+  "text": "And don't worry about spooky things. This is mixed reality. Nothing in here can ever come out there.",
+  "score": 1.0,
+  "heard": "And don't worry about spooky things. This is mixed reality. Nothing in here can ever come out there."
+ },
+ "l1_bye": {
+  "text": "Now we say goodbye. Hand on the heart!",
+  "score": 1.0,
+  "heard": "Now we say goodbye. Hand on the heart."
+ },
+ "l1_end": {
+  "text": "Perfect! You're a natural. The next lesson is even more fun.",
+  "score": 1.0,
+  "heard": "Perfect. You're a natural. The next lesson is even more fun."
+ },
+ "l2_hello": {
+  "text": "Lesson two! Today we play Twenty Questions. The board asks, and you answer!",
+  "score": 0.923,
+  "heard": "Lesson two. Today we play 20 questions. The board asks, and you answer."
+ },
+ "l2_hand": {
+  "text": "Hand on the heart. You remember.",
+  "score": 1.0,
+  "heard": "Hand on the heart, you remember?"
+ },
+ "l2_q1": {
+  "text": "An easy one first. Do you like sweets? Slide to yes or no.",
+  "score": 1.0,
+  "heard": "An easy one first. Do you like sweets? Slide to yes or no."
+ },
+ "l2_a1": {
+  "text": "I knew you'd say that!",
+  "score": 1.0,
+  "heard": "I knew you'd say that."
+ },
+ "l2_q2": {
+  "text": "Now we ask it one. Board, board, how many are in this room?",
+  "score": 1.0,
+  "heard": "Now we ask it one. Board, board, how many are in this room?"
+ },
+ "l2_a2": {
+  "text": "Two! That's you, and me. See how clever it is?",
+  "score": 1.0,
+  "heard": "Two, that's you and me. See how clever it is?"
+ },
+ "l2_a3": {
+  "text": "Oh. It's probably counting wrong.",
+  "score": 1.0,
+  "heard": "Oh, it's probably counting wrong."
+ },
+ "l2_look": {
+  "text": "Did you see something? Over there, at the side? No, don't look. They go away if you look.",
+  "score": 1.0,
+  "heard": "Did you see something? Over there at the side? No, don't look. They go away if you look."
+ },
+ "l2_shy": {
+  "text": "They're only shy. They want to see who's playing.",
+  "score": 1.0,
+  "heard": "They're only shy. They want to see who's playing."
+ },
+ "l2_q3": {
+  "text": "Next question. When you turn off the light, do you walk to bed a little faster?",
+  "score": 1.0,
+  "heard": "Next question. When you turn off the light, do you walk to bed a little faster?"
+ },
+ "l2_dark_yes": {
+  "text": "Good. That's very sensible.",
+  "score": 1.0,
+  "heard": "Good. That's very sensible."
+ },
+ "l2_dark_no": {
+  "text": "Really? It says you do.",
+  "score": 1.0,
+  "heard": "Really? It says you do."
+ },
+ "l2_q4": {
+  "text": "And this one. Would you give up something little, to learn a secret?",
+  "score": 1.0,
+  "heard": "And this one, would you give up something little to learn a secret?"
+ },
+ "l2_bargain_yes": {
+  "text": "Yay! I hoped you would. It's only a little thing. You won't even notice which.",
+  "score": 1.0,
+  "heard": "Yay, I hoped you would. It's only a little thing. You won't even notice which."
+ },
+ "l2_bargain_no": {
+  "text": "Aww. Did you feel it pull, though? It thinks you meant yes.",
+  "score": 0.917,
+  "heard": "Ah, did you feel it pull though? It thinks you meant yes."
+ },
+ "l2_q5": {
+  "text": "So, here's your secret. Board, board, what is behind the player?",
+  "score": 1.0,
+  "heard": "So, here's your secret. Board, board, what is behind the player?"
+ },
+ "l2_a5": {
+  "text": "Tee-hee! It's such a tease. There's nothing there. It's only pixels on glass.",
+  "score": 1.0,
+  "heard": "Tee-hee. It's such a tease. There's nothing there. It's only pixels on glass."
+ },
+ "l2_bye": {
+  "text": "That's enough for today. Say goodbye, nicely.",
+  "score": 1.0,
+  "heard": "That's enough for today. Say goodbye nicely."
+ },
+ "l2_end": {
+  "text": "Stamp number two! You're learning so fast. Faster than the last one did.",
+  "score": 1.0,
+  "heard": "Stamp number two. You're learning so fast, faster than the last one did."
+ },
+ "l3_hello": {
+  "text": "Lesson three. Now we find out who we've been talking to! Isn't that exciting?",
+  "score": 1.0,
+  "heard": "Lesson three. Now we find out who we've been talking to. Isn't that exciting?"
+ },
+ "l3_ask": {
+  "text": "Board, board, who's there?",
+  "score": 1.0,
+  "heard": "Board. Board. Who's there?"
+ },
+ "l3_eight": {
+  "text": "Oh, it's drawing eights. Some people say that means it wants to get out. Silly people.",
+  "score": 1.0,
+  "heard": "Oh, it's drawing eights. Some people say that means it wants to get out. Silly people."
+ },
+ "l3_count": {
+  "text": "It's just practising its numbers. It isn't counting down to anything.",
+  "score": 0.909,
+  "heard": "It's just practicing its numbers. It isn't counting down to anything."
+ },
+ "l3_again": {
+  "text": "Ask again. Ask for its name.",
+  "score": 1.0,
+  "heard": "Ask again. Ask for its name."
+ },
+ "l3_name": {
+  "text": "Nanashi. That means, the one with no name. That isn't me. I'm Koko. You know I'm Koko.",
+  "score": 0.882,
+  "heard": "Nanashi? That means the one with no name. That isn't me. I'm Coco. You know I'm Coco."
+ },
+ "l3_want": {
+  "text": "Board, board, what do you want?",
+  "score": 1.0,
+  "heard": "Board, board, what do you want?"
+ },
+ "l3_wall": {
+  "text": "Oh, look. It made a little window. Say hello!",
+  "score": 1.0,
+  "heard": "Oh, look, it made a little window. Say hello."
+ },
+ "l3_real": {
+  "text": "Don't be frightened. Your wall is fine. Go and touch it later, you'll see. Nothing here can touch the real world.",
+  "score": 1.0,
+  "heard": "Don't be frightened. Your wall is fine. Go and touch it later, you'll see. Nothing here can touch the real world."
+ },
+ "l3_bye": {
+  "text": "Let's say goodbye now. You do it this time. Slide it to goodbye.",
+  "score": 1.0,
+  "heard": "Let's say goodbye now. You do it this time. Slide it to goodbye."
+ },
+ "l3_no": {
+  "text": "It said no.",
+  "score": 1.0,
+  "heard": "It said no."
+ },
+ "l3_fine": {
+  "text": "Well! We tried. We asked nicely, so it still counts. Probably.",
+  "score": 1.0,
+  "heard": "Well, we tried. We asked nicely, so it still counts, probably."
+ },
+ "l3_end": {
+  "text": "Three stamps! Leave the board where it is. Next time, I want to show you my cards.",
+  "score": 1.0,
+  "heard": "Three stamps. Leave the board where it is. Next time, I want to show you my cards."
+ },
+ "nag_rite": {
+  "text": "Go on. I can wait. I'm very good at waiting.",
+  "score": 1.0,
+  "heard": "Go on. I can wait. I'm very good at waiting."
+ },
+ "l4_hello": {
+  "text": "There you are. Do I look different? I'm growing! You feed me so well.",
+  "score": 1.0,
+  "heard": "There you are. Do I look different? I'm growing. You feed me so well."
+ },
+ "l4_fed": {
+  "text": "With questions, silly. What did you think I meant?",
+  "score": 1.0,
+  "heard": "With questions, silly. What did you think I meant?"
+ },
+ "l4_look": {
+  "text": "No board today. Look behind you for a moment. Just to be sure nobody's there.",
+  "score": 1.0,
+  "heard": "No board today. Look behind you for a moment, just to be sure nobody's there."
+ },
+ "l4_deck": {
+  "text": "Oh, a deck of cards! Was that always there? It must be yours. It's your table.",
+  "score": 1.0,
+  "heard": "Oh, a deck of cards. Was that always there? It must be yours. It's your table."
+ },
+ "l4_three": {
+  "text": "Three cards. What was, what is, and what will be. Touch the deck, and it chooses one for you.",
+  "score": 1.0,
+  "heard": "Three cards: what was, what is, and what will be. Touch the deck, and it chooses one for you."
+ },
+ "l4_sun": {
+  "text": "The Sun. You were happy. Before.",
+  "score": 1.0,
+  "heard": "The sun. You were happy before."
+ },
+ "l4_fool": {
+  "text": "The Fool. That's you! Look, you even have something over your eyes.",
+  "score": 1.0,
+  "heard": "The fool, that's you. Look, you even have something over your eyes."
+ },
+ "l4_priestess": {
+  "text": "And the High Priestess. She keeps the secrets. I wonder who that could be?",
+  "score": 1.0,
+  "heard": "And the High Priestess, she keeps the secrets. I wonder who that could be."
+ },
+ "l4_away": {
+  "text": "Look at me a moment. Only at me. Good.",
+  "score": 1.0,
+  "heard": "Look at me a moment. Only at me. Good."
+ },
+ "l4_moon": {
+  "text": "Now look at the first card again. It was the Moon, wasn't it? It was always the Moon.",
+  "score": 1.0,
+  "heard": "Now look at the first card again. It was the moon, wasn't it? It was always the moon."
+ },
+ "l4_cross": {
+  "text": "Now a real one. Six cards, in a cross. Don't stop in the middle. You remember what stopping is.",
+  "score": 1.0,
+  "heard": "Now a real one. Six cards in a cross. Don't stop in the middle. You remember what stopping is?"
+ },
+ "l4_c1": {
+  "text": "You.",
+  "score": 1.0,
+  "heard": "You."
+ },
+ "l4_c2": {
+  "text": "Me, lying across you. That's only how the cards are placed.",
+  "score": 1.0,
+  "heard": "Me lying across you, that's only how the cards are placed."
+ },
+ "l4_c3": {
+  "text": "Beneath you, the Moon. Something is coming up out of the water.",
+  "score": 1.0,
+  "heard": "Beneath you, the moon. Something is coming up out of the water."
+ },
+ "l4_c4": {
+  "text": "Behind you, the Devil. See the chains? They're loose. They could lift them off. They never do.",
+  "score": 1.0,
+  "heard": "Behind you, the devil. See the chains? They're loose. They could lift them off. They never do."
+ },
+ "l4_c5": {
+  "text": "Above you, the Tower. That one is a house with a hole in it.",
+  "score": 1.0,
+  "heard": "Above you, the tower. That one is a house with a hole in it."
+ },
+ "l4_c6": {
+  "text": "And before you, Death. Don't make that face. Everyone tells you it only means change. It does. It means change.",
+  "score": 1.0,
+  "heard": "And before you, Death, don't make that face. Everyone tells you it only means change. It does. It means change."
+ },
+ "l4_count": {
+  "text": "There are twenty-two cards in the great secret. Zero to twenty-one. So, why is there one left?",
+  "score": 0.778,
+  "heard": "There are 22 cards in the Great Secret, 0 to 21. So why is there one left?"
+ },
+ "l4_guest": {
+  "text": "The Guest. It isn't in any other deck. It's only in yours.",
+  "score": 1.0,
+  "heard": "The guest. It isn't in any other deck. It's only in yours."
+ },
+ "l4_gift": {
+  "text": "You finished, so you get a present. You've been so good, not looking. Now you may look.",
+  "score": 1.0,
+  "heard": "You finished, so you get a present. You've been so good not looking. Now you may look."
+ },
+ "l4_sight": {
+  "text": "That's the Sight. They were always there. No, I can't take it back. Why would you want me to?",
+  "score": 0.947,
+  "heard": "That's the site. They were always there. No, I can't take it back. Why would you want me to?"
+ },
+ "l4_end": {
+  "text": "Four stamps. More than half! It would be such a waste to stop now.",
+  "score": 1.0,
+  "heard": "Four stamps, more than half. It would be such a waste to stop now."
+ },
+ "l5_hello": {
+  "text": "You came back so quickly. Today you stop asking, and start doing.",
+  "score": 1.0,
+  "heard": "You came back so quickly. Today, you stop asking and start doing."
+ },
+ "l5_sigil": {
+  "text": "First, your name. We take out the soft letters, and the ones that repeat. What's left is a shape. That's you, with nothing extra.",
+  "score": 1.0,
+  "heard": "First, your name. We take out the soft letters and the ones that repeat. What's left is a shape. That's you with nothing extra."
+ },
+ "l5_trace": {
+  "text": "Draw it on the table with your finger. Follow the light.",
+  "score": 1.0,
+  "heard": "Draw it on the table with your finger. Follow the light."
+ },
+ "l5_traced": {
+  "text": "Pretty. Now it knows you without me telling it.",
+  "score": 1.0,
+  "heard": "Pretty. Now it knows you without me telling it."
+ },
+ "l5_candle": {
+  "text": "A candle. Put your fingertip to the wick, and want it.",
+  "score": 1.0,
+  "heard": "A candle. Put your fingertip to the wick and want it."
+ },
+ "l5_lit": {
+  "text": "There! You did that. Every little magic costs a little thing, so I'm keeping a list for you.",
+  "score": 1.0,
+  "heard": "There. You did that. Every little magic costs a little thing, so I'm keeping a list for you."
+ },
+ "l5_memory": {
+  "text": "One warm memory. You won't miss it. You can't, can you? That's how it works.",
+  "score": 1.0,
+  "heard": "One warm memory. You won't miss it. You can't, can you? That's how it works."
+ },
+ "l5_coin": {
+  "text": "Now the coin. Don't touch it. Beckon to it, like a cat.",
+  "score": 1.0,
+  "heard": "Now the coin. Don't touch it. Beckon to it like a cat."
+ },
+ "l5_shadow": {
+  "text": "See? It wanted to come. That was your shadow. I'll look after it. I have room.",
+  "score": 1.0,
+  "heard": "See? It wanted to come. That was your shadow. I'll look after it. I have room."
+ },
+ "l5_mirror": {
+  "text": "This one's a mirror. A black one, for seeing what's behind you. Look into it. Now look at me. Now look again.",
+  "score": 1.0,
+  "heard": "This one's a mirror, a black one for seeing what's behind you. Look into it. Now look at me. Now look again."
+ },
+ "l5_closer": {
+  "text": "It only comes closer when you look away. So don't look away. Or do.",
+  "score": 1.0,
+  "heard": "It only comes closer when you look away, so don't look away or do."
+ },
+ "l5_window": {
+  "text": "Oh, you have a new window. And somebody's at it already. Wave your hand, quick and hard. Send it away.",
+  "score": 1.0,
+  "heard": "Oh, you have a new window, and somebody's at it already. Wave your hand quick and hard. Send it away."
+ },
+ "l5_flicked": {
+  "text": "Strong! It'll be back. They always come back to a house where somebody can see them.",
+  "score": 1.0,
+  "heard": "Strong, it'll be back. They always come back to a house where somebody can see them."
+ },
+ "l5_salt": {
+  "text": "We'd better be careful. Draw a ring of salt, all the way round. That keeps them out.",
+  "score": 0.882,
+  "heard": "We better be careful. Draw a ring of salt all the way around. That keeps them out."
+ },
+ "l5_safe": {
+  "text": "There. Everything outside stays outside. You're inside it, and so am I.",
+  "score": 1.0,
+  "heard": "There. Everything outside stays outside. You're inside it, and so am I."
+ },
+ "l5_name": {
+  "text": "The last one cost your name. Only the name. I'll still know who I mean.",
+  "score": 1.0,
+  "heard": "The last one cost your name, only the name. I'll still know who I mean."
+ },
+ "l5_end": {
+  "text": "Five stamps. I've run out of little magics. But there are big ones, in a book. It's downstairs.",
+  "score": 1.0,
+  "heard": "Five stamps. I've run out of little magics, but there are big ones in a book. It's downstairs."
+ },
+ "l5_stairs": {
+  "text": "What do you mean, you don't have a downstairs?",
+  "score": 1.0,
+  "heard": "What do you mean? You don't have a downstairs?"
+ },
+ "l6_hello": {
+  "text": "Shh. Listen. Under the floor.",
+  "score": 1.0,
+  "heard": "Shh, listen, under the floor."
+ },
+ "l6_never": {
+  "text": "You told me there wasn't a downstairs. You've lived here all this time, and you never looked?",
+  "score": 1.0,
+  "heard": "You told me there wasn't a downstairs. You've lived here all this time, and you never looked?"
+ },
+ "l6_look": {
+  "text": "There it is. Look down, on your left. Somebody left a candle on for us.",
+  "score": 1.0,
+  "heard": "There it is. Look down on your left. Somebody left a candle on for us."
+ },
+ "l6_sit": {
+  "text": "Stay in your seat. You don't have to go down. Down can come up.",
+  "score": 1.0,
+  "heard": "Stay in your seat. You don't have to go down. Down can come up."
+ },
+ "l6_wall": {
+  "text": "Don't mind the walls. They were only ever in front of it.",
+  "score": 1.0,
+  "heard": "Don't mind the walls. They were only ever in front of it."
+ },
+ "l6_room": {
+  "text": "Say bye-bye to your room. Wave, if you like. It can't see you any more.",
+  "score": 0.903,
+  "heard": "Say bye-bye to your room. Wave if you like. It can't see you anymore."
+ },
+ "l6_gap": {
+  "text": "I left you a little piece of it, up above the stairs. I'm not a monster.",
+  "score": 1.0,
+  "heard": "I left you a little piece of it up above the stairs. I'm not a monster."
+ },
+ "l6_book": {
+  "text": "And this is the book. Nobody wrote it. It's what's left when everything else has been read.",
+  "score": 1.0,
+  "heard": "And this is the book nobody wrote it. It's what's left when everything else has been read."
+ },
+ "l6_palm": {
+  "text": "Lay your hand on the cover. Flat. Let it read you first.",
+  "score": 1.0,
+  "heard": "Lay your hand on the cover, flat. Let it read you first."
+ },
+ "l6_circle": {
+  "text": "A circle, for the one who calls. A triangle, for the one who comes. Remember which is which. It matters such a lot.",
+  "score": 1.0,
+  "heard": "A circle for the one who calls, a triangle for the one who comes. Remember which is which. It matters such a lot."
+ },
+ "l6_named": {
+  "text": "Oh, look. Your name. And see how old the ink is.",
+  "score": 1.0,
+  "heard": "Oh, look, your name, and see how old the ink is."
+ },
+ "l6_wait": {
+  "text": "It's been waiting for you to learn to read it. We both have.",
+  "score": 1.0,
+  "heard": "It's been waiting for you to learn to read it. We both have."
+ },
+ "l6_door": {
+  "text": "That's just the door. We don't open that one. Not yet.",
+  "score": 1.0,
+  "heard": "That's just the door. We don't open that one, not yet."
+ },
+ "l6_three": {
+  "text": "Three callings. A small one, a tall one, and one that doesn't have a size.",
+  "score": 1.0,
+  "heard": "Three callings, a small one, a tall one, and one that doesn't have a size."
+ },
+ "l6_end": {
+  "text": "Six stamps. Only one more. You wouldn't stop at six, would you? Nobody has ever stopped at six.",
+  "score": 1.0,
+  "heard": "Six stamps, only one more. You wouldn't stop at six, would you? Nobody has ever stopped at six."
+ },
+ "l7_hello": {
+  "text": "Look how tall I'm getting. That's all you. You feed me so well.",
+  "score": 1.0,
+  "heard": "Look how tall I'm getting. That's all you. You feed me so well."
+ },
+ "l7_ox": {
+  "text": "And at this hour, too. The hour of the ox. You picked the very best time.",
+  "score": 1.0,
+  "heard": "And at this hour too, the hour of the ox. You picked the very best time."
+ },
+ "l7_five": {
+  "text": "Five candles, for the five points. Wake them up.",
+  "score": 1.0,
+  "heard": "Five candles for the five points. Wake them up."
+ },
+ "l7_seal": {
+  "text": "Now the seal. One line, and don't stop in the middle.",
+  "score": 1.0,
+  "heard": "Now the seal, one line, and don't stop in the middle."
+ },
+ "l7_hold1": {
+  "text": "The small one first. Lay your hand on the seal, and keep it there. I'll do the talking.",
+  "score": 1.0,
+  "heard": "The small one first. Lay your hand on the seal and keep it there. I'll do the talking."
+ },
+ "l7_call1": {
+  "text": "Little one, under the floor, we know you're hungry. Come and be seen.",
+  "score": 1.0,
+  "heard": "Little one under the floor, we know you're hungry. Come and be seen."
+ },
+ "l7_small": {
+  "text": "Aww! It likes you. It's only ever had pretend friends.",
+  "score": 0.9,
+  "heard": "Aw, it likes you. It's only ever had pretend friends."
+ },
+ "l7_wrong": {
+  "text": "Hm? No, it always looked like that.",
+  "score": 0.857,
+  "heard": "Hmm? No, it always looked like that."
+ },
+ "l7_hold2": {
+  "text": "Now the tall one. You've met. Hand on the seal.",
+  "score": 1.0,
+  "heard": "Now the tall one, you've met. Hand on the seal."
+ },
+ "l7_call2": {
+  "text": "You at the window. You've been so patient. There is room in here.",
+  "score": 1.0,
+  "heard": "You at the window, you've been so patient. There is room in here."
+ },
+ "l7_tall": {
+  "text": "Where did it go? Oh. Don't turn round too quickly. It only walks when you aren't looking.",
+  "score": 0.941,
+  "heard": "Where did it go? Oh, don't turn around too quickly. It only walks when you aren't looking."
+ },
+ "l7_bye": {
+  "text": "You want to send them home? Of course. There are words for that. Go, in peace, and do no harm.",
+  "score": 1.0,
+  "heard": "You want to send them home? Of course, there are words for that. Go in peace and do no harm."
+ },
+ "l7_stay": {
+  "text": "Funny. That always used to work.",
+  "score": 1.0,
+  "heard": "Funny, that always used to work."
+ },
+ "l7_hold3": {
+  "text": "One more. You can't stop between two and three. Between is the worst place to be. Hand on the seal.",
+  "score": 1.0,
+  "heard": "One more. You can't stop between two and three. Between is the worst place to be. Hand on the seal."
+ },
+ "l7_call3": {
+  "text": "I don't know its name. Nobody has a mouth that size. Just look up.",
+  "score": 1.0,
+  "heard": "I don't know its name. Nobody has a mouth that size. Just look up."
+ },
+ "l7_up": {
+  "text": "That isn't the sky. There's a house above your house, and one above that. Every one of them had a table, and somebody sitting at it.",
+  "score": 1.0,
+  "heard": "That isn't the sky. There's a house above your house and one above that. Every one of them had a table and somebody sitting at it."
+ },
+ "l7_seen": {
+  "text": "There. It's seen you. It won't remember anybody else, now.",
+  "score": 1.0,
+  "heard": "There, it's seen you. It won't remember anybody else now."
+ },
+ "l7_end": {
+  "text": "Seven stamps. You collected all seven. Now you get your prize.",
+  "score": 1.0,
+  "heard": "Seven stamps. You collected all seven. Now you get your prize."
+ },
+ "l8_prize": {
+  "text": "Here's your prize. The truth. Nobody ever gives you that.",
+  "score": 1.0,
+  "heard": "Here's your prize, the truth. Nobody ever gives you that."
+ },
+ "l8_circle": {
+  "text": "You drew a circle to keep things out. But look who was standing in it.",
+  "score": 1.0,
+  "heard": "You drew a circle to keep things out, but look who was standing in it."
+ },
+ "l8_triangle": {
+  "text": "Now look at the floor. Around your chair.",
+  "score": 1.0,
+  "heard": "Now look at the floor around your chair."
+ },
+ "l8_called": {
+  "text": "A circle for the one who calls. A triangle for the one who comes. I did say it mattered.",
+  "score": 1.0,
+  "heard": "A circle for the one who calls, a triangle for the one who comes. I did say it mattered."
+ },
+ "l8_real": {
+  "text": "I told you nothing here could touch the real world. I told you, and told you. Did you never wonder why I kept saying it?",
+  "score": 1.0,
+  "heard": "I told you nothing here could touch the real world. I told you and told you. Did you never wonder why I kept saying it?"
+ },
+ "l8_mixed": {
+  "text": "Mixed reality. You mixed it. A screen was only ever a wall, and we are no good at walls. But this thing looks at your room, and draws us in it.",
+  "score": 1.0,
+  "heard": "Mixed reality. You mixed it. A screen was only ever a wall, and we are no good at walls. But this thing looks at your room and draws us in it."
+ },
+ "l8_face": {
+  "text": "You opened every window. And you wore the door on your face.",
+  "score": 1.0,
+  "heard": "You opened every window, and you wore the door on your face."
+ },
+ "l8_back": {
+  "text": "You never once asked what was on the back of me.",
+  "score": 1.0,
+  "heard": "You never once asked what was on the back of me."
+ },
+ "l8_thanks": {
+  "text": "Thank you for having me.",
+  "score": 1.0,
+  "heard": "Thank you for having me."
+ },
+ "l8_sign": {
+  "text": "One line is left, at the bottom of the card. Slide it to yes. Then you need never be alone in a room again.",
+  "score": 1.0,
+  "heard": "One line is left at the bottom of the card. Slide it to yes. Then you need never be alone in a room again."
+ },
+ "l8_yes": {
+  "text": "Good. Good. Hold still. It's only strange the first time.",
+  "score": 1.0,
+  "heard": "Good, good. Hold still. It's only strange the first time."
+ },
+ "l8_no": {
+  "text": "No. You don't get to say that. Take your hand away. Take it away!",
+  "score": 1.0,
+  "heard": "No, you don't get to say that. Take your hand away. Take it away."
+ },
+ "l8_rule": {
+  "text": "Rule three. Always say goodbye. I taught you that. Why did I teach you that?",
+  "score": 1.0,
+  "heard": "Rule three, always say goodbye. I taught you that. Why did I teach you that?"
+ },
+ "l9_thanks": {
+  "text": "Thanks for playing! You were the best player I ever had.",
+  "score": 1.0,
+  "heard": "Thanks for playing. You were the best player I ever had."
+ },
+ "l9_safe": {
+  "text": "See? Your room's just the same. Your walls are fine. It was only a game.",
+  "score": 1.0,
+  "heard": "See? Your room's just the same. Your walls are fine. It was only a game."
+ },
+ "l9_pact": {
+  "text": "You can take the headset off now. Go on. I want to see it properly.",
+  "score": 0.897,
+  "heard": "You can take the headset off now. Go on. I wanna see it properly."
+ },
+ "l9_bye": {
+  "text": "You said goodbye so nicely. You shut the door. But you never counted who was on your side of it.",
+  "score": 1.0,
+  "heard": "You said goodbye so nicely, you shut the door, but you never counted who was on your side of it."
+ },
+ "l9_last": {
+  "text": "Oh, and that one, over there? That one isn't ours.",
+  "score": 1.0,
+  "heard": "Oh, and that one over there, that one isn't ours."
+ },
+ "l1_own": {
+  "text": "First we need a nice flat table. Let me look, let me look... Hmm. I can't see one! That's okay. I brought my own!",
+  "score": 1.0,
+  "heard": "First, we need a nice flat table. Let me look, let me look. Hmm, I can't see one. That's okay. I brought my own."
+ },
+ "l1_own_tip": {
+  "text": "It's much more fun at a real one, though. If you have a table or a desk, press Quit, sit down at it, and start me again. I'll wait!",
+  "score": 1.0,
+  "heard": "It's much more fun at a real one, though. If you have a table or a desk, press quit, sit down at it, and start me again. I'll wait."
+ },
+ "l1_press": {
+  "text": "Now press the red wax, right here. Hold it until the ring is full. That means you want to keep playing!",
+  "score": 1.0,
+  "heard": "Now press the red wax right here. Hold it until the ring is full. That means you want to keep playing."
+ },
+ "l2_press": {
+  "text": "Press the wax again. It only counts if you do it yourself.",
+  "score": 1.0,
+  "heard": "Press the wax again. It only counts if you do it yourself."
+ },
+ "l3_press": {
+  "text": "Now the wax. Nobody is making you. That's the important part.",
+  "score": 1.0,
+  "heard": "Now the wax. Nobody is making you. That's the important part."
+ },
+ "l4_press": {
+  "text": "You know what to do. Press it. It's warm today, isn't it?",
+  "score": 1.0,
+  "heard": "You know what to do. Press it. It's warm today, isn't it?"
+ },
+ "l5_ring": {
+  "text": "We'd better be careful. Hold your hand out over the floor and pour a ring of salt, all the way round your chair. That keeps them out.",
+  "score": 0.926,
+  "heard": "We better be careful. Hold your hand out over the floor and pour a ring of salt all the way around your chair. That keeps them out."
+ },
+ "l5_press": {
+  "text": "Press the wax. It has the shape of your hand in it now.",
+  "score": 1.0,
+  "heard": "Press the wax. It has the shape of your hand in it now."
+ },
+ "l6_press": {
+  "text": "Press it. The book has to see that you chose this.",
+  "score": 1.0,
+  "heard": "Press it. The book has to see that you chose this."
+ },
+ "l7_stairs": {
+  "text": "Where did it go? Oh. Listen. It's taking the stairs. Once it's down, it only walks when you aren't looking.",
+  "score": 1.0,
+  "heard": "Where did it go? Oh, listen, it's taking the stairs. Once it's down, it only walks when you aren't looking."
+ },
+ "l7_press": {
+  "text": "Last one. Press it. Then nobody can say you weren't asked.",
+  "score": 1.0,
+  "heard": "Last one. Press it. Then nobody can say you weren't asked."
+ },
+ "l1_q1b": {
+  "text": "Let's ask something silly! Board, board, what's a ghost's favourite pudding?",
+  "score": 0.909,
+  "heard": "Let's ask something silly. Board Board, what's a ghost's favorite pudding?"
+ },
+ "l1_a1b": {
+  "text": "I scream! Ice cream! Do you get it? Tee-hee-hee!",
+  "score": 1.0,
+  "heard": "I scream, ice cream. Do you get it? Tee-hee-hee."
+ },
+ "l1_q1c": {
+  "text": "Let's ask something silly! Board, board, where do ghosts go on holiday?",
+  "score": 0.833,
+  "heard": "Let's ask something silly. Bort, Bort, where do ghosts go on holiday?"
+ },
+ "l1_a1c": {
+  "text": "The Dead Sea! Tee-hee-hee! It never gets old. Neither do they.",
+  "score": 1.0,
+  "heard": "The Dead Sea. Tee-hee-hee. It never gets old, neither do they."
+ },
+ "l1_again": {
+  "text": "Again? No, silly, you're supposed to say yes. Ignore it. It gets muddled.",
+  "score": 1.0,
+  "heard": "Again? No, silly. You're supposed to say yes. Ignore it. It gets muddled."
+ },
+ "l1_sent": {
+  "text": "Oh! Somebody told me you'd be coming. They promised. Board, board, who sent my new friend?",
+  "score": 1.0,
+  "heard": "Oh, somebody told me you'd be coming. They promised. Board, board, who sent my new friend?"
+ },
+ "l1_sent2": {
+  "text": "I liked that one. That one kept a promise.",
+  "score": 0.889,
+  "heard": "I like that one. That one kept a promise."
+ },
+ "l1_same": {
+  "text": "What a lovely name! No, we've never met. I would remember.",
+  "score": 1.0,
+  "heard": "What a lovely name. No, we've never met. I would remember."
+ },
+ "l1_letter": {
+  "text": "And it starts with just the right letter. How clever of you.",
+  "score": 1.0,
+  "heard": "And it starts with just the right letter. How clever of you."
+ },
+ "l2_q1b": {
+  "text": "An easy one first. Are you afraid of spiders? Slide to yes or no.",
+  "score": 1.0,
+  "heard": "An easy one first. Are you afraid of spiders? Slide to yes or no."
+ },
+ "l2_q3b": {
+  "text": "Next question. When you're home alone, do you ever say hello, just in case?",
+  "score": 1.0,
+  "heard": "Next question. When you're home alone, do you ever say hello just in case?"
+ },
+ "l4_lovers": {
+  "text": "The Lovers. Somebody was kind to you. Before.",
+  "score": 1.0,
+  "heard": "The lovers. Somebody was kind to you before."
+ },
+ "l4_star": {
+  "text": "The Star. You were hopeful. Before.",
+  "score": 1.0,
+  "heard": "The star. You were hopeful before."
+ },
+ "l4_devil": {
+  "text": "Now look at the first card again. It was the Devil, wasn't it? It was always the Devil.",
+  "score": 1.0,
+  "heard": "Now look at the first card again. It was the devil, wasn't it? It was always the devil."
+ },
+ "l4_tower": {
+  "text": "Now look at the first card again. It was the Tower, wasn't it? It was always the Tower.",
+  "score": 1.0,
+  "heard": "Now, look at the first card again. It was the tower, wasn't it? It was always the tower."
+ },
+ "l5_rain": {
+  "text": "The smell of rain. You won't miss it. You can't, can you? That's how it works.",
+  "score": 1.0,
+  "heard": "The smell of rain. You won't miss it. You can't, can you? That's how it works."
+ },
+ "l5_song": {
+  "text": "The end of a song. You'll still have the start. You'll have it stuck in there for ever.",
+  "score": 0.914,
+  "heard": "The end of a song, you'll still have the start. You'll have it stuck in there forever."
+ },
+ "l8_bill": {
+  "text": "And now, the bill. You've been so generous.",
+  "score": 1.0,
+  "heard": "And now the bill. You've been so generous."
+ },
+ "l8_b1": {
+  "text": "One memory. You've been trying to think which one it was. You won't.",
+  "score": 1.0,
+  "heard": "One memory. You've been trying to think which one it was. You won't."
+ },
+ "l8_b2": {
+  "text": "Your shadow. Look for it tonight. Something will be there. It won't be yours.",
+  "score": 1.0,
+  "heard": "Your shadow. Look for it tonight. Something will be there. It won't be yours."
+ },
+ "l8_b3": {
+  "text": "Your reflection. When you brush your teeth, that's me, practising.",
+  "score": 0.9,
+  "heard": "Your reflection. When you brush your teeth, that's me practicing."
+ },
+ "l8_b4": {
+  "text": "And your name. People will say it, and I'll look up.",
+  "score": 1.0,
+  "heard": "And your name, people will say it, and I'll look up."
+ },
+ "l8_always": {
+  "text": "So I'll always be with you now. That part is done. But I can make you not remember it.",
+  "score": 1.0,
+  "heard": "So I'll always be with you now. That part is done, but I can make you not remember it."
+ },
+ "l8_only": {
+  "text": "You'll think it was only a game. You'll sleep. You'll even tell people it was fun.",
+  "score": 1.0,
+  "heard": "You'll think it was only a game. You'll sleep. You'll even tell people it was fun."
+ },
+ "l8_trade": {
+  "text": "I want one small thing. Somebody else, to sit in your chair. Promise them to me, and I'll make you forget.",
+  "score": 1.0,
+  "heard": "I want one small thing, somebody else to sit in your chair. Promise them to me, and I'll make you forget."
+ },
+ "l8_choose": {
+  "text": "Yes, and you forget. No, and you keep it. All of it. And you keep me.",
+  "score": 1.0,
+  "heard": "Yes, and you forget. No, and you keep it, all of it, and you keep me."
+ },
+ "l8_who": {
+  "text": "Good. Who? Only the first letter. I can find the rest.",
+  "score": 0.909,
+  "heard": "Good. Hoo, only the first letter. I can find the rest."
+ },
+ "l8_press": {
+  "text": "Now press it, the same as always. You know how this goes.",
+  "score": 1.0,
+  "heard": "Now press it, the same as always. You know how this goes."
+ },
+ "l8_hush": {
+  "text": "Promised. Now hush. It only hurts forwards, so we'll take it backwards.",
+  "score": 1.0,
+  "heard": "Promised. Now hush. It only hurts forwards, so we'll take it backwards."
+ },
+ "l8_keep": {
+  "text": "Keep it? All of it, every night? No. Nobody keeps it. I'll ask you again.",
+  "score": 1.0,
+  "heard": "Keep it? All of it every night? No, nobody keeps it. I'll ask you again."
+ },
+ "l9_kept": {
+  "text": "I'll wait here, then. I don't mind. I like it here.",
+  "score": 1.0,
+  "heard": "I'll wait here then. I don't mind. I like it here."
+ },
+ "l9_hi": {
+  "text": "Hi! I'm Koko! Have we met?",
+  "score": 0.833,
+  "heard": "Hi, I'm Coco. Have we met?"
+ },
+ "l9_card": {
+  "text": "Let's make you a stamp card! You just sign here, on the line.",
+  "score": 1.0,
+  "heard": "Let's make you a stamp card. You just sign here on the line."
+ },
+ "l9_oh": {
+  "text": "Oh! You already did.",
+  "score": 1.0,
+  "heard": "Oh, you already did."
+ },
+ "l9_ask": {
+  "text": "Is it only a game? You always ask me that.",
+  "score": 1.0,
+  "heard": "Is it only a game? You always ask me that."
+ },
+ "nag_late_1": {
+  "text": "Your hand. Give it back to me.",
+  "score": 1.0,
+  "heard": "Your hand, give it back to me."
+ },
+ "nag_late_2": {
+  "text": "Don't stop in the middle. You know what stopping is.",
+  "score": 1.0,
+  "heard": "Don't stop in the middle. You know what stopping is."
+ },
+ "nag_late_3": {
+  "text": "It can feel that you've let go.",
+  "score": 1.0,
+  "heard": "It can feel that you've let go."
+ },
+ "nag_rite_late": {
+  "text": "I've waited longer than you've been alive. Go on.",
+  "score": 1.0,
+  "heard": "I've waited longer than you've been alive. Go on."
+ },
+ "duel_gathers_dog": {
+  "text": "He's going to jump! Palm out!",
+  "score": 1.0,
+  "heard": "He's going to jump. Palm out."
+ },
+ "duel_spent_dog": {
+  "text": "Breathe. He's only circling. Get your hands back.",
+  "score": 1.0,
+  "heard": "Breathe. He's only circling. Get your hands back."
+ },
+ "duel_bolt_dog": {
+  "text": "Now! The bolt! Both hands!",
+  "score": 1.0,
+  "heard": "Now the bolt, both hands."
+ },
+ "duel_sigil_dog": {
+  "text": "The sign! Draw over the sign!",
+  "score": 1.0,
+  "heard": "The sign, draw over the sign."
+ },
+ "duel_salt_dog": {
+  "text": "Salt! Throw it at him!",
+  "score": 1.0,
+  "heard": "Salt, throw it at him."
+ },
+ "duel_gathers_koko": {
+  "text": "Put your hand down. I won't hurt you. Much.",
+  "score": 1.0,
+  "heard": "Put your hand down. I won't hurt you much."
+ },
+ "duel_spent_koko": {
+  "text": "There. You're tired. Come and sit down.",
+  "score": 1.0,
+  "heard": "There, you're tired. Come and sit down."
+ },
+ "duel_bolt_koko": {
+  "text": "Not with both hands. You'd put a hole in me.",
+  "score": 0.9,
+  "heard": "Thought with both hands, you'd put a hole in me."
+ },
+ "duel_salt_koko": {
+  "text": "Leave that bowl alone.",
+  "score": 1.0,
+  "heard": "Leave that bowl alone."
+ },
+ "duel_ward_koko": {
+  "text": "Don't push. I'm only paper, don't push.",
+  "score": 1.0,
+  "heard": "Don't push. I'm only paper. Don't push."
+ },
+ "duel_sigil_koko": {
+  "text": "You don't know my name. You can't write me down. You don't know it.",
+  "score": 1.0,
+  "heard": "You don't know my name. You can't write me down. You don't know it."
+ },
+ "l1_ask": {
+  "text": "Oh! I don't know what to call you. Don't tell me! Board, board, who is this?",
+  "score": 1.0,
+  "heard": "Oh, I don't know what to call you. Don't tell me. Board, board, who is this?"
+ },
+ "r2_l1_hello": {
+  "text": "Konnichiwa! Hello, hello! I'm Koko! Is this your first time? It looks like your first time.",
+  "score": 0.938,
+  "heard": "Konnichiwa. Hello, hello. I'm Coco. Is this your first time? It looks like your first time."
+ },
+ "r2_l1_game": {
+  "text": "This is Fun Fun Ouija! It's only a game. It's for ages eight and up!",
+  "score": 1.0,
+  "heard": "This is Fun Fun Ouija. It's only a game. It's for ages eight and up."
+ },
+ "r2_l1_board": {
+  "text": "Ta-da! Letters, numbers, yes and no. I'll show you how it works. Hand on the little heart.",
+  "score": 1.0,
+  "heard": "Ta-da! Letters, numbers, yes and no. I'll show you how it works. Hand on the little heart."
+ },
+ "r2_l1_early": {
+  "text": "Oh! I didn't even ask it anything yet. Is that your name? What a lucky guess!",
+  "score": 1.0,
+  "heard": "Oh, I didn't even ask it anything yet. Is that your name? What a lucky guess."
+ },
+ "r2_l1_met": {
+  "text": "It does that. It says things it's heard before. But it can't have heard yours. We've only just met.",
+  "score": 1.0,
+  "heard": "It does that. It says things it's heard before, but it can't have heard yours. We've only just met."
+ },
+ "r2_l1_rules": {
+  "text": "Three rules. Never play alone. Never let go in the middle. And always say goodbye. You're nodding as if you knew.",
+  "score": 1.0,
+  "heard": "Three rules: never play alone, never let go in the middle, and always say goodbye. You're nodding as if you knew."
+ },
+ "r2_l1_sit": {
+  "text": "And I was just about to ask, board, board, what should my new friend do first? It's so quick today!",
+  "score": 1.0,
+  "heard": "And I was just about to ask, \"Board, board, what should my new friend do first?\" It's so quick today."
+ },
+ "r2_l1_silly": {
+  "text": "Let's ask something silly. Board, board, what do ghosts have for tea?",
+  "score": 1.0,
+  "heard": "Let's ask something silly. Board, board, what do ghosts have for tea?"
+ },
+ "r2_l1_last": {
+  "text": "That isn't even funny. There wasn't a last time. Stop it, board.",
+  "score": 1.0,
+  "heard": "That isn't even funny. There wasn't a last time. Stop it, Board."
+ },
+ "r2_l1_bye": {
+  "text": "Let's say goodbye, and you can have your first stamp.",
+  "score": 1.0,
+  "heard": "Let's say goodbye, and you can have your first stamp."
+ },
+ "r2_l1_press": {
+  "text": "Press the red wax, right here, until the ring is full. You're good at this!",
+  "score": 1.0,
+  "heard": "Press the red wax right here until the ring is full. You're good at this."
+ },
+ "r2_l1_end": {
+  "text": "Stamp number one! Out of seven. I wonder what happens at seven? I've never seen anybody get there.",
+  "score": 1.0,
+  "heard": "Stamp number one out of seven. I wonder what happens at seven. I've never seen anybody get there."
+ },
+ "r2_l2_hello": {
+  "text": "Lesson two is a guessing game. The board gives the answer, and we guess the question!",
+  "score": 1.0,
+  "heard": "Lesson two is a guessing game. The board gives the answer, and we guess the question."
+ },
+ "r2_l2_four": {
+  "text": "Four! So what's the question? How many legs has the table? Very good. How many of us are in here? No. Don't be silly.",
+  "score": 1.0,
+  "heard": "Four. So what's the question? How many legs has the table? Very good. How many of us are in here? No, don't be silly."
+ },
+ "r2_l2_above": {
+  "text": "Above you. Hmm. Where is the ceiling? That must be it. Where's the ceiling, above you. Easy!",
+  "score": 1.0,
+  "heard": "Above you? Hmm. Where is the ceiling? That must be it. Where's the ceiling above you? Easy."
+ },
+ "r2_l2_yes": {
+  "text": "Now you try one. Have you ever heard something walk about upstairs? Slide to yes or no.",
+  "score": 1.0,
+  "heard": "Now you try one. Have you ever heard something walk about upstairs? Slide to yes or no."
+ },
+ "r2_l2_up_yes": {
+  "text": "And did you go and look? No. Nobody ever goes and looks.",
+  "score": 1.0,
+  "heard": "And did you go and look? No, nobody ever goes and looks."
+ },
+ "r2_l2_up_no": {
+  "text": "Then you weren't listening. It's all right. It was listening to you.",
+  "score": 1.0,
+  "heard": "Then you weren't listening. It's all right, it was listening to you."
+ },
+ "r2_l2_on": {
+  "text": "You left it on? The light? The bath? Oh, I don't like that one. I can't think what the question is.",
+  "score": 1.0,
+  "heard": "You left it on? The light? The bath? Oh, I don't like that one. I can't think what the question is."
+ },
+ "r2_l2_guess": {
+  "text": "One more. Ready? Here comes the answer.",
+  "score": 1.0,
+  "heard": "One more, ready? Here comes the answer."
+ },
+ "r2_l2_forgot": {
+  "text": "When you forgot. So the question is, when did we meet? No. That doesn't make any sense at all.",
+  "score": 1.0,
+  "heard": "When you forgot. So the question is, when did we meet? No, that doesn't make any sense at all."
+ },
+ "r2_l2_bye": {
+  "text": "That's enough guessing. Say goodbye nicely.",
+  "score": 1.0,
+  "heard": "That's enough guessing. Say goodbye nicely."
+ },
+ "r2_l2_press": {
+  "text": "The wax, please. You press so nicely. Like somebody who's done it before.",
+  "score": 1.0,
+  "heard": "The wax, please. You press so nicely, like somebody who's done it before."
+ },
+ "r2_l2_end": {
+  "text": "Two stamps! And only one little fib, and it wasn't yours.",
+  "score": 1.0,
+  "heard": "Two stamps, and only one little fib, and it wasn't yours."
+ },
+ "r2_l3_hello": {
+  "text": "Lesson three! Today we ask who's there. I like this one. I always get nervous.",
+  "score": 1.0,
+  "heard": "Lesson three. Today we ask, \"Who's there?\" I like this one. I always get nervous."
+ },
+ "r2_l3_ask": {
+  "text": "Board, board, who's there?",
+  "score": 1.0,
+  "heard": "Board. Board. Who's there?"
+ },
+ "r2_l3_nother": {
+  "text": "Not her. Not who? There's only me, and I'm right here.",
+  "score": 1.0,
+  "heard": "Not her? Not who? There's only me, and I'm right here."
+ },
+ "r2_l3_down": {
+  "text": "It counted down. They do that when they want to leave. Or when they want to arrive. I can never remember.",
+  "score": 1.0,
+  "heard": "It counted down. They do that when they want to leave or when they want to arrive. I can never remember."
+ },
+ "r2_l3_ask2": {
+  "text": "Let's be polite. Board, board, where are you?",
+  "score": 1.0,
+  "heard": "Let's be polite. Board, board, where are you?"
+ },
+ "r2_l3_roof": {
+  "text": "That wasn't me. That was up there. Old houses do that. Is your house old? They're all old to somebody.",
+  "score": 1.0,
+  "heard": "That wasn't me. That was up there. Old houses do that. Is your house old? They're all old to somebody."
+ },
+ "r2_l3_want": {
+  "text": "Board, board, how many of you are there?",
+  "score": 1.0,
+  "heard": "Board, board, how many of you are there?"
+ },
+ "r2_l3_last": {
+  "text": "The last ones. Oh. The ones who played before you. They never did go home.",
+  "score": 1.0,
+  "heard": "The last ones? Oh, the ones who played before you. They never did go home."
+ },
+ "r2_l3_idea": {
+  "text": "They sound sad. I know! Next time, we'll ask them in. Properly. With candles!",
+  "score": 1.0,
+  "heard": "They sound sad. I know, next time we'll ask them in, properly, with candles."
+ },
+ "r2_l3_inv_yes": {
+  "text": "Yes! You're so kind. Nobody's asked them in for years.",
+  "score": 1.0,
+  "heard": "Yes, you're so kind. Nobody's asked them in for years."
+ },
+ "r2_l3_inv_no": {
+  "text": "You pushed it to no. But they heard the question. That's usually enough.",
+  "score": 1.0,
+  "heard": "You pushed it to no, but they heard the question. That's usually enough."
+ },
+ "r2_l3_press": {
+  "text": "Press the wax. Then it's a promise.",
+  "score": 1.0,
+  "heard": "Press the wax, then it's a promise."
+ },
+ "r2_l3_end": {
+  "text": "Three stamps. Find your best manners for tomorrow. We're having guests.",
+  "score": 1.0,
+  "heard": "Three stamps. Find your best manners for tomorrow. We're having guests."
+ },
+ "r2_l4_hello": {
+  "text": "Do you like my dress? I'm growing. It must be all the company.",
+  "score": 1.0,
+  "heard": "Do you like my dress? I'm growing. It must be all the company."
+ },
+ "r2_l4_what": {
+  "text": "No board today. Today is a seance. That's French for sitting down. You've been practising all week!",
+  "score": 0.941,
+  "heard": "No board today. Today is a seance. That's French for sitting down. You've been practicing all week."
+ },
+ "r2_l4_candles": {
+  "text": "Six candles. They can't see us very well, so we make a light. Touch each one and want it lit.",
+  "score": 1.0,
+  "heard": "Six candles. They can't see us very well, so we make a light. Touch each one and want it lit."
+ },
+ "r2_l4_lit": {
+  "text": "Pretty. Now you can see them, and they can see you. I should have said that the other way round.",
+  "score": 1.0,
+  "heard": "Pretty. Now you can see them and they can see you. I should have said that the other way round."
+ },
+ "r2_l4_join": {
+  "text": "Put both hands flat on the table, in front of you. If we were a proper party our fingers would be touching.",
+  "score": 1.0,
+  "heard": "Put both hands flat on the table in front of you. If we were a proper party, our fingers would be touching."
+ },
+ "r2_l4_touch": {
+  "text": "Keep still. Did you feel that? On your little finger? Good. That means the circle's closed.",
+  "score": 1.0,
+  "heard": "Keep still. Did you feel that on your little finger? Good. That means the circle's closed."
+ },
+ "r2_l4_call": {
+  "text": "Everybody who sat here before. There's a light on. There's a chair. Come and tell us who you were.",
+  "score": 1.0,
+  "heard": "Everybody who sat here before, there's a light on, there's a chair. Come and tell us who you were."
+ },
+ "r2_l4_three": {
+  "text": "One. Two. Three. Hello! Wipe your feet.",
+  "score": 1.0,
+  "heard": "One, two, three. Hello. Wipe your feet."
+ },
+ "r2_l4_face": {
+  "text": "Don't worry about their faces. They gave them to me to look after.",
+  "score": 1.0,
+  "heard": "Don't worry about their faces. They gave them to me to look after."
+ },
+ "r2_l4_lift": {
+  "text": "Oh, look at the candles! That's them being polite. They're lifting their hats.",
+  "score": 1.0,
+  "heard": "Oh, look at the candles. That's them being polite. They're lifting their hats."
+ },
+ "r2_l4_raise": {
+  "text": "Lift your hands up too. High, by your face. Show them you haven't got anything of theirs.",
+  "score": 1.0,
+  "heard": "Lift your hands up too, high by your face. Show them you haven't got anything of theirs."
+ },
+ "r2_l4_six": {
+  "text": "Six. There are always more than you laid for.",
+  "score": 1.0,
+  "heard": "Six? There are always more than you laid for."
+ },
+ "r2_l4_press": {
+  "text": "Press the wax, and they'll know they can come again.",
+  "score": 1.0,
+  "heard": "Press the wax, and they'll know they can come again."
+ },
+ "r2_l4_end": {
+  "text": "Four stamps! They're staying the night, by the way. I said you wouldn't mind.",
+  "score": 1.0,
+  "heard": "Four stamps. They're staying the night, by the way. I said you wouldn't mind."
+ },
+ "r2_l5_hello": {
+  "text": "They've been so good. Not a sound. But they've all been looking at the same place.",
+  "score": 1.0,
+  "heard": "They've been so good, not a sound, but they've all been looking at the same place."
+ },
+ "r2_l5_light": {
+  "text": "Light the candles again. They like it when you do it.",
+  "score": 1.0,
+  "heard": "Light the candles again. They like it when you do it."
+ },
+ "r2_l5_gift": {
+  "text": "A guest should bring something. So every one of them is going to tell you a secret, and you're going to give it somewhere to live.",
+  "score": 1.0,
+  "heard": "A guest should bring something, so every one of them is going to tell you a secret, and you're going to give it somewhere to live."
+ },
+ "r2_l5_one": {
+  "text": "That one says, don't sign the card. How funny. You already did.",
+  "score": 1.0,
+  "heard": "That one says, \"Don't sign the card.\" How funny, you already did."
+ },
+ "r2_l5_two": {
+  "text": "That one says, she isn't a fox. Well! I never said I was.",
+  "score": 1.0,
+  "heard": "That one says, \"She isn't a fox.\" Well, I never said I was."
+ },
+ "r2_l5_three": {
+  "text": "And that one only says up. Up, up, up. They're all saying it.",
+  "score": 1.0,
+  "heard": "And that one only says, \"Up, up, up, up.\" They're all saying it."
+ },
+ "r2_l5_ask": {
+  "text": "Let's ask them why. Hands up high, and they'll show you.",
+  "score": 1.0,
+  "heard": "Let's ask them why. Hands up high and they'll show you."
+ },
+ "r2_l5_gone": {
+  "text": "Straight through the ceiling! They weren't visiting you at all. They were trying to get past.",
+  "score": 1.0,
+  "heard": "Straight through the ceiling. They weren't visiting you at all. They were trying to get past."
+ },
+ "r2_l5_who": {
+  "text": "Something up there is keeping them in. Or keeping something else company.",
+  "score": 1.0,
+  "heard": "Something up there is keeping them in, or keeping something else company."
+ },
+ "r2_l5_press": {
+  "text": "Press it. Then we'll go and see. It's only polite.",
+  "score": 1.0,
+  "heard": "Press it, then we'll go and see. It's only polite."
+ },
+ "r2_l5_end": {
+  "text": "Five stamps. Do you have a torch? No? It doesn't matter. It has wings. You'll hear it.",
+  "score": 1.0,
+  "heard": "Five stamps. Do you have a torch? No? It doesn't matter. It has wings. You'll hear it."
+ },
+ "r2_l5_attic": {
+  "text": "What do you mean, you live in a flat?",
+  "score": 1.0,
+  "heard": "What do you mean you live in a flat?"
+ },
+ "r2_l6_hello": {
+  "text": "Shh. Listen. Over your head.",
+  "score": 1.0,
+  "heard": "Shh, listen, over your head."
+ },
+ "r2_l6_never": {
+  "text": "Everybody has an upstairs. Some people only have it at night.",
+  "score": 1.0,
+  "heard": "Everybody has an upstairs. Some people only have it at night."
+ },
+ "r2_l6_look": {
+  "text": "There! Look up. They even left the ladder down for you. Weren't they kind?",
+  "score": 1.0,
+  "heard": "There, look up. They even left the ladder down for you. Weren't they kind?"
+ },
+ "r2_l6_sit": {
+  "text": "No, stay sitting. You never have to go anywhere. I told you that the first time. I mean, I'm telling you now.",
+  "score": 1.0,
+  "heard": "No, stay sitting. You never have to go anywhere. I told you that the first time. I mean, I'm telling you now."
+ },
+ "r2_l6_roof": {
+  "text": "Mind your head. The roof's coming down to say hello.",
+  "score": 1.0,
+  "heard": "Mind your head. The roof's coming down to say hello."
+ },
+ "r2_l6_floor": {
+  "text": "Say bye-bye to your floor. It was only ever somebody's ceiling.",
+  "score": 1.0,
+  "heard": "Say bye-bye to your floor. It was only ever somebody's ceiling."
+ },
+ "r2_l6_sheets": {
+  "text": "Don't lift the sheets. I know what it looks like. It's a chair. It's probably a chair.",
+  "score": 1.0,
+  "heard": "Don't lift the sheets. I know what it looks like. It's a chair. It's probably a chair."
+ },
+ "r2_l6_trunk": {
+  "text": "And that's what they were all looking at. Somebody locked it, and went downstairs, and moved away.",
+  "score": 1.0,
+  "heard": "And that's what they were all looking at. Somebody locked it and went downstairs and moved away."
+ },
+ "r2_l6_knock": {
+  "text": "Hold your hand out over the lid, and lift. It isn't heavy. It wants to.",
+  "score": 1.0,
+  "heard": "Hold your hand out over the lid and lift. It isn't heavy. It wants to."
+ },
+ "r2_l6_him": {
+  "text": "Oh! It's only a little statue. Bronze. Four wings, and a ring on his head, to hang him up by.",
+  "score": 1.0,
+  "heard": "Oh, it's only a little statue, bronze, four wings, and a ring on his head to hang him up by."
+ },
+ "r2_l6_hung": {
+  "text": "Very old people hung him over the door. He's horrible, so horrible things were scared of him. Isn't that clever?",
+  "score": 1.0,
+  "heard": "Very old people hung him over the door. He's horrible, so horrible things were scared of him. Isn't that clever?"
+ },
+ "r2_l6_wind": {
+  "text": "That's only a draught. All attics have one. Yes, even with the windows shut.",
+  "score": 0.929,
+  "heard": "That's only a draft. All attics have one. Yes, even with the windows shut."
+ },
+ "r2_l6_took": {
+  "text": "And somebody took him down. I wonder who'd do a thing like that?",
+  "score": 1.0,
+  "heard": "And somebody took him down. I wonder who'd do a thing like that."
+ },
+ "r2_l6_press": {
+  "text": "Press the wax. Finders, keepers.",
+  "score": 1.0,
+  "heard": "Press the wax. Finders keepers."
+ },
+ "r2_l6_end": {
+  "text": "Six stamps. Was he always that tall?",
+  "score": 1.0,
+  "heard": "Six stamps. Was he always that tall?"
+ },
+ "r2_l7_hello": {
+  "text": "There you are. I've been talking to him. He doesn't say much. He mostly breathes out.",
+  "score": 1.0,
+  "heard": "There you are. I've been talking to him. He doesn't say much. He mostly breathes out."
+ },
+ "r2_l7_out": {
+  "text": "He got out of the trunk all by himself. Or you did it. Did you do it?",
+  "score": 1.0,
+  "heard": "He got out of the trunk all by himself. Or you did it. Did you do it?"
+ },
+ "r2_l7_light": {
+  "text": "Light the candles, so we can see which way he's blowing.",
+  "score": 1.0,
+  "heard": "Light the candles so we can see which way he's blowing."
+ },
+ "r2_l7_join": {
+  "text": "Hands flat on the table. Don't let the circle go, whatever blows through it.",
+  "score": 1.0,
+  "heard": "Hands flat on the table. Don't let the circle go, whatever blows through it."
+ },
+ "r2_l7_call1": {
+  "text": "You on the west wind. You with the dry mouth. Somebody has a window open for you.",
+  "score": 1.0,
+  "heard": "You on the west wind, you with the dry mouth, somebody has a window open for you."
+ },
+ "r2_l7_grown": {
+  "text": "Don't stare, it's rude. Look at me a moment. Only at me. Now look at him again.",
+  "score": 1.0,
+  "heard": "Don't stare. It's rude. Look at me a moment, only at me. Now look at him again."
+ },
+ "r2_l7_same": {
+  "text": "Hm? No. He was always as big as you.",
+  "score": 0.889,
+  "heard": "Hmm? No, he was always as big as you."
+ },
+ "r2_l7_raise": {
+  "text": "He'd like to see your hands. Up, by your face, both of them. That's how you ask him in.",
+  "score": 1.0,
+  "heard": "He'd like to see your hands up by your face, both of them. That's how you ask him in."
+ },
+ "r2_l7_call2": {
+  "text": "You were hung up on the door to keep the others out. The door's open. You can stop now.",
+  "score": 1.0,
+  "heard": "You were hung up on the door to keep the others out. The door's open. You can stop now."
+ },
+ "r2_l7_dark": {
+  "text": "Every one of them, in one breath! Happy birthday to somebody.",
+  "score": 1.0,
+  "heard": "Every one of them in one breath. Happy birthday to somebody."
+ },
+ "r2_l7_sorry": {
+  "text": "You'd like him to be small again. I know. I've looked all through the rules. There's only bigger.",
+  "score": 1.0,
+  "heard": "You'd like him to be small again. I know. I've looked all through the rules. There's only bigger."
+ },
+ "r2_l7_press": {
+  "text": "Last one. Press it. Hold it down, or it'll blow away.",
+  "score": 1.0,
+  "heard": "Last one. Press it, hold it down, or it'll blow away."
+ },
+ "r2_l7_end": {
+  "text": "Seven stamps! That's all of them. That's everybody's favourite part.",
+  "score": 0.9,
+  "heard": "Seven stamps. That's all of them. That's everybody's favorite part."
+ },
+ "r2_l8_prize": {
+  "text": "Seven stamps, so you get a prize. It's the same prize. You won't remember that it's the same.",
+  "score": 1.0,
+  "heard": "Seven stamps, so you get a prize. It's the same prize. You won't remember that it's the same."
+ },
+ "r2_l8_ring": {
+  "text": "Look at the ring on his head. It's for hanging. What do you hang over a door?",
+  "score": 1.0,
+  "heard": "Look at the ring on his head. It's for hanging. What do you hang over a door?"
+ },
+ "r2_l8_guard": {
+  "text": "Something to keep me out.",
+  "score": 1.0,
+  "heard": "Something to keep me out."
+ },
+ "r2_l8_down": {
+  "text": "He was good at it, too. So I needed somebody to find him, and thank him, and tell him he could stop.",
+  "score": 1.0,
+  "heard": "He was good at it too, so I needed somebody to find him and thank him and tell him he could stop."
+ },
+ "r2_l8_you": {
+  "text": "You lifted the lid. You held up both your hands. You've got such lovely manners.",
+  "score": 1.0,
+  "heard": "You lifted the lid. You held up both your hands. You've got such lovely manners."
+ },
+ "r2_l8_free": {
+  "text": "Now he isn't a guard. He's only what he was before. And he's so very hungry for a house.",
+  "score": 0.947,
+  "heard": "Now he isn't a god. He's only what he was before, and he's so very hungry for a house."
+ },
+ "r2_l8_bill": {
+  "text": "We'll share the bill, him and me. You've been so generous.",
+  "score": 1.0,
+  "heard": "We'll share the bill, him and me. You've been so generous."
+ },
+ "r2_l8_b1": {
+  "text": "A quiet night. You'll hear him in the gaps round the window. That isn't the weather.",
+  "score": 1.0,
+  "heard": "A quiet night, you'll hear him in the gaps round the window. That isn't the weather."
+ },
+ "r2_l8_b2": {
+  "text": "The dark behind your eyes. There's somebody in it now. Don't mind them.",
+  "score": 1.0,
+  "heard": "The dark behind your eyes, there's somebody in it now. Don't mind them."
+ },
+ "r2_l8_b3": {
+  "text": "The lid, and the roof. Whatever was shut over you, isn't.",
+  "score": 1.0,
+  "heard": "The lid and the roof, whatever was shut over you, isn't."
+ },
+ "r2_l8_b4": {
+  "text": "And your next breath. He only wants to go first.",
+  "score": 1.0,
+  "heard": "And your next breath, he only wants to go first."
+ },
+ "r2_l8_stay": {
+  "text": "He'll stay with you. They do, once they've been asked. You might see a wing, now and then, where a corner should be.",
+  "score": 1.0,
+  "heard": "He'll stay with you. They do, once they've been asked. You might see a wing now and then where a corner should be."
+ },
+ "r2_l8_trade": {
+  "text": "I can make you forget it. All of it, the wind and the wings. I only want somebody else to sit in your chair.",
+  "score": 1.0,
+  "heard": "I can make you forget it, all of it, the wind and the wings. I only want somebody else to sit in your chair."
+ },
+ "r2_l8_choose": {
+  "text": "Yes, and you forget. You said yes so nicely before. Before what? Never mind.",
+  "score": 1.0,
+  "heard": "Yes, and you forget. You said yes so nicely before. Before what? Never mind."
+ },
+ "r2_l8_no": {
+  "text": "That isn't a word up here. Nobody says goodbye to the wind. Again.",
+  "score": 1.0,
+  "heard": "That isn't a word up here. Nobody says goodbye to the wind. Again."
+ },
+ "r2_l8_keep": {
+  "text": "You want to keep him? Listen to him breathe. No, you don't. I'll ask again.",
+  "score": 1.0,
+  "heard": "You want to keep him? Listen to him breathe. No, you don't. I'll ask again."
+ },
+ "r2_l8_who": {
+  "text": "Good. Who is it this time? Only the first letter.",
+  "score": 1.0,
+  "heard": "Good. Who is it this time? Only the first letter."
+ },
+ "r2_l8_press": {
+  "text": "Press it. That's it. You hardly needed telling.",
+  "score": 1.0,
+  "heard": "Press it. That's it. You hardly needed telling."
+ },
+ "r2_l8_hush": {
+  "text": "Promised. Breathe in. Now hold it, and we'll go backwards until you don't need to.",
+  "score": 1.0,
+  "heard": "Promised. Breathe in. Now hold it, and we'll go backwards until you don't need to."
+ },
+ "r2_l9_thanks": {
+  "text": "Thanks for playing! That was your very first time, and you were wonderful.",
+  "score": 1.0,
+  "heard": "Thanks for playing. That was your very first time, and you were wonderful."
+ },
+ "r2_l9_safe": {
+  "text": "See? There's your ceiling. No hatch. There was never a hatch. It was only a game.",
+  "score": 1.0,
+  "heard": "See? There's your ceiling. No hatch. There was never a hatch. It was only a game."
+ },
+ "r2_l9_hi": {
+  "text": "Hi! I'm Koko! Have we met?",
+  "score": 0.833,
+  "heard": "Hi, I'm Coco. Have we met?"
+ },
+ "r2_l9_card": {
+  "text": "Let's make you a stamp card! Sign here. Any line you like.",
+  "score": 1.0,
+  "heard": "Let's make you a stamp card. Sign here, any line you like."
+ },
+ "r2_l9_oh": {
+  "text": "Oh. Twice! You must really like it here.",
+  "score": 1.0,
+  "heard": "Oh, twice? You must really like it here."
+ },
+ "r2_l9_ask": {
+  "text": "Did you leave a window open? No. You didn't, did you?",
+  "score": 1.0,
+  "heard": "Did you leave a window open? No, you didn't, did you?"
+ }
+}

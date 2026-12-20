@@ -1,0 +1,33 @@
+{
+  "id": "l9",
+  "title": "Thanks for Playing!",
+  "stage": 0,
+  "music": "toybox",
+  "dread": 0.0,
+  "rule": "stalk",
+  "beats": [
+    {"do": "credits"},
+    {"say": "r2_l9_thanks", "text": "Thanks for playing! That was your very first time, and you were wonderful.", "face": "joy"},
+    {"wait": 7},
+    {"say": "r2_l9_safe", "text": "See? There's your ceiling. No hatch. There was never a hatch. It was only a game.", "face": "happy"},
+    {"wait": 14},
+    {"do": "credits_out"},
+    {"wait": 3},
+    {"do": "koko_enter"},
+    {"wait": 1.5},
+    {"say": "r2_l9_hi", "text": "Hi! I'm Koko! Have we met?", "face": "joy"},
+    {"say": "r2_l9_card", "text": "Let's make you a stamp card! Sign here. Any line you like.", "face": "happy"},
+    {"do": "signed"},
+    {"wait": 4},
+    {"say": "r2_l9_oh", "text": "Oh. Twice! You must really like it here.", "face": "joy"},
+    {"do": "names"},
+    {"wait": 7},
+    {"do": "gust", "k": 0.5},
+    {"wait": 2},
+    {"say": "r2_l9_ask", "text": "Did you leave a window open? No. You didn't, did you?", "face": "stern", "stage": 5},
+    {"wait": 3},
+    {"do": "koko_leave"},
+    {"do": "signed_out"},
+    {"wait": 3}
+  ]
+}

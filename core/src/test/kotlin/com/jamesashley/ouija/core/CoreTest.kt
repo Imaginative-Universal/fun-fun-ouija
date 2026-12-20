@@ -1,0 +1,409 @@
+package com.jamesashley.ouija.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import kotlin.math.abs
+import kotlin.random.Random
+
+class CoreTest {
+    private val dt = 1f / 60
+
+    /** Plays [seconds] with the hand resting on the planchette (or lifted) and returns the glyphs named. */
+    private fun Planchette.follow(seconds: Float, lifted: Boolean = false): String {
+        val out = StringBuilder()
+        repeat((seconds / dt).toInt()) { update(dt, if (lifted) null else pos, 0.01f)?.let { g -> out.append(g) } }
+        return out.toString()
+    }
+
+    @Test fun everyGlyphIsOnTheBoardAndApart() {
+        assertEquals(26 + 10 + 3, Board.glyphs.size)
+        val l = Board.glyphs.entries.toList()
+        for (a in l) {
+            assertTrue(a.key, abs(a.value.x) < Board.W / 2 && abs(a.value.y) < Board.H / 2)
+            for (b in l) if (a.key != b.key) assertTrue("${a.key} ${b.key}", a.value.dist(b.value) > 0.032f)
+        }
+        assertNull("home names nothing", Board.at(Board.HOME))
+    }
+
+    @Test fun spellsOnlyWhileTouched() {
+        val p = Planchette()
+        p.spell("HELLO")
+        assertEquals("", p.follow(5f, lifted = true))
+        assertEquals(Board.HOME, p.pos)
+        assertEquals("HELLO", p.follow(25f))
+        assertFalse(p.busy)
+    }
+
+    @Test fun wholeWordsAndSpaces() {
+        assertEquals(listOf("YES"), Board.spell("yes"))
+        assertEquals(listOf("I", "T", "I", "S"), Board.spell("It is!"))
+        val p = Planchette()
+        p.spell("GOODBYE")
+        assertEquals("GOODBYE", p.follow(6f))
+    }
+
+    @Test fun contactHasHysteresisAndGrace() {
+        val p = Planchette()
+        p.spell("A")
+        p.update(dt, p.pos + P2(0.07f, 0f), 0.01f)
+        assertFalse("too far to take hold", p.touching)
+        p.update(dt, p.pos, 0.06f)
+        assertFalse("too high to take hold", p.touching)
+        p.update(dt, p.pos, 0.01f)
+        assertTrue(p.touching)
+        p.update(dt, p.pos + P2(0.07f, 0f), 0.06f)
+        assertTrue("stays on out to the larger reach", p.touching)
+        repeat(5) { p.update(dt, null, 0f) }
+        assertTrue("a dropout is forgiven", p.touching)
+        repeat(20) { p.update(dt, null, 0f) }
+        assertFalse(p.touching)
+        assertEquals(1, p.broken)
+    }
+
+    @Test fun steeringPicksByResting() {
+        val p = Planchette()
+        p.steer()
+        var got = ""
+        for (c in "MAY") {
+            val g = Board.glyphs.getValue(c.toString())
+            repeat(400) {
+                val d = g - p.pos
+                p.update(dt, p.pos + if (d.len > 0.04f) d * (0.04f / d.len) else d, 0.01f)?.let { got += it }
+            }
+        }
+        assertEquals("each letter once, however long it stays", "MAY", got)
+    }
+
+    @Test fun withoutInfluenceItGoesWhereItLikes() {
+        val p = Planchette()
+        p.steer()
+        p.influence = 0f
+        p.lure = Board.glyphs.getValue("NO")
+        var got: String? = null
+        repeat(400) { p.update(dt, p.pos + P2(-0.03f, 0f), 0.01f)?.let { got = it } }
+        assertEquals("NO", got)
+    }
+
+    @Test fun figureEightAndCountdownFinish() {
+        val p = Planchette()
+        p.eight(1)
+        p.countdown()
+        assertEquals("9876543210", p.follow(60f))
+    }
+
+    @Test fun shyThingsCannotBeLookedAt() {
+        val a = Apparition("doll", SightRule.SHY)
+        repeat(180) { a.update(dt, 58f) }
+        assertTrue(a.opacity > 0.9f)
+        repeat(30) { a.update(dt, 10f) }
+        assertTrue(a.gone)
+        repeat(180) { a.update(dt, 58f) }
+        assertTrue("and does not come back", a.gone)
+    }
+
+    @Test fun stalkersComeOnlyUnseen() {
+        val a = Apparition("tall", SightRule.STALK, 4f)
+        repeat(300) { a.update(dt, 5f) }
+        assertEquals(4f, a.distance, 0f)
+        repeat(20) { a.update(dt, 5f); a.update(dt, 90f) }
+        assertEquals(Apparition.NEAREST, a.distance, 0.001f)
+    }
+
+    @Test fun sheComesNearerEachTimeSheTakes() {
+        for (gentle in listOf(false, true)) for (n in 1..Approach.TIMES) {
+            assertTrue(Approach.metres(n - 1, gentle) - Approach.metres(n, gentle) > 0.05f)
+            assertTrue(Approach.metres(n, gentle) > Apparition.NEAREST)
+        }
+        assertTrue(Approach.metres(Approach.TIMES, true) > Approach.metres(Approach.TIMES, false))
+        val a = Apparition("herself", SightRule.STALK, 2.1f).also { it.nearest = 1.9f }
+        repeat(20) { a.update(dt, 5f); a.update(dt, 90f) }
+        assertEquals(1.9f, a.distance, 0.001f)
+    }
+
+    @Test fun dreadShortensTheGaps() {
+        fun count(dread: Float, gentle: Boolean): Int {
+            val d = UnseenDirector(Random(3), dread, gentle)
+            var n = 0
+            repeat(60 * 600) { if (d.due(dt, 0)) { n++; assertTrue(abs(d.side()) > Periphery.BLIND) } }
+            return n
+        }
+        assertTrue(count(1f, false) > count(0f, false) * 2)
+        assertTrue(count(1f, true) < count(1f, false))
+    }
+
+    @Test fun sigilsStrikeVowelsAndRepeats() {
+        assertEquals("JMS", Sigil.reduce("James"))
+        assertEquals("HN", Sigil.reduce("Hannah"))
+        assertEquals("AIO", Sigil.reduce("Aio"))
+        for (n in listOf("James", "Io", "B", "", "Bob")) assertTrue(n, Sigil.points(n).size >= 3)
+    }
+
+    @Test fun traceNeedsTheWholeLineInOrder() {
+        val line = listOf(P2(0f, 0f), P2(0.2f, 0f), P2(0.2f, 0.2f))
+        val t = Trace(line, 0.02f, 0.01f)
+        t.touch(P2(0.2f, 0.2f))
+        assertEquals(0, t.next)
+        for (p in Trace.resample(line, 0.005f)) t.touch(p + P2(0.006f, -0.006f))
+        assertTrue(t.done)
+    }
+
+    @Test fun jsonReadsAndComplains() {
+        assertEquals(mapOf("a" to listOf(1.0, true, null, "x\n\u00e9")), Json.parse("""{"a":[1,true,null,"x\n\u00e9"]}"""))
+        for (bad in listOf("{", "[1,]", "{\"a\":1,\"a\":2}", "\"x", "[1] 2", "nope", "\"\\u12\""))
+            assertThrows(bad, IllegalArgumentException::class.java) { Json.parse(bad) }
+    }
+
+    private fun lesson(beats: String) =
+        Lesson.parse("""{"id":"t","title":"T","stage":0,"music":"m","dread":0.1,"rule":"shy","beats":[$beats]}""")
+
+    @Test fun runnerBranchesOnFacts() {
+        val l = lesson(
+            """{"say":"a","text":"Hi {name}"},{"goto":"end","if":"brave"},{"say":"b","text":"Coward"},
+               {"label":"end"},{"say":"c","text":"x","if":"name=May"}""",
+        )
+        fun walk(f: MutableMap<String, String>): String {
+            val r = Runner(l, f)
+            val s = StringBuilder()
+            while (!r.finished) { s.append(r.current!!.what); r.done() }
+            return s.toString()
+        }
+        assertEquals("ab", walk(mutableMapOf()))
+        assertEquals("ac", walk(mutableMapOf("brave" to "1", "name" to "May")))
+        assertEquals("Hi May", Runner(l, mutableMapOf("name" to "May")).fill("Hi {name}"))
+    }
+
+    @Test fun badLessonsAreRefused() {
+        val bad = listOf(
+            """{"goto":"nowhere"}""", """{"say":"a","text":"x"},{"say":"a","text":"y"}""", """{"hum":"a"}""",
+            """{"spell":"!!"}""", """{"say":"a","text":"x","wait":1}""", """{"wait":0}""",
+        )
+        for (b in bad) assertThrows(b, IllegalArgumentException::class.java) { lesson(b) }
+    }
+
+    @Test fun sheRemembers() {
+        val p = Pact()
+        val now = 1_800_000_000L
+        assertEquals(Greeting.FIRST, p.greeting(now))
+        p.lastSeen = now - 600
+        assertEquals(Greeting.WELCOME, p.greeting(now))
+        p.open = true
+        assertEquals(Greeting.LEFT_OPEN, p.greeting(now))
+        p.lastSeen = now - 2 * Pact.DAY
+        assertEquals(Greeting.LONG_OPEN, p.greeting(now))
+        p.owe("shadow"); p.owe("shadow"); p.owe("name")
+        assertEquals(listOf("shadow", "name"), p.tally)
+        p.stamp(3); p.stamp(2)
+        assertEquals(3, p.stamps)
+        val q = Pact(LinkedHashMap(p.facts))
+        assertTrue(q.open)
+        assertEquals(p.tally, q.tally)
+        assertEquals("2 days", Pact.away(2 * Pact.DAY))
+    }
+
+    @Test fun theBoardFindsRoomOnTheTable() {
+        fun table(x0: Float, z0: Float, x1: Float, z1: Float) = listOf(P2(x0, z0), P2(x1, z0), P2(x1, z1), P2(x0, z1))
+        val eye = P2(0f, 0f)
+        val s = TableFit.spot(table(-0.8f, -0.95f, 0.8f, -0.2f), eye)!!
+        assertEquals(0.48f, s.at.dist(eye), 0.04f)
+        assertNull("too far", TableFit.spot(table(2f, -3f, 4f, -2f), eye))
+        assertNull("too small", TableFit.spot(table(-0.2f, -0.6f, 0.2f, -0.3f), eye))
+        // A table to the player's right: the board turns to face them, and stays on the table.
+        val side = table(0.2f, -0.6f, 1.0f, 0.6f)
+        val r = TableFit.spot(side, eye)!!
+        assertTrue(TableFit.inside(side, r.at))
+        assertEquals("far side points away from the player", r.at.x / r.at.dist(eye), -kotlin.math.sin(r.yaw), 0.01f)
+    }
+
+    @Test fun aGlyphItStandsOnIsNotAnAnswer() {
+        val p = Planchette()
+        p.spell("YES")
+        fun run(s: Float, to: P2? = null): List<String> {
+            val out = ArrayList<String>()
+            repeat((s * 72).toInt()) {
+                val lead = to?.let { it - p.pos }?.let { if (it.len > 0.04f) it * (0.04f / it.len) else it } ?: P2(0f, 0f)
+                p.update(1 / 72f, p.pos + lead, 0f)?.let { out += it }
+            }
+            return out
+        }
+        assertEquals(listOf("YES"), run(8f))
+        p.steer()
+        assertTrue("still on YES", run(3f).isEmpty())
+        // A choice can be made against a light pull, and cannot against a strong one.
+        p.home(); run(5f); p.influence = 0.93f; p.lure = Board.glyphs.getValue("YES"); p.steer()
+        assertEquals("NO", run(12f, Board.glyphs.getValue("NO")).firstOrNull { it == "NO" || it == "YES" })
+        // The last choice in the game: a hard pull to YES, and GOODBYE must still be reachable by pulling harder.
+        val last = setOf("YES", Board.GOODBYE)
+        p.home(); run(5f); p.influence = 0.55f; p.steer()
+        assertEquals(Board.GOODBYE, run(20f, Board.glyphs.getValue(Board.GOODBYE)).firstOrNull { it in last })
+        p.steer()
+        run(14f, Board.glyphs.getValue(Board.GOODBYE))
+        assertEquals("and held there against it", Board.GOODBYE, Board.at(p.pos))
+        p.home(); run(5f); p.steer()
+        assertEquals("a hand that only follows is taken there", "YES", run(20f).firstOrNull { it in last })
+        p.home(); run(5f); p.influence = 0.3f; p.lure = Board.glyphs.getValue("NO"); p.steer()
+        val got = run(12f, Board.glyphs.getValue(Board.GOODBYE))
+        assertTrue("refused: $got", Board.GOODBYE !in got)
+    }
+
+    @Test fun theDeckIsRigged() {
+        val d = Deck(Deck.CROSS)
+        assertEquals(Deck.CROSS, generateSequence { d.draw() }.toList())
+        assertNull(d.draw())
+        assertEquals(23, Card.values().size)
+    }
+
+    /** Lesson 1 says one thing at a real table and another without; started again at a table, it goes straight on. */
+    @Test fun sheSaysWhetherThereIsATable() {
+        val l = Lesson.parse(File("../app/src/main/assets/script/lesson_1.json").readText())
+        fun heard(facts: MutableMap<String, String>, from: Int = 0): List<String> {
+            val r = Runner(l, facts, from); val out = mutableListOf<String>()
+            while (r.current!!.what != "board_in") { out += r.current!!.what; r.done() }
+            return out
+        }
+        assertEquals(listOf("koko_enter", "l1_hello", "l1_table"), heard(mutableMapOf("table" to "1")))
+        assertEquals(listOf("koko_enter", "l1_hello", "l1_own", "l1_own_tip"), heard(mutableMapOf()))
+        val tip = l.beats.indexOfFirst { it.what == "l1_own_tip" }
+        assertEquals(emptyList<String>(), heard(mutableMapOf("table" to "1"), tip))
+    }
+
+    /** The shipped script: every lesson parses, and line ids are unique across the game. */
+    @Test fun shippedScriptIsSound() {
+        val files = File("../app/src/main/assets/script").walk().filter { it.extension == "json" }.toList()
+        assertTrue("no lessons found from ${File(".").absolutePath}", files.isNotEmpty())
+        val ids = files.flatMap { f -> Lesson.parse(f.readText()).lines.map { it.what } }
+        assertEquals(ids.size, ids.toSet().size)
+    }
+
+    /** Nothing is asked of the board, or spelled on it, while it is put away: the player could not answer, or go on. */
+    @Test fun theBoardIsOutWheneverItIsNeeded() {
+        for (f in File("../app/src/main/assets/script").walk().filter { it.name.startsWith("lesson_") }) {
+            var out = false
+            for ((i, b) in Lesson.parse(f.readText()).beats.withIndex()) {
+                if (b.kind == "do" && b.what == "board_in") out = true
+                if (b.kind == "do" && b.what == "board_out") out = false
+                if (b.kind == "steer" || b.kind == "spell") assertTrue("${f.parentFile.name}/${f.name}, beat $i: no board", out)
+            }
+        }
+    }
+
+    /** Nobody can reach right round a chair: most of a ring is enough, and one hand held still is not. */
+    @Test fun theRingClosesOnceMostOfItLies() {
+        val c = Circle()
+        repeat(200) { c.pour(0.5f, 0.02f); c.settle(0.02f) }
+        assertTrue(!c.closed && c.done < 0.3f)
+        var a = 0f
+        var n = 0
+        while (!c.closed && n++ < 1000) { if (a < 4.2f) { a += 0.02f; c.pour(a, 0.02f) }; c.settle(0.02f) }
+        assertTrue(c.closed)
+    }
+
+    /** Lessons one to seven end the same way: she asks, the player presses, and only then is it stamped. */
+    @Test fun everyLessonIsSealedByThePlayer() {
+        for (n in 1..7) {
+            val b = Lesson.parse(File("../app/src/main/assets/script/lesson_$n.json").readText()).beats
+            val i = b.indexOfFirst { it.kind == "rite" && it.what == "press" }
+            assertTrue("lesson $n", i > 0 && b[i - 1].what == "l${n}_press" && b[i + 1].what == "stamp")
+        }
+    }
+
+    private fun lessonFile(n: Int) = Lesson.parse(File("../app/src/main/assets/script/lesson_$n.json").readText())
+
+    /** Walks lesson [n] to its end as the app would, answering with [facts] as they are. Returns what was played. */
+    private fun walk(n: Int, facts: MutableMap<String, String>): List<Beat> {
+        val r = Runner(lessonFile(n), facts); val out = ArrayList<Beat>()
+        while (r.current != null) { out += r.current!!; r.done(); check(out.size < 500) }
+        return out
+    }
+
+    /** Whatever is dealt, every question has exactly one wording, one answer and one card to go with it. */
+    @Test fun everyDealPlaysThrough() {
+        for (slot in Deal.SLOTS) for (c in slot.value) {
+            val facts = HashMap<String, String>().also { Deal.fill(it) }
+            facts[slot.key] = c.toString(); facts["table"] = "1"; facts["dark"] = "YES"; facts["bargain"] = "YES"
+            val one = walk(1, facts).map { it.what }
+            assertEquals("$slot $c", 1, one.count { it in listOf("BOO BERRIES", "I SCREAM", "DEAD SEA") })
+            assertEquals(1, one.count { it.startsWith("l1_q1") }); assertEquals(1, one.count { it.startsWith("l1_a1") })
+            val two = walk(2, facts).map { it.what }
+            assertEquals(1, two.count { it.startsWith("l2_q1") }); assertEquals(1, two.count { it.startsWith("l2_q3") })
+            assertEquals(1, two.count { it in listOf("DONT TURN", "STILL ME", "TWO NOW") })
+            val three = walk(3, facts)
+            assertEquals(1, three.count { it.what == "breach" }); assertEquals(3, three.count { it.kind == "spell" } + 1)
+            val four = walk(4, facts).map { it.what }
+            assertEquals(1, four.count { it in listOf("l4_sun", "l4_lovers", "l4_star") })
+            assertEquals(1, four.count { it in listOf("l4_moon", "l4_devil", "l4_tower") })
+            assertTrue(Deck.turned(Deck.three(facts["past"]).first()) != Deck.three(facts["past"]).first())
+            assertEquals(4, walk(5, facts).count { it.what == "owe" })
+        }
+    }
+
+    @Test fun playedAgainItIsNotTheSame() {
+        val p = Pact(); Deal.fill(p.facts)
+        p.name = "MAY"; p.facts["promise"] = "K"; p.ended = Pact.PROMISED; p.lastSeen = 1000; p.lesson = 8; p.owe("x"); p.stamp(7)
+        val before = HashMap(p.facts)
+        p.again(Random(3))
+        for (s in Deal.SLOTS.keys) assertTrue(s, p.facts[s] != before[s] && p.facts.getValue(s) in Deal.SLOTS.getValue(s))
+        assertEquals("she does not know them", Greeting.FIRST, p.greeting(2000))
+        assertEquals(listOf("MAY", 0, 0, 0, 7, 2, ""), listOf(p.name, p.lesson, p.stamps, p.tally.size, p.signatures, p.run, p.ended))
+        val one = walk(1, p.facts)
+        assertTrue("asks nobody who is known", one.none { it.kind == "steer" } && one.any { it.what == "{name}" } && one.none { it.what == "YES" })
+        assertTrue(one.map { it.what }.let { "l1_same" in it && "l1_named" !in it })
+    }
+
+    @Test fun whatCameThroughStays() {
+        val p = Pact()
+        assertEquals(listOf(0, 0, 1, 2, 3), List(5) { p.followers.size.also { p.again() } })
+        assertEquals(Pact.RUNS, p.run)
+    }
+
+    @Test fun theBookKeepsEveryoneApart() {
+        val b = Book()
+        val may = b.fresh(); may.lastSeen = 10; b.enter(may, "MAY"); may.lesson = 3; may.facts["odd"] = "a \"b\" \\ \n"
+        val kim = b.fresh(); kim.lastSeen = 20; b.enter(kim, "KIM"); kim.facts["promise"] = "M"; kim.ended = Pact.PROMISED
+        val c = Book.read(b.write())
+        assertEquals(listOf("KIM", "MAY"), c.names)
+        assertEquals(may.facts, c["MAY"]!!.facts)
+        c.settle()
+        assertEquals(listOf(2, 1, 3), listOf(c["KIM"]!!.run, c["MAY"]!!.run, c["MAY"]!!.lesson))
+        // Whoever comes next was sent by the last to promise; a name already taken is told apart.
+        val n = c.fresh()
+        assertEquals("KIM", n.facts["sender"])
+        assertEquals("MAY 2", c.enter(n, "MAY")); assertEquals("1", n.facts["letter"])
+        assertTrue(walk(1, n.facts).map { it.what }.let { "l1_sent" in it && "l1_letter" in it && "l1_named" in it })
+        assertEquals(3, c["MAY"]!!.lesson)
+        c["KIM"]!!.ended = Pact.FREE; c.settle()
+        assertEquals(setOf("MAY", "MAY 2"), c.names.toSet())
+        assertTrue(Book.read("").names.isEmpty())
+    }
+
+    @Test fun theOldSaveIsKept() {
+        assertNull(Book.migrate(mapOf("lesson" to "0")))
+        val mid = Book.migrate(mapOf("name" to "MAY", "lesson" to "4", "beat" to "7"))!!["MAY"]!!
+        assertEquals(listOf(1, 4, 7), listOf(mid.run, mid.lesson, mid.beat))
+        val done = Book.migrate(mapOf("keeper" to "MAY", "plays" to "6", "ending" to "kept"))!!["MAY"]!!
+        assertEquals(listOf(2, 0), listOf(done.run, done.lesson))
+        assertEquals(2, Book.migrate(mapOf("name" to "MAY", "ended" to "goodbye", "lesson" to "8"))!!["MAY"]!!.run)
+    }
+
+    /** There is one way out of a playthrough: whatever else is answered, the question is put again. */
+    @Test fun theOnlyWayOutIsThePromise() {
+        for (no in listOf("NO", "GOODBYE")) {
+            val facts = hashMapOf("choice" to no)
+            val r = Runner(lessonFile(8), facts); val out = ArrayList<String>(); var asked = 0
+            while (r.current != null) {
+                val b = r.current!!; out += b.what
+                if (b.what == "choice" && ++asked == 3) facts["choice"] = "YES"
+                r.done(); check(out.size < 500)
+            }
+            assertEquals(3, asked)
+            assertEquals(2, out.count { it == "nearer" })
+            assertTrue("promise" in out && out.indexOf("l8_press") + 1 == out.indexOf("press") && "forget" in out)
+            assertEquals(1, out.count { it == "end" })
+        }
+        assertTrue(walk(9, hashMapOf()).map { it.what }.let { "signed" in it && "l9_ask" in it })
+    }
+}

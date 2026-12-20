@@ -1,0 +1,33 @@
+{
+  "id": "common",
+  "title": "Any time",
+  "stage": 0,
+  "music": "toybox",
+  "dread": 0.0,
+  "rule": "shy",
+  "beats": [
+    {"say": "nag_1", "text": "Hand on the heart, please!", "face": "happy"},
+    {"say": "nag_2", "text": "It can't finish without you.", "face": "happy"},
+    {"say": "nag_3", "text": "Remember rule two! Put your hand back.", "face": "stern"},
+    {"say": "nag_late_1", "text": "Your hand. Give it back to me.", "face": "stern"},
+    {"say": "nag_late_2", "text": "Don't stop in the middle. You know what stopping is.", "face": "stern"},
+    {"say": "nag_late_3", "text": "It can feel that you've let go.", "face": "happy"},
+    {"say": "nag_rite_late", "text": "I've waited longer than you've been alive. Go on.", "face": "stern"},
+    {"say": "nag_rite", "text": "Go on. I can wait. I'm very good at waiting.", "face": "happy"},
+    {"say": "duel_gathers_dog", "text": "He's going to jump! Palm out!", "face": "stern"},
+    {"say": "duel_spent_dog", "text": "Breathe. He's only circling. Get your hands back.", "face": "stern"},
+    {"say": "duel_bolt_dog", "text": "Now! The bolt! Both hands!", "face": "stern"},
+    {"say": "duel_sigil_dog", "text": "The sign! Draw over the sign!", "face": "stern"},
+    {"say": "duel_salt_dog", "text": "Salt! Throw it at him!", "face": "stern"},
+    {"say": "duel_gathers_koko", "text": "Put your hand down. I won't hurt you. Much.", "face": "stern"},
+    {"say": "duel_spent_koko", "text": "There. You're tired. Come and sit down.", "face": "happy"},
+    {"say": "duel_bolt_koko", "text": "Not with both hands. You'd put a hole in me.", "face": "stern"},
+    {"say": "duel_salt_koko", "text": "Leave that bowl alone.", "face": "stern"},
+    {"say": "duel_ward_koko", "text": "Don't push. I'm only paper, don't push.", "face": "stern"},
+    {"say": "duel_sigil_koko", "text": "You don't know my name. You can't write me down. You don't know it.", "face": "stern"},
+    {"say": "back_welcome", "text": "You came back! I knew you would.", "face": "joy"},
+    {"say": "back_open", "text": "You left without saying goodbye. That's okay. I kept it open for you.", "face": "stern"},
+    {"say": "back_long", "text": "The board has been open this whole time. All of it. While you were sleeping, too.", "face": "stern"},
+    {"say": "back_missed", "text": "It's been so many days! I counted every one.", "face": "happy"}
+  ]
+}

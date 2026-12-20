@@ -1,0 +1,121 @@
+package com.jamesashley.ouija.audio
+
+import android.util.Log
+import com.jamesashley.ouija.kit.Kit
+import com.jamesashley.ouija.kit.SceneContext
+import com.jamesashley.ouija.kit.scene.move
+import com.jamesashley.ouija.kit.scene.place
+import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.LoadType
+import com.pico.spatial.core.ecs.ObjectAudioComponent
+import com.pico.spatial.core.ecs.audio.AudioPlayerController
+import com.pico.spatial.core.ecs.resource.AudioResource
+import com.pico.spatial.core.math.Vector3
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * Sounds that have a place in the room (the SDK's Object Audio, so they stay where they are as the head turns), and the
+ * one who makes them: as [dread] rises, steps, nails, weeping and whispers behind the player, and now and then a breath in
+ * the ear. The files are mono, in assets/sfx3d.
+ */
+class Around(private val ctx: SceneContext) {
+    var dread = 0f
+    var gentle = false
+    private class Source(val e: Entity) { var player: AudioPlayerController? = null; var left = 0f; var ear = 0f; var walk: Pair<Vector3, Vector3>? = null; var age = 0f; var long = 1f }
+    private val sources = List(6) { Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) }) }
+    private val sounds = HashMap<String, AudioResource>()
+    private val rnd = Random(System.nanoTime())
+    private var wait = 14f
+    private var breathed = 60f
+    private var last = ""
+
+    init {
+        ctx.scope.launch {
+            val found = withContext(Dispatchers.IO) { LONG.keys.mapNotNull { n ->
+                runCatching { n to AudioResource.load(n, "asset://sfx3d/$n.ogg", LoadType.FROM_ASSETS) }.onFailure { Log.w(Kit.TAG, "around: no $n ($it)") }.getOrNull()
+            } }
+            sounds.putAll(found)
+            Log.i(Kit.TAG, "around: ${sounds.size} of ${LONG.size} sounds")
+        }
+    }
+
+    /** Plays [name] at [at] (root frame), moving to [to] while it lasts. */
+    fun play(name: String, at: Vector3, volume: Float = 1f, to: Vector3? = null) = start(name, at, volume, to, 0f)
+
+    /** A breath in the left (-1) or right (+1) ear, which goes with the head. */
+    fun breathe(side: Float = if (rnd.nextBoolean()) 1f else -1f) { start("blow", ear(side), if (gentle) 0.45f else 0.9f, null, side); breathed = 0f }
+
+    private fun ear(side: Float): Vector3 {
+        // The right of a heading y is (cos y, -sin y); the mouth is just behind the ear.
+        val x = cos(ctx.yaw) * side * 0.16f + sin(ctx.yaw) * 0.07f; val z = -sin(ctx.yaw) * side * 0.16f + cos(ctx.yaw) * 0.07f
+        return Vector3(ctx.eye.x + x, ctx.eye.y - 0.01f, ctx.eye.z + z)
+    }
+
+    private fun start(name: String, at: Vector3, volume: Float, to: Vector3?, side: Float) {
+        val r = sounds[name] ?: return
+        val s = sources.firstOrNull { it.left <= 0f } ?: return
+        s.e.move(at)
+        s.ear = side; s.walk = to?.let { at to it }; s.age = 0f; s.long = LONG.getValue(name); s.left = s.long + 0.3f
+        s.player = runCatching { s.e.playAudio(r).also { it.setVolume(volume.coerceIn(0f, 1f)) } }.onFailure { Log.w(Kit.TAG, "around: $name failed ($it)") }.getOrNull()
+    }
+
+    /** A point [away] metres off, [aside] radians round from where the player faces (PI: straight behind). */
+    private fun round(aside: Float, away: Float, up: Float): Vector3 {
+        val h = ctx.yaw + aside
+        return Vector3(ctx.eye.x - sin(h) * away, ctx.floor + up, ctx.eye.z - cos(h) * away)
+    }
+
+    private fun happen() {
+        val side = if (rnd.nextBoolean()) 1f else -1f
+        val back = side * (2.3f + rnd.nextFloat() * 0.8f)
+        val may = buildList {
+            add("board")
+            if (dread > 0.15f) { add("steps"); add("voices") }
+            if (dread > 0.3f) { add("scratch"); add("steps") }
+            if (dread > 0.45f) { add("weep"); add("voices") }
+            if (dread > 0.6f) { add("rattle"); add("scratch") }
+            if (dread > 0.25f && breathed > 75f - 35f * dread) { add("blow"); add("blow") }
+        }.filter { it != last }.ifEmpty { listOf("board") }
+        val n = may.random(rnd)
+        last = n
+        val v = (0.45f + 0.5f * dread) * if (gentle) 0.6f else 1f
+        when (n) {
+            "blow" -> breathe(side)
+            // Somebody crosses behind the chair.
+            "steps" -> play(n, round(side * 2.2f, 2.0f, 0.1f), v, round(side * -2.5f, 1.3f, 0.1f))
+            "voices" -> play(n, round(side * 1.7f, 0.9f, 1.4f), v * 0.8f, round(side * 3.4f, 0.7f, 1.4f))
+            "rattle" -> play(n, round(back, 0.9f, 1.5f), v)
+            "weep" -> play(n, round(back, 2.8f, 0.7f), v)
+            else -> play(n, round(back, 2.3f, if (n == "board") 0.05f else 1.2f), v)
+        }
+        Log.i(Kit.TAG, "around: $n")
+    }
+
+    /** One frame. [talking]: Koko is speaking; nothing new starts over her. */
+    fun update(dt: Float, talking: Boolean) {
+        breathed += dt
+        for (s in sources) if (s.left > 0f) {
+            s.left -= dt; s.age += dt
+            if (s.ear != 0f) s.e.move(ear(s.ear))
+            s.walk?.let { (a, b) -> val k = (s.age / s.long).coerceIn(0f, 1f); s.e.move(Vector3(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k)) }
+            if (s.left <= 0f) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.ear = 0f; s.walk = null }
+        }
+        if (dread <= 0f) return
+        wait -= dt
+        if (wait > 0f || talking) return
+        happen()
+        wait = (26f - 17f * dread) * (0.6f + rnd.nextFloat() * 0.8f) * if (gentle) 1.7f else 1f
+    }
+
+    fun quiet() { for (s in sources) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.left = 0f } }
+
+    private companion object {
+        /** Every sound and how long it lasts, seconds. */
+        val LONG = mapOf("blow" to 2.5f, "steps" to 3.6f, "scratch" to 4.0f, "weep" to 5.7f, "rattle" to 2.4f, "voices" to 3.5f, "board" to 1.5f, "drip" to 5.5f, "scan" to 5.8f, "seal" to 1.6f, "salt" to 6.3f)
+    }
+}

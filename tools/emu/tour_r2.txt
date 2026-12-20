@@ -1,0 +1,19 @@
+# Playthrough 2 (RUN=2): the seance, the attic, Pazuzu. The first still looks down at Menu and Quit on the table.
+4 rite:kindle|1|-28|-38|r2_menu
+4 rite:join|4|0|-12|r2_join
+4 say:r2_l4_three|5|0|0|r2_souls
+4 rite:raise|3|0|-4|r2_raise
+4 say:r2_l4_six|2|60|0|r2_souls_side
+5 do:souls_up|0.8|0|25|r2_up
+6 say:r2_l6_look|1|-45|35|r2_hatch
+6 say:r2_l6_roof|5|0|5|r2_half
+6 say:r2_l6_sheets|1|0|0|r2_attic
+6 rite:unlid|2|48|-25|r2_unlid
+6 say:r2_l6_him|2|48|-25|r2_trunk
+7 rite:kindle|1|10|-8|r2_small
+7 say:r2_l7_raise|1|0|0|r2_grown
+7 say:r2_l7_dark|2|0|5|r2_dark
+8 say:r2_l8_free|2|0|5|r2_awake
+8 say:r2_l8_b3|2|0|5|r2_bill
+8 steer:choice|2|0|0|r2_ask
+8 do:forget|5|0|0|r2_forget

@@ -1,0 +1,523 @@
+package com.jamesashley.ouija
+
+import android.util.Log
+import com.jamesashley.ouija.acts.Act
+import com.jamesashley.ouija.acts.Attic
+import com.jamesashley.ouija.acts.Battle
+import com.jamesashley.ouija.acts.Behind
+import com.jamesashley.ouija.acts.Beyond
+import com.jamesashley.ouija.acts.Chart
+import com.jamesashley.ouija.acts.Glass
+import com.jamesashley.ouija.acts.Seance
+import com.jamesashley.ouija.audio.Around
+import com.jamesashley.ouija.audio.Sounds
+import com.jamesashley.ouija.audio.Speech
+import com.jamesashley.ouija.board.BoardSet
+import com.jamesashley.ouija.breach.BlackMirror
+import com.jamesashley.ouija.breach.Breaches
+import com.jamesashley.ouija.core.Beat
+import com.jamesashley.ouija.core.Pact
+import com.jamesashley.ouija.core.Runner
+import com.jamesashley.ouija.core.SightRule
+import com.jamesashley.ouija.breach.Throat
+import com.jamesashley.ouija.guide.Herself
+import com.jamesashley.ouija.guide.Koko
+import com.jamesashley.ouija.kit.FuiScene
+import com.jamesashley.ouija.kit.Kit
+import com.jamesashley.ouija.kit.Panel
+import com.jamesashley.ouija.kit.Save
+import com.jamesashley.ouija.kit.audio.Music
+import com.jamesashley.ouija.kit.scene.Shaders
+import com.jamesashley.ouija.kit.scene.X_AXIS
+import com.jamesashley.ouija.kit.scene.yawQuat
+import com.jamesashley.ouija.room.Basement
+import com.jamesashley.ouija.room.Foxfire
+import com.jamesashley.ouija.room.Names
+import com.jamesashley.ouija.room.Survey
+import com.jamesashley.ouija.spell.Candles
+import com.jamesashley.ouija.spell.Grimoire
+import com.jamesashley.ouija.spell.HandMark
+import com.jamesashley.ouija.spell.Ring
+import com.jamesashley.ouija.spell.Ritual
+import com.jamesashley.ouija.spell.Mandala
+import com.jamesashley.ouija.spell.Seal
+import com.jamesashley.ouija.spell.Siphon
+import com.jamesashley.ouija.spell.SpellTable
+import com.jamesashley.ouija.story.Story
+import com.jamesashley.ouija.tarot.CardTable
+import com.jamesashley.ouija.ui.AnswerPanel
+import com.jamesashley.ouija.ui.CaptionPanel
+import com.jamesashley.ouija.ui.CardPanel
+import com.jamesashley.ouija.ui.CreditsPanel
+import com.jamesashley.ouija.ui.TallyPanel
+import com.jamesashley.ouija.ui.TitlePanel
+import com.jamesashley.ouija.ui.Toy
+import com.jamesashley.ouija.unseen.Ghosts
+import com.jamesashley.ouija.unseen.Stairs
+import com.jamesashley.ouija.unseen.Unseen
+import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.math.Quat
+import com.pico.spatial.core.math.Vector3
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** The game: the title, then the lessons one after another on the player's own table. */
+class Ouija : FuiScene() {
+    override val title = "Fun Fun Ouija!"
+    override val palette = Toy
+    override val panels = listOf(
+        Panel(TITLE, 680, 720) { TitlePanel(this) },
+        Panel(CAPTION, 640, 190) { CaptionPanel(this) },
+        Panel(ANSWER, 620, 90) { AnswerPanel(this) },
+        Panel(CARD, 380, 400) { CardPanel(this) },
+        Panel(TALLY, 340, 400) { TallyPanel(this) },
+        Panel(CREDITS, 600, 660) { CreditsPanel(this) },
+    )
+
+    private lateinit var table: BoardSet
+    private lateinit var koko: Koko
+    private lateinit var speech: Speech
+    private lateinit var story: Story
+    private lateinit var music: Music
+    private lateinit var sounds: Sounds
+    private lateinit var unseen: Unseen
+    private lateinit var breaches: Breaches
+    private lateinit var cards: CardTable
+    private var drawing = false
+    private lateinit var spells: SpellTable
+    private lateinit var mark: HandMark
+    private var mirror: BlackMirror? = null
+    private var tracing = false
+    private lateinit var basement: Basement
+    private lateinit var book: Grimoire
+    /** Waits for the basement's models before the lesson that needs them goes on. */
+    private var loading = false
+    private lateinit var ritual: Ritual
+    private lateinit var herself: Herself
+    private var throat: Throat? = null
+    /** Seconds the thanks have been up; negative: they are not. */
+    var credits = -1f
+        private set
+    /** It has ended this session: her cards are put away. */
+    private var over = false
+    /** The acts of the later playthroughs. Each is asked about a beat before the game does it itself. */
+    private val acts = ArrayList<Act>()
+    /** The title is asking who is playing. */
+    var asking = false
+        private set
+    /** Everyone in her book, the last to play first. */
+    val names: List<String> get() = story.book.names
+    val player get() = story.pact.name
+    val promised get() = story.pact.facts["promise"].orEmpty()
+    /** How many lines of her list have been collected. */
+    var paid = 0
+        private set
+    /** Seconds since the card was found signed already; negative: it has not been. */
+    var signedAge = -1f
+        private set
+    val signatures get() = story.pact.signatures
+    /** Seconds since the name was crossed out of her book; negative: it has not been. */
+    var struckAge = -1f
+        private set
+    /** Which playthrough this is, and whether it is the one that ends it. */
+    val playthrough get() = story.pact.run
+    val free get() = story.pact.ended == Pact.FREE
+    private lateinit var fox: Foxfire
+    private lateinit var siphon: Siphon
+    private lateinit var mandala: Mandala
+    private lateinit var wall: Names
+    /** Seconds since the forgetting began; negative: it has not. */
+    private var forgetting = -1f
+    /** What plays in place of the lesson's own music. */
+    private var tune: String? = null
+    /** Seconds since the last frame, for the hands that play by themselves. */
+    private var lastDt = 0f
+    /** Seconds until the next lesson starts; 0: none waiting. */
+    private var rest = 0f
+    private var tracks: Set<String> = emptySet()
+    private var onTitle = true
+    /** Waits for her greeting before the lesson starts. */
+    private var starting = false
+
+    val caption get() = speech.caption
+    val answer get() = story.answer
+    val card get() = story.card
+    val stamps get() = story.pact.stamps
+    /** Once she has taken the name, the card no longer shows it. */
+    val name get() = if ("your name" in tally) "" else story.pact.name
+    val tally get() = story.pact.tally
+    /** There is a lesson to go back to. */
+    private val started get() = story.pact.lesson > 0 || story.pact.beat > 0
+    // Under the title; then lying on the table beside the board, in the table's own plane, so nothing can stand before them.
+    private val onTable get() = !onTitle && !looking
+    override val menuAt get() = if (onTable) table.world(Vector3(table.side * 0.39f, 0.004f, -0.06f)) else ctx.ahead(0.98f, ctx.eyeHeight - 0.36f)
+    override val menuTurn get() = if (onTable) yawQuat(table.yaw) * Quat(X_AXIS, (-PI / 2).toFloat()) else null
+    override val menuScale get() = 0.75f
+    override val quitLabel get() = Pact.quitLabel(story.pact.lesson)
+    var gentle = false
+        set(v) { field = v; Save.put("set.gentle", v); if (::stairs.isInitialized) soften() }
+
+    private fun soften() { unseen.director.gentle = gentle; unseen.gentle = gentle; around.gentle = gentle; stairs.gentle = gentle; breaches.gentle = gentle }
+
+    private lateinit var ghosts: Ghosts
+    private lateinit var around: Around
+    private lateinit var seal: Seal
+    private lateinit var ring: Ring
+    private lateinit var survey: Survey
+    private lateinit var stairs: Stairs
+    /** The room is being looked over before she speaks. */
+    private var looking = false
+    /** The salt has begun to turn. */
+    private var reddening = false
+
+    override suspend fun build() {
+        Shaders.BUNDLE = "asset://ouijashaders.bundle"
+        ctx.skeleton = true
+        gentle = Save.bool("set.gentle")
+        tracks = ctx.context.assets.list("audio")?.map { it.substringBeforeLast('.') }?.toSet().orEmpty()
+        music = Music(ctx.context)
+        speech = Speech(ctx.context)
+        table = BoardSet(ctx)
+        koko = Koko(ctx.context, table.root).also { k -> k.edge = { table.toEdge(k.at, it) } }
+        koko.wear("k0")
+        sounds = Sounds(ctx)
+        ghosts = Ghosts(ctx)
+        around = Around(ctx)
+        unseen = Unseen(ctx, ghosts) { if (koko.shown) table.world(koko.at) else null }.also { it.director.enabled = false }
+        unseen.stirs = { p -> if (unseen.rule != SightRule.SHY) around.play(listOf("rattle", "voices", "board").random(), p, if (gentle) 0.2f else 0.45f) }
+        breaches = Breaches(ctx, ghosts)
+        val candles = Candles().also { it.load() }
+        spells = SpellTable(ctx, table, sounds, candles)
+        seal = Seal(ctx, table, around)
+        ring = Ring(ctx, table, around)
+        survey = Survey(ctx, table, around)
+        stairs = Stairs(ctx, ghosts, around, { p -> table.world(Vector3(p.x, ctx.floor + p.y - table.at.y, p.z)) }) { p -> unseen.angle(p) }
+        mark = HandMark(ctx)
+        basement = Basement(ctx)
+        book = Grimoire(ctx, table)
+        ritual = Ritual(ctx, table, sounds, candles) { p -> unseen.angle(p) < 30f }
+        herself = Herself(ctx) { p -> unseen.angle(p) }
+        cards = CardTable(ctx, table) { p -> unseen.angle(p) > 30f }
+        fox = Foxfire(ctx, sounds) { p -> unseen.angle(p) }
+        siphon = Siphon(ctx)
+        mandala = Mandala(ctx, table)
+        wall = Names(ctx)
+        acts += Seance(ctx, table, sounds, around, candles)
+        acts += Attic(ctx, table, sounds, around, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false }
+        acts += Glass(ctx, table, sounds, around, ghosts, { gentle }) { p -> unseen.angle(p) }
+        acts += Behind(ctx, table, sounds, around, ghosts, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false }
+        acts += Chart(ctx, table, sounds, around, { gentle }) { story.pact.name }
+        acts += Beyond(ctx, table, sounds, around, { gentle }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false }
+        soften()
+        story = Story(ctx, table, koko, speech, sounds)
+        acts += Battle(ctx, table, sounds, around, ghosts, koko, { gentle }, { story.pact.run }, { p -> unseen.angle(p) }, { id -> story.cry(id) }) { unseen.clear(); unseen.director.enabled = false }
+        story.began = { l ->
+            struckAge = -1f
+            unseen.followers = story.pact.followers; unseen.rule = l.rule; unseen.director.dread = l.dread; unseen.director.enabled = l.dread > 0f; around.dread = l.dread
+            val below = l.beats.any { it.what == "cellar" }
+            // Down there the walls are not the player's: the window goes in the far one, left of the door.
+            breaches.fixed = if (below) table.world(Vector3(-0.90f, ctx.floor + 1.45f - table.at.y, -2.24f)) to table.yaw else null
+            cards.past = story.pact.facts["past"] ?: "a"
+            breaches.prepare(l.beats.filter { it.what == "breach" && Runner.holds(it.text("if"), story.pact.facts) }.map { it.text("what", "eye") })
+            spells.clear(); tracing = false; drawing = false; seal.clear(); ring.clear(); stairs.clear()
+            mark.growth = if (p0() < 4) 0f else ((p0() - 4) * 0.2f + 0.12f).coerceAtMost(1f)
+            if (mirror == null && l.beats.any { it.what == "mirror" }) ghosts.film(2.0f, -27f)?.let { f -> mirror = BlackMirror(table, { p -> unseen.angle(p) < 22f }, f) }
+            if (l.beats.any { it.what == "draw" }) cards.prepare()
+            if (l.beats.any { it.what == "trapdoor" }) {
+                loading = true
+                ctx.scope.launch { basement.load(); book.load(story.pact.name); basement.settle(table.at, table.yaw); loading = false }
+            } else if (below) {
+                loading = true
+                if (throat == null && l.beats.any { it.what == "ceiling" }) throat = Throat(ctx, table, around)
+                ctx.scope.launch {
+                    ritual.prepare(); basement.load(); if (l.beats.any { it.what == "herself" }) herself.load()
+                    if (basement.taken < 0.9f) { basement.settle(table.at, table.yaw); basement.jump() }
+                    loading = false
+                }
+            } else { basement.clear(); book.clear() }
+            reddening = false; paid = 0; signedAge = -1f; forgetting = -1f; tune = null; siphon.clear(); wall.clear()
+            for (a in acts) a.began(l)
+            // All her clothes are wanted again when it is taken backwards.
+            if (l.beats.any { it.what == "forget" }) ctx.scope.launch { for (w in listOf("k4", "k3", "k0")) koko.prefetch(w) }
+            ahead(story.pact.lesson + 1)
+            ritual.clear(); herself.clear(); throat?.clear(); credits = -1f
+        }
+        story.staging = { b -> when (b.what) { "deck_in" -> !cards.out; "turn" -> cards.changing; "trapdoor", "cellar" -> loading; "small_turn" -> ritual.changing; "book", "leaf" -> book.busy; "collect" -> siphon.busy; "forget" -> forgetting >= 0f; else -> acts.any { it.busy(b) } } }
+        story.rite = ::rite
+        story.autoRite = { b -> when {
+            acts.any { it.auto(b, lastDt) } -> {}
+            b.what == "draw" -> if (!drawing) cards.fakeTouch() else ctx.fake[1] = null
+            b.what == "open" -> book.fakePalm()
+            b.what == "press" -> seal.autoplay()
+            b.what == "trace" && b.text("shape") == "salt" -> ring.autoplay(lastDt)
+            b.what == "wake" || b.what == "hold" -> ritual.autoplay(b.what)
+            else -> spells.autoplay(b.what, lastDt)
+        } }
+        story.stage = ::perform
+        story.atWork = { ritual.holding || seal.working || ring.working || acts.any { it.atWork } }
+        story.ended = { Log.i(Kit.TAG, "story: lesson over"); unseen.director.enabled = false; around.dread = 0f; rest = 3f }
+        // A run with no player may start at any lesson (tools/emu/check_app.sh).
+        // Or in any playthrough (run2 to run5), as someone who has played the ones before it.
+        if (ctx.flag("autoplay")) {
+            val at = (0..8).firstOrNull { ctx.flag("lesson${it + 1}") }; val run = (1..Pact.RUNS).firstOrNull { ctx.flag("run$it") }
+            if (run != null || at != null && at > 0) {
+                story.book.strike("MAY"); story.choose(null)
+                val p = story.pact
+                story.book.enter(p, "MAY")
+                repeat((run ?: 1) - 1) { p.facts["promise"] = "M"; p.again() }
+                p.lesson = at ?: 0; story.save()
+            }
+        }
+        ahead(story.pact.lesson)
+        open(brief = started)
+    }
+
+    /** The opening, before the title: whole for a new game, its last few seconds for one taken up again. */
+    private fun open(brief: Boolean) {
+        onTitle = true; titled = false; asking = false; tune = "lullaby"
+        fox.begin("Fun Fun Ouija!", story.pact.facts["fire"] ?: "a", brief)
+    }
+    /** The title may be shown: the opening is over. */
+    private var titled = false
+
+    /** Fetches, while nothing waits for it, what lesson [n] will need. */
+    private fun ahead(n: Int) { ctx.scope.launch { story.prefetch(n); if (n == 3) cards.prefetch(); for (a in acts) a.ahead(story.pact.run, n); if (n in 5..7 && story.pact.run == 1) basement.load()
+        // More of them know the way here with each lesson.
+        ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (n >= 6) listOf("walk") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList()))
+        if (n in 4..6) breaches.load() } }
+
+    /** Play was pressed. If anyone has played before, she asks whether this is one of them. */
+    fun play() {
+        if (!onTitle || !titled) return
+        if (names.isEmpty()) pick(null) else asking = true
+    }
+
+    /** From the title into the lesson [name] had reached, with a word about the time away; null: somebody new. */
+    fun pick(name: String?) {
+        if (!onTitle || !titled) return
+        asking = false
+        val last = story.pact
+        story.choose(name)
+        // What was fetched at the start was for whoever played last.
+        if (story.pact !== last) ahead(story.pact.lesson)
+        onTitle = false; starting = true; over = false
+        fox.scatter(); tune = null; koko.shown = false
+        koko.at = Vector3(-0.17f, 0f, -0.30f)
+        looking = true
+        survey.begin()
+    }
+
+    /** The table is found: she comes. */
+    private fun found() {
+        looking = false
+        // Her first lines depend on whether there was a real one to find.
+        if (table.real) story.pact.facts["table"] = "1" else story.pact.facts.remove("table")
+        story.greeting()?.let { koko.shown = true; story.say(it) }
+    }
+
+    /** The beats that change the room. */
+    private fun perform(b: Beat) {
+        if (acts.any { it.perform(b) }) return
+        when (b.what) {
+            "unseen" -> unseen.bring(b.text("kind"))
+            "breach" -> { val k = b.text("what", "eye"); breaches.open(k); sounds.play("crack", if (gentle) 0.35f else if (k == "window") 0.5f else 0.8f, breaches.at(k)) }
+            "breach_close" -> breaches.close()
+            "knock" -> sounds.play("knock", 0.8f, breaches.at())
+            "whisper" -> sounds.play("whisper", 0.5f)
+            "candle" -> spells.candleIn()
+            "coin" -> spells.coinIn()
+            "mirror" -> mirror?.show()
+            "mirror_out" -> mirror?.hide()
+            "spells_out" -> spells.clear()
+            "owe" -> { story.pact.owe(b.text("what")); mark.growth = (mark.growth + 0.05f).coerceAtMost(1f); sounds.play("whisper", 0.25f) }
+            "thump" -> sounds.play("thump", 0.9f, basement.trap(table.at, table.yaw))
+            // Taken up at this lesson the models may still be on their way, and settling them shuts it again.
+            "trapdoor" -> ctx.scope.launch { while (loading) delay(50); basement.openTrap(); sounds.play("creak", 0.9f, basement.trap(table.at, table.yaw)) }
+            "punch" -> { basement.take(b.num("to")); sounds.play("stone", 0.8f) }
+            "book" -> { book.rise(); sounds.play("whisper", 0.4f) }
+            "leaf" -> { book.turn(); sounds.play("page", 0.8f) }
+            "knock_door" -> sounds.play("knock", 1f, table.world(Vector3(0.55f, 0.35f, -2.2f)))
+            "cellar" -> {}
+            "book_away" -> book.clear()
+            "points" -> ritual.candlesIn()
+            "call" -> { mandala.answer(); ritual.call(); sounds.play("thump", 0.8f) }
+            "small_turn" -> ritual.turnSmall()
+            "climb" -> { mandala.answer(); ritual.spend(); breaches.climb(); unseen.rule = SightRule.STALK; unseen.clear(); stairs.begin(); sounds.play("breath", 0.7f, breaches.at("window")) }
+            "ceiling" -> { mandala.answer(); ritual.spend(); throat?.open(table.world(Vector3(0f, 0f, -0.75f)), 2.32f, table.yaw); sounds.play("tear", if (gentle) 0.5f else 1f) }
+            "ceiling_close" -> { throat?.close(); sounds.play("stone", 0.7f) }
+            "snuff" -> ritual.snuff()
+            "circle" -> ring.recall()
+            "triangle" -> { ritual.drawTriangle(); reddening = true; sounds.play("breath", 0.6f) }
+            // From here there is only her: nobody else stands in the way.
+            "koko_turn" -> { koko.turned = true; unseen.clear(); unseen.director.enabled = false }
+            "koko_fall" -> { koko.fallen = true; sounds.play("page", 0.9f) }
+            "herself" -> { herself.come(table.yaw, 0.35f, 2.1f); sounds.play("breath", 0.9f) }
+            "nearer" -> { herself.nearer(); sounds.play("breath", 1f) }
+            "banish" -> { herself.banish(); ritual.clear(); ring.clear(); unseen.clear(); sounds.play("tear", if (gentle) 0.4f else 0.8f) }
+            "collect" -> { val n = b.num("n").toInt(); paid = n; siphon.begin(); herself.haul(gentle); mark.growth = 1f; sounds.play("breath", 0.7f); sounds.play("whisper", 0.4f) }
+            "forget" -> { forgetting = 0f; undone = 0; siphon.undo(); sounds.play("rewind", 1f) }
+            "signed" -> { signedAge = 0f; sounds.play("page", 0.7f) }
+            "names" -> { wall.show(story.pact.name, story.pact.signatures); sounds.play("flame", 0.8f); around.play("scratch", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.5f), if (gentle) 0.3f else 0.7f) }
+            "strike_name" -> { struckAge = 0f; around.play("scratch", table.world(Vector3(0.48f, 0.20f, -0.16f)), 0.8f); sounds.play("page", 0.6f) }
+            "signed_out" -> { signedAge = -1f; wall.out() }
+            "end" -> { over = true; around.dread = 0f; ring.clear(); stairs.clear(); story.pact.ended = if (b.flag("free")) Pact.FREE else Pact.PROMISED; herself.clear(); ritual.clear(); unseen.clear(); story.save() }
+            "credits" -> credits = 0f
+            "credits_out" -> credits = -1f
+            "mark" -> mark.growth = maxOf(mark.growth, 0.12f)
+            "deck_in" -> cards.deckIn()
+            "cards_out" -> cards.deckOut()
+            "spread" -> cards.spread(b.text("what"))
+            "turn" -> cards.turn()
+            "gather" -> cards.gather()
+            "sight" -> {
+                story.pact.facts["sight"] = "1"
+                unseen.clear(); unseen.rule = SightRule.SEEN; unseen.gaze = null
+                sounds.play("whisper", 0.6f)
+                // One stands where the player is already looking.
+                unseen.bring("old", 0.35f); unseen.bring("bent", -0.5f); unseen.bring("veil", 0.1f)
+            }
+            else -> Log.w(Kit.TAG, "game: nothing does $b")
+        }
+    }
+
+    /** The things done with the hands, other than at the board. True when done. */
+    private fun rite(b: Beat, dt: Float): Boolean = acts.firstNotNullOfOrNull { it.rite(b, dt) } ?: when (b.what) {
+        "draw" -> {
+            if (!drawing) { if (cards.touched()) { if (cards.draw() == null) true else { drawing = true; sounds.play("card", 0.7f); false } } else false }
+            else if (cards.busy) false else { drawing = false; true }
+        }
+        "press" -> seal.pressed(dt)
+        "trace" -> if (b.text("shape") == "salt") {
+            if (!tracing) { tracing = true; ring.begin() }
+            ring.poured().also { if (it) tracing = false }
+        } else {
+            if (!tracing) { tracing = true; spells.draw(b.text("shape"), story.pact.name) }
+            spells.traced().also { if (it) tracing = false }
+        }
+        "light" -> spells.light(dt)
+        "open" -> book.opened(dt)
+        "wake" -> ritual.wake(dt)
+        "hold" -> ritual.hold(dt, b.num("seconds", 6f))
+        "pull" -> spells.pull(dt)
+        "flick" -> spells.flicked().also { if (it) { breaches.drive(); sounds.play("whisper", 0.5f, breaches.at("window")) } }
+        else -> { Log.w(Kit.TAG, "game: no such rite $b"); true }
+    }
+
+    private fun p0() = story.pact.lesson
+    private var undone = 0
+
+    /** Everything that was done is taken back, last thing first, until there is a toy on a table. */
+    private fun forget(dt: Float) {
+        if (forgetting < 0f) return
+        forgetting += dt
+        fun at(n: Int, s: Float, act: () -> Unit) { if (undone == n && forgetting > s) { undone++; act() } }
+        fun wear(act: Int, name: String, tall: Float) { koko.act = act; koko.wear(name, tall); koko.at = Vector3(-0.17f, 0f, -0.30f); koko.face = "happy"; koko.shown = true; sounds.play("page", 0.8f) }
+        at(0, 0.6f) { herself.banish(); paid = 0 }
+        at(1, 2.2f) { reddening = false; mark.growth = 0f; ring.stain = 0f; tune = "windup" }
+        at(2, 3.4f) { ring.clear(); ritual.clear(); wear(5, "k5", 0.55f) }
+        at(3, 4.6f) { basement.take(0f); sounds.play("stone", 0.8f) }
+        at(4, 5.6f) { wear(4, "k4", 0.48f) }
+        at(5, 7.4f) { wear(3, "k3", 0.46f) }
+        at(6, 9.2f) { wear(0, "k0", 0.34f); tune = "toybox"; sounds.play("bell", 0.5f) }
+        at(7, 11.5f) { koko.shown = false; forgetting = -1f }
+    }
+
+    private fun next() {
+        val n = story.pact.lesson + 1
+        if (story.has(n)) story.begin(n) else { koko.shown = false; breaches.clear(); unseen.clear(); cards.deckOut(); basement.clear(); book.clear(); table.shown = false; ritual.clear(); spells.clear(); herself.clear(); throat?.clear(); seal.clear(); ring.clear(); stairs.clear(); around.dread = 0f; credits = -1f
+            siphon.clear(); wall.clear(); for (a in acts) a.clear(); signedAge = -1f; mark.growth = 0f
+            // Played again, it is the first time again. It has not forgotten; it only says so.
+            if (story.pact.ended.isNotEmpty()) story.finish()
+            ahead(0); open(brief = false) }
+    }
+
+    override fun update(dt: Float) {
+        music.update(dt, (tune ?: story.lesson?.music)?.takeIf { it in tracks }, speech.speaking, false)
+        val eye = table.local(ctx.eye)
+        koko.flame = ritual.flame(koko.at) ?: if (spells.burn > 0f) spells.flame else null
+        koko.flameK = maxOf(ritual.glowing, spells.burn)
+        koko.update(dt, atan2(eye.x - koko.at.x, eye.z - koko.at.z))
+        story.update(dt)
+        unseen.within = acts.firstNotNullOfOrNull { it.within } ?: if (basement.taken > 0.5f) 2.1f else 4f
+        unseen.update(dt)
+        breaches.update(dt)
+        cards.update(dt)
+        spells.update(dt)
+        mark.update(dt)
+        basement.update(dt)
+        book.update(dt)
+        ritual.update(dt)
+        spells.heat = ritual.power
+        mandala.on = basement.taken > 0.9f; spells.alight = mandala.on; mandala.gentle = gentle
+        mandala.update(dt, spells.drawn, spells.tip, ritual.power, ritual.holding)
+        herself.board = table.shown; herself.update(dt)
+        seal.update(dt)
+        if (reddening) ring.stain = (ring.stain + dt / 6f).coerceAtMost(1f)
+        ring.update(dt)
+        stairs.update(dt)
+        survey.update(dt)
+        around.update(dt, speech.speaking)
+        fox.update(dt); forget(dt); siphon.update(dt, herself.mouth ?: acts.firstNotNullOfOrNull { it.mouth }); wall.update(dt)
+        for (a in acts) a.update(dt)
+        if (signedAge >= 0f) signedAge += dt
+        if (struckAge >= 0f) struckAge += dt
+        if (onTitle && !titled && fox.done) titled = true
+        if (looking && !survey.running) found()
+        throat?.update(dt)
+        if (credits >= 0f) credits += dt
+        mirror?.update(dt)
+        if (rest > 0f) { rest -= dt; if (rest <= 0f) next() }
+        if (starting && !looking && !speech.speaking) {
+            starting = false
+            val p = story.pact
+            // The board and the guide are put out again when a lesson is taken up part way.
+            if (p.beat > 0) { koko.shown = true; table.shown = true }
+            story.begin(p.lesson, p.beat)
+        }
+        ctx.show(TITLE, if (onTitle && titled) ctx.ahead(1.0f, ctx.eyeHeight + 0.02f) else null)
+        ctx.show(CAPTION, if (caption == null) null else if (credits >= 0f) ctx.ahead(1.05f, ctx.eyeHeight + 0.30f) else table.world(Vector3(0.15f, if (acts.any { it.tall }) 0.66f else 0.40f, -0.42f)))
+        ctx.show(ANSWER, if (answer.isNotEmpty()) table.world(Vector3(0.10f, 0.12f, -0.30f)) else null)
+        ctx.show(CREDITS, if (credits >= 0f) ctx.ahead(1.15f, ctx.eyeHeight) else null)
+        ctx.show(TALLY, if (tally.isNotEmpty() && !onTitle && !over && !basement.trapOut) table.world(Vector3(-0.50f, 0.20f, -0.14f)) else null, 0.7f)
+        ctx.show(CARD, if ((card && !over || signedAge >= 0f || struckAge >= 0f && !over) && !onTitle) table.world(Vector3(0.48f, 0.20f, -0.16f)) else null, 0.7f)
+    }
+
+    override fun dragStart(e: Entity) = seal.pinch(e) || acts.any { it.pinch(e) } || cards.pinch(e) || spells.pinch(e) || ritual.pinch(e) || book.pinch(e) || table.dragStart(e)
+    override fun dragBy(d: Vector3) { if (!spells.dragBy(d)) table.dragBy(d) }
+    override fun dragEnd() { spells.dragEnd(); table.dragEnd() }
+
+    private var wait = 0f
+    override fun autoplay(t: Float, dt: Float) {
+        lastDt = dt
+        // Restart from the menu, pressed once by the emulator (tools/emu/names.sh).
+        if (t > 20f && ctx.flag("restart")) { java.io.File(ctx.context.getExternalFilesDir(null), "restart").delete(); Log.i(Kit.TAG, "autoplay: restart"); ctx.restart(); return }
+        if (onTitle && titled) wait += dt else wait = 0f
+        if (wait > 4f) { Log.i(Kit.TAG, "autoplay: step 0"); wait = 0f; if (asking) pick(if (ctx.flag("new")) null else names.first()) else play() }
+        // Looks well aside for part of the time, so that what hides from the eyes comes into the picture.
+        unseen.gaze = if (unseen.rule == SightRule.SHY && t % 20f < 13f) ctx.look.let { l -> Vector3(l.x * 0.26f - l.z * 0.97f, l.y, l.x * 0.97f + l.z * 0.26f) } else null
+        story.autoplay()
+    }
+
+    override fun wiped() { if (::story.isInitialized) story.wiped = true }
+
+    override fun dispose() {
+        if (::story.isInitialized && started) story.save()
+        if (::speech.isInitialized) speech.stop()
+        if (::music.isInitialized) music.stop()
+        if (::sounds.isInitialized) sounds.quiet()
+        if (::around.isInitialized) around.quiet()
+    }
+
+    private companion object {
+        /** The filmed figures, in the order they are let in. */
+        val FACES = listOf("veil", "tall", "old", "bent", "crawl")
+        const val TITLE = "title"
+        const val CAPTION = "caption"
+        const val ANSWER = "answer"
+        const val CARD = "card"
+        const val TALLY = "tally"
+        const val CREDITS = "credits"
+    }
+}

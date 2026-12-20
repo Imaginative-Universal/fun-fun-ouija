@@ -1,0 +1,15 @@
+{
+  "id": "l9",
+  "title": "The End",
+  "stage": 0,
+  "music": "lullaby",
+  "dread": 0.0,
+  "rule": "shy",
+  "beats": [
+    {"wait": 4},
+    {"do": "credits"},
+    {"wait": 26},
+    {"do": "credits_out"},
+    {"wait": 5}
+  ]
+}
