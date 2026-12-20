@@ -35,6 +35,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
@@ -53,7 +54,9 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
         init { pickable(root, Vector3(0.08f, 0.12f, 0.08f)); table.root.addChild(root) }
     }
 
-    private val candles = List(5) { k -> val a = TAU * k / 5; Candle(Vector3(0.215f * sin(a), 0f, -0.215f * cos(a)), k * 1.7f) }
+    private val candles = ArrayList<Candle>()
+    /** The five candles, one at a time, so that the frames are not held. Once, before anything else. */
+    suspend fun make() = repeat(5) { k -> val a = TAU * k / 5; candles += Candle(Vector3(0.215f * sin(a), 0f, -0.215f * cos(a)), k * 1.7f); delay(12) }
     /**
      * The one flame that the lit candles amount to for something standing at [p], in the table's frame: the nearer count
      * for more. Null when none burns. Its strength is [glowing].

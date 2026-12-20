@@ -87,11 +87,17 @@ abstract class FuiScene {
     /** How they are turned there (say, flat on a table), if not upright and facing the player; and their scale. */
     open val menuTurn: Quat? get() = null
     open val menuScale: Float get() = 1f
+    /** One more button between Menu and Quit, if the scene has a use for it now, and what it does. */
+    open val extraLabel: String? get() = null
+    open fun extra() {}
     /** The scene's own panels. The host adds the menu's two. */
     open val panels: List<Panel> = emptyList()
     lateinit var ctx: SceneContext
 
-    /** Makes the scene. Runs on the main thread: put a `delay(30)` between heavy parts so the frame is not held. */
+    /** What can be shown at once: made before [build], and moved by [opening] while that goes on. */
+    open suspend fun prelude() {}
+    open fun opening(dt: Float) {}
+    /** Makes the scene, with [opening] on show. Runs on the main thread: put a `delay` between heavy parts so the frame is not held. */
     open suspend fun build() {}
     open fun update(dt: Float) {}
     /** A tap (pinch and release) on [e]. True if taken. */
@@ -253,7 +259,7 @@ private fun Host(make: () -> FuiScene) {
         attachments = {
             // A scene's panels draw only once its context exists (they may read ctx while composing).
             for (p in scene.panels) AttachmentPanel(p.id, size = p.hDp?.let { px(p.wDp, it) }) { KitTheme { if (ready) p.content() } }
-            AttachmentPanel(MENU_BTN, size = px(310, 130)) { KitTheme { if (!menuOpen) MenuButton({ menuOpen = true }, if (ready) scene.quitLabel else t("Quit", "退出"), ::quit) } }
+            AttachmentPanel(MENU_BTN, size = px(310, 198)) { KitTheme { if (!menuOpen) MenuButton({ menuOpen = true }, if (ready) scene.extraLabel else null, { scene.extra() }, if (ready) scene.quitLabel else t("Quit", "退出"), ::quit) } }
             AttachmentPanel(MENU, size = px(560, 420)) {
                 KitTheme {
                     if (menuOpen) MenuPanel(scene, close = { menuOpen = false }, restart = ::restart, quit = ::quit)
@@ -289,9 +295,13 @@ private fun Host(make: () -> FuiScene) {
                 walls.start()
                 head.start()
                 val t0 = System.nanoTime()
-                runCatching { scene.build() }.onFailure { Log.e(Kit.TAG, "build failed", it) }
-                ready = true // panels draw only now: they may read anything build() sets up (lateinit fields)
-                Log.i(Kit.TAG, "built in %.0f ms (autoplay=${ctx.autoplay})".format((System.nanoTime() - t0) / 1e6))
+                runCatching { scene.prelude() }.onFailure { Log.e(Kit.TAG, "prelude failed", it) }
+                Log.i(Kit.TAG, "opening after %.0f ms".format((System.nanoTime() - t0) / 1e6))
+                scope.launch {
+                    runCatching { scene.build() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; Log.e(Kit.TAG, "build failed", it) }
+                    ready = true // panels draw only now: they may read anything build() sets up (lateinit fields)
+                    Log.i(Kit.TAG, "built in %.0f ms (autoplay=${ctx.autoplay})".format((System.nanoTime() - t0) / 1e6))
+                }
                 var worstGap = 0L; var slowFrames = 0; var logClock = 0f
                 var last = System.nanoTime()
                 var floorFound = false
@@ -302,6 +312,7 @@ private fun Host(make: () -> FuiScene) {
                     val gapMs = (now - last) / 1_000_000
                     if (gapMs > worstGap) worstGap = gapMs
                     if (gapMs > 50) slowFrames++
+                    if (!ready && gapMs > 90) Log.i(Kit.TAG, "loading: held for $gapMs ms")
                     last = now
                     Kit.tick++
                     ctx.time += dt
@@ -343,7 +354,8 @@ private fun Host(make: () -> FuiScene) {
                     else ctx.show(MENU_BTN, if (menuOpen) null else menuAt)
                     ctx.show(MENU, if (menuOpen) Vector3(ctx.eye.x - sin(ctx.yaw) * 0.9f, ctx.eyeHeight - 0.1f, ctx.eye.z - cos(ctx.yaw) * 0.9f) else null)
                     Kit.paused = menuOpen
-                    if (!menuOpen) {
+                    if (!menuOpen && !ready) runCatching { scene.opening(dt) }.onFailure { Log.e(Kit.TAG, "opening failed", it) }
+                    if (!menuOpen && ready) {
                         runCatching {
                             for (i in 0..1) scene.hand(i, pinches[i])
                             if (ctx.autoplay) scene.autoplay(ctx.time, dt)
@@ -364,12 +376,15 @@ private fun Host(make: () -> FuiScene) {
 
 /** Always there: the menu and, under it, Quit, one press each. Restart wipes the save, so it is inside the menu. */
 @Composable
-private fun MenuButton(open: () -> Unit, quitLabel: String, quit: () -> Unit) {
+private fun MenuButton(open: () -> Unit, extraLabel: String?, extra: () -> Unit, quitLabel: String, quit: () -> Unit) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
         Button(onClick = open, modifier = Modifier.width(300.dp).height(56.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Ink.TintLow, contentColor = Ink.Cyan),
         ) { Text("≡  " + t("Menu", "菜单"), fontSize = 28.sp, fontWeight = FontWeight.Bold) }
+        if (extraLabel != null) Button(onClick = extra, modifier = Modifier.width(300.dp).height(56.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Ink.TintLow, contentColor = Ink.Cyan),
+        ) { Text("↕  $extraLabel", maxLines = 1, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
         Button(onClick = quit, modifier = Modifier.width(300.dp).height(56.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Ink.TintLow, contentColor = Ink.Red),
         ) { Text("✕  $quitLabel", maxLines = 1, fontSize = if (quitLabel.length > 8) 20.sp else 28.sp, fontWeight = FontWeight.Bold) }

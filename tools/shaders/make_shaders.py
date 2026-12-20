@@ -11,6 +11,7 @@ tools/shaders/pack.ps1 into app/src/main/assets/ouijashaders.bundle. The builder
   Veins     ink under the skin: R of the picture is the ink, G how far along the vein it lies
   Herself   her baked picture, with breath, a slow tilt of the head and moving tails
   Blood     wet and thick: dark, smooth, under a clear coat
+  Eye       the great eye: a pupil that opens and shuts, and a wet coat that mirrors the room
   Hide      draws nothing and hides what is behind it: the real table over the ring on the floor
 
   Flow, Puff, Mote, Dissolve, Phosphor: magic.py
@@ -26,11 +27,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from graph import Graph  # noqa: E402
 import magic  # noqa: E402
 import make_noise  # noqa: E402
+import make_signs  # noqa: E402
 import make_sparks  # noqa: E402
 
 PROJECT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "OuijaShaders")
 SCENES = os.path.join(PROJECT, "Sources", "Scenes")
 BLANK = os.path.join(PROJECT, "Sources", "Textures", "blank.png").replace("\\", "/")
+SIGNS = os.path.join(PROJECT, "Sources", "Textures", "signs.png").replace("\\", "/")
 
 
 def write_blank(path, n=4):
@@ -136,24 +139,34 @@ def scan():
     behind = g.sub(g.p("Radius"), d)                               # metres behind the front
     front = g.mul(g.smoothstep(behind, 0.0, 0.015), inv(g, g.smoothstep(behind, 0.015, 0.09)))
     trail = g.mul(g.smoothstep(behind, 0.0, 0.03), inv(g, g.smoothstep(behind, 0.10, 1.5)))
-    # A lattice of hand-sized cells, each with a sign in it made of strokes the cell's own number chooses.
-    s = 7.0
+    # The old signs (make_signs.py), one to a cell of 20 cm, some of them ringed; which, the cell's own number chooses.
+    s = 5.0
     cu, cv = g.mul(g.add(u, 40.0), s), g.mul(g.add(v, 40.0), s)
     iu, iv = g.floor(cu), g.floor(cv)
     fu, fv = g.sub(cu, iu), g.sub(cv, iv)
-    n = g.add(g.mul(g.sub(iu, 280.0), 0.731), g.mul(g.sub(iv, 280.0), 1.917))
+    n = g.add(g.mul(g.sub(iu, 200.0), 0.731), g.mul(g.sub(iv, 200.0), 1.917))
 
-    def line(x, at, w=0.035): return inv(g, g.smoothstep(g.absf(g.sub(x, at)), w * 0.4, w))
     def on(k, p): return g.smoothstep(hash1(g, g.add(n, k)), p, p + 0.01)
-    box = g.mul(g.mul(g.smoothstep(fu, 0.24, 0.27), inv(g, g.smoothstep(fu, 0.73, 0.76))), g.mul(g.smoothstep(fv, 0.17, 0.20), inv(g, g.smoothstep(fv, 0.80, 0.83))))
-    sign = g.mul(line(fu, 0.5), on(1.0, 0.25))
-    sign = g.maxf(sign, g.mul(line(fv, 0.5), on(2.0, 0.55)))
-    sign = g.maxf(sign, g.mul(line(g.add(fu, fv), 1.0), on(3.0, 0.5)))
-    sign = g.maxf(sign, g.mul(line(g.sub(fu, fv), 0.0), on(4.0, 0.6)))
-    sign = g.maxf(sign, g.mul(line(fv, 0.74), on(5.0, 0.6)))
-    sign = g.mul(g.mul(sign, box), on(6.0, 0.45))
-    web = g.mul(g.maxf(line(fu, 0.0, 0.02), line(fv, 0.0, 0.02)), 0.35)
-    k = g.add(front, g.mul(trail, g.add(g.add(g.mul(sign, 0.9), web), 0.07)))
+    col, row = g.floor(g.mul(hash1(g, g.add(n, 1.0)), 7.999)), g.floor(g.mul(hash1(g, g.add(n, 2.0)), 7.999))
+    # Set down by a hand, not a press: each a little aside, leaning, and of its own size.
+    big = g.add(0.70, g.mul(hash1(g, g.add(n, 8.0)), 0.25))
+    x0 = g.sub(g.sub(fu, 0.45), g.mul(hash1(g, g.add(n, 9.0)), 0.10))
+    y0 = g.sub(g.sub(fv, 0.45), g.mul(hash1(g, g.add(n, 10.0)), 0.10))
+    lean = g.mul(g.sub(hash1(g, g.add(n, 11.0)), 0.5), 0.6)
+    x = g.div(g.add(x0, g.mul(y0, lean)), big)
+    y = g.div(g.sub(y0, g.mul(x0, lean)), big)
+    ink = g.sep3(g.image3(SIGNS, vec2(g, g.div(g.add(col, g.clamp(g.add(x, 0.5))), 8.0), g.div(g.add(row, g.clamp(g.add(y, 0.5))), 8.0))))[0]
+    r = g.sqrt(g.add(g.mul(x, x), g.mul(y, y)))
+    # Where two cells of the picture meet, the wrong one shows through: nothing is drawn there.
+    inside = inv(g, g.smoothstep(r, 0.43, 0.46))
+    glow = g.smoothstep(ink, 0.05, 0.5)
+    sign = g.mul(g.add(g.smoothstep(ink, 0.44, 0.56), g.mul(g.mul(glow, glow), 0.30)), inside)
+    ring = g.mul(inv(g, g.smoothstep(g.absf(g.sub(r, 0.45)), 0.004, 0.014)), on(4.0, 0.60))
+    sign = g.mul(g.add(sign, g.mul(ring, 0.7)), on(6.0, 0.30))
+    # They stay a while after the light has gone by, and go out one by one.
+    last = g.add(0.7, g.mul(hash1(g, g.add(n, 7.0)), 1.9))
+    stay = g.mul(g.smoothstep(behind, 0.0, 0.06), inv(g, g.smoothstep(behind, g.mul(last, 0.55), last)))
+    k = g.add(front, g.add(g.mul(sign, g.mul(stay, 0.95)), g.mul(trail, 0.06)))
     far = inv(g, g.smoothstep(d, 3.5, 5.5))
     white = g.mul(front, 0.55)
     c = g.color_add(g.color_scale(g.p("Color"), inv(g, white)), rgb(g, g.mul(white, 0.7), white, white))
@@ -233,6 +246,34 @@ def blood():
     return g
 
 
+def eye():
+    """The great eye (breach/Eye.kt). Pupil is its radius in radians from the middle of the ball. The picture has it at its
+    smallest, SMALL; the iris is drawn together as it grows, as a real one is, and stays still at its outer edge."""
+    SIDE, LIMBUS, SMALL = 1.65, 0.52, 0.062
+    g = Graph("Eye", {"Tex": ("filename", BLANK), "Pupil": ("float", 0.18)})
+    u, v = g.uv(0)
+    x, y = g.sub(u, 0.5), g.sub(v, 0.5)
+    r = g.maxf(g.sqrt(g.add(g.mul(x, x), g.mul(y, y))), 1e-4)
+    t = g.mul(r, SIDE / 0.49)
+    p = g.p("Pupil")
+    k = g.clamp(g.div(g.sub(t, p), g.sub(LIMBUS, p)))
+    src = g.mix("float", g.add(SMALL, g.mul(k, LIMBUS - SMALL)), t, inv(g, g.smoothstep(t, LIMBUS - 0.001, LIMBUS)))
+    s = g.div(src, t)
+    cr, cg, cb = g.sep3(g.image3(g.p("Tex"), vec2(g, g.add(0.5, g.mul(x, s)), g.add(0.5, g.mul(y, s)))))
+    # The pupil is a hole, its rim a little soft and not quite even.
+    hole = g.smoothstep(t, g.sub(p, 0.006), g.add(p, 0.010))
+    c = rgb(g, g.mul(cr, hole), g.mul(cg, hole), g.mul(cb, hole))
+    cornea = inv(g, g.smoothstep(t, LIMBUS - 0.04, LIMBUS + 0.05))
+    f = g.fresnel()
+    edge = inv(g, g.smoothstep(f, 0.55, 0.95))
+    g.node("ND__pbr_surfaceshader", "surfaceshader", {
+        "baseColor": ("color3", c), "emissiveColor": ("color3", g.color_scale(c, 0.10)),
+        "roughness": ("float", g.mix("float", 0.07, 0.24, cornea)), "metallic": ("float", 0.0), "specular": ("float", g.mul(edge, 0.7)),
+        "clearcoat": ("float", edge), "clearcoatRoughness": ("float", g.mix("float", 0.015, 0.06, cornea))}, name="Surface")
+    g.blending, g.depth_write, g.culling = "OPAQUE", 1, "NONE"
+    return g
+
+
 def hide():
     g = Graph("Hide", {"Unused": ("float", 0.0)})
     g.node("ND__occlusion_surfaceshader", "surfaceshader", {}, name="Surface")
@@ -241,9 +282,10 @@ def hide():
 
 
 def main():
-    graphs = [flip(), soft(), flame(), scan(), edge(), veins(), herself(), blood(), hide()]
+    graphs = [flip(), soft(), flame(), scan(), edge(), veins(), herself(), blood(), hide(), eye()]
     os.makedirs(SCENES, exist_ok=True)
     os.makedirs(os.path.dirname(BLANK), exist_ok=True)
+    make_signs.make(SIGNS)
     magic.NOISE = os.path.join(os.path.dirname(BLANK), "arcana_noise.png").replace("\\", "/")
     make_noise.make(magic.NOISE)
     magic.SPARKS = os.path.join(os.path.dirname(BLANK), "arcana_sparks.png").replace("\\", "/")

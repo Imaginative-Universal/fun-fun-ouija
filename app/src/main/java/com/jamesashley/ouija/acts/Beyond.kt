@@ -50,6 +50,7 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -90,17 +91,6 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
     private var blank = true
 
     init {
-        for ((i, m) in skins.withIndex()) shellAt.addChild(meshEntity("beyond-sector", m) {
-            for (k in 0 until STEPS) for (j in 0 until BANDS) {
-                val a0 = TAU * (i + k / STEPS.toFloat()) / SECTORS; val a1 = TAU * (i + (k + 1f) / STEPS) / SECTORS
-                val e0 = FOOT + (HIGHEST - FOOT) * j / BANDS; val e1 = FOOT + (HIGHEST - FOOT) * (j + 1) / BANDS
-                fun q(a: Float, e: Float) = Vector3(R * cos(e) * cos(a), R * sin(e), R * cos(e) * sin(a))
-                // The picture goes half way round and then back again, so that it meets itself.
-                fun u(a: Float) = (1f - abs(a / PI.toFloat() - 1f)).coerceIn(0.004f, 0.996f)
-                fun v(e: Float) = ((e - LOW) / (HIGHEST - LOW)).coerceIn(0.004f, 0.996f)
-                quadUv(q(a0, e0), q(a1, e0), q(a1, e1), q(a0, e1), Vector2(u(a0), v(e0)), Vector2(u(a1), v(e0)), Vector2(u(a1), v(e1)), Vector2(u(a0), v(e1)))
-            }
-        }.also { it.components.set(SortAsUIElementComponent(-70f)) })
         val rnd = Random(44)
         grass = meshEntity("beyond-grass", UnlitMaterial.create().apply { setBaseColor(Color4(0.052f, 0.046f, 0.030f, 1f)); setCullingMode(MaterialCullingMode.NONE) }) {
             repeat(900) {
@@ -113,6 +103,20 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
         ctx.wear(stars.mesh, Shaders.params("Mote")?.material, -60f)
         ctx.root.addChild(ModelEntity(paper.mesh, flat()).place(Vector3(0f, 0f, 0f)))
         ctx.wear(ink.mesh, glow(Color4(1f, 1f, 1f, 1f), 0.9f), -30f)
+    }
+
+    override suspend fun make() {
+        for ((i, m) in skins.withIndex()) { shellAt.addChild(meshEntity("beyond-sector", m) {
+            for (k in 0 until STEPS) for (j in 0 until BANDS) {
+                val a0 = TAU * (i + k / STEPS.toFloat()) / SECTORS; val a1 = TAU * (i + (k + 1f) / STEPS) / SECTORS
+                val e0 = FOOT + (HIGHEST - FOOT) * j / BANDS; val e1 = FOOT + (HIGHEST - FOOT) * (j + 1) / BANDS
+                fun q(a: Float, e: Float) = Vector3(R * cos(e) * cos(a), R * sin(e), R * cos(e) * sin(a))
+                // The picture goes half way round and then back again, so that it meets itself.
+                fun u(a: Float) = (1f - abs(a / PI.toFloat() - 1f)).coerceIn(0.004f, 0.996f)
+                fun v(e: Float) = ((e - LOW) / (HIGHEST - LOW)).coerceIn(0.004f, 0.996f)
+                quadUv(q(a0, e0), q(a1, e0), q(a1, e1), q(a0, e1), Vector2(u(a0), v(e0)), Vector2(u(a1), v(e0)), Vector2(u(a1), v(e1)), Vector2(u(a0), v(e1)))
+            }
+        }.also { it.components.set(SortAsUIElementComponent(-70f)) }); delay(12) }
     }
 
     override val mouth get() = if (awake) him.mouth else null

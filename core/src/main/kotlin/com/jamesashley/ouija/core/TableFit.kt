@@ -12,8 +12,51 @@ object TableFit {
     private const val BEST = 0.48f
     private val REACH = 0.30f..0.95f
 
-    /** The most comfortable spot on the table [top] (its outline) for a player whose eyes are at [eye], or null if none fits. */
-    fun spot(top: List<P2>, eye: P2, w: Float = Board.W, h: Float = Board.H): Spot? {
+    /** A level surface the room scan found: its outline, its height, and whether the scan calls it a table. */
+    class Top(val outline: List<P2>, val y: Float, val table: Boolean)
+    /** A nearly level plane: [y] high at [mid], rising by [slope] a metre along x and z. */
+    class Plane(val mid: P2, val y: Float, val slope: P2) {
+        fun at(p: P2) = y + slope.x * (p.x - mid.x) + slope.y * (p.y - mid.y)
+        /** Degrees from level. */
+        val tilt get() = Math.toDegrees(kotlin.math.atan(slope.len.toDouble())).toFloat()
+    }
+
+    /** The plane that lies best through the points ([plan], at [heights]); null when they stand in a line, as a table's side does. */
+    fun plane(plan: List<P2>, heights: List<Float>): Plane? {
+        val n = plan.size
+        if (n < 3 || heights.size != n) return null
+        val mx = plan.sumOf { it.x.toDouble() } / n; val mz = plan.sumOf { it.y.toDouble() } / n; val my = heights.sumOf { it.toDouble() } / n
+        var xx = 0.0; var zz = 0.0; var xz = 0.0; var xy = 0.0; var zy = 0.0
+        for (i in 0 until n) { val x = plan[i].x - mx; val z = plan[i].y - mz; val y = heights[i] - my; xx += x * x; zz += z * z; xz += x * z; xy += x * y; zy += z * y }
+        val det = xx * zz - xz * xz
+        if (det <= 1e-3 * (xx + zz) * (xx + zz)) return null
+        return Plane(P2(mx.toFloat(), mz.toFloat()), my.toFloat(), P2(((xy * zz - zy * xz) / det).toFloat(), ((zy * xx - xy * xz) / det).toFloat()))
+    }
+
+    /** Surface [top] of those offered, and the [spot] on it. */
+    class Choice(val top: Int, val spot: Spot, val how: String)
+
+    /**
+     * The surface to play on, for eyes at [eye], [eyeY] up, facing [ahead] (a unit vector): the nearest table the whole
+     * board fits on; else a table in reach that it hangs over a little; else something level straight ahead, at a table's
+     * height, that the scan has no better name for. The heights share one zero; [floor] is the floor's.
+     */
+    fun choose(tops: List<Top>, eye: P2, eyeY: Float, ahead: P2, floor: Float): Choice? {
+        fun best(how: String, table: Boolean, w: Float, h: Float, cone: Float) = tops.indices
+            .filter { tops[it].table == table && level(tops[it].y, eyeY, floor) }
+            .mapNotNull { i -> spot(tops[i].outline, eye, w, h, ahead, cone)?.let { Choice(i, it, how) } }
+            .minByOrNull { it.spot.at.dist(eye) }
+        return best("table", true, Board.W, Board.H, -1f)
+            ?: best("small table", true, Board.W * 0.6f, Board.H * 0.6f, -1f)
+            ?: best("unnamed surface", false, Board.W, Board.H, 0.6f)
+    }
+
+    /** Whether [y] is a height to sit at: below the eyes, within a hand's reach of them, and well off the floor. */
+    fun level(y: Float, eyeY: Float, floor: Float) = eyeY - y in 0.15f..1.1f && y - floor > 0.25f
+
+    /** The most comfortable spot on the table [top] (its outline) for a player whose eyes are at [eye], or null if none fits.
+     *  Only spots whose direction lies within [cone] (a cosine) of [ahead] count. */
+    fun spot(top: List<P2>, eye: P2, w: Float = Board.W, h: Float = Board.H, ahead: P2 = P2(0f, -1f), cone: Float = -1f): Spot? {
         if (top.size < 3) return null
         val x0 = top.minOf { it.x }; val y0 = top.minOf { it.y }
         val nx = ((top.maxOf { it.x } - x0) / STEP).toInt().coerceAtMost(200)
@@ -27,6 +70,7 @@ object TableFit {
             val k = abs(d - BEST)
             if (k >= cost) continue
             val f = (c - eye) * (1f / d)
+            if (cone > -1f && f.x * ahead.x + f.y * ahead.y < cone) continue
             val r = P2(-f.y, f.x)
             val fits = listOf(-1f to -1f, -1f to 1f, 1f to -1f, 1f to 1f).all { (a, b) -> inside(top, c + r * (a * w / 2) + f * (b * h / 2)) }
             if (fits) { cost = k; best = Spot(c, atan2(-f.x, -f.y)) }

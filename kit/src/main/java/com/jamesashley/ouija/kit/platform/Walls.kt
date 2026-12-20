@@ -140,16 +140,25 @@ class Walls(private val context: Context) {
             .mapNotNull { a -> runCatching { world(frame, a, Vector3(0f, 0f, 0f)) - Vector3(0f, floor, 0f) }.getOrNull() }
     }
 
-    /** A table top: its height and its outline (the convex hull of the plane), both in the frame asked for. */
-    class Top(val y: Float, val outline: List<Vector3>)
+    /** A level top: its height, its outline (the convex hull of the plane), both in the frame asked for, and the scan's name for it. */
+    class Top(val y: Float, val outline: List<Vector3>, val label: SemanticLabelType, val points: List<Vector3>, val facing: PlaneOrientation) { val table get() = label == SemanticLabelType.TABLE }
 
     /** Every real table top. A plane whose points do not lie level (some arrive as the table's side) is left out. */
-    fun tops(frame: Entity): List<Top> = anchors.values.toList()
-        .filter { it.semantics == SemanticLabelType.TABLE && it.planeOrientation != PlaneOrientation.VERTICAL }
+    fun tops(frame: Entity): List<Top> = read(frame) { it.semantics == SemanticLabelType.TABLE && it.planeOrientation != PlaneOrientation.VERTICAL }
+        .filter { t -> t.points.maxOf { it.y } - t.points.minOf { it.y } <= 0.06f }
+
+    /** Those, and everything else that faces up, whatever the scan calls it, just as it came: some lie aslant, and a table can be called a floor. */
+    fun surfaces(frame: Entity): List<Top> = read(frame) {
+        it.semantics == SemanticLabelType.TABLE && it.planeOrientation != PlaneOrientation.VERTICAL ||
+            it.planeOrientation == PlaneOrientation.HORIZONTAL_UPWARD
+    }
+
+    private fun read(frame: Entity, wanted: (PlaneAnchor) -> Boolean): List<Top> = anchors.values.toList()
+        .filter(wanted)
         .mapNotNull { a ->
-            val pts = runCatching { a.vertices.map { world(frame, a, it) } }.getOrNull()?.takeIf { it.size >= 3 } ?: return@mapNotNull null
-            if (pts.maxOf { it.y } - pts.minOf { it.y } > 0.06f) return@mapNotNull null
-            Top(pts.map { it.y }.average().toFloat(), hull(pts))
+            val pts = runCatching { a.vertices.map { world(frame, a, it) } }.onFailure { Log.w(Kit.TAG, "walls: a ${a.semantics} plane cannot be read ($it)") }.getOrNull() ?: return@mapNotNull null
+            if (pts.size < 3) { Log.i(Kit.TAG, "walls: a ${a.semantics} plane has only ${pts.size} points"); return@mapNotNull null }
+            Top(pts.map { it.y }.average().toFloat(), hull(pts), a.semantics, pts, a.planeOrientation)
         }
 
     private fun hull(pts: List<Vector3>): List<Vector3> {

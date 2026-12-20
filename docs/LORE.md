@@ -42,3 +42,5 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
   anything that has a name, and she has one.
 - The Tally: each power costs something that cannot be checked (a memory, a shadow, a reflection, a name).
 - All signs, seals and spoken words are invented. No real conjuration is quoted.
+  The one exception is the light that looks the room over at the start: its signs are the alchemists' and astrologers'
+  own (planets and their metals, the elements, the zodiac, salts and ores; `tools/shaders/make_signs.py`).

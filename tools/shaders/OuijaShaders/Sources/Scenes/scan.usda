@@ -169,7 +169,7 @@ def Xform "Root"
             {
                 uniform token info:id = "ND_multiply_float"
                 float inputs:in1.connect = </Root/ScanCard/Scan/n14_add_float.outputs:out>
-                float inputs:in2 = 7.0
+                float inputs:in2 = 5.0
                 float outputs:out
             }
 
@@ -185,7 +185,7 @@ def Xform "Root"
             {
                 uniform token info:id = "ND_multiply_float"
                 float inputs:in1.connect = </Root/ScanCard/Scan/n16_add_float.outputs:out>
-                float inputs:in2 = 7.0
+                float inputs:in2 = 5.0
                 float outputs:out
             }
 
@@ -223,7 +223,7 @@ def Xform "Root"
             {
                 uniform token info:id = "ND_subtract_float"
                 float inputs:in1.connect = </Root/ScanCard/Scan/n18_floor_float.outputs:out>
-                float inputs:in2 = 280.0
+                float inputs:in2 = 200.0
                 float outputs:out
             }
 
@@ -239,7 +239,7 @@ def Xform "Root"
             {
                 uniform token info:id = "ND_subtract_float"
                 float inputs:in1.connect = </Root/ScanCard/Scan/n19_floor_float.outputs:out>
-                float inputs:in2 = 280.0
+                float inputs:in2 = 200.0
                 float outputs:out
             }
 
@@ -259,115 +259,7 @@ def Xform "Root"
                 float outputs:out
             }
 
-            def Shader "n27_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n20_subtract_float.outputs:out>
-                float inputs:low = 0.24
-                float inputs:high = 0.27
-                float outputs:out
-            }
-
-            def Shader "n28_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n20_subtract_float.outputs:out>
-                float inputs:low = 0.73
-                float inputs:high = 0.76
-                float outputs:out
-            }
-
-            def Shader "n29_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/ScanCard/Scan/n28_smoothstep_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n30_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n27_smoothstep_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n29_subtract_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n31_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n21_subtract_float.outputs:out>
-                float inputs:low = 0.17
-                float inputs:high = 0.2
-                float outputs:out
-            }
-
-            def Shader "n32_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n21_subtract_float.outputs:out>
-                float inputs:low = 0.8
-                float inputs:high = 0.83
-                float outputs:out
-            }
-
-            def Shader "n33_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/ScanCard/Scan/n32_smoothstep_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n34_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n31_smoothstep_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n33_subtract_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n35_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n30_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n34_multiply_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n36_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n20_subtract_float.outputs:out>
-                float inputs:in2 = 0.5
-                float outputs:out
-            }
-
-            def Shader "n37_absval_float"
-            {
-                uniform token info:id = "ND_absval_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n36_subtract_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n38_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n37_absval_float.outputs:out>
-                float inputs:low = 0.014000000000000002
-                float inputs:high = 0.035
-                float outputs:out
-            }
-
-            def Shader "n39_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/ScanCard/Scan/n38_smoothstep_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n40_add_float"
+            def Shader "n27_add_float"
             {
                 uniform token info:id = "ND_add_float"
                 float inputs:in1.connect = </Root/ScanCard/Scan/n26_add_float.outputs:out>
@@ -375,90 +267,187 @@ def Xform "Root"
                 float outputs:out
             }
 
-            def Shader "n41_multiply_float"
+            def Shader "n28_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n40_add_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n27_add_float.outputs:out>
                 float inputs:in2 = 12.9898
                 float outputs:out
             }
 
-            def Shader "n42_sin_float"
+            def Shader "n29_sin_float"
             {
                 uniform token info:id = "ND_sin_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n41_multiply_float.outputs:out>
+                float inputs:in.connect = </Root/ScanCard/Scan/n28_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n43_multiply_float"
+            def Shader "n30_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n42_sin_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n29_sin_float.outputs:out>
                 float inputs:in2 = 43758.5453
                 float outputs:out
             }
 
-            def Shader "n44_floor_float"
+            def Shader "n31_floor_float"
             {
                 uniform token info:id = "ND_floor_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n43_multiply_float.outputs:out>
+                float inputs:in.connect = </Root/ScanCard/Scan/n30_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n45_subtract_float"
+            def Shader "n32_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n43_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n44_floor_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n30_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n31_floor_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n46_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n45_subtract_float.outputs:out>
-                float inputs:low = 0.25
-                float inputs:high = 0.26
-                float outputs:out
-            }
-
-            def Shader "n47_multiply_float"
+            def Shader "n33_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n39_subtract_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n46_smoothstep_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n32_subtract_float.outputs:out>
+                float inputs:in2 = 7.999
+                float outputs:out
+            }
+
+            def Shader "n34_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n33_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n35_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n26_add_float.outputs:out>
+                float inputs:in2 = 2.0
+                float outputs:out
+            }
+
+            def Shader "n36_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n35_add_float.outputs:out>
+                float inputs:in2 = 12.9898
+                float outputs:out
+            }
+
+            def Shader "n37_sin_float"
+            {
+                uniform token info:id = "ND_sin_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n36_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n38_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n37_sin_float.outputs:out>
+                float inputs:in2 = 43758.5453
+                float outputs:out
+            }
+
+            def Shader "n39_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n38_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n40_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n38_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n39_floor_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n41_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n40_subtract_float.outputs:out>
+                float inputs:in2 = 7.999
+                float outputs:out
+            }
+
+            def Shader "n42_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n41_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n43_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n26_add_float.outputs:out>
+                float inputs:in2 = 8.0
+                float outputs:out
+            }
+
+            def Shader "n44_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n43_add_float.outputs:out>
+                float inputs:in2 = 12.9898
+                float outputs:out
+            }
+
+            def Shader "n45_sin_float"
+            {
+                uniform token info:id = "ND_sin_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n44_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n46_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n45_sin_float.outputs:out>
+                float inputs:in2 = 43758.5453
+                float outputs:out
+            }
+
+            def Shader "n47_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n46_multiply_float.outputs:out>
                 float outputs:out
             }
 
             def Shader "n48_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n21_subtract_float.outputs:out>
-                float inputs:in2 = 0.5
+                float inputs:in1.connect = </Root/ScanCard/Scan/n46_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n47_floor_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n49_absval_float"
+            def Shader "n49_multiply_float"
             {
-                uniform token info:id = "ND_absval_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n48_subtract_float.outputs:out>
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n48_subtract_float.outputs:out>
+                float inputs:in2 = 0.25
                 float outputs:out
             }
 
-            def Shader "n50_smoothstep_float"
+            def Shader "n50_add_float"
             {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n49_absval_float.outputs:out>
-                float inputs:low = 0.014000000000000002
-                float inputs:high = 0.035
+                uniform token info:id = "ND_add_float"
+                float inputs:in1 = 0.7
+                float inputs:in2.connect = </Root/ScanCard/Scan/n49_multiply_float.outputs:out>
                 float outputs:out
             }
 
             def Shader "n51_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
-                float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/ScanCard/Scan/n50_smoothstep_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n20_subtract_float.outputs:out>
+                float inputs:in2 = 0.45
                 float outputs:out
             }
 
@@ -466,7 +455,7 @@ def Xform "Root"
             {
                 uniform token info:id = "ND_add_float"
                 float inputs:in1.connect = </Root/ScanCard/Scan/n26_add_float.outputs:out>
-                float inputs:in2 = 2.0
+                float inputs:in2 = 9.0
                 float outputs:out
             }
 
@@ -508,183 +497,424 @@ def Xform "Root"
                 float outputs:out
             }
 
-            def Shader "n58_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n57_subtract_float.outputs:out>
-                float inputs:low = 0.55
-                float inputs:high = 0.56
-                float outputs:out
-            }
-
-            def Shader "n59_multiply_float"
+            def Shader "n58_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n51_subtract_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n58_smoothstep_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n57_subtract_float.outputs:out>
+                float inputs:in2 = 0.1
                 float outputs:out
             }
 
-            def Shader "n60_max_float"
+            def Shader "n59_subtract_float"
             {
-                uniform token info:id = "ND_max_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n47_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n59_multiply_float.outputs:out>
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n51_subtract_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n58_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n60_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n21_subtract_float.outputs:out>
+                float inputs:in2 = 0.45
                 float outputs:out
             }
 
             def Shader "n61_add_float"
             {
                 uniform token info:id = "ND_add_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n20_subtract_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n21_subtract_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n62_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n61_add_float.outputs:out>
-                float inputs:in2 = 1.0
-                float outputs:out
-            }
-
-            def Shader "n63_absval_float"
-            {
-                uniform token info:id = "ND_absval_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n62_subtract_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n64_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n63_absval_float.outputs:out>
-                float inputs:low = 0.014000000000000002
-                float inputs:high = 0.035
-                float outputs:out
-            }
-
-            def Shader "n65_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/ScanCard/Scan/n64_smoothstep_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n66_add_float"
-            {
-                uniform token info:id = "ND_add_float"
                 float inputs:in1.connect = </Root/ScanCard/Scan/n26_add_float.outputs:out>
-                float inputs:in2 = 3.0
+                float inputs:in2 = 10.0
+                float outputs:out
+            }
+
+            def Shader "n62_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n61_add_float.outputs:out>
+                float inputs:in2 = 12.9898
+                float outputs:out
+            }
+
+            def Shader "n63_sin_float"
+            {
+                uniform token info:id = "ND_sin_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n62_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n64_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n63_sin_float.outputs:out>
+                float inputs:in2 = 43758.5453
+                float outputs:out
+            }
+
+            def Shader "n65_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n64_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n66_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n64_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n65_floor_float.outputs:out>
                 float outputs:out
             }
 
             def Shader "n67_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n66_add_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n66_subtract_float.outputs:out>
+                float inputs:in2 = 0.1
+                float outputs:out
+            }
+
+            def Shader "n68_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n60_subtract_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n67_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n69_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n26_add_float.outputs:out>
+                float inputs:in2 = 11.0
+                float outputs:out
+            }
+
+            def Shader "n70_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n69_add_float.outputs:out>
                 float inputs:in2 = 12.9898
                 float outputs:out
             }
 
-            def Shader "n68_sin_float"
+            def Shader "n71_sin_float"
             {
                 uniform token info:id = "ND_sin_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n67_multiply_float.outputs:out>
+                float inputs:in.connect = </Root/ScanCard/Scan/n70_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n69_multiply_float"
+            def Shader "n72_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n68_sin_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n71_sin_float.outputs:out>
                 float inputs:in2 = 43758.5453
                 float outputs:out
             }
 
-            def Shader "n70_floor_float"
+            def Shader "n73_floor_float"
             {
                 uniform token info:id = "ND_floor_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n69_multiply_float.outputs:out>
+                float inputs:in.connect = </Root/ScanCard/Scan/n72_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n71_subtract_float"
+            def Shader "n74_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n69_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n70_floor_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n72_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n71_subtract_float.outputs:out>
-                float inputs:low = 0.5
-                float inputs:high = 0.51
-                float outputs:out
-            }
-
-            def Shader "n73_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n65_subtract_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n72_smoothstep_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n74_max_float"
-            {
-                uniform token info:id = "ND_max_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n60_max_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n73_multiply_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n72_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n73_floor_float.outputs:out>
                 float outputs:out
             }
 
             def Shader "n75_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n20_subtract_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n21_subtract_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n74_subtract_float.outputs:out>
+                float inputs:in2 = 0.5
                 float outputs:out
             }
 
-            def Shader "n76_subtract_float"
+            def Shader "n76_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n75_subtract_float.outputs:out>
+                float inputs:in2 = 0.6
+                float outputs:out
+            }
+
+            def Shader "n77_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n68_subtract_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n76_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n78_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n59_subtract_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n77_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n79_divide_float"
+            {
+                uniform token info:id = "ND_divide_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n78_add_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n50_add_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n80_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n59_subtract_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n76_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n81_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n75_subtract_float.outputs:out>
-                float inputs:in2 = 0.0
+                float inputs:in1.connect = </Root/ScanCard/Scan/n68_subtract_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n80_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n77_absval_float"
+            def Shader "n82_divide_float"
             {
-                uniform token info:id = "ND_absval_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n76_subtract_float.outputs:out>
+                uniform token info:id = "ND_divide_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n81_subtract_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n50_add_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n78_smoothstep_float"
+            def Shader "n83_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n79_divide_float.outputs:out>
+                float inputs:in2 = 0.5
+                float outputs:out
+            }
+
+            def Shader "n84_clamp_float"
+            {
+                uniform token info:id = "ND_clamp_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n83_add_float.outputs:out>
+                float inputs:low = 0.0
+                float inputs:high = 1.0
+                float outputs:out
+            }
+
+            def Shader "n85_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n34_floor_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n84_clamp_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n86_divide_float"
+            {
+                uniform token info:id = "ND_divide_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n85_add_float.outputs:out>
+                float inputs:in2 = 8.0
+                float outputs:out
+            }
+
+            def Shader "n87_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n82_divide_float.outputs:out>
+                float inputs:in2 = 0.5
+                float outputs:out
+            }
+
+            def Shader "n88_clamp_float"
+            {
+                uniform token info:id = "ND_clamp_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n87_add_float.outputs:out>
+                float inputs:low = 0.0
+                float inputs:high = 1.0
+                float outputs:out
+            }
+
+            def Shader "n89_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n42_floor_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n88_clamp_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n90_divide_float"
+            {
+                uniform token info:id = "ND_divide_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n89_add_float.outputs:out>
+                float inputs:in2 = 8.0
+                float outputs:out
+            }
+
+            def Shader "n91_combine2_vector2"
+            {
+                uniform token info:id = "ND_combine2_vector2"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n86_divide_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n90_divide_float.outputs:out>
+                float2 outputs:out
+            }
+
+            def Shader "n92_image_vector3"
+            {
+                uniform token info:id = "ND_image_vector3"
+                asset inputs:file = @D:/Source/Repos/fun-fun-ouiji/tools/shaders/OuijaShaders/Sources/Textures/signs.png@
+                float2 inputs:texcoord.connect = </Root/ScanCard/Scan/n91_combine2_vector2.outputs:out>
+                float3 outputs:out
+            }
+
+            def Shader "n93_separate3_vector3"
+            {
+                uniform token info:id = "ND_separate3_vector3"
+                float3 inputs:in.connect = </Root/ScanCard/Scan/n92_image_vector3.outputs:out>
+                float outputs:outx
+                float outputs:outy
+                float outputs:outz
+            }
+
+            def Shader "n94_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n79_divide_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n79_divide_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n95_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n82_divide_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n82_divide_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n96_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n94_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n95_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n97_sqrt_float"
+            {
+                uniform token info:id = "ND_sqrt_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n96_add_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n98_smoothstep_float"
             {
                 uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n77_absval_float.outputs:out>
-                float inputs:low = 0.014000000000000002
-                float inputs:high = 0.035
+                float inputs:in.connect = </Root/ScanCard/Scan/n97_sqrt_float.outputs:out>
+                float inputs:low = 0.43
+                float inputs:high = 0.46
                 float outputs:out
             }
 
-            def Shader "n79_subtract_float"
+            def Shader "n99_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
                 float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/ScanCard/Scan/n78_smoothstep_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n98_smoothstep_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n80_add_float"
+            def Shader "n100_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n93_separate3_vector3.outputs:outx>
+                float inputs:low = 0.05
+                float inputs:high = 0.5
+                float outputs:out
+            }
+
+            def Shader "n101_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n93_separate3_vector3.outputs:outx>
+                float inputs:low = 0.44
+                float inputs:high = 0.56
+                float outputs:out
+            }
+
+            def Shader "n102_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n100_smoothstep_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n100_smoothstep_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n103_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n102_multiply_float.outputs:out>
+                float inputs:in2 = 0.3
+                float outputs:out
+            }
+
+            def Shader "n104_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n101_smoothstep_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n103_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n105_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n104_add_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n99_subtract_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n106_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n97_sqrt_float.outputs:out>
+                float inputs:in2 = 0.45
+                float outputs:out
+            }
+
+            def Shader "n107_absval_float"
+            {
+                uniform token info:id = "ND_absval_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n106_subtract_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n108_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n107_absval_float.outputs:out>
+                float inputs:low = 0.004
+                float inputs:high = 0.014
+                float outputs:out
+            }
+
+            def Shader "n109_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1 = 1.0
+                float inputs:in2.connect = </Root/ScanCard/Scan/n108_smoothstep_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n110_add_float"
             {
                 uniform token info:id = "ND_add_float"
                 float inputs:in1.connect = </Root/ScanCard/Scan/n26_add_float.outputs:out>
@@ -692,181 +922,78 @@ def Xform "Root"
                 float outputs:out
             }
 
-            def Shader "n81_multiply_float"
+            def Shader "n111_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n80_add_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n110_add_float.outputs:out>
                 float inputs:in2 = 12.9898
                 float outputs:out
             }
 
-            def Shader "n82_sin_float"
+            def Shader "n112_sin_float"
             {
                 uniform token info:id = "ND_sin_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n81_multiply_float.outputs:out>
+                float inputs:in.connect = </Root/ScanCard/Scan/n111_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n83_multiply_float"
+            def Shader "n113_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n82_sin_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n112_sin_float.outputs:out>
                 float inputs:in2 = 43758.5453
                 float outputs:out
             }
 
-            def Shader "n84_floor_float"
+            def Shader "n114_floor_float"
             {
                 uniform token info:id = "ND_floor_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n83_multiply_float.outputs:out>
+                float inputs:in.connect = </Root/ScanCard/Scan/n113_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n85_subtract_float"
+            def Shader "n115_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n83_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n84_floor_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n113_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n114_floor_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n86_smoothstep_float"
+            def Shader "n116_smoothstep_float"
             {
                 uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n85_subtract_float.outputs:out>
+                float inputs:in.connect = </Root/ScanCard/Scan/n115_subtract_float.outputs:out>
                 float inputs:low = 0.6
                 float inputs:high = 0.61
                 float outputs:out
             }
 
-            def Shader "n87_multiply_float"
+            def Shader "n117_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n79_subtract_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n86_smoothstep_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n109_subtract_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n116_smoothstep_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n88_max_float"
+            def Shader "n118_multiply_float"
             {
-                uniform token info:id = "ND_max_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n74_max_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n87_multiply_float.outputs:out>
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n117_multiply_float.outputs:out>
+                float inputs:in2 = 0.7
                 float outputs:out
             }
 
-            def Shader "n89_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n21_subtract_float.outputs:out>
-                float inputs:in2 = 0.74
-                float outputs:out
-            }
-
-            def Shader "n90_absval_float"
-            {
-                uniform token info:id = "ND_absval_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n89_subtract_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n91_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n90_absval_float.outputs:out>
-                float inputs:low = 0.014000000000000002
-                float inputs:high = 0.035
-                float outputs:out
-            }
-
-            def Shader "n92_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/ScanCard/Scan/n91_smoothstep_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n93_add_float"
+            def Shader "n119_add_float"
             {
                 uniform token info:id = "ND_add_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n26_add_float.outputs:out>
-                float inputs:in2 = 5.0
+                float inputs:in1.connect = </Root/ScanCard/Scan/n105_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n118_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n94_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n93_add_float.outputs:out>
-                float inputs:in2 = 12.9898
-                float outputs:out
-            }
-
-            def Shader "n95_sin_float"
-            {
-                uniform token info:id = "ND_sin_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n94_multiply_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n96_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n95_sin_float.outputs:out>
-                float inputs:in2 = 43758.5453
-                float outputs:out
-            }
-
-            def Shader "n97_floor_float"
-            {
-                uniform token info:id = "ND_floor_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n96_multiply_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n98_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n96_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n97_floor_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n99_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n98_subtract_float.outputs:out>
-                float inputs:low = 0.6
-                float inputs:high = 0.61
-                float outputs:out
-            }
-
-            def Shader "n100_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n92_subtract_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n99_smoothstep_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n101_max_float"
-            {
-                uniform token info:id = "ND_max_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n88_max_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n100_multiply_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n102_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n101_max_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n35_multiply_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n103_add_float"
+            def Shader "n120_add_float"
             {
                 uniform token info:id = "ND_add_float"
                 float inputs:in1.connect = </Root/ScanCard/Scan/n26_add_float.outputs:out>
@@ -874,182 +1001,206 @@ def Xform "Root"
                 float outputs:out
             }
 
-            def Shader "n104_multiply_float"
+            def Shader "n121_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n103_add_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n120_add_float.outputs:out>
                 float inputs:in2 = 12.9898
                 float outputs:out
             }
 
-            def Shader "n105_sin_float"
+            def Shader "n122_sin_float"
             {
                 uniform token info:id = "ND_sin_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n104_multiply_float.outputs:out>
+                float inputs:in.connect = </Root/ScanCard/Scan/n121_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n106_multiply_float"
+            def Shader "n123_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n105_sin_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n122_sin_float.outputs:out>
                 float inputs:in2 = 43758.5453
                 float outputs:out
             }
 
-            def Shader "n107_floor_float"
+            def Shader "n124_floor_float"
             {
                 uniform token info:id = "ND_floor_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n106_multiply_float.outputs:out>
+                float inputs:in.connect = </Root/ScanCard/Scan/n123_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n108_subtract_float"
+            def Shader "n125_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n106_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n107_floor_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n109_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n108_subtract_float.outputs:out>
-                float inputs:low = 0.45
-                float inputs:high = 0.46
-                float outputs:out
-            }
-
-            def Shader "n110_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n102_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n109_smoothstep_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n111_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n20_subtract_float.outputs:out>
-                float inputs:in2 = 0.0
-                float outputs:out
-            }
-
-            def Shader "n112_absval_float"
-            {
-                uniform token info:id = "ND_absval_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n111_subtract_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n113_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n112_absval_float.outputs:out>
-                float inputs:low = 0.008
-                float inputs:high = 0.02
-                float outputs:out
-            }
-
-            def Shader "n114_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/ScanCard/Scan/n113_smoothstep_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n115_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n21_subtract_float.outputs:out>
-                float inputs:in2 = 0.0
-                float outputs:out
-            }
-
-            def Shader "n116_absval_float"
-            {
-                uniform token info:id = "ND_absval_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n115_subtract_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n117_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n116_absval_float.outputs:out>
-                float inputs:low = 0.008
-                float inputs:high = 0.02
-                float outputs:out
-            }
-
-            def Shader "n118_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/ScanCard/Scan/n117_smoothstep_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n119_max_float"
-            {
-                uniform token info:id = "ND_max_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n114_subtract_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n118_subtract_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n120_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n119_max_float.outputs:out>
-                float inputs:in2 = 0.35
-                float outputs:out
-            }
-
-            def Shader "n121_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n110_multiply_float.outputs:out>
-                float inputs:in2 = 0.9
-                float outputs:out
-            }
-
-            def Shader "n122_add_float"
-            {
-                uniform token info:id = "ND_add_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n121_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n120_multiply_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n123_add_float"
-            {
-                uniform token info:id = "ND_add_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n122_add_float.outputs:out>
-                float inputs:in2 = 0.07
-                float outputs:out
-            }
-
-            def Shader "n124_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n13_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n123_add_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n125_add_float"
-            {
-                uniform token info:id = "ND_add_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n9_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n124_multiply_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n123_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n124_floor_float.outputs:out>
                 float outputs:out
             }
 
             def Shader "n126_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n125_subtract_float.outputs:out>
+                float inputs:low = 0.3
+                float inputs:high = 0.31
+                float outputs:out
+            }
+
+            def Shader "n127_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n119_add_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n126_smoothstep_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n128_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n26_add_float.outputs:out>
+                float inputs:in2 = 7.0
+                float outputs:out
+            }
+
+            def Shader "n129_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n128_add_float.outputs:out>
+                float inputs:in2 = 12.9898
+                float outputs:out
+            }
+
+            def Shader "n130_sin_float"
+            {
+                uniform token info:id = "ND_sin_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n129_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n131_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n130_sin_float.outputs:out>
+                float inputs:in2 = 43758.5453
+                float outputs:out
+            }
+
+            def Shader "n132_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n131_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n133_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n131_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n132_floor_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n134_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n133_subtract_float.outputs:out>
+                float inputs:in2 = 1.9
+                float outputs:out
+            }
+
+            def Shader "n135_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1 = 0.7
+                float inputs:in2.connect = </Root/ScanCard/Scan/n134_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n136_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n5_subtract_float.outputs:out>
+                float inputs:low = 0.0
+                float inputs:high = 0.06
+                float outputs:out
+            }
+
+            def Shader "n137_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n135_add_float.outputs:out>
+                float inputs:in2 = 0.55
+                float outputs:out
+            }
+
+            def Shader "n138_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/ScanCard/Scan/n5_subtract_float.outputs:out>
+                float inputs:low.connect = </Root/ScanCard/Scan/n137_multiply_float.outputs:out>
+                float inputs:high.connect = </Root/ScanCard/Scan/n135_add_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n139_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1 = 1.0
+                float inputs:in2.connect = </Root/ScanCard/Scan/n138_smoothstep_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n140_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n136_smoothstep_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n139_subtract_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n141_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n140_multiply_float.outputs:out>
+                float inputs:in2 = 0.95
+                float outputs:out
+            }
+
+            def Shader "n142_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n127_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n141_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n143_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n13_multiply_float.outputs:out>
+                float inputs:in2 = 0.06
+                float outputs:out
+            }
+
+            def Shader "n144_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n142_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n143_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n145_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/ScanCard/Scan/n9_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n144_add_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n146_smoothstep_float"
             {
                 uniform token info:id = "ND_smoothstep_float"
                 float inputs:in.connect = </Root/ScanCard/Scan/n2_distance_vector3.outputs:out>
@@ -1058,15 +1209,15 @@ def Xform "Root"
                 float outputs:out
             }
 
-            def Shader "n127_subtract_float"
+            def Shader "n147_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
                 float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/ScanCard/Scan/n126_smoothstep_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n146_smoothstep_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n128_multiply_float"
+            def Shader "n148_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
                 float inputs:in1.connect = </Root/ScanCard/Scan/n9_multiply_float.outputs:out>
@@ -1074,67 +1225,67 @@ def Xform "Root"
                 float outputs:out
             }
 
-            def Shader "n129_subtract_float"
+            def Shader "n149_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
                 float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/ScanCard/Scan/n128_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n148_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n130_multiply_color3FA"
+            def Shader "n150_multiply_color3FA"
             {
                 uniform token info:id = "ND_multiply_color3FA"
                 color3f inputs:in1.connect = </Root/ScanCard/Scan.inputs:Color>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n129_subtract_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n149_subtract_float.outputs:out>
                 color3f outputs:out
             }
 
-            def Shader "n131_multiply_float"
+            def Shader "n151_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n128_multiply_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n148_multiply_float.outputs:out>
                 float inputs:in2 = 0.7
                 float outputs:out
             }
 
-            def Shader "n132_combine3_color3"
+            def Shader "n152_combine3_color3"
             {
                 uniform token info:id = "ND_combine3_color3"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n131_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n128_multiply_float.outputs:out>
-                float inputs:in3.connect = </Root/ScanCard/Scan/n128_multiply_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n151_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n148_multiply_float.outputs:out>
+                float inputs:in3.connect = </Root/ScanCard/Scan/n148_multiply_float.outputs:out>
                 color3f outputs:out
             }
 
-            def Shader "n133_add_color3"
+            def Shader "n153_add_color3"
             {
                 uniform token info:id = "ND_add_color3"
-                color3f inputs:in1.connect = </Root/ScanCard/Scan/n130_multiply_color3FA.outputs:out>
-                color3f inputs:in2.connect = </Root/ScanCard/Scan/n132_combine3_color3.outputs:out>
+                color3f inputs:in1.connect = </Root/ScanCard/Scan/n150_multiply_color3FA.outputs:out>
+                color3f inputs:in2.connect = </Root/ScanCard/Scan/n152_combine3_color3.outputs:out>
                 color3f outputs:out
             }
 
-            def Shader "n134_multiply_float"
+            def Shader "n154_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n125_add_float.outputs:out>
-                float inputs:in2.connect = </Root/ScanCard/Scan/n127_subtract_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n145_add_float.outputs:out>
+                float inputs:in2.connect = </Root/ScanCard/Scan/n147_subtract_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n135_multiply_float"
+            def Shader "n155_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/ScanCard/Scan/n134_multiply_float.outputs:out>
+                float inputs:in1.connect = </Root/ScanCard/Scan/n154_multiply_float.outputs:out>
                 float inputs:in2.connect = </Root/ScanCard/Scan.inputs:Gain>
                 float outputs:out
             }
 
-            def Shader "n136_clamp_float"
+            def Shader "n156_clamp_float"
             {
                 uniform token info:id = "ND_clamp_float"
-                float inputs:in.connect = </Root/ScanCard/Scan/n135_multiply_float.outputs:out>
+                float inputs:in.connect = </Root/ScanCard/Scan/n155_multiply_float.outputs:out>
                 float inputs:low = 0.0
                 float inputs:high = 1.0
                 float outputs:out
@@ -1143,8 +1294,8 @@ def Xform "Root"
             def Shader "Surface"
             {
                 uniform token info:id = "ND__unlit_surfaceshader"
-                color3f inputs:color.connect = </Root/ScanCard/Scan/n133_add_color3.outputs:out>
-                float inputs:opacity.connect = </Root/ScanCard/Scan/n136_clamp_float.outputs:out>
+                color3f inputs:color.connect = </Root/ScanCard/Scan/n153_add_color3.outputs:out>
+                float inputs:opacity.connect = </Root/ScanCard/Scan/n156_clamp_float.outputs:out>
                 token outputs:out
             }
         }

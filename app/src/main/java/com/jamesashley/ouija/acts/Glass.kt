@@ -47,6 +47,7 @@ import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 /**
  * The third playthrough's mirror: it stands on the table and shows a room with somebody in it, and no player. Each time
@@ -67,11 +68,11 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
         val film = ghosts.film(TALL, -27f)?.also { hole.world.addChild(it.entity) }
         init { dress(hole.world, 1.2f) }
     }
-    private val pieces = listOf(Piece(5, 0.95f, 0.02f, 1.05f), Piece(9, -1.10f, 0.12f, 1.15f))
+    private val pieces = ArrayList<Piece>()
 
     private val broken = Fracture(33)
     private class Bit(val s: Shard, val body: Entity) { var from = PARKED; val a = TAU * s.phase / TAU; val r = 0.95f + 1.6f * abs(s.drift) * 5f }
-    private val bits: List<Bit>
+    private val bits = ArrayList<Bit>()
     private val glitter = Glitter()
     private val rnd = Random(31)
     private val c = Vector3(0f, 1.3f, 0f)
@@ -113,11 +114,6 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
                 quad(p(i, 0.032f, 0.002f), p(i, 0.030f, -0.016f), p(i + 1, 0.030f, -0.016f), p(i + 1, 0.032f, 0.002f))
             }
         })
-        val chrome = PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color4(0.80f, 0.86f, 0.92f, 1f)); setMetallic(1f); setRoughness(0.06f) }
-        bits = broken.shards.sortedByDescending { it.area }.take(BITS).mapIndexed { i, s ->
-            val e = meshEntity("glass-bit$i", chrome, s.solid(false)); e.components.set(EnvironmentLightingSettingsComponent(0.6f))
-            ctx.root.addChild(e.place(PARKED)); Bit(s, e)
-        }
         ctx.wear(cracks.mesh, Shaders.params("Flow") { set("Speed", 0.03f); set("Scale", 9f); set("Warp", 0.22f); set("Core", 0.6f) }?.material, -24f)
         ctx.wear(prints.mesh, Shaders.params("Puff") { set("VeinGain", 0f); set("Drift", 0f) }?.material, -25f)
         ctx.wear(chips.mesh, glow(Color4(1f, 1f, 1f, 1f), 0.95f), -23f)
@@ -138,6 +134,17 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
 
     override val atWork get() = working > 0f
     override val tall get() = shown && burst < 0f
+
+    override suspend fun make() {
+        pieces += Piece(5, 0.95f, 0.02f, 1.05f); delay(20)
+        pieces += Piece(9, -1.10f, 0.12f, 1.15f); delay(20)
+        val chrome = PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color4(0.80f, 0.86f, 0.92f, 1f)); setMetallic(1f); setRoughness(0.06f) }
+        for ((i, s) in broken.shards.sortedByDescending { it.area }.take(BITS).withIndex()) {
+            val e = meshEntity("glass-bit$i", chrome, s.solid(false)); e.components.set(EnvironmentLightingSettingsComponent(0.6f))
+            ctx.root.addChild(e.place(PARKED)); bits += Bit(s, e)
+            delay(12)
+        }
+    }
 
     override fun began(l: Lesson) { if (l.beats.none { it.what == "glass_in" }) clear() }
     override fun ahead(run: Int, lesson: Int) {}

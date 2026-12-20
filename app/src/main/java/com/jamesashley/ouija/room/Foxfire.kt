@@ -147,7 +147,7 @@ class Foxfire(private val ctx: SceneContext, private val sounds: Sounds, private
 
     fun update(dt: Float) {
         if (t < 0f) return
-        t += dt
+        t += if (t < END) dt * PACE else dt
         dark.follow(ctx.eye)
         dark.level = 0.80f * smooth(t / 1.6f) * (1f - smooth((t - 9.6f) / 2.2f))
         while (lit < FIRES && t > 0.7f + lit * GAP) { if (lit % 3 == 0) sounds.play("flame", 0.22f, from[lit]); sounds.glint(); lit++ }
@@ -229,6 +229,8 @@ class Foxfire(private val ctx: SceneContext, private val sounds: Sounds, private
         const val TRAIL = 14
         const val GAP = 0.24f
         const val END = 11.2f
+        /** How fast the opening runs: the times above are for 1. */
+        const val PACE = 1.35f
         /** Aqua, lantern, wisteria. */
         val TINTS = listOf(Color4(0.10f, 0.95f, 0.74f, 1f), Color4(1f, 0.56f, 0.16f, 1f), Color4(0.62f, 0.38f, 1f, 1f))
     }

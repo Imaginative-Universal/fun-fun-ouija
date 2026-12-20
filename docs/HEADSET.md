@@ -51,6 +51,17 @@ To go straight to one: an empty file `run2` to `run5`, and `lesson1` to `lesson9
     (1.05 m in the gentle setting): too near? Can it be followed while Koko is calling out?
 15. **The end** (5, lesson 8): GOODBYE works at the first try, the name is crossed out on the card, and is gone from the title.
 
+16. **The table** (20 December: a low table was missed, and the stand-in stood about 13 cm above it). Is the board on the
+    real top now? If not, the log says why: `adb logcat -d -s "FunFunOuija!"`, the lines that start `table:` list every
+    level surface the scan knows, its name, height, tilt, size and distance, what was wrong with it, and which was chosen.
+    After Play a sign sinks to the table and asks the player to look down: do the eyes follow it, and is it in the way?
+    **Table height** (the button between Menu and Quit): does laying a hand on the table put the line on its top? The log
+    says what it read (`height:` and `table: set to`). `HandLevel.SKIN` is the guess to change if it is always a little off.
+17. **The start**: foxfires a second or two after launch, with the loading behind them. Do they ever freeze?
+18. **The eye** (lesson 3): skin at first, then it opens, looks about and finds you. Does it look at your face from where you
+    sit? Does your room shine in it? Do the lashes stay behind the wall? `Eye.AWAKE` is how long it sleeps. Also try the
+    gentle setting: slower, and it does not snap to you.
+
 From the first version, still worth a look:
 
 1. **Table**: sit at a real table and start. The board should lie flat on it, the right way round, within reach.

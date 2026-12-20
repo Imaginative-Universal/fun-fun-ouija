@@ -6,10 +6,12 @@ import com.jamesashley.ouija.core.P2
 import com.jamesashley.ouija.core.Planchette
 import com.jamesashley.ouija.core.TableFit
 import com.jamesashley.ouija.kit.Kit
+import com.jamesashley.ouija.kit.Save
 import com.jamesashley.ouija.kit.SceneContext
 import com.jamesashley.ouija.kit.platform.FakeHand
 import com.jamesashley.ouija.kit.platform.FakePose
 import com.jamesashley.ouija.kit.platform.Joint
+import com.jamesashley.ouija.kit.platform.Walls
 import com.jamesashley.ouija.kit.scene.MeshBuilder
 import com.jamesashley.ouija.kit.scene.PARKED
 import com.jamesashley.ouija.kit.scene.Shaders
@@ -33,18 +35,21 @@ import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Vector2
 import com.pico.spatial.core.math.Vector3
+import com.pico.spatial.sense.base.SemanticLabelType
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * The board on the table and the planchette on the board. [root] lies at the board's centre on the table top, its -z
  * pointing away from the player; everything that stands on the table is its child. The rules are in core's [Planchette].
  */
-class BoardSet(private val ctx: SceneContext) {
+class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     val root = Entity().place(PARKED).also { ctx.root.addChild(it) }
     val planchette = Planchette()
     var at = Vector3(0f, 0.75f, -0.5f)
@@ -57,6 +62,21 @@ class BoardSet(private val ctx: SceneContext) {
     /** On a table the room scan found (else on the stand-in). */
     var real = false
         private set
+
+    /** How far above the scan's idea of a real table the board is to lie, as the player has set it. It is kept, through Restart too. */
+    var lift = Save.float(LIFT).coerceIn(-MOST, MOST)
+        private set
+
+    /** Raises everything by [d] metres (down, if negative). */
+    fun raise(d: Float) {
+        val y = (at.y + d).coerceIn(ctx.floor + 0.15f, ctx.eye.y - 0.15f).let { if (real) it.coerceIn(at.y - lift - MOST, at.y - lift + MOST) else it }
+        val by = y - at.y
+        at = Vector3(at.x, y, at.z)
+        outline = outline.map { Vector3(it.x, it.y + by, it.z) }
+        root.move(at, yawQuat(yaw))
+        if (real) { lift += by; Save.put(LIFT, lift) }
+        Log.i(Kit.TAG, "table: set to %.3f (%+.3f from the scan)".format(at.y, if (real) lift else 0f))
+    }
 
     /** Where the table has room beside the board: -1 on the left, if it has, or else 1. */
     var side = -1f
@@ -85,8 +105,7 @@ class BoardSet(private val ctx: SceneContext) {
         val wood = pbr(Color4(0.10f, 0.055f, 0.03f, 1f), 0.5f)
         board.addChild(ModelEntity(MeshResource.createBox(Vector3(Board.W + 0.012f, THICK, Board.H + 0.012f), 0.004f), wood).place(Vector3(0f, THICK / 2, 0f)))
         val face = pbr(Color4(1f, 1f, 1f, 1f), 0.42f)
-        runCatching { face.setBaseColorTexture(TextureResource.load("board/board.jpg", LoadType.FROM_ASSETS)) }
-            .onFailure { Log.w(Kit.TAG, "board: no picture ($it)") }
+        picture?.let { face.setBaseColorTexture(it) }
         board.addChild(meshEntity("board-face", face) {
             val w = Board.W / 2; val h = Board.H / 2; val y = THICK + 0.0006f
             quadUv(Vector3(-w, y, h), Vector3(w, y, h), Vector3(w, y, -h), Vector3(-w, y, -h), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
@@ -144,26 +163,62 @@ class BoardSet(private val ctx: SceneContext) {
         return e
     }
 
-    /** Chooses the table: the nearest real top the board fits on, else the stand-in in front of the player. */
-    fun settle() {
-        val eye = P2(ctx.eye.x, ctx.eye.z)
-        val found = ctx.walls.tops(ctx.root).filter { ctx.eye.y - it.y in 0.15f..1.1f }
-            .mapNotNull { t -> TableFit.spot(t.outline.map { P2(it.x, it.z) }, eye)?.let { s -> t to s } }
-            .minByOrNull { it.second.at.dist(eye) }
-        real = found != null
-        if (found != null) {
-            at = Vector3(found.second.at.x, found.first.y, found.second.at.y); yaw = found.second.yaw
-        } else {
-            val f = Vector3(-sin(ctx.yaw), 0f, -cos(ctx.yaw))
-            at = Vector3(ctx.eye.x + f.x * 0.62f, ctx.eye.y - 0.46f, ctx.eye.z + f.z * 0.62f); yaw = ctx.yaw
-        }
+    /** A surface and the plane through it, if it has one near enough to level to play on. */
+    private fun plane(t: Walls.Top) = TableFit.plane(t.points.map { P2(it.x, it.z) }, t.points.map { it.y })
+    private fun TableFit.Plane.flat() = tilt <= TILT
+
+    /** Nothing is chosen, and nothing of it stands in the room: the player is still being asked to look for a table. */
+    fun unsettle() { real = false; root.move(PARKED); standIn.move(PARKED); outline = emptyList() }
+
+    /** Looks for a real table ([TableFit.choose]) and goes to it. False if there is none yet. */
+    fun seek(): Boolean {
+        // Seen from nearer, the floor may have turned out to lie elsewhere. One too near the eyes is something else.
+        ctx.walls.floor(ctx.root)?.takeIf { ctx.eye.y - it > 0.75f }?.let { ctx.floor = it }
+        // A sofa, a bed or a chair the scan knows by name is never taken for a table. The height sorts out the real floors.
+        val tops = ctx.walls.surfaces(ctx.root).filter { it.table || it.label in NAMELESS }.mapNotNull { t -> plane(t)?.takeIf { it.flat() }?.let { t to it } }
+        val pick = TableFit.choose(tops.map { (t, p) -> TableFit.Top(t.outline.map { P2(it.x, it.z) }, p.y, t.table) }, P2(ctx.eye.x, ctx.eye.z), ctx.eye.y, P2(-sin(ctx.yaw), -cos(ctx.yaw)), ctx.floor) ?: return false
+        val (top, p) = tops[pick.top]
+        real = true
+        // As high as the table is just there.
+        at = Vector3(pick.spot.at.x, p.at(pick.spot.at) + lift, pick.spot.at.y); yaw = pick.spot.yaw
+        outline = top.outline.map { Vector3(it.x, p.at(P2(it.x, it.z)) + lift, it.z) }
+        settled("${pick.how} (${top.label}, %.1f deg, lifted %.3f)".format(p.tilt, lift))
+        return true
+    }
+
+    /** There is no table: the stand-in, in front of the player. */
+    fun own() {
+        real = false
+        val f = Vector3(-sin(ctx.yaw), 0f, -cos(ctx.yaw))
+        at = Vector3(ctx.eye.x + f.x * 0.62f, ctx.eye.y - 0.46f, ctx.eye.z + f.z * 0.62f); yaw = ctx.yaw
+        outline = listOf(-0.5f to 0.30f, 0.5f to 0.30f, 0.5f to -0.42f, -0.5f to -0.42f).map { (x, z) -> world(Vector3(x, 0f, z)) }
+        settled("stand-in")
+    }
+
+    private fun settled(how: String) {
         root.move(at, yawQuat(yaw))
         standIn.move(if (real) PARKED else Vector3(0f, 0f, 0f))
-        outline = found?.let { (t, _) -> t.outline.map { Vector3(it.x, t.y, it.z) } }
-            ?: listOf(-0.5f to 0.30f, 0.5f to 0.30f, 0.5f to -0.42f, -0.5f to -0.42f).map { (x, z) -> world(Vector3(x, 0f, z)) }
         val o = Vector3(0f, 0f, -0.06f); val left = toEdge(o, (PI / 2).toFloat()); val right = toEdge(o, (-PI / 2).toFloat())
         side = if (left >= 0.49f || left >= right) -1f else 1f
-        Log.i(Kit.TAG, "table: ${if (real) "real" else "stand-in"} at (%.2f, %.2f, %.2f) yaw %.2f".format(at.x, at.y, at.z, yaw))
+        Log.i(Kit.TAG, "table: $how at (%.2f, %.2f, %.2f) yaw %.2f".format(at.x, at.y, at.z, yaw))
+    }
+
+    /** Writes down every surface the scan knows, and what is wrong with it, for when the wrong one, or none, was chosen. */
+    fun report() {
+        Log.i(Kit.TAG, "table: scan has ${ctx.walls.describe()}; eye (%.2f, %.2f, %.2f), floor %.2f".format(ctx.eye.x, ctx.eye.y, ctx.eye.z, ctx.floor))
+        for (t in ctx.walls.surfaces(ctx.root)) {
+            val w = t.outline.maxOf { it.x } - t.outline.minOf { it.x }; val d = t.outline.maxOf { it.z } - t.outline.minOf { it.z }
+            val near = t.outline.minOf { hypot(it.x - ctx.eye.x, it.z - ctx.eye.z) }
+            val p = plane(t); val spread = t.points.maxOf { it.y } - t.points.minOf { it.y }
+            val fault = when {
+                !t.table && t.label !in NAMELESS -> ", not a table"
+                p == null -> ", on its edge"
+                !p.flat() -> ", too steep"
+                !TableFit.level(p.y, ctx.eye.y, ctx.floor) -> ", wrong height"
+                else -> ""
+            }
+            Log.i(Kit.TAG, "table: ${t.label}/${t.facing}, %.2f high, %.2f x %.2f, ${t.points.size} points %.3f apart in height, %.1f deg, nearest corner %.2f m$fault".format(t.y - ctx.floor, w, d, spread, p?.tilt ?: 90f, near))
+        }
     }
 
     /** A point of the table's own frame, in the root's. */
@@ -266,6 +321,15 @@ class BoardSet(private val ctx: SceneContext) {
     }
 
     companion object {
+        /** The board's face, read off the main thread: there it held the frames for over two seconds (emulator). */
+        suspend fun picture(): TextureResource? = withContext(Dispatchers.IO) {
+            runCatching { TextureResource.load("board/board.jpg", LoadType.FROM_ASSETS).also { it.toGlobal() } }.onFailure { Log.w(Kit.TAG, "board: no picture ($it)") }.getOrNull()
+        }
+        private val NAMELESS = setOf(SemanticLabelType.UNKNOWN, SemanticLabelType.CABINET, SemanticLabelType.FLOOR)
+        /** Degrees: the scan may draw a level table a little aslant. */
+        private const val TILT = 12f
+        private const val LIFT = "set.table"
+        private const val MOST = 0.30f
         const val THICK = 0.012f
         private const val FOOT = 0.006f
         private const val TOP = 0.013f

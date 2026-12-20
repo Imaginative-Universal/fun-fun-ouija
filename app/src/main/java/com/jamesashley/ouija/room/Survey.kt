@@ -22,8 +22,9 @@ import kotlin.math.sin
 
 /**
  * Something looks the room over before the game begins: a ring of light full of signs goes out from the player across
- * the floor, the walls and the tables; then the table it has chosen is drawn round in the same light, and stays so until
- * the board is on it.
+ * the floor, the walls and the tables, again and again while the player is asked to look down ([hint]): the headset only
+ * finds a table it has been shown. Then the table it has chosen is drawn round in the same light, and stays so until the
+ * board is on it.
  */
 class Survey(private val ctx: SceneContext, private val table: BoardSet, private val around: Around) {
     private val wave: Params? = Shaders.params("Scan") { set("Gain", 0f) }
@@ -32,15 +33,39 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
     private var rim: Entity? = null
     private var length = 0f
     private var age = -1f
-    private var settled = false
+    /** [age] when the table was chosen; negative: not yet. */
+    private var chosen = -1f
+    /** Seconds the player has spent looking down. */
+    private var looked = 0f
+    private var pulse = 0f
+    private var again = 0f
+    private var listed = 0f
+    private var drawnAt = Vector3(0f, 0f, 0f)
     private var flare = 0f
     private var fade = 1f
     /** The room is still being looked over. */
-    val running get() = age in 0f..LONG
+    val running get() = age >= 0f && (chosen < 0f || age < chosen + SHOWN)
+
+    enum class Hint { LOOK, SLOWLY }
+    /** What the player is to do now; null: nothing. */
+    val hint get() = if (age < 0f || chosen >= 0f) null else if (looked > STUCK) Hint.SLOWLY else Hint.LOOK
+    /** It has gone on long enough to offer to play without a table. */
+    val stuck get() = hint != null && (looked > STUCK || age > PATIENCE)
+
+    /** The player would rather play without one. */
+    fun giveUp() { if (age >= 0f && chosen < 0f) { table.report(); table.own(); choose() } }
 
     fun begin() {
         clear()
-        age = 0f; settled = false; fade = 1f
+        age = 0f; chosen = -1f; looked = 0f; again = 0f; listed = 0f; fade = 1f
+        table.unsettle()
+        pulse()
+    }
+
+    /** The light goes out over the room once more, over what the scan knows by now. */
+    private fun pulse() {
+        pulse = 0f
+        room?.removeFromParent(); room = null
         val c = Vector3(ctx.eye.x, ctx.floor + 0.35f, ctx.eye.z)
         wave?.let { w -> room = meshEntity("survey", w.material) {
             // The floor, in squares, and what the room scan knows of the walls and the tops of things.
@@ -66,8 +91,9 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
     private fun outline() {
         val m = line ?: return
         val o = table.outline
+        rim?.removeFromParent(); rim = null
         if (o.size < 3) return
-        length = 0f
+        length = 0f; drawnAt = table.at
         rim = meshEntity("survey-rim", m.material) {
             for (i in o.indices) {
                 val a = o[i] + Vector3(0f, 0.004f, 0f); val b = o[(i + 1) % o.size] + Vector3(0f, 0.004f, 0f)
@@ -77,26 +103,51 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
         }.also { ctx.root.addChild(it) }
     }
 
+    /** Draws round the table as it now lies, whole and at once, while its height is being set. [clear] takes it away. */
+    fun mark() { age = -1f; room?.removeFromParent(); room = null; wave?.set("Gain", 0f); outline(); line?.set("Drawn", length * 1.02f + 0.02f); line?.set("Gain", 0.9f) }
+
     /** The light leaps up once: that one. */
     fun flare() { flare = 1f }
 
     fun clear() { age = -1f; room?.removeFromParent(); room = null; rim?.removeFromParent(); rim = null; wave?.set("Gain", 0f); line?.set("Gain", 0f) }
 
+    private fun choose() { chosen = age; again = AGAIN; outline(); flare = 0.6f }
+
     fun update(dt: Float) {
         if (age < 0f) return
-        age += dt
-        wave?.set("Radius", 0.2f + 1.75f * age)
-        wave?.set("Gain", 0.95f * smooth(age / 0.4f) * (1f - smooth((age - 2.9f) / 0.9f)))
-        if (age > 4f && room != null) { room?.removeFromParent(); room = null }
-        if (!settled && age > 1.3f) { settled = true; table.settle(); outline(); flare = 0.6f }
-        if (!settled) return
+        age += dt; pulse += dt
+        wave?.set("Radius", 0.2f + 1.75f * pulse)
+        wave?.set("Gain", 0.95f * smooth(pulse / 0.4f) * (1f - smooth((pulse - 2.9f) / 0.9f)))
+        if (pulse > 4f) { if (chosen < 0f) pulse() else if (room != null) { room?.removeFromParent(); room = null } }
+        again -= dt
+        if (chosen < 0f) {
+            // A run with no player has no head to bow.
+            if (ctx.look.y < DOWN || ctx.autoplay) looked += dt
+            if (looked < ENOUGH || again > 0f) return
+            again = AGAIN
+            if (table.seek()) { table.report(); choose() }
+            else if (age > listed) { listed = age + 3f; table.report() }
+            return
+        }
+        // The scan goes on drawing the table larger and truer for a moment: follow it until she comes.
+        if (table.real && running && again <= 0f) { again = AGAIN; if (table.seek() && dist(table.at, drawnAt) > 0.015f) outline() }
         // It stays until the board is down on it, or a while, if this lesson has none.
-        if (table.shown || age > 24f) fade = (fade - dt / 2.5f).coerceAtLeast(0f)
+        if (table.shown || age > chosen + 22f) fade = (fade - dt / 2.5f).coerceAtLeast(0f)
         flare = (flare - dt / 1.4f).coerceAtLeast(0f)
-        line?.set("Drawn", length * 1.02f * smooth((age - 1.4f) / 2.2f) + 0.02f)
+        line?.set("Drawn", length * 1.02f * smooth((age - chosen) / 1.6f) + 0.02f)
         line?.set("Gain", fade * (0.85f + 0.12f * sin(age * 2.2f) + 0.9f * flare))
         if (fade <= 0f) clear()
     }
 
-    private companion object { const val LONG = 4.4f }
+    private companion object {
+        /** How long the table found is shown before she comes. */
+        const val SHOWN = 2f
+        /** The look's height (of a unit vector) that counts as down: about 20 degrees. */
+        const val DOWN = -0.35f
+        /** Seconds of looking down before anything is chosen, so that the scan is of now. */
+        const val ENOUGH = 1.2f
+        const val STUCK = 5f
+        const val PATIENCE = 12f
+        const val AGAIN = 0.4f
+    }
 }

@@ -32,13 +32,14 @@ import com.pico.spatial.core.math.Vector3
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
  * The tarot deck on the table. The player touches the deck; the card it has already decided on turns over in its place.
  * [unwatched]: whether a point (in the root's frame) is outside what the player is looking at.
  */
-class CardTable(private val ctx: SceneContext, private val table: BoardSet, private val unwatched: (Vector3) -> Boolean) {
+class CardTable(private val ctx: SceneContext, private val table: BoardSet, backing: TextureResource?, private val unwatched: (Vector3) -> Boolean) {
     private class Slot(val at: Vector3, val turn: Float)
     private inner class Sprite {
         val face = paper()
@@ -54,7 +55,7 @@ class CardTable(private val ctx: SceneContext, private val table: BoardSet, priv
     }
 
     private val textures = HashMap<String, TextureResource?>()
-    private val back = paper().also { m -> texture("tarot/back.jpg")?.let { m.setBaseColorTexture(it) } }
+    private val back = paper().also { m -> backing?.let { m.setBaseColorTexture(it) } }
     private val deck = Entity().place(PARKED).also { e ->
         val edge = paper().apply { setBaseColor(Color4(0.80f, 0.74f, 0.60f, 1f)) }
         e.addChild(ModelEntity(MeshResource.createBox(Vector3(W, THICK, H), 0.002f), edge).place(Vector3(0f, THICK / 2, 0f)))
@@ -62,7 +63,9 @@ class CardTable(private val ctx: SceneContext, private val table: BoardSet, priv
         pickable(e, Vector3(0.12f, 0.08f, 0.16f))
         table.root.addChild(e)
     }
-    private val sprites = List(7) { Sprite() }
+    private val sprites = ArrayList<Sprite>()
+    /** The seven that can lie on the table, one a frame. Before the first draw. */
+    suspend fun make() = repeat(7) { sprites += Sprite(); delay(12) }
     private var rigged = Deck(emptyList())
     private var slots: List<Slot> = emptyList()
     private var dealt = 0
@@ -173,11 +176,15 @@ class CardTable(private val ctx: SceneContext, private val table: BoardSet, priv
         }
     }
 
-    private companion object {
-        const val W = 0.070f
-        const val H = 0.1208f
-        const val THICK = 0.016f
-        const val DEAL_S = 1.1f
-        val DECK = Vector3(0.21f, 0f, 0.06f)
+    companion object {
+        private const val W = 0.070f
+        private const val H = 0.1208f
+        private const val THICK = 0.016f
+        private const val DEAL_S = 1.1f
+        private val DECK = Vector3(0.21f, 0f, 0.06f)
+        /** The back of every card, read off the main thread. */
+        suspend fun backing(): TextureResource? = withContext(Dispatchers.IO) {
+            runCatching { TextureResource.load("tarot/back.jpg", LoadType.FROM_ASSETS).also { it.toGlobal() } }.onFailure { Log.w(Kit.TAG, "cards: no back ($it)") }.getOrNull()
+        }
     }
 }

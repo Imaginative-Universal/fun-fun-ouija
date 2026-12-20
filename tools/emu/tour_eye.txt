@@ -1,0 +1,4 @@
+# The light that looks the room over, then the eye behind the wall, close to: FLAG=nearhole RUN=4. Asleep, opening, looking about, found. See tour.sh.
+3 log:autoplay: step 0|0|rec|9|scan
+3 say:r4_l3_feet|0|rec|14|eye
+3 say:r4_l3_ready|0|0|0|eyeNear

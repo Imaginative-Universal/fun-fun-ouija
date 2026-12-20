@@ -6,6 +6,8 @@ import com.pico.spatial.core.ecs.resource.AssetBundle
 import com.pico.spatial.core.ecs.resource.ShaderGraphMaterial
 import com.pico.spatial.core.math.Color3
 import com.pico.spatial.core.math.Color4
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Agent Jones's Shader Graph materials, from the bundle tools/shaders/pack.ps1 writes (Hologram: the chapter 5
@@ -36,7 +38,13 @@ object Shaders {
     /** [load] wrapped in a [Params] with [init] set, or null. */
     fun params(name: String, init: Params.() -> Unit = {}): Params? = load(name)?.let { Params(it).apply(init) }
 
-    /** A new instance of the material called [name], or null. Main thread. */
+    /**
+     * Loads each of [names] once, away from the main thread: a graph's first load takes 200 to 1,400 ms, its next about
+     * none. Wait for it before loading anything else from here.
+     */
+    suspend fun warm(vararg names: String) = withContext(Dispatchers.IO) { for (n in names) load(n) }
+
+    /** A new instance of the material called [name], or null. */
     fun load(name: String): ShaderGraphMaterial? {
         val b = bundle() ?: return null
         val scene = name.lowercase()

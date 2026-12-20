@@ -10,6 +10,8 @@ import com.pico.spatial.core.math.Vector3
  * beat itself; an act answers for the beats it knows and leaves the rest alone.
  */
 abstract class Act {
+    /** Makes the many small parts, a few a frame: on the headset each shape costs about 11 ms. Done before it is first asked anything. */
+    open suspend fun make() {}
     /** A lesson starts: put away what the last one left, and fetch what this one needs. */
     open fun began(l: Lesson) {}
     /** A "do" beat. True if this act did it. */

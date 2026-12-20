@@ -7,7 +7,6 @@ import com.jamesashley.ouija.kit.scene.Dyn
 import com.jamesashley.ouija.kit.scene.Params
 import com.jamesashley.ouija.kit.scene.Shaders
 import com.jamesashley.ouija.kit.scene.TAU
-import com.jamesashley.ouija.kit.scene.X_AXIS
 import com.jamesashley.ouija.kit.scene.dist
 import com.jamesashley.ouija.kit.scene.glow
 import com.jamesashley.ouija.kit.scene.meshEntity
@@ -26,7 +25,6 @@ import com.pico.spatial.core.ecs.resource.MeshResource
 import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
-import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector2
 import com.pico.spatial.core.math.Vector3
 import kotlin.math.PI
@@ -41,7 +39,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Holes in the player's own walls, and what looks through them: "eye" is a ragged hole with a great eye behind it,
+ * Holes in the player's own walls, and what looks through them: "eye" is a ragged hole with a great [Eye] behind it,
  * "window" a window the house never had, with someone at it, "static" a dead channel with someone behind the snow. Made closed, before they are needed.
  * The face at the window is one of [ghosts].
  */
@@ -74,7 +72,9 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
             withContext(Dispatchers.IO) { runCatching { TextureResource.load(f, LoadType.FROM_ASSETS).also { it.toGlobal() } } }.onSuccess { to.setBaseColorTexture(it) }.onFailure { Log.w(Kit.TAG, "breach: no $f ($it)") }
     }
 
-    private class Hole(val kind: String, val breach: Breach, val at: Vector3, val yaw: Float, val thing: Entity?, val frame: Entity?, val film: Ghosts.Film? = null) {
+    private class Hole(val kind: String, val breach: Breach, val at: Vector3, val yaw: Float, val frame: Entity?, val film: Ghosts.Film? = null) {
+        var eye: Eye? = null
+        var size = 1f
         var age = 0f
         var opened = false
         var framed = false
@@ -93,7 +93,9 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
     fun prepare(kinds: List<String>) {
         clear()
         for (kind in kinds.distinct()) {
-            val half = if (kind == "window") 0.52f else 0.34f
+            // A hole far off is a bigger one: the eye has to be met, not looked for.
+            val size = if (kind != "eye" || fixed != null) 1f else floatArrayOf(1.8f, 1.5f, 1.25f).firstOrNull { k -> wall(HOLE * k)?.let { (q, _) -> hypot(q.x - ctx.eye.x, q.z - ctx.eye.z) > 2.1f * k } == true } ?: 1f
+            val half = if (kind == "window") 0.52f else HOLE * size
             val spot = fixed ?: wall(half)
             val (p, yaw) = spot ?: run {
                 val h = ctx.yaw + if (holes.isEmpty()) -0.6f else 0.6f
@@ -102,10 +104,11 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
             }
             Log.i(Kit.TAG, "breach: $kind ${if (spot != null) "on a real wall" else "in the air, no wall"} at (%.2f, %.2f, %.2f)".format(p.x, p.y, p.z))
             holes += if (kind == "window") window(p, yaw) else if (kind == "static") channel(p, yaw) else {
-                val b = Breach(ctx.root, p, yawQuat(yaw), half, 11)
-                val eye = eyeball()
-                b.world.addChild(eye.place(Vector3(0.9f, -0.1f, DEPTH)))
-                Hole(kind, b, p, yaw, eye, null)
+                val eye = Eye()
+                val b = Breach(ctx.root, p, yawQuat(yaw), half, 11, Breach.broken(11), eye.plaster)
+                b.fringe(eye.cracks, 0.55f)
+                b.world.addChild(eye.root.place(Vector3(0f, 0f, DEPTH * size), scale = size * FILL))
+                Hole(kind, b, p, yaw, null).also { it.eye = eye; it.size = size }
             }
         }
     }
@@ -152,7 +155,7 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         val frame = Entity().place(Vector3(0f, 0f, 0.012f), scale = 0.001f)
         b.root.addChild(frame)
         dusk?.let { d -> frame.addChild(shadow(w + 0.11f, h + 0.13f, 0.13f, d).place(Vector3(0.012f, -0.030f, -0.009f))) }
-        return Hole("window", b, p, yaw, null, frame, someone)
+        return Hole("window", b, p, yaw, frame, someone)
     }
 
     /** A soft-edged band round a [w] by [h] (half sizes) board, [out] wide. The Soft graph fades from the middle of its uv square. */
@@ -181,7 +184,7 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         val b = Breach(ctx.root, p, yawQuat(yaw), 1f, 0, Breach.rect(w, h))
         val someone = film?.also { it.hide(); it.gain = 0.55f; b.world.addChild(it.entity.place(Vector3(0f, -5f, -0.7f))) }
         snow = Snow(w * 1.1f, h * 1.1f).also { s -> signal?.let { b.world.addChild(ModelEntity(s.mesh, it.material).place(Vector3(0f, 0f, -0.03f)).also { e -> e.components.set(SortAsUIElementComponent(-27f)) }) } }
-        return Hole("static", b, p, yaw, null, null, someone)
+        return Hole("static", b, p, yaw, null, someone)
     }
 
     /** Snow; then, slowly, somebody in it, who has been standing there with their face to the glass. */
@@ -197,24 +200,6 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         f.update(dt)
     }
 
-    /** The front of an eye, its picture laid on from straight ahead. */
-    private fun eyeball(): Entity {
-        val skin = plain(Color4(1f, 1f, 1f, 1f))
-        runCatching { skin.setBaseColorTexture(TextureResource.load("breach/eye.jpg", LoadType.FROM_ASSETS)) }
-            .onFailure { Log.w(Kit.TAG, "breach: no eye picture ($it)") }
-        return meshEntity("breach-eye", skin) {
-            val rings = 14; val seg = 40
-            fun p(i: Int, j: Int): Vector3 {
-                val t = 1.65f * i / rings; val a = TAU * j / seg
-                return Vector3(sin(t) * cos(a) * EYE, sin(t) * sin(a) * EYE, cos(t) * EYE)
-            }
-            // The picture is spread by angle from the middle, so it does not streak at the sides.
-            fun uv(i: Int, j: Int): Vector2 { val r = 0.49f * i / rings; val a = TAU * j / seg; return Vector2(0.5f + r * cos(a), 0.5f + r * sin(a)) }
-            for (i in 0 until rings) for (j in 0 until seg)
-                quadUv(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1), uv(i, j), uv(i + 1, j), uv(i + 1, j + 1), uv(i, j + 1))
-        }
-    }
-
     fun open(kind: String) { for (h in holes) if (h.kind == kind) { h.breach.open(); h.opened = true } }
     fun close() { for (h in holes) h.breach.close() }
     /** Sends off whoever is at the window. */
@@ -226,6 +211,7 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
     fun update(dt: Float) {
         for (h in holes) {
             h.breach.update(dt)
+            h.eye?.grow()
             // The model may still be on its way when the window is made.
             if (h.frame != null && !h.framed && shapes.isNotEmpty()) {
                 h.framed = true
@@ -239,20 +225,17 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
             val dx = ctx.eye.x - h.at.x; val dy = ctx.eye.y - h.at.y; val dz = ctx.eye.z - h.at.z
             val c = cos(h.yaw); val s = sin(h.yaw)
             val lx = dx * c - dz * s; val lz = (dx * s + dz * c).coerceAtLeast(0.2f)
-            when (h.kind) { "window" -> watcher(h, dt, lx, lz); "static" -> tuned(h, dt, lx, lz); else -> gaze(h, lx, dy, lz) }
+            when (h.kind) { "window" -> watcher(h, dt, lx, lz); "static" -> tuned(h, dt, lx, lz); else -> gaze(h, dt, lx, dy, lz) }
         }
     }
 
-    private fun gaze(h: Hole, lx: Float, dy: Float, lz: Float) {
-        // Nothing but the dark for a moment; then it rolls into the hole from the side, and finds the player.
-        val k = smooth((h.age - 1.6f) / 1.4f)
-        // It comes to rest on the player's own line through the hole, so it is seen whole from any side.
-        val at = Vector3((lx / lz * DEPTH).coerceIn(-0.6f, 0.6f) * k + 0.9f * (1f - k), (dy / lz * DEPTH).coerceIn(-0.3f, 0.3f) * k - 0.1f * (1f - k) + 0.01f * sin(h.age * 0.9f), DEPTH)
-        val x = lx - at.x; val z = lz - at.z; val y = dy - at.y
-        // Small quick jumps, as eyes make.
-        val jump = sin(kotlin.math.floor(h.age * 1.7f) * 12.9f) * 0.05f * k
-        val yaw = atan2(x, z) * k + (1f - k) * 1.4f + jump
-        h.thing?.move(at, yawQuat(yaw) * Quat(X_AXIS, -atan2(y, hypot(x, z)) * k))
+    private fun gaze(h: Hole, dt: Float, lx: Float, dy: Float, lz: Float) {
+        // It lies on the player's own line through the hole, so it is seen whole from any side.
+        val d = DEPTH * h.size
+        val at = Vector3((lx / lz * d).coerceIn(-0.6f, 0.6f), (dy / lz * d).coerceIn(-0.3f, 0.3f) + 0.006f * sin(h.age * 0.9f), d + 0.010f * sin(h.age * 1.3f))
+        val e = h.eye ?: return
+        e.root.move(at); e.gentle = gentle
+        e.update(dt, h.age, lx - at.x, dy - at.y, lz - at.z)
     }
 
     /** It rises into the window, sways a little, and is thrown aside when driven off; after a while it is there again. */
@@ -273,7 +256,11 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
 
     private companion object {
         val FACES = listOf("tall", "old", "veil")
-        const val EYE = 0.30f
-        const val DEPTH = -0.42f
+        /** Half the hole's width. */
+        const val HOLE = 0.34f
+        /** Behind the wall: far enough that its lashes stay there. */
+        const val DEPTH = -0.74f
+        /** So much larger than life-size to the hole that the corners of its lids are out of sight. */
+        const val FILL = 1.16f
     }
 }

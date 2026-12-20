@@ -89,12 +89,12 @@ class DynSkin(private val count: Int, private val rows: Int, private val cols: I
     private companion object { const val STRIDE = 8 }
 }
 
-/** A still, smoothly shaded sheet of [rows] by [cols] points, [p] giving each from (row, column) in 0..1. */
-fun sheetEntity(name: String, material: Material, rows: Int, cols: Int, p: (Float, Float) -> Vector3): Entity {
+/** A still, smoothly shaded sheet of [rows] by [cols] points, [p] giving each from (row, column) in 0..1 and [uvs] its place in the picture. It faces where column x row points. */
+fun sheetEntity(name: String, material: Material, rows: Int, cols: Int, uvs: (Float, Float) -> Vector2 = { i, j -> Vector2(j, i) }, p: (Float, Float) -> Vector3): Entity {
     val at = List(rows * cols) { k -> p((k / cols) / (rows - 1f), (k % cols) / (cols - 1f)) }
     fun q(i: Int, j: Int) = at[i.coerceIn(0, rows - 1) * cols + j.coerceIn(0, cols - 1)]
     val normals = List(at.size) { k -> val i = k / cols; val j = k % cols; (q(i, j + 1) - q(i, j - 1)).cross(q(i + 1, j) - q(i - 1, j)).let { if (it.len() < 1e-9f) UP else it * (1f / it.len()) } }
-    val uv = List(at.size) { k -> Vector2((k % cols) / (cols - 1f), (k / cols) / (rows - 1f)) }
+    val uv = List(at.size) { k -> uvs((k / cols) / (rows - 1f), (k % cols) / (cols - 1f)) }
     val idx = ArrayList<Int>()
     for (i in 0 until rows - 1) for (j in 0 until cols - 1) { val a = i * cols + j; idx += listOf(a, a + 1, a + cols + 1, a, a + cols + 1, a + cols) }
     val min = Vector3(at.minOf { it.x }, at.minOf { it.y }, at.minOf { it.z }); val max = Vector3(at.maxOf { it.x }, at.maxOf { it.y }, at.maxOf { it.z })

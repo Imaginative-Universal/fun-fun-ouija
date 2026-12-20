@@ -36,6 +36,7 @@ import com.jamesashley.ouija.kit.ui.Display
 import com.jamesashley.ouija.kit.ui.Ink
 import com.jamesashley.ouija.kit.ui.Palette
 import com.jamesashley.ouija.kit.ui.Plate
+import com.jamesashley.ouija.room.Survey
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Text
@@ -74,8 +75,8 @@ fun TitlePanel(game: Ouija) {
             }
             Press(if (game.gentle) "Scares: gentle" else "Scares: full", false, Modifier.width(320.dp)) { game.gentle = !game.gentle }
             Text(
-                // The table is chosen the moment Play is pressed, so this has to be read before it.
-                "Koko's tip: sit down at a table or desk, with a clear space in front of you about the size of a big book. Then press Play!",
+                // The table is looked for as soon as Play is pressed, so this has to be read before it.
+                "Koko's tip: sit down at a table or desk, with a clear space in front of you about the size of a big book. Then press Play, and look down at it!",
                 fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.Medium, color = Ink.Cyan, textAlign = TextAlign.Center,
             )
             Press("Play", true, Modifier.width(320.dp)) { game.play() }
@@ -102,6 +103,59 @@ private fun WhoPanel(game: Ouija) {
     }
 }
 private const val PAGE = 8
+
+/** The player is asked to look down, so that the headset sees the table. */
+@Composable
+fun LookPanel(game: Ouija) {
+    @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
+    val h = game.hint ?: return
+    val slowly = h == Survey.Hint.SLOWLY
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        Plate(corner = 22.dp, opens = false) {
+            Column(Modifier.padding(horizontal = 28.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(if (slowly) "Hmm, I can't see it yet!" else "Look down at your table!", fontSize = 32.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, textAlign = TextAlign.Center)
+                Text(
+                    if (slowly) "Look slowly along its edges, from one side to the other, and at the floor beside it." else "I need to see where to put the board.",
+                    fontSize = 21.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium, color = Ink.Text, textAlign = TextAlign.Center,
+                )
+                if (game.stuck) Press("Play without a table", false, Modifier.width(320.dp)) { game.noTable() }
+                else Text("\u2193", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Ink.Cyan)
+            }
+        }
+    }
+}
+
+/** The table's height is put right: a little at a time, or from a hand laid on it. */
+@Composable
+fun HeightPanel(game: Ouija) {
+    @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
+    if (!game.adjusting) return
+    Plate(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
+            Text("Table height", fontSize = 32.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
+            Text(
+                when {
+                    game.measuring && !game.handsSeen -> "I can't see your hands! Hold one up in front of you."
+                    game.measuring && game.laid > 0.1f -> "Keep it still... ${(game.laid * 100).toInt()}%"
+                    game.measuring -> "Lay one hand flat on the table, fingers out, and keep it still."
+                    game.measured -> "Got it! Does the glowing line lie on your table now?"
+                    else -> "The glowing line should lie on top of your real table."
+                },
+                fontSize = 21.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium, color = Ink.Text, textAlign = TextAlign.Center, minLines = 2,
+            )
+            Press("Measure with my hand", !game.measuring && !game.measured, Modifier.width(440.dp)) { game.measure() }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Press("Lower", false, Modifier.width(214.dp)) { game.nudge(-0.005f) }
+                Press("Higher", false, Modifier.width(214.dp)) { game.nudge(0.005f) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (game.canRefind) Press("Find it again", false, Modifier.width(214.dp)) { game.refind() }
+                if (kotlin.math.abs(game.lifted) > 0.001f) Press("Undo changes", false, Modifier.width(214.dp)) { game.nudge(-game.lifted) }
+            }
+            Press("Done", game.measured, Modifier.width(440.dp)) { game.heightDone() }
+        }
+    }
+}
 
 /** What is being said. */
 @Composable

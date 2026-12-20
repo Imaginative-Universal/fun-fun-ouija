@@ -18,14 +18,9 @@ import com.jamesashley.ouija.kit.SceneContext
 import java.time.LocalDateTime
 
 /** Plays the lessons: takes each beat from the script, makes it happen, and goes on when it has. */
-class Story(private val ctx: SceneContext, private val table: BoardSet, private val koko: Koko, private val speech: Speech, private val sounds: Sounds) {
-    /** Everyone who has played here. */
-    val book: Book = run {
-        // Before there was a book there was one player, kept fact by fact.
-        val old = Save.string(KEYS).split(',').filter { it.isNotEmpty() }.associateWith { Save.string("p.$it") }
-        val b = Save.string(BOOK).takeIf { it.isNotEmpty() }?.let { t -> runCatching { Book.read(t) }.onFailure { Log.e(Kit.TAG, "story: the book cannot be read", it) }.getOrNull() }
-        (b ?: Book.migrate(old) ?: Book()).also { it.settle() }
-    }
+class Story(private val ctx: SceneContext, private val table: BoardSet, private val koko: Koko, private val speech: Speech, private val sounds: Sounds,
+            /** Everyone who has played here. */
+            val book: Book) {
     /** Whoever is playing. */
     var pact: Pact = book.latest ?: book.fresh()
         private set
@@ -272,10 +267,17 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         table.fakeHand(to)
     }
 
-    private companion object {
-        const val BOOK = "book"
-        const val KEYS = "pact.keys"
-        const val LONGEST = 12
-        const val AUTO_NAME = "MAY"
+    companion object {
+        /** Everyone who has played here, as it was saved. */
+        fun openBook(): Book {
+            // Before there was a book there was one player, kept fact by fact.
+            val old = Save.string(KEYS).split(',').filter { it.isNotEmpty() }.associateWith { Save.string("p.$it") }
+            val b = Save.string(BOOK).takeIf { it.isNotEmpty() }?.let { t -> runCatching { Book.read(t) }.onFailure { Log.e(Kit.TAG, "story: the book cannot be read", it) }.getOrNull() }
+            return (b ?: Book.migrate(old) ?: Book()).also { it.settle() }
+        }
+        private const val BOOK = "book"
+        private const val KEYS = "pact.keys"
+        private const val LONGEST = 12
+        private const val AUTO_NAME = "MAY"
     }
 }

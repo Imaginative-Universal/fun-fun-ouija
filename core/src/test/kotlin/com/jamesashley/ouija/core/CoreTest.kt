@@ -219,6 +219,44 @@ class CoreTest {
         assertEquals("far side points away from the player", r.at.x / r.at.dist(eye), -kotlin.math.sin(r.yaw), 0.01f)
     }
 
+    @Test fun theTableIsFoundEvenWhenTheScanIsUnsure() {
+        fun top(x0: Float, z0: Float, x1: Float, z1: Float, y: Float, table: Boolean) = TableFit.Top(listOf(P2(x0, z0), P2(x1, z0), P2(x1, z1), P2(x0, z1)), y, table)
+        val eye = P2(0f, 0f); val ahead = P2(0f, -1f)
+        fun pick(vararg t: TableFit.Top) = TableFit.choose(t.toList(), eye, 1.01f, ahead, 0.05f)
+        val coffee = top(-0.5f, -1.0f, 0.5f, -0.4f, 0.44f, true)
+        assertEquals("table", pick(coffee)!!.how)
+        assertEquals("small table", pick(top(-0.25f, -0.7f, 0.25f, -0.35f, 0.44f, true))!!.how)
+        assertEquals("unnamed surface", pick(top(-0.5f, -1.0f, 0.5f, -0.4f, 0.44f, false))!!.how)
+        assertEquals("a named table comes first", 1, pick(top(-0.5f, -0.9f, 0.5f, -0.3f, 0.6f, false), coffee)!!.top)
+        assertNull("the seat beside the player", pick(top(0.3f, -0.4f, 1.3f, 0.4f, 0.42f, false)))
+        assertNull("a step or a rug", pick(top(-0.5f, -1.0f, 0.5f, -0.4f, 0.15f, false)))
+        assertNull("a shelf over the head", pick(top(-0.5f, -1.0f, 0.5f, -0.4f, 1.4f, true)))
+    }
+
+    @Test fun aTableScannedALittleAslantIsStillATable() {
+        val plan = listOf(P2(-0.8f, -1.1f), P2(0.8f, -1.1f), P2(0.8f, -0.3f), P2(-0.8f, -0.3f))
+        // Four degrees along 1.6 m: the corners are 11 cm apart in height.
+        val aslant = TableFit.plane(plan, plan.map { 0.40f + 0.07f * it.x })!!
+        assertEquals(4f, aslant.tilt, 0.1f)
+        assertEquals(0.414f, aslant.at(P2(0.2f, -0.5f)), 0.001f)
+        val flat = TableFit.plane(plan, List(4) { 0.4f })!!
+        assertEquals(0f, flat.tilt, 0.001f); assertEquals(0.4f, flat.at(P2(0.5f, -0.4f)), 0.001f)
+        assertNull("the side of a table", TableFit.plane(listOf(P2(-0.5f, -0.4f), P2(0.5f, -0.4f), P2(0.5f, -0.401f), P2(-0.5f, -0.4f)), listOf(0.4f, 0.4f, 0f, 0f)))
+    }
+
+    @Test fun aHandLaidFlatTellsTheTablesHeight() {
+        fun lay(secs: Float, near: Float = 0.44f, place: (Int) -> P2 = { P2(0.1f, -0.4f) }, tips: (Int) -> List<Float>): Float? {
+            val h = HandLevel(); for (i in 0 until (secs * 72).toInt()) h.update(1 / 72f, tips(i), place(i), near)?.let { return it }; return null
+        }
+        val flat = { i: Int -> List(4) { 0.478f + 0.002f * ((i + it) % 3 - 1) } }
+        assertEquals(0.470f, lay(2f, tips = flat)!!, 0.003f)
+        assertNull("too short", lay(0.8f, tips = flat))
+        assertNull("a hand sliding by", lay(2f, place = { P2(it * 0.004f, 0f) }, tips = flat))
+        assertNull("coming down", lay(2f) { i -> List(4) { 0.70f - i * 0.002f } })
+        assertNull("a fist or a point", lay(2f) { listOf(0.50f, 0.46f, 0.45f, 0.45f) })
+        assertNull("on the lap", lay(2f, near = 0.9f, tips = flat))
+    }
+
     @Test fun aGlyphItStandsOnIsNotAnAnswer() {
         val p = Planchette()
         p.spell("YES")

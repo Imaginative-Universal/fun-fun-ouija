@@ -1,0 +1,2 @@
+# The light that looks the room over after Play. See tour.sh.
+3 log:autoplay: step 0|2|rec|7|scan
