@@ -68,7 +68,8 @@ class Pact(val facts: MutableMap<String, String> = LinkedHashMap()) {
 
     fun greeting(now: Long): Greeting {
         // Played to the end and begun again, it is the first time: she has never met them.
-        if (lastSeen == 0L || plays > 0 && lesson == 0 && beat == 0) return Greeting.FIRST
+        // Nor has she met somebody who has not yet given a name: a new game is saved as it goes, before they have one.
+        if (lastSeen == 0L || name.isEmpty() || plays > 0 && lesson == 0 && beat == 0) return Greeting.FIRST
         val away = now - lastSeen
         return when {
             open && away > DAY -> Greeting.LONG_OPEN

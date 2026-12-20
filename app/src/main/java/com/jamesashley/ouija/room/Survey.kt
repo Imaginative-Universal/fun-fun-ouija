@@ -109,16 +109,46 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
     /** The light leaps up once: that one. */
     fun flare() { flare = 1f }
 
-    fun clear() { age = -1f; room?.removeFromParent(); room = null; rim?.removeFromParent(); rim = null; wave?.set("Gain", 0f); line?.set("Gain", 0f) }
+    /** [age] of the light going over the table she is looking at; negative: it is not. */
+    private var sought = -1f
+    /** The light goes once over the top of the table that was found, from the middle out, as if she looked it over. */
+    fun seek() {
+        val o = table.outline
+        if (o.size < 3 || wave == null) return
+        room?.removeFromParent(); room = null
+        val n = o.size.toFloat()
+        val c = Vector3(o.sumOf { it.x.toDouble() }.toFloat() / n, o.sumOf { it.y.toDouble() }.toFloat() / n, o.sumOf { it.z.toDouble() }.toFloat() / n)
+        room = meshEntity("survey-top", wave.material) {
+            // A fan from the middle, a hair above the top, with uv in metres as the room's has.
+            fun v(q: Vector3) = Vector3(q.x - c.x, q.y + 0.006f - c.y, q.z - c.z)
+            fun uv(q: Vector3) = Vector2(q.x, -q.z)
+            val m = Vector3(0f, 0.006f, 0f)
+            for (i in o.indices) { val b = v(o[i]); val d = v(o[(i + 1) % o.size]); quadUv(m, b, d, m, uv(m), uv(b), uv(d), uv(m)) }
+        }.place(c).also { ctx.root.addChild(it) }
+        reach = o.maxOf { dist(Vector3(it.x, c.y, it.z), c) }
+        sought = 0f
+        around.play("scan", c, 0.45f)
+    }
+    private var reach = 1f
+
+    fun clear() { sought = -1f; age = -1f; room?.removeFromParent(); room = null; rim?.removeFromParent(); rim = null; wave?.set("Gain", 0f); line?.set("Gain", 0f) }
 
     private fun choose() { chosen = age; again = AGAIN; outline(); flare = 0.6f }
 
     fun update(dt: Float) {
         if (age < 0f) return
         age += dt; pulse += dt
-        wave?.set("Radius", 0.2f + 1.75f * pulse)
-        wave?.set("Gain", 0.95f * smooth(pulse / 0.4f) * (1f - smooth((pulse - 2.9f) / 0.9f)))
-        if (pulse > 4f) { if (chosen < 0f) pulse() else if (room != null) { room?.removeFromParent(); room = null } }
+        if (sought >= 0f) {
+            // Over the table only: out to its far corners in a second and a little, and gone soon after.
+            sought += dt
+            wave?.set("Radius", 0.03f + reach * 1.15f * smooth(sought / 1.3f))
+            wave?.set("Gain", 0.9f * smooth(sought / 0.25f) * (1f - smooth((sought - 1.5f) / 0.8f)))
+            if (sought > 2.4f) { sought = -1f; room?.removeFromParent(); room = null }
+        } else {
+            wave?.set("Radius", 0.2f + 1.75f * pulse)
+            wave?.set("Gain", 0.95f * smooth(pulse / 0.4f) * (1f - smooth((pulse - 2.9f) / 0.9f)))
+        }
+        if (pulse > 4f && sought < 0f) { if (chosen < 0f) pulse() else if (room != null) { room?.removeFromParent(); room = null } }
         again -= dt
         if (chosen < 0f) {
             // A run with no player has no head to bow.

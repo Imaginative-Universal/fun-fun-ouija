@@ -28,7 +28,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     /** It is [name] who plays, or, if null, somebody new. */
     fun choose(name: String?) {
         pact = name?.let { book[it] } ?: book.fresh()
-        runner = null; playing = null; answer = ""; card = false; stages.clear()
+        runner = null; playing = null; answer = ""; card = false; stages.clear(); cues.clear(); pressing = 0
         Log.i(Kit.TAG, "story: playthrough ${pact.run}, lesson ${pact.lesson + 1}")
     }
 
@@ -47,6 +47,20 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         private set
     var card = false
         private set
+    /**
+     * What happens at a word of the line she is saying, from the line's "cue": "word:what", several split by '|'. The
+     * word's place in the text, as a share of the line's length, is when it happens: near enough, as she speaks evenly.
+     */
+    var cued: (String) -> Unit = {}
+    private val cues = ArrayList<Pair<Float, String>>()
+    /** A stamp given but not yet on the card: it goes on as she speaks of it, at her next line's "stamp" cue, or as it starts. */
+    private var pressing = 0
+    /** The stamps the card shows. The one being given is already kept, so that it is not lost if the game is left now. */
+    val stampsShown get() = if (pressing > 0) pressing - 1 else pact.stamps
+    /** A stamp goes down on the card: the number of it. */
+    var stamped: (Int) -> Unit = {}
+    private fun press() { if (pressing > 0) { val n = pressing; pressing = 0; stamped(n) } }
+    private fun cue(what: String) { if (what == "stamp") press() else cued(what) }
     /** Called with a "do" beat the story does not handle itself. */
     var stage: (Beat) -> Unit = { Log.w(Kit.TAG, "story: nobody does $it") }
     /** Whether a "do" beat the stage took is still going on. */
@@ -89,6 +103,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         koko.wear(name, tall)
         if (Pact.oxHour(LocalDateTime.now())) pact.facts["ox"] = "1" else pact.facts.remove("ox")
         card = pact.stamps > 0
+        cues.clear(); pressing = 0
         began(l)
         runner = Runner(l, pact.facts, beat)
         playing = null
@@ -127,13 +142,17 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         val r = runner ?: return
         if (playing == null) {
             val b = r.current
-            if (b == null) { runner = null; pact.beat = 0; save(); ended(); return }
+            if (b == null) { press(); runner = null; pact.beat = 0; save(); ended(); return }
             playing = b; age = 0f; nags = 0; nagging = false
             Log.i(Kit.TAG, "story: ${r.lesson.id}/${r.index} $b")
             start(b)
         }
         age += dt
-        if (step(playing!!, glyph, dt)) {
+        val now = playing!!
+        if (now.kind == "say") cues.removeAll { (at, what) -> (at <= speech.into).also { if (it) cue(what) } }
+        else if (now.what != "stamp") press()
+        if (step(now, glyph, dt)) {
+            if (now.kind == "say") { for ((_, what) in cues) cue(what); cues.clear() }
             playing = null
             r.done()
             // Come back to the last line spoken, not into the middle of a gesture.
@@ -143,7 +162,16 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
 
     private fun start(b: Beat) {
         when (b.kind) {
-            "say" -> { if (stale) answer = ""; stale = true; say(b) }
+            "say" -> {
+                if (stale) answer = ""; stale = true; say(b)
+                val text = b.text("text")
+                cues.clear()
+                for (c in b.text("cue").split('|').filter { ':' in it }) {
+                    val (word, what) = c.split(':', limit = 2)
+                    cues += speech.length * text.indexOf(word).coerceAtLeast(0) / text.length.coerceAtLeast(1) to what
+                }
+                if (pressing > 0 && cues.none { it.second == "stamp" }) cues += 0.35f to "stamp"
+            }
             "spell" -> { answer = ""; stale = false; table.planchette.spell(runner!!.fill(b.what)); pact.open = true }
             "steer" -> {
                 answer = ""; stale = false; pact.open = true
@@ -166,7 +194,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
                 "board_out" -> { table.planchette.clear(); table.shown = false }
                 "close_board" -> { pact.open = false; answer = ""; table.planchette.home() }
                 "stamp_card" -> card = true
-                "stamp" -> { pact.stamp(b.num("n").toInt()); save() }
+                "stamp" -> { val n = b.num("n").toInt(); if (n > pact.stamps) pressing = n; pact.stamp(n); save() }
                 else -> stage(b)
             }
         }
@@ -216,7 +244,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
                 }
                 else -> { nag(atWork(), dt, true); rite(b, dt) }
             }
-            "do" -> if (b.what == "eight" || b.what == "countdown") { if (glyph != null) answer += glyph; nag(p.touching, dt); !p.busy } else age > 0.9f && !staging(b)
+            "do" -> if (b.what == "stamp") true else if (b.what == "eight" || b.what == "countdown") { if (glyph != null) answer += glyph; nag(p.touching, dt); !p.busy } else age > 0.9f && !staging(b)
             else -> true
         }
     }

@@ -184,7 +184,10 @@ class Ouija : FuiScene() {
     val caption get() = speech.caption
     val answer get() = story.answer
     val card get() = story.card
-    val stamps get() = story.pact.stamps
+    val stamps get() = story.stampsShown
+    /** Seconds since the last stamp went down on the card; negative: none is going down. */
+    var stampAge = -1f
+        private set
     /** Once she has taken the name, the card no longer shows it. */
     val name get() = if ("your name" in tally) "" else story.pact.name
     val tally get() = story.pact.tally
@@ -308,6 +311,8 @@ class Ouija : FuiScene() {
             else -> spells.autoplay(b.what, lastDt)
         } }
         story.stage = ::perform
+        story.cued = { what -> when (what) { "seek" -> survey.seek(); "flare" -> survey.flare(); else -> Log.w(Kit.TAG, "story: no cue $what") } }
+        story.stamped = { n -> stampAge = 0f; sounds.play("thump", 0.55f, table.world(Vector3(0.48f, 0.20f, -0.16f))); Log.i(Kit.TAG, "story: stamp $n goes down") }
         story.atWork = { ritual.holding || seal.working || ring.working || acts.any { it.atWork } }
         story.ended = { Log.i(Kit.TAG, "story: lesson over"); unseen.director.enabled = false; around.dread = 0f; rest = 3f }
         // A run with no player may start at any lesson (tools/emu/check_app.sh).
@@ -577,6 +582,7 @@ class Ouija : FuiScene() {
         fox.update(dt); forget(dt); siphon.update(dt, herself.mouth ?: acts.firstNotNullOfOrNull { it.mouth }); wall.update(dt)
         for (a in acts) a.update(dt)
         if (signedAge >= 0f) signedAge += dt
+        if (stampAge >= 0f) { stampAge += dt; if (stampAge > 2f) stampAge = -1f }
         if (struckAge >= 0f) struckAge += dt
         if (onTitle && !titled && fox.done) titled = true
         if (looking && !survey.running) found()

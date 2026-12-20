@@ -8,7 +8,7 @@
   "beats": [
     {"do": "koko_enter"},
     {"say": "l1_hello", "text": "Konnichiwa! Hello, hello, hello! I'm Koko! And this is Fun Fun Ouija!", "spoken": "Konnichiwa! Hello, hello, hello! I'm Koko! And this is Fun Fun Wee-jee!", "face": "joy"},
-    {"say": "l1_table", "text": "First we need a nice flat table. Let me look, let me look... Ooh. That one! That one is perfect.", "face": "happy", "if": "table"},
+    {"say": "l1_table", "text": "First we need a nice flat table. Let me look, let me look... Ooh. That one! That one is perfect.", "face": "happy", "if": "table", "cue": "Let me look:seek|let me look:seek|Ooh:flare"},
     {"say": "l1_own", "text": "First we need a nice flat table. Let me look, let me look... Hmm. I can't see one! That's okay. I brought my own!", "face": "happy", "if": "!table"},
     {"say": "l1_own_tip", "text": "It's much more fun at a real one, though. If you have a table or a desk, press Quit, sit down at it, and start me again. I'll wait!", "face": "joy", "if": "!table"},
     {"do": "board_in"},
@@ -56,7 +56,7 @@
     {"say": "l1_press", "text": "Now press the red wax, right here. Hold it until the ring is full. That means you want to keep playing!", "face": "happy"},
     {"rite": "press"},
     {"do": "stamp", "n": 1},
-    {"say": "l1_card", "text": "This is your stamp card! Seven stamps, and you win a prize. Here's your first one!", "face": "joy"},
+    {"say": "l1_card", "text": "This is your stamp card! Seven stamps, and you win a prize. Here's your first one!", "face": "joy", "cue": "first one:stamp"},
     {"say": "l1_end", "text": "Perfect! You're a natural. The next lesson is even more fun.", "face": "joy"}
   ]
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -21,7 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -195,10 +198,22 @@ fun CardPanel(game: Ouija) {
             for (row in listOf(0..3, 4..6)) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (i in row) {
                     val on = i < game.stamps
-                    Box(
-                        Modifier.size(62.dp).background(if (on) Ink.Cyan else Color.Transparent, CircleShape).border(2.dp, Ink.Line, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) { Text(if (on) SEALS[i] else "${i + 1}", fontSize = if (on) 30.sp else 20.sp, fontWeight = FontWeight.Bold, color = if (on) Ink.Ground else Ink.Text2) }
+                    // The newest comes down from above the card, hard, and settles with a little lean.
+                    val t = if (on && i == game.stamps - 1 && game.stampAge >= 0f) game.stampAge else -1f
+                    val fall = if (t < 0f) 1f else (t / 0.16f).coerceIn(0f, 1f)
+                    val size = if (t < 0f) 1f else if (t < 0.16f) 2.6f - 1.6f * fall * fall else 1f + 0.10f * kotlin.math.exp(-(t - 0.16f) * 9f) * kotlin.math.cos((t - 0.16f) * 40f)
+                    Box(Modifier.size(62.dp), contentAlignment = Alignment.Center) {
+                        // Where it struck: a ring that goes out and fades.
+                        if (t in 0.16f..1.0f) {
+                            val k = (t - 0.16f) / 0.84f
+                            Box(Modifier.requiredSize((62 + 40 * k).dp).alpha(1f - k).border(3.dp, Ink.Cyan, CircleShape))
+                        }
+                        Box(
+                            Modifier.size(62.dp).scale(size).alpha(if (t < 0f) 1f else 0.3f + 0.7f * fall).rotate(if (t < 0f) 0f else -8f * (1f - fall))
+                                .background(if (on) Ink.Cyan else Color.Transparent, CircleShape).border(2.dp, Ink.Line, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) { Text(if (on) SEALS[i] else "${i + 1}", fontSize = if (on) 30.sp else 20.sp, fontWeight = FontWeight.Bold, color = if (on) Ink.Ground else Ink.Text2) }
+                    }
                 }
             }
             Text("Collect all ${Pact.STAMPS} for a prize!", fontSize = 17.sp, color = Ink.Text2)

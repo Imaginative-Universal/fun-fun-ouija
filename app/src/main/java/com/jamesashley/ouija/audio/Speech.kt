@@ -24,6 +24,10 @@ class Speech(private val context: Context) {
     var caption: String? = null
         private set
     val speaking get() = caption != null
+    /** Seconds into the line, and how long the whole of it is. */
+    val into get() = clock
+    var length = 0f
+        private set
 
     fun say(id: String, text: String) {
         stop()
@@ -36,6 +40,7 @@ class Speech(private val context: Context) {
         }.onFailure { Log.w(Kit.TAG, "speech: $id has no recording") }.getOrNull()
         silent = player == null
         left = player?.let { it.duration / 1000f + 0.25f } ?: (1.0f + text.length * 0.055f)
+        length = left
     }
 
     fun update(dt: Float) {

@@ -190,6 +190,8 @@ class CoreTest {
         val now = 1_800_000_000L
         assertEquals(Greeting.FIRST, p.greeting(now))
         p.lastSeen = now - 600
+        assertEquals("nobody new is welcomed back, however long the game has been saving them", Greeting.FIRST, p.greeting(now))
+        p.name = "MAY"
         assertEquals(Greeting.WELCOME, p.greeting(now))
         p.open = true
         assertEquals(Greeting.LEFT_OPEN, p.greeting(now))
@@ -212,11 +214,23 @@ class CoreTest {
         assertEquals(0.48f, s.at.dist(eye), 0.04f)
         assertNull("too far", TableFit.spot(table(2f, -3f, 4f, -2f), eye))
         assertNull("too small", TableFit.spot(table(-0.2f, -0.6f, 0.2f, -0.3f), eye))
-        // A table to the player's right: the board turns to face them, and stays on the table.
+        assertEquals("square to the table ahead", 0f, s.yaw, 1e-4f)
+        // A table to the player's right: the board turns a quarter, square to its sides, and stays on the table.
         val side = table(0.2f, -0.6f, 1.0f, 0.6f)
         val r = TableFit.spot(side, eye)!!
         assertTrue(TableFit.inside(side, r.at))
-        assertEquals("far side points away from the player", r.at.x / r.at.dist(eye), -kotlin.math.sin(r.yaw), 0.01f)
+        assertEquals("far side points away from the player", -kotlin.math.PI.toFloat() / 2, r.yaw, 1e-4f)
+        // A table set at a slant: the board lies along its sides, not turned to the eyes.
+        val turn = 0.5f
+        fun spin(p: P2) = P2(p.x * kotlin.math.cos(turn) - p.y * kotlin.math.sin(turn), p.x * kotlin.math.sin(turn) + p.y * kotlin.math.cos(turn))
+        val slant = table(-0.8f, -0.95f, 0.8f, -0.2f).map(::spin)
+        val t = TableFit.spot(slant, eye)!!
+        assertTrue(TableFit.inside(slant, t.at))
+        val q = kotlin.math.PI.toFloat() / 2
+        val off = ((t.yaw - TableFit.square(slant)!!) / q).let { it - kotlin.math.round(it) }
+        assertEquals("along the sides", 0f, off, 1e-3f)
+        assertEquals("of the four ways, the one that faces them", 0f, kotlin.math.abs(kotlin.math.atan2(-t.at.x, -t.at.y) - t.yaw), q / 2 + 1e-3f)
+        assertNull("round", TableFit.square(List(24) { i -> val a = i * kotlin.math.PI.toFloat() / 12; P2(kotlin.math.cos(a), kotlin.math.sin(a)) }))
     }
 
     @Test fun theTableIsFoundEvenWhenTheScanIsUnsure() {
