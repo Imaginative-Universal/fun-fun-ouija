@@ -19,4 +19,9 @@ object Kit {
     var chinese by mutableStateOf(false)
     /** True while the host's menu is open (the scene is paused): live sound ([audio.Voices]) fades out. */
     @Volatile var paused = false
+    /**
+     * True while the app is out of the player's sight: the Home menu over it, or the headset off. The host then pauses
+     * the scene as its own menu does ([FuiScene.paused]): a playtester heard the story go on behind the Home menu.
+     */
+    @Volatile var hidden = false
 }

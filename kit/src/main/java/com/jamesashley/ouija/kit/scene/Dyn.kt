@@ -23,7 +23,7 @@ import kotlin.math.sqrt
  * [centre] and [half] are the culling box in the entity's own frame: a dynamic mesh is culled by it, so make it cover
  * everywhere the shapes can go.
  */
-abstract class Dyn(val cap: Int, private val quadsPerShape: Int, centre: Vector3, half: Vector3, name: String) {
+abstract class Dyn(val cap: Int, private val quadsPerShape: Int, centre: Vector3, half: Vector3, private val name: String) {
     private val vPerShape = quadsPerShape * 4
     private val verts = cap * vPerShape
     private val indices = cap * quadsPerShape * 6
@@ -92,8 +92,14 @@ abstract class Dyn(val cap: Int, private val quadsPerShape: Int, centre: Vector3
         for (s in n until used) for (k in 0 until vPerShape) { val o = (s * vPerShape + k) * STRIDE; buf[o] = 0f; buf[o + 1] = 0f; buf[o + 2] = 0f }
         hist[hi] = n; hi = (hi + 1) % hist.size
         val floats = used * vPerShape * STRIDE
-        return runCatching { mesh.updateRawMeshVertexBuffer(0) { bb -> bb.asFloatBuffer().put(buf, 0, floats); true } }.getOrDefault(false)
+        val t0 = System.nanoTime()
+        val ok = runCatching { mesh.updateRawMeshVertexBuffer(0) { bb -> bb.asFloatBuffer().put(buf, 0, floats); true } }.getOrDefault(false)
+        // A slot that is never freed blocks the caller 500 ms a time (the basement, December 2026): say which mesh.
+        val ms = (System.nanoTime() - t0) / 1e6
+        if (ms > 100 && slow++ % 20 == 0) android.util.Log.w(com.jamesashley.ouija.kit.Kit.TAG, "mesh %s: upload took %.0f ms (%d slow)".format(name, ms, slow))
+        return ok
     }
+    private var slow = 0
     private val hist = IntArray(4)
     private var whole = 4
     private var hi = 0

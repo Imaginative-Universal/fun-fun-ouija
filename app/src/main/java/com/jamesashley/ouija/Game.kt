@@ -558,6 +558,9 @@ class Ouija : FuiScene() {
             ahead(0); open(brief = false, fire = story.pact.facts["fire"] ?: "a") }
     }
 
+    // Koko stops mid-word for the menu too; the music stops only when the game is out of sight.
+    override fun paused(on: Boolean) { speech.hold(on); music.hide(on && com.jamesashley.ouija.kit.Kit.hidden) }
+
     override fun update(dt: Float) {
         if (setting(dt)) return
         music.update(dt, (tune ?: story.lesson?.music)?.takeIf { it in tracks }, speech.speaking, false)

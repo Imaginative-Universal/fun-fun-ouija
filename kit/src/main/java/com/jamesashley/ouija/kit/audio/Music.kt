@@ -35,6 +35,9 @@ class Music(private val context: Context) {
         paused = hold
     }
 
+    /** Stops every track where it is ([on]), or starts them again. */
+    fun hide(on: Boolean) { for (d in decks) runCatching { if (on) d.player.pause() else d.player.start() } }
+
     private fun start(name: String) {
         runCatching {
             val mp = MediaPlayer()

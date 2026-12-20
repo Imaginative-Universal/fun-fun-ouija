@@ -52,9 +52,9 @@ class Throat(private val ctx: SceneContext, table: BoardSet, around: Around) {
         Shaders.params("Puff") { set("Drift", 0.06f); set("Vein", Color4(0.55f, 0.02f, 0.015f, 1f)); set("VeinGain", 0.30f) }?.let { p ->
             ctx.root.addChild(com.pico.spatial.core.ecs.ModelEntity(smoke.mesh, p.material).place(Vector3(0f, 0f, 0f)).also { it.components.set(com.pico.spatial.core.ecs.SortAsUIElementComponent(-41f)) })
         }
-        // A floor at a time, so that the frames go on.
-        ctx.scope.launch { for (i in 0 until FLOORS) {
-            yield()
+        // All the floors in one go. Built a floor a frame, every dynamic mesh's upload in between waited 500 ms for a
+        // buffer slot, for as long as the building took: the game froze and the system offered to close it (lesson 7).
+        ctx.scope.launch { yield(); val t0 = System.nanoTime(); for (i in 0 until FLOORS) {
             // Each is lamplit, and dimmer than the one below it, down to nothing.
             val d = 1f - i / FLOORS.toFloat()
             val lampIn = i % 3 == 1
@@ -92,7 +92,7 @@ class Throat(private val ctx: SceneContext, table: BoardSet, around: Around) {
                 quad(Vector3(-1.04f, -0.16f, -0.16f), Vector3(-1.04f, 0.16f, -0.16f), Vector3(-1.04f, 0.16f, -0.42f), Vector3(-1.04f, -0.16f, -0.42f))
             })
             hole.world.addChild(e); floors += e
-        } }
+        }; Log.i(Kit.TAG, "throat: %d floors in %.0f ms".format(FLOORS, (System.nanoTime() - t0) / 1e6)) }
         val look = UnlitMaterial.create().apply { setCullingMode(MaterialCullingMode.NONE); setBaseColor(Color4(0.9f, 0.8f, 0.75f, 1f)) }
         ctx.scope.launch {
             withContext(Dispatchers.IO) { runCatching { TextureResource.load("breach/eye.jpg", LoadType.FROM_ASSETS).also { it.toGlobal() } } }

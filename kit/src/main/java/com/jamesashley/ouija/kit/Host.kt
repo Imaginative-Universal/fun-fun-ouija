@@ -100,6 +100,8 @@ abstract class FuiScene {
     /** Makes the scene, with [opening] on show. Runs on the main thread: put a `delay` between heavy parts so the frame is not held. */
     open suspend fun build() {}
     open fun update(dt: Float) {}
+    /** The game stops (the menu is open, or the app is out of sight) and goes on: hold what plays on by itself. */
+    open fun paused(on: Boolean) {}
     /** A tap (pinch and release) on [e]. True if taken. */
     open fun tap(e: Entity): Boolean = false
     /** A drag began on [e]. True to receive [dragBy] and [dragEnd]. */
@@ -353,9 +355,11 @@ private fun Host(make: () -> FuiScene) {
                     if (!menuOpen && turn != null) ctx.panel(MENU_BTN)?.move(menuAt, turn, scene.menuScale)
                     else ctx.show(MENU_BTN, if (menuOpen) null else menuAt)
                     ctx.show(MENU, if (menuOpen) Vector3(ctx.eye.x - sin(ctx.yaw) * 0.9f, ctx.eyeHeight - 0.1f, ctx.eye.z - cos(ctx.yaw) * 0.9f) else null)
-                    Kit.paused = menuOpen
+                    val still = menuOpen || (ready && Kit.hidden)
+                    if (still != Kit.paused) runCatching { scene.paused(still) }
+                    Kit.paused = still
                     if (!menuOpen && !ready) runCatching { scene.opening(dt) }.onFailure { Log.e(Kit.TAG, "opening failed", it) }
-                    if (!menuOpen && ready) {
+                    if (!still && ready) {
                         runCatching {
                             for (i in 0..1) scene.hand(i, pinches[i])
                             if (ctx.autoplay) scene.autoplay(ctx.time, dt)

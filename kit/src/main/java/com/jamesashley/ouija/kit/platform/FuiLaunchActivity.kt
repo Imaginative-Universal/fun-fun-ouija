@@ -14,4 +14,17 @@ open class FuiLaunchActivity : SpatialLaunchActivity() {
         val missing = listOf(SPATIAL_PERMISSION, HAND_PERMISSION, EYE_PERMISSION).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isNotEmpty()) runCatching { requestPermissions(missing.toTypedArray(), 1) }
     }
+
+    // The Home button takes the top at once (the pause comes some seconds later); the headset off stops the activity.
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        setHidden(!isTopResumedActivity)
+    }
+    override fun onStop() { super.onStop(); setHidden(true) }
+    override fun onStart() { super.onStart(); setHidden(false) }
+    private fun setHidden(on: Boolean) {
+        if (com.jamesashley.ouija.kit.Kit.hidden == on) return
+        com.jamesashley.ouija.kit.Kit.hidden = on
+        android.util.Log.i(com.jamesashley.ouija.kit.Kit.TAG, if (on) "hidden: the game waits" else "hidden: back")
+    }
 }
