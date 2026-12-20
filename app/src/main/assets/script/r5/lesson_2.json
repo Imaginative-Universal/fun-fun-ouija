@@ -18,7 +18,7 @@
     {"spell": "AND"},
     {"say": "r5_l2_and", "text": "And that's all! Two. I always say three. I can't count.", "face": "stern"},
     {"spell": "AND"},
-    {"do": "unseen", "kind": "soot"},
+    {"do": "haunt", "what": "walls"},
     {"say": "r5_l2_stop", "text": "I said that's all.", "face": "stern"},
     {"do": "whisper"},
     {"wait": 3},

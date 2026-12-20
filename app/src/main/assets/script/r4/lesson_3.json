@@ -15,7 +15,7 @@
     {"say": "r4_l3_four", "text": "Four o'clock. Is it four o'clock where you are? It's four o'clock where he is.", "face": "happy"},
     {"do": "eight"},
     {"say": "r4_l3_round", "text": "Round and round. That isn't an eight. That's a wheel.", "face": "stern"},
-    {"do": "unseen", "kind": "bent"},
+    {"do": "haunt", "what": "ball"},
     {"say": "r4_l3_who", "text": "Who's coming, then?", "face": "stern"},
     {"spell": "HE ROLLS"},
     {"say": "r4_l3_rolls", "text": "He rolls? Who rolls? Nobody rolls. People have feet.", "face": "laugh"},

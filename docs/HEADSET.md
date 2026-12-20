@@ -80,3 +80,17 @@ From the first version, still worth a look:
 10. **Leaving**: the quit button, whatever it says, and the system's own exit, at any moment. Then come back.
 11. **Smoothness**: any stutter at the start of a lesson, above all 5 (the basement is being fetched) and 6.
 - Play for more than an hour in one go: on the emulator the system ends the game for low memory after about 68 minutes.
+
+## Hauntings by playthrough (new, 20 December; untried by any player)
+
+- **The stairs** (lesson 7, first playthrough): the tall one now waits at the top, with steps sounding there, until you
+  look round at it (18 s at most), and comes down while you watch. At the bottom it creeps only while you look away,
+  slowly. Did you see it come down? Could you catch it moving?
+- **Playthroughs 2 to 5** have none of the first one's ghosts or shade. Instead: small black things that scurry about
+  the floor beside and behind the chair and scatter when you look down at them; black arms that grow up out of the
+  floor and reach for your knees, and are snatched back when you look; and the demons that followed you.
+- **New sounds**, louder and more often each playthrough: a door slam behind you, claws in the walls, steps that come
+  right up behind the chair, scurrying under it, something wet sliding, steps on the ceiling, wings overhead, a ball that
+  rolls up to your feet, three knocks, a nail on the window, humming, a music box, a tongue click in your ear, two claps,
+  a dog growling and panting behind you. Listen for any that sound wrong (made by a model and not yet heard by anyone):
+  above all `pant` and `click`. Is the slam too loud?

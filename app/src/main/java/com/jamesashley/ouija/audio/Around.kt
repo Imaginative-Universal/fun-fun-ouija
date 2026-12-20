@@ -1,6 +1,7 @@
 package com.jamesashley.ouija.audio
 
 import android.util.Log
+import com.jamesashley.ouija.core.Haunt
 import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.kit.SceneContext
 import com.jamesashley.ouija.kit.scene.move
@@ -25,9 +26,11 @@ import kotlinx.coroutines.withContext
  */
 class Around(private val ctx: SceneContext) {
     var dread = 0f
+    /** The playthrough: what the room sounds of, and how hard (core's [Haunt]). */
+    var run = 1
     var gentle = false
     private class Source(val e: Entity) { var player: AudioPlayerController? = null; var left = 0f; var ear = 0f; var walk: Pair<Vector3, Vector3>? = null; var age = 0f; var long = 1f }
-    private val sources = List(6) { Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) }) }
+    private val sources = List(8) { Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) }) }
     private val sounds = HashMap<String, AudioResource>()
     private val rnd = Random(System.nanoTime())
     private var wait = 14f
@@ -70,20 +73,28 @@ class Around(private val ctx: SceneContext) {
         return Vector3(ctx.eye.x - sin(h) * away, ctx.floor + up, ctx.eye.z - cos(h) * away)
     }
 
+    /** Somewhere on a real wall of the room within [reach] metres, at [up] off the floor, or null if none is known. */
+    private fun wall(reach: Float, up: Float): Vector3? = ctx.walls.spans(ctx.root).mapNotNull { w ->
+        val along = (rnd.nextFloat() - 0.5f) * w.width * 0.8f
+        Vector3(w.base.x + w.along.x * along, ctx.floor + up, w.base.z + w.along.z * along)
+            .takeIf { kotlin.math.hypot(it.x - ctx.eye.x, it.z - ctx.eye.z) < reach }
+    }.randomOrNull(rnd)
+
     private fun happen() {
-        val side = if (rnd.nextBoolean()) 1f else -1f
-        val back = side * (2.3f + rnd.nextFloat() * 0.8f)
         val may = buildList {
-            add("board")
-            if (dread > 0.15f) { add("steps"); add("voices") }
-            if (dread > 0.3f) { add("scratch"); add("steps") }
-            if (dread > 0.45f) { add("weep"); add("voices") }
-            if (dread > 0.6f) { add("rattle"); add("scratch") }
+            for (s in Haunt.sounds(run)) if (dread > s.from || s.from == 0f) repeat(s.shares) { add(s.name) }
             if (dread > 0.25f && breathed > 75f - 35f * dread) { add("blow"); add("blow") }
         }.filter { it != last }.ifEmpty { listOf("board") }
         val n = may.random(rnd)
         last = n
-        val v = (0.45f + 0.5f * dread) * if (gentle) 0.6f else 1f
+        haunt(n)
+    }
+
+    /** Makes the sound [n] where it belongs about the player, as dread has it now, or [volume] if given. */
+    fun haunt(n: String, volume: Float? = null) {
+        val side = if (rnd.nextBoolean()) 1f else -1f
+        val back = side * (2.3f + rnd.nextFloat() * 0.8f)
+        val v = volume ?: ((0.45f + 0.5f * dread) * Haunt.loud(run) * if (gentle) 0.6f else 1f)
         when (n) {
             "blow" -> breathe(side)
             // Somebody crosses behind the chair.
@@ -91,6 +102,21 @@ class Around(private val ctx: SceneContext) {
             "voices" -> play(n, round(side * 1.7f, 0.9f, 1.4f), v * 0.8f, round(side * 3.4f, 0.7f, 1.4f))
             "rattle" -> play(n, round(back, 0.9f, 1.5f), v)
             "weep" -> play(n, round(back, 2.8f, 0.7f), v)
+            // Right behind, as loud as it gets: the one meant to make them jump. Gentle, it is only a door somewhere.
+            "bang" -> play(n, round(side * 2.9f, 2.4f, 1.0f), if (gentle) 0.45f else 1f)
+            // From far behind up to the back of the chair, and there it stops.
+            "approach" -> play(n, round(back, 3.2f, 0.1f), v, round(side * 2.9f, 0.55f, 0.1f))
+            // In the walls, the window, the door: on a wall the scan knows, if there is one.
+            "walls", "knock", "glass" -> play(n, wall(4f, if (n == "walls") 0.4f + rnd.nextFloat() * 1.6f else 1.2f) ?: round(back, 2.6f, 1.2f), v)
+            // Across the floor under the chair, from one side to the other.
+            "skitter" -> play(n, round(side * 1.3f, 1.1f, 0.02f), v, round(side * -1.9f, 1.2f, 0.02f))
+            "slither" -> play(n, round(side * 2.6f, 0.35f, 0.0f), v, round(side * 3.3f, 0.25f, 0.0f))
+            "ball" -> play(n, round(back, 3.4f, 0.03f), v, round(side * 0.4f, 0.45f, 0.03f))
+            "above" -> play(n, round(side * 1.2f, 1.6f, 2.6f), v, round(side * -2.6f, 1.4f, 2.6f))
+            "wings" -> play(n, round(side * 2.6f, 1.2f, 2.3f), v, round(side * -0.6f, 2.5f, 2.6f))
+            "click" -> start(n, ear(side), v.coerceAtLeast(0.7f), null, side)
+            "growl", "pant" -> play(n, round(back, 0.9f, 0.6f), v)
+            "clap" -> play(n, round(back, 2.6f, 1.4f), v)
             else -> play(n, round(back, 2.3f, if (n == "board") 0.05f else 1.2f), v)
         }
         Log.i(Kit.TAG, "around: $n")
@@ -109,13 +135,15 @@ class Around(private val ctx: SceneContext) {
         wait -= dt
         if (wait > 0f || talking) return
         happen()
-        wait = (26f - 17f * dread) * (0.6f + rnd.nextFloat() * 0.8f) * if (gentle) 1.7f else 1f
+        wait = (26f - 17f * dread) * (0.6f + rnd.nextFloat() * 0.8f) * Haunt.pace(run) * if (gentle) 1.7f else 1f
     }
 
     fun quiet() { for (s in sources) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.left = 0f } }
 
     private companion object {
         /** Every sound and how long it lasts, seconds. */
-        val LONG = mapOf("blow" to 2.5f, "steps" to 3.6f, "scratch" to 4.0f, "weep" to 5.7f, "rattle" to 2.4f, "voices" to 3.5f, "board" to 1.5f, "drip" to 5.5f, "scan" to 5.8f, "seal" to 1.6f, "salt" to 6.3f)
+        val LONG = mapOf("blow" to 2.5f, "steps" to 3.6f, "scratch" to 4.0f, "weep" to 5.7f, "rattle" to 2.4f, "voices" to 3.5f, "board" to 1.5f, "drip" to 5.5f, "scan" to 5.8f, "seal" to 1.6f, "salt" to 6.3f,
+            "bang" to 2.0f, "walls" to 4.3f, "skitter" to 2.0f, "slither" to 1.9f, "approach" to 4.5f, "click" to 0.4f, "knock" to 2.7f, "hum" to 4.7f,
+            "wings" to 1.5f, "growl" to 2.7f, "pant" to 2.1f, "clap" to 1.5f, "ball" to 4.3f, "creak" to 3.8f, "above" to 4.2f, "musicbox" to 5.0f, "glass" to 1.7f)
     }
 }

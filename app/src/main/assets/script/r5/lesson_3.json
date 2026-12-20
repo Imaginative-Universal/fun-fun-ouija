@@ -12,7 +12,7 @@
     {"rite": "touch"},
     {"spell": "INU"},
     {"say": "r5_l3_inu", "text": "That's just a noise.", "face": "stern"},
-    {"do": "unseen", "kind": "shade"},
+    {"do": "haunt", "what": "growl"},
     {"say": "r5_l3_dog", "text": "All right. It's dog. The middle of my name is a dog. I leave him out. You'd leave him out.", "face": "stern"},
     {"spell": "YOU BURIED ME"},
     {"do": "breach", "what": "eye"},

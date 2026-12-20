@@ -27,7 +27,7 @@
     {"wait": 4},
     {"say": "r4_l4_someone", "text": "There's somebody in the window. They've been there since you were born. They're ever so patient.", "face": "stern"},
     {"do": "owe", "what": "your birthday"},
-    {"do": "unseen", "kind": "veil"},
+    {"do": "unseen", "kind": "skitter"},
     {"say": "r4_l4_press", "text": "Press the wax. I'll leave the sky up. It's hard to fold.", "face": "happy"},
     {"rite": "press"},
     {"do": "stamp", "n": 4},

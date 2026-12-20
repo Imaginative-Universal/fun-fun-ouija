@@ -18,6 +18,7 @@ import com.jamesashley.ouija.breach.Breaches
 import com.jamesashley.ouija.breach.Eye
 import com.jamesashley.ouija.core.Beat
 import com.jamesashley.ouija.core.Book
+import com.jamesashley.ouija.core.Haunt
 import com.jamesashley.ouija.core.Pact
 import com.jamesashley.ouija.core.Runner
 import com.jamesashley.ouija.core.SightRule
@@ -246,7 +247,7 @@ class Ouija : FuiScene() {
         koko.prefetch("k0"); koko.wear("k0"); delay(FRAME)
         ghosts = Ghosts(ctx); delay(FRAME)
         around = Around(ctx); delay(FRAME)
-        unseen = Unseen(ctx, ghosts) { if (koko.shown) table.world(koko.at) else null }.also { it.director.enabled = false }
+        unseen = Unseen(ctx, ghosts, around) { if (koko.shown) table.world(koko.at) else null }.also { it.director.enabled = false; it.blind = ctx.flag("still") }
         unseen.stirs = { p -> if (unseen.rule != SightRule.SHY) around.play(listOf("rattle", "voices", "board").random(), p, if (gentle) 0.2f else 0.45f) }
         breaches = Breaches(ctx, ghosts); delay(FRAME)
         wax.join()
@@ -268,7 +269,10 @@ class Ouija : FuiScene() {
         story = Story(ctx, table, koko, speech, sounds, saved)
         story.began = { l ->
             struckAge = -1f
-            unseen.followers = story.pact.followers; unseen.rule = l.rule; unseen.director.dread = l.dread; unseen.director.enabled = l.dread > 0f; around.dread = l.dread
+            unseen.followers = story.pact.followers; unseen.rule = l.rule
+            // Each playthrough after the first comes on harder, with its own sounds and things (core's Haunt).
+            val run = story.pact.run; unseen.run = run; around.run = run
+            unseen.director.dread = Haunt.dread(run, l.dread); unseen.director.enabled = l.dread > 0f; around.dread = Haunt.dread(run, l.dread)
             val below = l.beats.any { it.what == "cellar" }
             // Down there the walls are not the player's: the window goes in the far one, left of the door.
             breaches.fixed = if (below) table.world(Vector3(-0.90f, ctx.floor + 1.45f - table.at.y, -2.24f)) to table.yaw
@@ -441,6 +445,8 @@ class Ouija : FuiScene() {
         if (acts.any { it.perform(b) }) return
         when (b.what) {
             "unseen" -> unseen.bring(b.text("kind"))
+            // A sound of the room, at its place, as the script wants it now: loud enough to be heard over her.
+            "haunt" -> around.haunt(b.text("what"), if (gentle) 0.5f else 0.9f)
             "breach" -> { val k = b.text("what", "eye"); breaches.open(k); sounds.play("crack", if (gentle) 0.35f else if (k == "window") 0.5f else 0.8f, breaches.at(k)) }
             "breach_close" -> breaches.close()
             "knock" -> sounds.play("knock", 0.8f, breaches.at())

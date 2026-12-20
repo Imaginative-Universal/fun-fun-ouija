@@ -10,8 +10,9 @@ import com.pico.spatial.core.math.Vector3
 import kotlin.math.hypot
 
 /**
- * The tall one coming down the basement stairs, a tread at a time, looked at or not. At the bottom it only walks while
- * nobody is looking, until it stands behind the chair. [world]: the basement's frame to the root's; [angle]: degrees from
+ * The tall one coming down the basement stairs. It stands at the top, a step sounding there now and then, until the
+ * player looks round at it (or has been given long enough), so that it is seen to come; then it comes down a tread at a
+ * time, looked at or not. At the bottom it only walks while nobody is looking, slowly, until it stands behind the chair. [world]: the basement's frame to the root's; [angle]: degrees from
  * the line of sight.
  */
 class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private val around: Around, private val world: (Vector3) -> Vector3, private val angle: (Vector3) -> Float) {
@@ -20,13 +21,15 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     private var at = Vector3(0f, 0f, 0f)
     private var sounded = 0f
     private var near = false
+    /** Seconds it has stood at the top waiting to be seen; negative once it has started down. */
+    private var waited = 0f
     var gentle = false
 
     fun begin() {
         val f = film ?: return
         if (!ghosts.has("walk")) { Log.w(Kit.TAG, "stairs: no walk"); return }
         f.wear("walk"); f.rate = 0f; f.opacity = 0f; f.soft = gentle; f.broken = false; f.others = emptyList()
-        step = 0f; sounded = 0f; near = false
+        step = 0f; sounded = 0f; near = false; waited = 0f
         Log.i(Kit.TAG, "stairs: it starts down")
     }
 
@@ -40,7 +43,14 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         if (step < 0f) return
         f.opacity = (f.opacity + dt / 1.2f).coerceAtMost(1f)
         sounded -= dt
-        if (step < 11f) {
+        if (waited >= 0f) {
+            // At the top, a foot on the first tread: it waits to be seen.
+            at = world(tread(0)); f.seek(0f)
+            waited += dt
+            if (sounded <= 0f) { sounded = 3.2f; around.play("steps", at, 0.9f) }
+            val seen = angle(Vector3(at.x, at.y + 1.2f, at.z)) < 40f
+            if (seen && waited > 0.8f || waited > PATIENCE) { Log.i(Kit.TAG, "stairs: it starts down after %.1f s%s".format(waited, if (seen) ", seen" else "")); waited = -1f; sounded = 0f }
+        } else if (step < 11f) {
             step = (step + dt / PACE).coerceAtMost(11f)
             val i = step.toInt().coerceAtMost(10); val k = step - i
             val a = tread(i); val b = tread(i + 1)
@@ -54,7 +64,7 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
             val seen = angle(Vector3(at.x, at.y + 1.4f, at.z)) < 55f
             val dx = ctx.eye.x - at.x; val dz = ctx.eye.z - at.z; val d = hypot(dx, dz)
             if (!seen && d > 0.95f) {
-                at = Vector3(at.x + dx / d * 0.42f * dt, ctx.floor, at.z + dz / d * 0.42f * dt)
+                at = Vector3(at.x + dx / d * CREEP * dt, ctx.floor, at.z + dz / d * CREEP * dt)
                 if (sounded <= 0f) { sounded = 3.6f; around.play("steps", at, 0.7f) }
             } else if (d <= 0.95f && !near) { near = true; around.breathe(); Log.i(Kit.TAG, "stairs: behind the chair") }
         }
@@ -62,5 +72,13 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         f.update(dt)
     }
 
-    private companion object { const val X = -1.94f; /** Seconds a tread. */ const val PACE = 0.95f }
+    private companion object {
+        const val X = -1.94f
+        /** Seconds a tread. */
+        const val PACE = 1.1f
+        /** Seconds it waits at the top to be seen before it comes down anyway. */
+        const val PATIENCE = 18f
+        /** Metres a second it walks at the bottom while nobody looks: slow enough to be caught moving now and then. */
+        const val CREEP = 0.2f
+    }
 }

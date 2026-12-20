@@ -15,7 +15,7 @@
     {"say": "r3_l3_room", "text": "No room where? There's plenty of room. Look at all this room.", "face": "happy"},
     {"do": "eight"},
     {"say": "r3_l3_round", "text": "Round and round. That's two of us pulling. It's nobody's fault.", "face": "stern"},
-    {"do": "unseen", "kind": "bent"},
+    {"do": "haunt", "what": "glass"},
     {"say": "r3_l3_where", "text": "Where are you, then? If you're so clever.", "face": "stern"},
     {"spell": "IN THE GLASS"},
     {"do": "breach", "what": "static"},

@@ -1,7 +1,9 @@
 package com.jamesashley.ouija.unseen
 
 import android.util.Log
+import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.core.Apparition
+import com.jamesashley.ouija.core.Haunt
 import com.jamesashley.ouija.core.Pact
 import com.jamesashley.ouija.core.SightRule
 import com.jamesashley.ouija.core.UnseenDirector
@@ -23,13 +25,16 @@ import kotlin.random.Random
  * shown by core's rules. [guide]: a
  * point of the root's frame they must not be seen behind (Koko is paper: whatever stood behind her showed through), or null.
  */
-class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private val guide: () -> Vector3?) {
+class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: Around, private val guide: () -> Vector3?) {
     private class Figure(val film: Ghosts.Film) { var life: Apparition? = null; var heading = 0f }
 
     private val rnd = Random(System.nanoTime())
     val director = UnseenDirector(rnd)
     var rule = SightRule.SHY
     var gentle = false
+        set(v) { field = v; skitter.gentle = v; reach.gentle = v }
+    /** The playthrough: after the first, what comes unbidden is that playthrough's own ([Haunt.creatures]). */
+    var run = 1
     /** Set by runs with no player: stands in for the line of sight. */
     var gaze: Vector3? = null
     /** Called as one comes or draws nearer, with its place, for its sound. */
@@ -41,6 +46,10 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     /** No wall is further than this: the basement's stones stand nearer than the room's walls. */
     var within = 4f
     private val shade = Shade(ctx, { h -> room(h, within) }, { h -> open(h, 1f) }) { look }
+    /** For stills on the emulator only (the "still" flag): what runs from being seen stays put, so it can be shot. */
+    var blind = false
+    private val skitter = Skitter(ctx, around) { p -> if (blind) 180f else angle(p) }
+    private val reach = Reach(ctx, around) { p -> if (blind) 180f else angle(p) }
     private var since = 0
     /** What came through in this player's earlier playthroughs: only these of the demons are ever met out here. */
     var followers: List<String> = emptyList()
@@ -56,6 +65,17 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
 
     /** Brings [name], or any that is ready, out where it is not seen to arrive, or [aside] radians from the line of sight. */
     fun bring(name: String? = null, aside: Float? = null) {
+        // Later playthroughs: their own things, or a demon that followed the player here.
+        val pick = name ?: if (run > 1) (Haunt.creatures(run) + followers.filter { ghosts.has(it) }).randomOrNull(rnd) else null
+        if (pick == Haunt.SKITTER || pick == Haunt.REACH) {
+            val by = pick == Haunt.SKITTER
+            if (if (by) skitter.busy else reach.busy) return
+            // Beside the chair or behind it, at the feet: under where the player is looking.
+            val h = atan2(-look.x, -look.z) + (aside ?: ((1.5f + rnd.nextFloat() * 1.1f) * if (rnd.nextBoolean()) 1f else -1f))
+            if (by) skitter.bring(h) else reach.bring(h)
+            return
+        }
+        if (name == null && pick != null) { bring(pick, aside); return }
         // Soot is what it is called while it is still small.
         val black = name == "soot" || name == "shade" || name == null && aside == null && (since >= 2 || rnd.nextFloat() < 0.35f)
         if (black && !shade.busy) {
@@ -113,7 +133,8 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     }
 
     fun update(dt: Float) {
-        if (director.due(dt, figures.count { it.life != null } + if (shade.busy) 1 else 0)) bring()
+        if (director.due(dt, figures.count { it.life != null } + (if (shade.busy) 1 else 0) + (if (skitter.busy) 1 else 0) + (if (reach.busy) 1 else 0))) bring()
+        skitter.update(dt); reach.update(dt)
         if (shade.update(dt, angle(shade.middle))) stirs(shade.middle)
         for (f in figures) {
             val a = f.life ?: continue
@@ -141,7 +162,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         return acos(((x * g.x + y * g.y + z * g.z) / l).coerceIn(-1f, 1f)) * 180f / PI.toFloat()
     }
 
-    fun clear() { shade.clear(); for (f in figures) { f.life = null; f.film.hide(); f.film.update(0f) } }
+    fun clear() { shade.clear(); skitter.clear(); reach.clear(); for (f in figures) { f.life = null; f.film.hide(); f.film.update(0f) } }
 
     private companion object {
         /** Radians kept between a figure and Koko, as the player sees them. */

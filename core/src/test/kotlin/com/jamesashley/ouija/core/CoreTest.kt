@@ -412,6 +412,20 @@ class CoreTest {
         assertEquals(Pact.RUNS, p.run)
     }
 
+    @Test fun eachPlaythroughIsHauntedByItsOwn() {
+        assertEquals("the first is as it was", Haunt.FIRST, Haunt.creatures(1))
+        assertEquals(listOf("board", "steps", "voices", "scratch", "steps", "weep", "voices", "rattle", "scratch"), Haunt.sounds(1).map { it.name })
+        for (r in 2..Pact.RUNS) {
+            assertTrue("run $r sees nothing of the first", Haunt.creatures(r).none { it in Haunt.FIRST })
+            val first = Haunt.sounds(1).map { it.name }.toSet()
+            assertTrue("run $r sounds mostly of its own", Haunt.sounds(r).count { it.name !in first } >= Haunt.sounds(r).size - 2)
+            assertTrue("run $r harder than the one before", Haunt.pace(r) < Haunt.pace(r - 1) && Haunt.loud(r) > Haunt.loud(r - 1) && Haunt.dread(r, 0.3f) > Haunt.dread(r - 1, 0.3f))
+        }
+        assertEquals("a quiet lesson stays quiet", 0f, Haunt.dread(5, 0f))
+        val files = java.io.File("../app/src/main/assets/sfx3d").list()!!.map { it.removeSuffix(".ogg") }.toSet()
+        assertTrue("every sound has its file: ${Haunt.ALL - files}", files.containsAll(Haunt.ALL))
+    }
+
     @Test fun aLessonTakenUpPartWayIsSetOutAsItWas() {
         val l = lesson("""{"do":"board_out"},{"say":"a","text":"x"},{"do":"board_in","if":"seen"},{"say":"b","text":"y"}""")
         assertEquals(null, Runner.last(l, 0, emptyMap(), "board_in", "board_out"))

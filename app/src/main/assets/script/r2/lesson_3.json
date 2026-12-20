@@ -15,7 +15,7 @@
     {"say": "r2_l3_nother", "text": "Not her. Not who? There's only me, and I'm right here.", "face": "stern"},
     {"do": "countdown"},
     {"say": "r2_l3_down", "text": "It counted down. They do that when they want to leave. Or when they want to arrive. I can never remember.", "face": "happy"},
-    {"do": "unseen", "kind": "crawl"},
+    {"do": "haunt", "what": "wings"},
     {"say": "r2_l3_ask2", "text": "Let's be polite. Board, board, where are you?", "face": "happy"},
     {"spell": "IN THE ROOF"},
     {"do": "knock"},

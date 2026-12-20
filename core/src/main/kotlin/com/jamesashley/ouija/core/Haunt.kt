@@ -1,0 +1,59 @@
+package com.jamesashley.ouija.core
+
+/**
+ * What haunts the room in each playthrough, so that a player who comes back does not meet the same things again: the
+ * sounds that come out of the room as dread rises, the creatures at the edge of sight, and how hard all of it comes.
+ * The first playthrough is the game as it was. Each later one has its own, after its demon, and comes harder.
+ *
+ * Borrowed (docs/LORE.md): the two claps from The Conjuring; the tongue click from Hereditary; the ball that rolls to
+ * the feet from The Changeling; steps overhead and the slam from Paranormal Activity; the three knocks from The
+ * Babadook; the music box from Insidious; the humming from Mama; nails on the window from Salem's Lot.
+ */
+object Haunt {
+    /** A sound of the room: [name], from what dread on, and how many shares of the draw it has. */
+    data class Sound(val name: String, val from: Float, val shares: Int = 1)
+
+    /** The figures, the crawling shade and the soot of the first playthrough. */
+    val FIRST = listOf("ghost", "shade")
+    /** What crawls about the floor at the player's feet, and what reaches up from under the chair. */
+    const val SKITTER = "skitter"
+    const val REACH = "reach"
+
+    fun sounds(run: Int): List<Sound> = when (run.coerceIn(1, Pact.RUNS)) {
+        1 -> listOf(Sound("board", 0f), Sound("steps", 0.15f), Sound("voices", 0.15f), Sound("scratch", 0.3f), Sound("steps", 0.3f),
+            Sound("weep", 0.45f), Sound("voices", 0.45f), Sound("rattle", 0.6f), Sound("scratch", 0.6f))
+        // The roof: the hatch, wings, and something heavy that walks about up there.
+        2 -> listOf(Sound("board", 0f), Sound("above", 0.1f, 2), Sound("creak", 0.1f), Sound("wings", 0.2f), Sound("knock", 0.25f),
+            Sound("walls", 0.3f), Sound("ball", 0.35f), Sound("bang", 0.4f), Sound("skitter", 0.4f), Sound("approach", 0.55f))
+        // Glass: who taps on it, hums to herself, and clicks her tongue.
+        3 -> listOf(Sound("glass", 0.05f, 2), Sound("hum", 0.1f), Sound("click", 0.2f), Sound("musicbox", 0.25f), Sound("clap", 0.3f),
+            Sound("weep", 0.35f), Sound("approach", 0.4f), Sound("slither", 0.45f), Sound("bang", 0.5f), Sound("walls", 0.55f))
+        // The wheel of legs: things that roll and run, and a count kept on the door.
+        4 -> listOf(Sound("skitter", 0.05f, 2), Sound("knock", 0.1f), Sound("ball", 0.15f), Sound("walls", 0.2f), Sound("click", 0.3f),
+            Sound("approach", 0.35f), Sound("slither", 0.4f), Sound("above", 0.45f), Sound("bang", 0.5f), Sound("clap", 0.55f))
+        // The dog: in the walls, under the chair, behind it, and everything that came before it all at once.
+        else -> listOf(Sound("walls", 0.05f, 2), Sound("growl", 0.1f), Sound("pant", 0.15f), Sound("skitter", 0.2f), Sound("approach", 0.25f, 2),
+            Sound("slither", 0.3f), Sound("bang", 0.35f), Sound("knock", 0.4f), Sound("clap", 0.45f), Sound("above", 0.5f), Sound("glass", 0.55f))
+    }
+
+    /** What may come at the edge of sight unbidden. Demons that followed the player are added to it elsewhere. */
+    fun creatures(run: Int): List<String> = when (run.coerceIn(1, Pact.RUNS)) {
+        1 -> FIRST
+        2 -> listOf(SKITTER)
+        3 -> listOf(REACH, SKITTER)
+        4 -> listOf(SKITTER, SKITTER, REACH)
+        else -> listOf(REACH, REACH, SKITTER)
+    }
+
+    /** The sounds' dread in [run], from the lesson's own [dread]: later playthroughs start sooner and come on stronger. */
+    fun dread(run: Int, dread: Float): Float = if (dread <= 0f) 0f else (dread + 0.07f * (run.coerceIn(1, Pact.RUNS) - 1)).coerceAtMost(1f)
+
+    /** Of the waits between things, what share is waited in [run]. */
+    fun pace(run: Int): Float = 1f - 0.11f * (run.coerceIn(1, Pact.RUNS) - 1)
+
+    /** How much louder the room is in [run]. */
+    fun loud(run: Int): Float = 1f + 0.08f * (run.coerceIn(1, Pact.RUNS) - 1)
+
+    /** Every sound any playthrough may make: each must be a file in assets/sfx3d. */
+    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet()
+}

@@ -26,6 +26,10 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
   wheel of legs round a lion's face is from the 19th-century engraving in the *Dictionnaire Infernal*.
 - **The Inugami** (playthrough 5): a dog spirit of western Japan, made by burying a dog to the neck with food out of reach.
   It is the middle of Kokkuri's own name (fox, dog, tanuki). The making is told in two sentences and never shown.
+- **Film scares** (the room's sounds in playthroughs 2 to 5, core's `Haunt`): two claps in the dark (*The Conjuring*);
+  a tongue click (*Hereditary*); a ball that rolls up to the feet (*The Changeling*); steps overhead and a door that
+  slams behind (*Paranormal Activity*); three knocks (*The Babadook*); a music box (*Insidious*); humming (*Mama*);
+  a nail on the window (*Salem's Lot*). Only the idea of each moment is taken; every sound is newly made.
 
 ## Ours
 
