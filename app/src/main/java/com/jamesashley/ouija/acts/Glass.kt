@@ -151,7 +151,6 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     }
 
     override fun began(l: Lesson) { if (l.beats.none { it.what == "glass_in" }) clear() }
-    override fun ahead(run: Int, lesson: Int) {}
 
     override fun perform(b: Beat): Boolean {
         when (b.what) {

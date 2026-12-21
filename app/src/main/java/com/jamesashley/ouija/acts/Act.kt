@@ -37,8 +37,8 @@ abstract class Act {
     open val within: Float? get() = null
     /** Something of this act's stands on the table where her words would be: they go above it. */
     open val tall: Boolean get() = false
-    /** Lesson [lesson] (0 first) of playthrough [run] is not far off: fetch what it will need. */
-    open fun ahead(run: Int, lesson: Int) {}
+    /** Lesson [lesson] (0 first) of playthrough [run] is not far off: fetch what it will need, and return when it is here. */
+    open suspend fun ahead(run: Int, lesson: Int) {}
     open fun update(dt: Float) {}
     open fun pinch(e: Entity): Boolean = false
     open fun clear() {}

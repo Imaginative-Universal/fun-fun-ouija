@@ -68,10 +68,16 @@ class Ring(private val ctx: SceneContext, private val table: BoardSet, private v
     private val falling = ArrayList<Fall>()
     private val rnd = Random(8)
 
+    /** Its lines have been painted, which takes a second or two beside everything else. */
+    var painted = false
+        private set
+
     init {
         val white = Color4(1f, 1f, 1f, 1f); val o = Vector3(0f, 0f, 0f)
         ctx.scope.launch {
-            val t = withContext(Dispatchers.Default) { Chalk.paint() } ?: return@launch
+            val t = withContext(Dispatchers.Default) { Chalk.paint() }
+            painted = true
+            if (t == null) return@launch
             root.addChild(ModelEntity(chalk.mesh, glow(white).apply { setApplyToneMapping(false); setBaseColorTexture(t) }).place(o).also { it.components.set(SortAsUIElementComponent(-60f)) })
             root.addChild(ModelEntity(burn.mesh, light(white).apply { setBaseColorTexture(t) }).place(o).also { it.components.set(SortAsUIElementComponent(-59f)) })
         }

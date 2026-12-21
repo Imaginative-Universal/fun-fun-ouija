@@ -7,9 +7,11 @@ import com.jamesashley.ouija.kit.scene.Params
 import com.jamesashley.ouija.kit.scene.Shaders
 import com.jamesashley.ouija.kit.scene.TAU
 import com.jamesashley.ouija.kit.scene.UP
+import com.jamesashley.ouija.kit.scene.cross
 import com.jamesashley.ouija.kit.scene.dist
 import com.jamesashley.ouija.kit.scene.meshEntity
 import com.jamesashley.ouija.kit.scene.minus
+import com.jamesashley.ouija.kit.scene.normalized
 import com.jamesashley.ouija.kit.scene.place
 import com.jamesashley.ouija.kit.scene.plus
 import com.jamesashley.ouija.kit.scene.smooth
@@ -17,7 +19,9 @@ import com.jamesashley.ouija.kit.scene.times
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.math.Vector2
 import com.pico.spatial.core.math.Vector3
+import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.round
 import kotlin.math.sin
 
 /**
@@ -99,14 +103,47 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
         val o = table.outline
         rim?.removeFromParent(); rim = null
         if (o.size < 3) return
-        length = 0f; drawn = o
+        drawn = o
+        // One band all the way round, its corners rounded: separate strips lay over each other inside each corner and left a notch outside.
+        val line = rounded(o.map { it + Vector3(0f, 0.004f, 0f) })
+        if (line.size < 3) return
+        val whole = line.indices.sumOf { dist(line[it], line[(it + 1) % line.size]).toDouble() }.toFloat()
+        length = closing(whole)
+        val stretch = length / whole
+        val across = line.indices.map { i ->
+            val a = (line[i] - line[(i + line.size - 1) % line.size]).normalized().cross(UP); val b = (line[(i + 1) % line.size] - line[i]).normalized().cross(UP)
+            val mid = (a + b).normalized()
+            // As wide across the bend as along the side.
+            mid * (WIDTH / 2 / (mid.x * a.x + mid.y * a.y + mid.z * a.z).coerceAtLeast(0.5f))
+        }
         rim = meshEntity("survey-rim", m.material) {
-            for (i in o.indices) {
-                val a = o[i] + Vector3(0f, 0.004f, 0f); val b = o[(i + 1) % o.size] + Vector3(0f, 0.004f, 0f)
-                strip(a, b, 0.085f, UP, length)
-                length += dist(a, b)
+            var u = 0f
+            for (i in line.indices) {
+                val j = (i + 1) % line.size; val a = line[i]; val b = line[j]; val v = u + dist(a, b) * stretch
+                quadUv(a - across[i], b - across[j], b + across[j], a + across[i], Vector2(u, 0f), Vector2(v, 0f), Vector2(v, 1f), Vector2(u, 1f))
+                u = v
             }
         }.also { ctx.root.addChild(it) }
+    }
+
+    /** The outline [o] with a small bend in place of each corner. */
+    private fun rounded(o: List<Vector3>): List<Vector3> {
+        val c = o.filterIndexed { i, p -> dist(p, o[(i + 1) % o.size]) > 0.01f }
+        return c.indices.flatMap { i ->
+            val p = c[i]; val a = c[(i + c.size - 1) % c.size]; val b = c[(i + 1) % c.size]
+            val r = minOf(BEND, dist(p, a) * 0.45f, dist(p, b) * 0.45f)
+            val s = p + (a - p).normalized() * r; val e = p + (b - p).normalized() * r
+            List(BENDS + 1) { k -> val t = k / BENDS.toFloat(); s * ((1 - t) * (1 - t)) + p * (2 * t * (1 - t)) + e * (t * t) }
+        }
+    }
+
+    /**
+     * The length near [l] at which the line's end meets its beginning: the `Edge` graph waves it by 23 and 41 radians a
+     * metre and sends a light along it 1.3 times a metre, and each must come out whole.
+     */
+    private fun closing(l: Float): Float = (-120..120).map { l * (1f + it * 0.0015f) }.minBy { x ->
+        fun off(turns: Float) = abs(turns - round(turns))
+        off(x * 23f / TAU) + off(x * 41f / TAU) + 0.6f * off(x * 1.3f)
     }
 
     /** Draws round the table as it now lies, whole and at once, while its height is being set. [clear] takes it away. */
@@ -178,6 +215,10 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
     private companion object {
         /** How long the table found is shown before she comes. */
         const val SHOWN = 2f
+        /** Of the line round the table, and how far from a corner it begins to bend, in how many pieces. */
+        const val WIDTH = 0.085f
+        const val BEND = 0.10f
+        const val BENDS = 10
         /** The look's height (of a unit vector) that counts as down: about 20 degrees. */
         const val DOWN = -0.35f
         /** Seconds of looking down before anything is chosen, so that the scan is of now. */

@@ -131,7 +131,7 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
         strips(door.world, t)
     }
 
-    override fun ahead(run: Int, lesson: Int) { if (run == 4 && lesson in 5..7) ctx.scope.launch { load() } }
+    override suspend fun ahead(run: Int, lesson: Int) { if (run == 4 && lesson in 5..7) { load() } }
 
     override fun began(l: Lesson) {
         val there = l.beats.any { it.what == "beyond" }

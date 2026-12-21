@@ -75,6 +75,7 @@ import com.pico.spatial.core.math.Vector3
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.reflect.KClass
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -356,12 +357,34 @@ class Ouija : FuiScene() {
     /** The title may be shown: the opening is over. */
     private var titled = false
 
+    /** What [ahead] is still bringing. */
+    private var coming: Job? = null
+    /** Seconds the opening has waited since the game was made, and quick frames in a row. */
+    private var patience = 0f
+    private var calm = 0
+    /**
+     * Lets the fires of the opening go once nothing heavy goes on beside them: all is made, what the lesson needs has come, and
+     * the frames run evenly. On the headset the making held frames for up to half a second, and the fires stumbled.
+     */
+    private fun release(dt: Float) {
+        if (!fox.held) { patience = 0f; calm = 0; return }
+        patience += dt
+        val here = coming?.isActive != true && ring.painted
+        calm = if (here && dt < 0.04f) calm + 1 else 0
+        // Never for ever: a slow machine has no quick frames, and a room may be long on its way.
+        if (calm < 12 && !(here && patience > 3f) && patience < 6f) return
+        Log.i(Kit.TAG, "opening: the fires go %.1f s after all was made%s".format(patience, if (here) "" else ", with things still coming"))
+        fox.go()
+    }
+
     /** Fetches, while nothing waits for it, what lesson [n] will need. */
-    private fun ahead(n: Int) { ctx.scope.launch { cast(story.pact.run); story.prefetch(n); if (n == 3) cards.prefetch(); for (a in acts) a.ahead(story.pact.run, n); if (n in 5..7 && story.pact.run == 1) basement.load()
-        // More of them know the way here with each lesson.
-        ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (n >= 4) listOf("near") else emptyList()) + (if (n >= 6) listOf("walk") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList()))
+    private fun ahead(n: Int) { coming = ctx.scope.launch { cast(story.pact.run); story.prefetch(n); if (n == 3) cards.prefetch(); for (a in acts) a.ahead(story.pact.run, n); if (n in 5..7 && story.pact.run == 1) basement.load()
         if (n <= 2) Eye.load()
-        if (n in 4..6) breaches.load() } }
+        if (n in 4..6) breaches.load() }
+        // Their pictures are many and nothing before the title needs them, so they keep out of the way of the opening.
+        ctx.scope.launch { while (onTitle && !titled) delay(100)
+        // More of them know the way here with each lesson.
+        ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (n >= 4) listOf("near") else emptyList()) + (if (n >= 6) listOf("walk") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList())) } }
 
     /** Play was pressed. If anyone has played before, she asks whether this is one of them. */
     fun play() {
@@ -664,7 +687,7 @@ class Ouija : FuiScene() {
         stairs.update(dt)
         survey.update(dt)
         around.update(dt, speech.speaking)
-        fox.update(dt); forget(dt); (herself.mouth ?: acts.firstNotNullOfOrNull { it.mouth }).let { m -> if (m == null && atBack.here) siphon.update(dt, atBack.mouth(-1f), atBack.mouth(1f)) else siphon.update(dt, m) }; wall.update(dt)
+        release(dt); fox.update(dt); forget(dt); (herself.mouth ?: acts.firstNotNullOfOrNull { it.mouth }).let { m -> if (m == null && atBack.here) siphon.update(dt, atBack.mouth(-1f), atBack.mouth(1f)) else siphon.update(dt, m) }; wall.update(dt)
         for (a in acts) a.update(dt)
         if (signedAge >= 0f) signedAge += dt
         if (stampAge >= 0f) { stampAge += dt; if (stampAge > 2f) stampAge = -1f }

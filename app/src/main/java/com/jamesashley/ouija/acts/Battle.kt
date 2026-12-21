@@ -83,7 +83,7 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
     /** The hands are busy all through a fight, whatever they are doing. */
     override val atWork get() = duel?.won == false || arms.idle < 0.5f
 
-    override fun ahead(run: Int, lesson: Int) { if (run == 5 && lesson in 5..7) ctx.scope.launch { beast.load() } }
+    override suspend fun ahead(run: Int, lesson: Int) { if (run == 5 && lesson in 5..7) { beast.load() } }
 
     override fun began(l: Lesson) {
         val mine = run() == 5

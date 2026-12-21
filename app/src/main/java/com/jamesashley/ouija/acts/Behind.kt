@@ -111,7 +111,7 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
         }
     }
 
-    override fun ahead(run: Int, lesson: Int) { if (run == 3 && lesson >= 4) ctx.scope.launch { hang() } }
+    override suspend fun ahead(run: Int, lesson: Int) { if (run == 3 && lesson >= 4) { hang() } }
 
     override val mouth: Vector3? get() = if (!awake) null else mid().let { m -> Vector3(m.x + (ctx.eye.x - m.x) * 0.06f, m.y + 0.35f, m.z + (ctx.eye.z - m.z) * 0.06f) }
     override val within get() = if (taken > 0.5f) 2.2f else null

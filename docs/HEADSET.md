@@ -162,3 +162,7 @@ From the first version, still worth a look:
   rolls up to your feet, three knocks, a nail on the window, humming, a music box, a tongue click in your ear, two claps,
   a dog growling and panting behind you. Listen for any that sound wrong (made by a model and not yet heard by anyone):
   above all `pant` and `click`. Is the slam too loud?
+- **The opening**: the room goes dim round one small flame that only stands there while the game is made; the foxfires
+  come when that is done. Do they fly evenly now? The log says how long the wait was and the longest frame
+  (`opening: the fires go …`, `opening: the fires flew …`).
+- **The line of light round the table** is one band with rounded corners. Are they clean on your own table?

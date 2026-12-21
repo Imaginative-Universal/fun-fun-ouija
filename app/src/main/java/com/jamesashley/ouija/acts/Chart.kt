@@ -101,7 +101,7 @@ class Chart(private val ctx: SceneContext, private val table: BoardSet, private 
     private val legs = Entity().also { shape.addChild(it.place(Vector3(0f, 0f, 0f))) }
     private var black: List<UnlitMaterial> = emptyList()
 
-    override fun ahead(run: Int, lesson: Int) { if (run == 4 && lesson in 3..4) ctx.scope.launch { if (black.isEmpty()) black = Buer.figure(shape, legs) } }
+    override suspend fun ahead(run: Int, lesson: Int) { if (run == 4 && lesson in 3..4) { if (black.isEmpty()) black = Buer.figure(shape, legs) } }
 
     override fun began(l: Lesson) {
         if (l.beats.any { it.what == "star_near" }) ctx.scope.launch { if (black.isEmpty()) black = Buer.figure(shape, legs) }

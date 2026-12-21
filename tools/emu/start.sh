@@ -9,7 +9,7 @@ until_log() { # text, how many times, seconds at most
     [ "$(grep -cE "$1" <<<"$l")" -ge "$2" ] && return 0; sleep 0.5; done; echo "never came: $1"; return 1; }
 still() { rm -f "$OUT/$1.png"; pico-cli capture screenshot --intent-json '{"version":1,"steps":[{"kind":"in-place","horizontalDegrees":0,"verticalDegrees":0,"durationMs":50}]}' --device emulator-5554 --out "$(cygpath -w "$OUT/$1.png")" --format json > "$OUT/$1.out" 2>&1 || { echo "still $1 failed"; head -c 300 "$OUT/$1.out"; }; }
 times() { echo "--- $1"; log > "$OUT/$2.txt"
-  grep -E "panels:|opening after|built in|held for|acts:|autoplay: (step|no table)|story: playthrough|table: |story: l[0-9]/0 |frames:|failed|FATAL EX|did not load" "$OUT/$2.txt" | cut -c7-190 | head -40; }
+  grep -E "panels:|opening after|built in|held for|acts:|autoplay: (step|no table)|story: playthrough|table: |story: l[0-9]/0 |frames:|failed|FATAL EX|did not load|opening:|title:" "$OUT/$2.txt" | cut -c7-190 | head -40; }
 until_log "story: l[0-9]/1 " 1 120; times "first launch" first
 $A shell "am force-stop $PKG; rm -f $D/lesson* $D/run* $D/new"; $A logcat -c
 $A shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1

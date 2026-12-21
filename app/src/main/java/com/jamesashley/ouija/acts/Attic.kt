@@ -82,7 +82,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     override val within get() = if (taken > 0.5f) 1.9f else null
     override val atWork get() = low != NONE && !opened
 
-    override fun ahead(run: Int, lesson: Int) { if (run == 2 && lesson in 5..7) ctx.scope.launch { load() } }
+    override suspend fun ahead(run: Int, lesson: Int) { if (run == 2 && lesson in 5..7) { load() } }
 
     private suspend fun load() = once.withLock {
         if (loaded) return@withLock

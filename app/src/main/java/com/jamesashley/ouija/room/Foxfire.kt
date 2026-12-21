@@ -34,7 +34,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * The opening. The room goes dim; foxfires (kitsune-bi, the lights that go before a fox) come one by one out of the
+ * The opening. The room goes dim round one small still light, and stays so while the game is being made ([go]); then foxfires (kitsune-bi, the lights that go before a fox) come one by one out of the
  * player's own floor, walls or ceiling, drift round the chair, lean to a hand held out, and run together ahead into the
  * game's name; then the light comes back. One of them stays at the side of the room, and goes out when it is looked at.
  */
@@ -59,7 +59,16 @@ class Foxfire(private val ctx: SceneContext, private val sounds: Sounds, private
     private var leaving = -1f
     private var stray = 0f
     private var step = 0f
-    private var blank = true
+    /** Seconds since the light went down; and since the fires were let go, negative while they are held. */
+    private var dusk = 0f
+    private var free = -1f
+    private var brief = false
+    private var emberAt = Vector3(0f, 0f, 0f)
+    private var frames = 0
+    private var worst = 0f
+    private var told = false
+    /** The fires wait: nothing here moves yet, so nothing can be seen to stumble. */
+    val held get() = t >= 0f && free < 0f
 
     init {
         fun dyn(m: MeshResource, mat: Material?, sort: Float) { if (mat != null) ctx.root.addChild(ModelEntity(m, mat).place(Vector3(0f, 0f, 0f)).also { it.components.set(SortAsUIElementComponent(sort)) }) }
@@ -76,10 +85,18 @@ class Foxfire(private val ctx: SceneContext, private val sounds: Sounds, private
         tint = TINTS["abc".indexOf(way).coerceAtLeast(0)]
         letters = spell(words)
         from = places(way)
-        t = if (brief) 5.6f else 0f
-        lit = if (brief) FIRES else 0
+        t = 0f; lit = 0
+        this.brief = brief; dusk = 0f; free = -1f; frames = 0; worst = 0f; told = false
         rung = false; leaving = -1f; stray = 1f
         kept.fill(0)
+    }
+
+    /** Nothing heavy goes on any more: the fires come. */
+    fun go() {
+        if (!held) return
+        // The room is dark already.
+        free = 0f; t = if (brief) 5.6f else 0.6f; lit = if (brief) FIRES else 0
+        if (brief) sounds.play("flame", 0.22f)
     }
 
     /** The name flies apart. */
@@ -147,9 +164,14 @@ class Foxfire(private val ctx: SceneContext, private val sounds: Sounds, private
 
     fun update(dt: Float) {
         if (t < 0f) return
-        t += if (t < END) dt * PACE else dt
+        if (dusk == 0f) { emberAt = ctx.ahead(1.3f, ctx.eyeHeight - 0.02f); sounds.play("flame", 0.18f) }
+        dusk += dt
         dark.follow(ctx.eye)
-        dark.level = 0.80f * smooth(t / 1.6f) * (1f - smooth((t - 9.6f) / 2.2f))
+        dark.level = 0.80f * smooth(dusk / 1.8f) * (1f - smooth((t - 9.6f) / 2.2f))
+        if (held) { motes.begin(); tails.begin(); smoke.begin(); smoke.eye(ctx.eye); ember(smooth(dusk / 1.2f)); motes.end(); tails.end(); smoke.end(); return }
+        free += dt
+        t += if (t < END) dt * PACE else dt
+        if (t < END) { frames++; worst = maxOf(worst, dt) } else if (!told) { told = true; android.util.Log.i(com.jamesashley.ouija.kit.Kit.TAG, "opening: the fires flew %.1f s, %d frames, the longest %.0f ms".format(free, frames, worst * 1000)) }
         while (lit < FIRES && t > 0.7f + lit * GAP) { if (lit % 3 == 0) sounds.play("flame", 0.22f, from[lit]); sounds.glint(); lit++ }
         if (!rung && t > 9.3f) { rung = true; sounds.play("bell", 0.6f) }
         if (leaving >= 0f) { leaving += dt; if (leaving > 1.5f && stray <= 0f) { t = -1f; leaving = -1f } }
@@ -160,11 +182,26 @@ class Foxfire(private val ctx: SceneContext, private val sounds: Sounds, private
         paint()
     }
 
-    private fun born(i: Int) = smooth((t - 0.7f - i * GAP) / 0.8f)
+    /** Those of a short opening are all there at once, but fade in. */
+    private fun born(i: Int) = smooth((t - 0.7f - i * GAP) / 0.8f) * if (brief) smooth(free / 0.9f) else 1f
+
+    /** The first light, which only stands there: a small flame drawn the same each frame; what stirs in its glow stirs in the shader. */
+    private fun ember(k: Float) {
+        if (k <= 0.01f) return
+        val e = ctx.eye; val p = emberAt
+        smoke.color(tint.red * 0.30f + 0.06f, tint.green * 0.30f + 0.06f, tint.blue * 0.30f + 0.06f, 0.30f * k)
+        smoke.puff(p.x, p.y + 0.02f, p.z, 0.30f, 0.4f, 0.2f, 0.7f)
+        for (m in 0 until STRAY) {
+            val s = seeds[LETTERS + m]; val f = m / STRAY.toFloat()
+            val r = 0.016f * (1f - f) * sin(f * 3.14f + 0.35f); val a = TAU * (s * 13f % 1f)
+            motes.color(tint.red, tint.green, tint.blue, k * (1f - 0.75f * f))
+            motes.mote(p.x + cos(a) * r, p.y - 0.03f + 0.085f * f, p.z + sin(a) * r, 0.024f * (1f - 0.55f * f), e.x, e.y, e.z)
+        }
+    }
 
     private fun paint() {
         motes.begin(); tails.begin(); smoke.begin()
-        if (t >= 0f) { flames(); stay() }
+        if (t >= 0f) { flames(); stay(); if (free < 1.2f) { smoke.eye(ctx.eye); ember(1f - smooth(free / 1.2f)) } }
         motes.end(); tails.end(); smoke.end()
     }
 
