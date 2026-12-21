@@ -175,7 +175,7 @@ From the first version, still worth a look:
 - **The mouth in the ceiling** moans from inside itself. Does it come from above?
 - **The woman on the stairs** is seen from the side, a foot on each of two steps, another way each time you look. Do her feet
   stand on the treads? Does she look flat? She turns a little toward you (`Stairs.side`).
-- **Koko at the end** (lesson 8): her voice is deeper, with a growl and a whisper, and should come from the figure. Is it
+- **The fox at the end** (lesson 8): a man's voice now, deep and slow, and it should come from the figure. Is it
   understood? Her jaw opens as she nears, spit hangs from it, and the wet sounds are behind you.
 - **The face in the dark**: something goes round you and nearer, a moment of nothing, then a different sound from each of
   five sides and the scream in front. TOO LOUD? Start with the volume low. `Around.shock`; gentle has none of it.

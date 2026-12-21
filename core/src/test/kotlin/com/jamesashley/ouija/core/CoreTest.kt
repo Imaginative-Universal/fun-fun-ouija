@@ -581,6 +581,14 @@ class CoreTest {
         assertTrue("every sound has its file: ${Haunt.ALL - files}", files.containsAll(Haunt.ALL))
     }
 
+    @Test fun sheIsNotInTheHouseBeforeTheStairs() {
+        for (l in 0..6) assertTrue("lesson ${l + 1}", !Haunt.indoors(1, l))
+        assertTrue(Haunt.indoors(1, 7) && Haunt.indoors(2, 0))
+        val dir = java.io.File("../app/src/main/assets/script")
+        for (n in 1..7) for (b in Lesson.parse(dir.resolve("lesson_$n.json").readText()).beats)
+            assertTrue("lesson $n calls ${b.text("kind")}", b.what != "unseen" || b.text("kind") !in Haunt.HERS)
+    }
+
     @Test fun aNewPlayerHearsHalfBetweenTheFirstTwoStamps() {
         fun heard(run: Int, stamps: Int) = Haunt.Sparing().let { s -> (1..20).count { s.next(Haunt.share(run, stamps)) } }
         assertEquals(10, heard(1, 1))

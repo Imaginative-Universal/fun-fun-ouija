@@ -15,7 +15,7 @@ TAG="fun-fun-ouiji: check $(date '+%F %H:%M')"
 until [ -z "$(cat $L)" ]; do echo "lock held: $(cat $L)"; sleep 20; done
 printf '%s\n' "$TAG" > $L; sleep 1
 [ "$(cat $L)" = "$TAG" ] || { echo "lost the lock race"; exit 1; }
-release() { adb -s emulator-5554 shell am force-stop $PKG >/dev/null 2>&1; pico-cli emulator stop >/dev/null 2>&1; [ "$(cat $L)" = "$TAG" ] && : > $L; echo "released"; }
+release() { adb -s emulator-5554 shell am force-stop $PKG >/dev/null 2>&1; [ -n "${CLEAN:-}" ] && adb -s emulator-5554 uninstall $PKG >/dev/null 2>&1; pico-cli emulator stop >/dev/null 2>&1; [ "$(cat $L)" = "$TAG" ] && : > $L; echo "released"; }
 trap release EXIT
 A="adb -s emulator-5554"
 pico-cli emulator stop >/dev/null 2>&1; sleep 3
@@ -29,6 +29,8 @@ done
 [ $ok -ge 2 ] || echo "warning: the emulator never looked ready"
 # RUN=2 to 5: in that playthrough. FRESH=1: as on the first launch, with nothing remembered.
 [ -n "${FRESH:-}" ] && $A shell pm clear $PKG >/dev/null 2>&1
+# CLEAN=1: for a build signed with another key (a release): our app is taken off the emulator before and after.
+[ -n "${CLEAN:-}" ] && $A uninstall $PKG >/dev/null 2>&1
 $A install -r -g "$(cygpath -w "$APK")" | tail -1
 $A shell mkdir -p /sdcard/Android/data/$PKG/files
 $A logcat -G 16M   # a long run overran the default buffer and lost the start

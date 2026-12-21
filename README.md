@@ -67,7 +67,7 @@ Built with Claude Code (Anthropic, Claude Opus models) as the coding agent, to t
 of play by the owner and testers. AI tools used:
 
 - **Claude Code**: the code, drafts of the script, the shader graphs, the Blender scripts, testing on the emulator.
-- **ElevenLabs**: Koko's voice (`tools/vo`).
+- **ElevenLabs**: the voices, Koko's and the fox's (`tools/vo`).
 - **ComfyUI** with open models (Qwen-Image and Wan 2.2 among them), on our own computer: pictures, filmed figures, music
   and sound effects (`tools/art`).
 - **Blender 5.1**: models made by script, with their light baked in (`tools/models`). The arms at the seance start from

@@ -69,6 +69,10 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 - `tools/vo/vo.py`: her voice. Lines in `common.json` can come in any lesson, so each is built in all her later voices
   (`<id>_s3` to `_s6`) and `Story.say` picks one. `record` speaks only new or changed lines (the month's quota is small), `build` writes the
   files. Run both after changing a "say" line.
+  A line with `"who": "fox"` is the nine-tailed fox's (cast.json: a man's voice, not Koko's). "Ouija" in a line needs a `spoken`
+  text with "Wee-jee", or she says it wrong.
+- In playthrough 1 the woman with the wet hair, and the two like her, are never in the room before lesson 7's stairs (core
+  `Haunt.indoors`); the window and the mirror may show her.
 - `docs/SPIKES.md`: what was proven, and what was not. `docs/LORE.md`: what the script borrows, and what is ours.
 
 ## Working here

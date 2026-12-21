@@ -8,7 +8,7 @@
   "beats": [
     {"do": "koko_enter"},
     {"say": "r2_l1_hello", "text": "Oh good. You came back. Remember? We had so much fun together last time. Do you remember that?", "face": "joy"},
-    {"say": "r2_l1_game", "text": "This is Fun Fun Ouija! It's only a game. It's for ages eight and up!", "face": "happy"},
+    {"say": "r2_l1_game", "text": "This is Fun Fun Ouija! It's only a game. It's for ages eight and up!", "spoken": "This is Fun Fun Wee-jee! It's only a game. It's for ages eight and up!", "face": "happy"},
     {"do": "board_in"},
     {"say": "r2_l1_board", "text": "Ta-da! The same board as last time. You know how it works. Hand on the little heart.", "face": "joy"},
     {"rite": "touch"},

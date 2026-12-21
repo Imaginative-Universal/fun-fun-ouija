@@ -666,7 +666,7 @@ class Ouija : FuiScene() {
         koko.flameK = maxOf(ritual.glowing, spells.burn)
         koko.update(dt, atan2(eye.x - koko.at.x, eye.z - koko.at.z))
         if (!restoring) story.update(dt)
-        unseen.drifting = basement.taken > 0.5f; unseen.hushed = speech.speaking; unseen.upstaged = door?.busy == true
+        unseen.indoors = Haunt.indoors(story.pact.run, story.pact.lesson); unseen.drifting = basement.taken > 0.5f; unseen.hushed = speech.speaking; unseen.upstaged = door?.busy == true
         unseen.within = acts.firstNotNullOfOrNull { it.within } ?: if (basement.taken > 0.5f) 2.1f else 4f
         unseen.update(dt)
         breaches.update(dt)
@@ -772,7 +772,7 @@ class Ouija : FuiScene() {
 
     private companion object {
         /** The filmed figures, in the order they are let in. */
-        val FACES = listOf("veil", "tall", "old", "bent", "crawl")
+        val FACES = listOf("veil", "old", "tall", "bent", "crawl")
         /** Milliseconds between the parts of [build]. */
         const val FRAME = 20L
         const val TITLE = "title"

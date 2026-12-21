@@ -720,7 +720,8 @@
  "l8_thanks": {
   "text": "Thank you for having me.",
   "score": 1.0,
-  "heard": "Thank you for having me."
+  "heard": "Thank you for having me.",
+  "item": "QDgSfjhfrhD5qn2wh7yd"
  },
  "l8_sign": {
   "text": "One line is left, at the bottom of the card. Slide it to yes. Then you need never be alone in a room again.",
@@ -735,7 +736,8 @@
  "l8_no": {
   "text": "No. You don't get to say that. Take your hand away. Take it away!",
   "score": 1.0,
-  "heard": "No, you don't get to say that. Take your hand away. Take it away."
+  "heard": "No, you don't get to say that. Take your hand away. Take it away.",
+  "item": "Wm4klzi6aw65gy7qSDmc"
  },
  "l8_rule": {
   "text": "Rule three. Always say goodbye. I taught you that. Why did I teach you that?",
@@ -910,67 +912,80 @@
  "l8_bill": {
   "text": "And now, the bill. You've been so generous.",
   "score": 1.0,
-  "heard": "And now the bill. You've been so generous."
+  "heard": "And now, the bill. You've been so generous.",
+  "item": "KVWkzTFjYrGTy9Wb9T9y"
  },
  "l8_b1": {
   "text": "One memory. You've been trying to think which one it was. You won't.",
   "score": 1.0,
-  "heard": "One memory. You've been trying to think which one it was. You won't."
+  "heard": "One memory. You've been trying to think which one it was. You won't.",
+  "item": "AGQ8YuAqCeFrcLwn6zuD"
  },
  "l8_b2": {
   "text": "Your shadow. Look for it tonight. Something will be there. It won't be yours.",
   "score": 1.0,
-  "heard": "Your shadow. Look for it tonight. Something will be there. It won't be yours."
+  "heard": "Your shadow. Look for it tonight. Something will be there. It won't be yours.",
+  "item": "QikKGStfUfCxZS3I0mwU"
  },
  "l8_b3": {
   "text": "Your reflection. When you brush your teeth, that's me, practising.",
   "score": 0.9,
-  "heard": "Your reflection. When you brush your teeth, that's me practicing."
+  "heard": "Your reflection when you brush your teeth. That's me practicing.",
+  "item": "AP5jMVEpZKoVLRuNBOgB"
  },
  "l8_b4": {
   "text": "And your name. People will say it, and I'll look up.",
   "score": 1.0,
-  "heard": "And your name, people will say it, and I'll look up."
+  "heard": "And your name, people will say it, and I'll look up.",
+  "item": "T6T2PsM1yFjy7paiOnBj"
  },
  "l8_always": {
   "text": "So I'll always be with you now. That part is done. But I can make you not remember it.",
   "score": 1.0,
-  "heard": "So I'll always be with you now. That part is done, but I can make you not remember it."
+  "heard": "So I'll always be with you now. That part is done, but I can make you not remember it.",
+  "item": "KBbc4f0sXP3z7RpdhfKS"
  },
  "l8_only": {
   "text": "You'll think it was only a game. You'll sleep. You'll even tell people it was fun.",
   "score": 1.0,
-  "heard": "You'll think it was only a game. You'll sleep. You'll even tell people it was fun."
+  "heard": "You'll think it was only a game. You'll sleep. You'll even tell people it was fun.",
+  "item": "yvGRs1kQkSJh9jsu4jIQ"
  },
  "l8_trade": {
   "text": "I want one small thing. Somebody else, to sit in your chair. Promise them to me, and I'll make you forget.",
   "score": 1.0,
-  "heard": "I want one small thing, somebody else to sit in your chair. Promise them to me, and I'll make you forget."
+  "heard": "I want one small thing, somebody else to sit in your chair. Promise them to me, and I'll make you forget.",
+  "item": "lsJh3yUrJyMKWTkfRiml"
  },
  "l8_choose": {
   "text": "Yes, and you forget. No, and you keep it. All of it. And you keep me.",
   "score": 1.0,
-  "heard": "Yes, and you forget. No, and you keep it, all of it, and you keep me."
+  "heard": "Yes, and you forget. No, and you keep it, all of it, and you keep me.",
+  "item": "Im933JCNL3tuH0fuX0pU"
  },
  "l8_who": {
   "text": "Good. Who? Only the first letter. I can find the rest.",
-  "score": 0.909,
-  "heard": "Good. Hoo, only the first letter. I can find the rest."
+  "score": 1.0,
+  "heard": "Good. Who? Only the first letter. I can find the rest.",
+  "item": "CI7aLSOjwQcSkHvusMFI"
  },
  "l8_press": {
   "text": "Now press it, the same as always. You know how this goes.",
   "score": 1.0,
-  "heard": "Now press it, the same as always. You know how this goes."
+  "heard": "Now press it, the same as always. You know how this goes.",
+  "item": "qARMW55N86vW4a7gx9L5"
  },
  "l8_hush": {
   "text": "Promised. Now hush. It only hurts forwards, so we'll take it backwards.",
   "score": 1.0,
-  "heard": "Promised. Now hush. It only hurts forwards, so we'll take it backwards."
+  "heard": "Promised. Now hush. It only hurts forwards, so we'll take it backwards.",
+  "item": "RyPk7eKWj5y5l9qf7hH2"
  },
  "l8_keep": {
   "text": "Keep it? All of it, every night? No. Nobody keeps it. I'll ask you again.",
   "score": 1.0,
-  "heard": "Keep it? All of it every night? No, nobody keeps it. I'll ask you again."
+  "heard": "Keep it? All of it, every night? No. Nobody keeps it. I'll ask you again.",
+  "item": "nlSAUBVUVX4fZvO2Dn00"
  },
  "l9_kept": {
   "text": "I'll wait here, then. I don't mind. I like it here.",
@@ -1084,9 +1099,10 @@
   "item": "p3in2mo4DmmI5Wbvo04p"
  },
  "r2_l1_game": {
-  "text": "This is Fun Fun Ouija! It's only a game. It's for ages eight and up!",
-  "score": 1.0,
-  "heard": "This is Fun Fun Ouija. It's only a game. It's for ages eight and up."
+  "text": "This is Fun Fun Wee-jee! It's only a game. It's for ages eight and up!",
+  "score": 0.903,
+  "heard": "This is Fun Fun Weegee. It's only a game. It's for ages eight and up.",
+  "item": "GTd380ubzKzzfnXPalmi"
  },
  "r2_l1_board": {
   "text": "Ta-da! The same board as last time. You know how it works. Hand on the little heart.",
@@ -3647,14 +3663,14 @@
  "l8_look": {
   "text": "There. Now you may look.",
   "score": 1.0,
-  "heard": "There, now you may look.",
-  "item": "aV6NZqlBuKTd9Fq0kDiJ"
+  "heard": "There. Now you may look.",
+  "item": "Y4DTDeCqBM30WgFyqQPO"
  },
  "l9_round": {
   "text": "Don't turn round.",
   "score": 1.0,
   "heard": "Don't turn round.",
-  "item": "ak0nP0S5JPKiHVsZfURy"
+  "item": "P5MXHrDyJ50s9FnDayTB"
  },
  "l9_next": {
   "text": "That one's full, though. There's five cards, and it's a different game every time. The next one's got an attic!",

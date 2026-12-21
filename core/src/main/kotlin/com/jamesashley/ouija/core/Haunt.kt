@@ -21,6 +21,15 @@ object Haunt {
     /** What goes by right behind the player, from one ear to the other: in every playthrough. */
     val BEHIND = listOf("pass", "run")
 
+    /** The woman with the wet hair, and the two who would be taken for her. */
+    val HERS = listOf("tall", "bent", "crawl")
+
+    /**
+     * Whether she may be met in the room, in [lesson] (from 0). In the first playthrough she is outside: at the window, at the
+     * barred door, and then on the stairs of lesson 7. Until she has come down those nobody like her is in the house.
+     */
+    fun indoors(run: Int, lesson: Int): Boolean = run > 1 || lesson >= 7
+
     /** What each figure is heard by, from where it stands: the [n]th time. */
     fun voice(figure: String, n: Int): String = when (figure) {
         "tall", "steps" -> if (n % 2 == 0) "tick" else "wet"
