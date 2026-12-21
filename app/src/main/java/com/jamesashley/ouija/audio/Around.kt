@@ -12,6 +12,7 @@ import com.pico.spatial.core.ecs.ObjectAudioComponent
 import com.pico.spatial.core.ecs.audio.AudioPlayerController
 import com.pico.spatial.core.ecs.resource.AudioResource
 import com.pico.spatial.core.math.Vector3
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -144,6 +145,8 @@ class Around(private val ctx: SceneContext) {
             "wings" -> play(n, round(side * 2.6f, 1.2f, 2.3f), v, round(side * -0.6f, 2.5f, 2.6f))
             "click" -> start(n, ear(side), v.coerceAtLeast(0.7f), null, side)
             "growl", "pant" -> play(n, round(back, 0.9f, 0.6f), v)
+            // The Devil of the card, too big for the room: behind the chair and over the head, shifting from foot to foot.
+            "chains" -> { val up = ctx.eye.y - ctx.floor + 0.9f; play(n, round(PI.toFloat() + side * 0.35f, 1.6f, up), v, round(PI.toFloat() - side * 0.35f, 1.4f, up)) }
             "clap" -> play(n, round(back, 2.6f, 1.4f), v)
             else -> play(n, round(back, 2.3f, if (n == "board") 0.05f else 1.2f), v)
         }
@@ -179,6 +182,8 @@ class Around(private val ctx: SceneContext) {
             // What the figures are heard by, and the picture breaking as one becomes another.
             "tick" to 2.0f, "wet" to 2.5f, "wheeze" to 2.5f, "moan" to 2.0f, "drag" to 1.9f, "flicker" to 0.8f,
             // The barred door.
-            "pound" to 0.9f, "bend" to 2.4f)
+            "pound" to 0.9f, "bend" to 2.4f,
+            // The Devil on the card.
+            "chains" to 6.2f)
     }
 }

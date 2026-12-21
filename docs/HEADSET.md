@@ -87,6 +87,8 @@ headset. To go straight there: files `run1` and `lesson8` (see the next section)
 9. **The credits** say at once that the next game is a different one. Did you want to play it?
 10. **Drawing the glyph** (lesson 5) squeaks like a grease pencil, louder and higher the quicker the finger. `Sounds.grease`, `tools/art/grease.py`.
 11. **Playthrough 2** opens with "Oh good. You came back." and Koko knows the player throughout lesson 1.
+12. **The Devil's chains** (lesson 4): as Koko says "See the chains?" heavy chains rattle behind you and over your head. From there, and heavy
+    enough? Louder than her? `Around.haunt("chains")`, `tools/art/chains.py`.
 
 ## The five playthroughs (new, no real hand has tried any of it)
 

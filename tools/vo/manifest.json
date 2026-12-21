@@ -396,9 +396,10 @@
   "heard": "And before you, Death, don't make that face. Everyone tells you it only means change. It does. It means change."
  },
  "l4_count": {
-  "text": "There are twenty-two cards in the great secret. Zero to twenty-one. So, why is there one left?",
-  "score": 0.778,
-  "heard": "There are 22 cards in the Great Secret, 0 to 21. So why is there one left?"
+  "text": "A deck like this has twenty-two cards. Zero to twenty-one. So, why are there twenty-three in yours?",
+  "score": 0.703,
+  "heard": "A deck like this has 22 cards, 0 to 21. So, why are there 23 in yours?",
+  "item": "eomObQEtzjWKhJCHCBF4"
  },
  "l4_guest": {
   "text": "The Guest. It isn't in any other deck. It's only in yours.",

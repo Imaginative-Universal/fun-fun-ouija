@@ -328,7 +328,7 @@ class Ouija : FuiScene() {
             else -> spells.autoplay(b.what, lastDt)
         } }
         story.stage = ::perform
-        story.cued = { what -> when (what) { "seek" -> survey.seek(); "flare" -> survey.flare(); else -> Log.w(Kit.TAG, "story: no cue $what") } }
+        story.cued = { what -> when (what) { "seek" -> survey.seek(); "flare" -> survey.flare(); "chains" -> around.haunt("chains", if (gentle) 0.4f else 0.85f); else -> Log.w(Kit.TAG, "story: no cue $what") } }
         story.stamped = { n -> stampAge = 0f; sounds.play("thump", 0.55f, table.world(Vector3(0.48f, 0.20f, -0.16f))); Log.i(Kit.TAG, "story: stamp $n goes down") }
         story.atWork = { ritual.holding || seal.working || ring.working || acts.any { it.atWork } }
         story.ended = { Log.i(Kit.TAG, "story: lesson over"); unseen.director.enabled = false; around.dread = 0f; rest = 3f }
