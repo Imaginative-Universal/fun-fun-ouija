@@ -686,7 +686,7 @@ class Ouija : FuiScene() {
         ring.update(dt)
         stairs.update(dt)
         survey.update(dt)
-        around.update(dt, speech.speaking)
+        around.share = Haunt.share(story.pact.run, story.pact.stamps); around.update(dt, speech.speaking)
         release(dt); fox.update(dt); forget(dt); (herself.mouth ?: acts.firstNotNullOfOrNull { it.mouth }).let { m -> if (m == null && atBack.here) siphon.update(dt, atBack.mouth(-1f), atBack.mouth(1f)) else siphon.update(dt, m) }; wall.update(dt)
         for (a in acts) a.update(dt)
         if (signedAge >= 0f) signedAge += dt

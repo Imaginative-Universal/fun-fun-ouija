@@ -30,6 +30,9 @@ class Around(private val ctx: SceneContext) {
     /** The playthrough: what the room sounds of, and how hard (core's [Haunt]). */
     var run = 1
     var gentle = false
+    /** What share of the room's own sounds is heard ([Haunt.share]). */
+    var share = 1f
+    private val sparing = Haunt.Sparing()
     private class Source(val e: Entity) { var player: AudioPlayerController? = null; var left = 0f; var ear = 0f; var with: (() -> Vector3)? = null; var walk: ((Float) -> Vector3)? = null; var age = 0f; var long = 1f }
     private val sources = List(11) { Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) }) }
     private val sounds = HashMap<String, AudioResource>()
@@ -207,7 +210,7 @@ class Around(private val ctx: SceneContext) {
         if (dread <= 0f) return
         wait -= dt
         if (wait > 0f || talking) return
-        happen()
+        if (sparing.next(share)) happen() else Log.i(Kit.TAG, "around: one left out")
         wait = (26f - 17f * dread) * (0.6f + rnd.nextFloat() * 0.8f) * Haunt.pace(run) * if (gentle) 1.7f else 1f
     }
 

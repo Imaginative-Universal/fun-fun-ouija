@@ -581,6 +581,13 @@ class CoreTest {
         assertTrue("every sound has its file: ${Haunt.ALL - files}", files.containsAll(Haunt.ALL))
     }
 
+    @Test fun aNewPlayerHearsHalfBetweenTheFirstTwoStamps() {
+        fun heard(run: Int, stamps: Int) = Haunt.Sparing().let { s -> (1..20).count { s.next(Haunt.share(run, stamps)) } }
+        assertEquals(10, heard(1, 1))
+        for (n in listOf(0, 2, 3, 7)) assertEquals("with $n stamps", 20, heard(1, n))
+        for (r in 2..Pact.RUNS) assertEquals("playthrough $r", 20, heard(r, 1))
+    }
+
     @Test fun aLessonTakenUpPartWayIsSetOutAsItWas() {
         val l = lesson("""{"do":"board_out"},{"say":"a","text":"x"},{"do":"board_in","if":"seen"},{"say":"b","text":"y"}""")
         assertEquals(null, Runner.last(l, 0, emptyMap(), "board_in", "board_out"))

@@ -65,6 +65,15 @@ object Haunt {
     /** Of the waits between things, what share is waited in [run]. */
     fun pace(run: Int): Float = 1f - 0.11f * (run.coerceIn(1, Pact.RUNS) - 1)
 
+    /** Of the sounds the room would make, what share is heard: a new player has half of them between the first stamp and the second. */
+    fun share(run: Int, stamps: Int): Float = if (run <= 1 && stamps == 1) 0.5f else 1f
+
+    /** Which of the room's sounds are heard when only a share of them is: evenly spread, the first left out. */
+    class Sparing {
+        private var owed = 0f
+        fun next(share: Float): Boolean { owed += share; if (owed < 1f) return false; owed -= 1f; return true }
+    }
+
     /** How much louder the room is in [run]. */
     fun loud(run: Int): Float = 1f + 0.08f * (run.coerceIn(1, Pact.RUNS) - 1)
 
