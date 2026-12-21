@@ -6,9 +6,9 @@ import kotlin.random.Random
 enum class SightRule {
     /** Gone as soon as you look. */
     SHY,
-    /** They can be looked at, and look back. */
+    /** Gone as soon as you look, too; but the next is not long in coming, on the other side and nearer ([Closing]). */
     SEEN,
-    /** They move only while unobserved, nearer each time. */
+    /** As [SEEN], in the last lessons. For one that is meant to be looked at, it stands still while it is, and nearer each time it was not. */
     STALK,
 }
 
@@ -19,8 +19,14 @@ object Periphery {
     /** Past this the headset shows nothing: a thing may appear, vanish or move without being seen to. */
     const val BLIND = 62f
 
+    /**
+     * What hides from the eyes is gone by here. Wider than [LOOKED]: the gaze is the head's, and the eyes run ahead of it.
+     * Testers of the first playthrough lost their fear of the shadows once they had got a proper look at one.
+     */
+    const val GLANCE = 36f
+
     /** How visible a shy thing is at [deg] from the gaze: 0 when nearly looked at, 1 out at the edge. */
-    fun shyOpacity(deg: Float): Float = ((deg - LOOKED) / (SAFE - LOOKED)).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+    fun shyOpacity(deg: Float): Float = ((deg - GLANCE) / (SAFE - GLANCE)).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
 }
 
 /** One apparition's life. The app gives it its angle from the gaze each frame and draws [opacity] and [distance]. */
@@ -48,7 +54,7 @@ class Apparition(val kind: String, private val rule: SightRule, var distance: Fl
     fun update(dt: Float, deg: Float) {
         age += dt
         val seen = deg < Periphery.BLIND
-        if (deg < Periphery.LOOKED) caught = true
+        if (deg < if (rule == SightRule.SHY) Periphery.GLANCE else Periphery.LOOKED) caught = true
         val want = when (rule) {
             SightRule.SHY -> if (caught || age > life) 0f else Periphery.shyOpacity(deg)
             SightRule.SEEN -> if (age > life) 0f else 1f
@@ -67,6 +73,24 @@ class Apparition(val kind: String, private val rule: SightRule, var distance: Fl
     companion object { const val NEAREST = 0.9f }
 }
 
+/**
+ * How the things at the edge of sight close in on a player who keeps looking for them: each one looked at is gone, and the
+ * next stands on the other side, nearer, and comes sooner. Nothing is ever got a good look at; it is only always closer.
+ */
+class Closing {
+    var looks = 0
+        private set
+    /** The side the next one comes on, -1 or 1; 0: either. */
+    var side = 0f
+        private set
+    /** One on [side] (-1 or 1) was looked at. */
+    fun looked(side: Float) { looks++; this.side = -side }
+    fun clear() { looks = 0; side = 0f }
+    /** Metres off the next one stands, that would have stood at [far]. */
+    fun metres(far: Float): Float { var d = far; repeat(looks) { d *= 0.8f }; return maxOf(d, minOf(far, NEAR)) }
+    companion object { const val NEAR = 1.1f }
+}
+
 /** The last bill: each time she takes something she hauls herself nearer, and she does not need you to look away. */
 object Approach {
     const val TIMES = 5
@@ -81,6 +105,9 @@ object Approach {
 class UnseenDirector(private val random: Random, var dread: Float = 0f, var gentle: Boolean = false) {
     private var wait = 12f
     var enabled = true
+
+    /** The next one is no more than [seconds] off. */
+    fun hurry(seconds: Float) { wait = minOf(wait, seconds * (if (gentle) 1.8f else 1f)) }
 
     /** True when one should appear now. [alive] is how many there are. */
     fun due(dt: Float, alive: Int): Boolean {

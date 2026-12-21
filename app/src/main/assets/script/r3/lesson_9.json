@@ -20,6 +20,8 @@
     {"do": "signed"},
     {"wait": 4},
     {"say": "r3_l9_oh", "text": "Three of you! And they've all got the same handwriting. Isn't that funny?", "face": "joy"},
+    {"say": "r3_l9_next", "text": "Three cards full! The next one's different. We play it outside. There's ever so much sky.", "face": "joy"},
+    {"wait": 1.5},
     {"do": "names"},
     {"wait": 7},
     {"say": "r3_l9_ask", "text": "When you take this off, there'll be a dark screen. Don't look in it straight away.", "face": "stern", "stage": 5},

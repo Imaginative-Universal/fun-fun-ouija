@@ -68,7 +68,8 @@ fun TitlePanel(game: Ouija) {
     Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
             Text("Fun Fun Ouija!", fontSize = 52.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
-            Text("Learn to play with Koko!", fontSize = 22.sp, color = Ink.Text2)
+            val next = game.next
+            Text(if (next == null) "Learn to play with Koko!" else "Card ${next.plays} is full! Card ${next.run} is a different game.", fontSize = 22.sp, color = if (next == null) Ink.Text2 else Ink.Text)
             Box(Modifier.background(Ink.Raised, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).padding(18.dp)) {
                 Text(
                     "Before you start: this is a horror game, though it does not begin as one. It has disturbing pictures, sudden scares, " +
@@ -83,7 +84,12 @@ fun TitlePanel(game: Ouija) {
                 "Koko's tip: sit down at a table or desk, with a clear space in front of you about the size of a big book. Then press Play, and look down at it!",
                 fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.Medium, color = Ink.Cyan, textAlign = TextAlign.Center,
             )
-            Press("Play", true, Modifier.width(320.dp)) { game.play() }
+            if (next == null) Press("Play", true, Modifier.width(320.dp)) { game.play() }
+            // Straight on, so that nobody starts the first card over by answering that they are new.
+            else Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Press("Play card ${next.run}", true, Modifier.width(290.dp)) { game.pick(next.name) }
+                Press("Somebody else", false, Modifier.width(260.dp)) { game.play() }
+            }
         }
     }
 }
@@ -99,7 +105,7 @@ private fun WhoPanel(game: Ouija) {
             Text("Have you played before?", fontSize = 40.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
             Text("I don't think we've met. But is one of these you?", fontSize = 21.sp, color = Ink.Text2, textAlign = TextAlign.Center)
             for (row in shown.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                for (n in row) Press(if (n == Book.NAMELESS) "No name yet" else n, false, Modifier.width(280.dp)) { game.pick(n) }
+                for (n in row) Press(if (n == Book.NAMELESS) "No name yet" else if (game.cardOf(n) > 1) "$n, card ${game.cardOf(n)}" else n, false, Modifier.width(280.dp)) { game.pick(n) }
             }
             if (all.size > PAGE) Press("More names", false, Modifier.width(280.dp)) { from = if (from + PAGE < all.size) from + PAGE else 0 }
             Press("No. New game", true, Modifier.width(320.dp)) { game.pick(null) }
@@ -192,10 +198,11 @@ fun AnswerPanel(game: Ouija) {
 @Composable
 fun CardPanel(game: Ouija) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
-    if (!game.card && game.struckAge < 0f) return
+    if (!game.card && game.struckAge < 0f && game.signedAge < 0f) return
     Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
             Text("STAMP CARD", fontSize = 24.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = 4.sp)
+            Text("card ${game.playthrough} of ${Pact.RUNS}", fontSize = 19.sp, color = Ink.Text2)
             for (row in listOf(0..3, 4..6)) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (i in row) {
                     val on = i < game.stamps
@@ -217,7 +224,11 @@ fun CardPanel(game: Ouija) {
                     }
                 }
             }
-            Text("Collect all ${Pact.STAMPS} for a prize!", fontSize = 17.sp, color = Ink.Text2)
+            val full = game.signedAge >= 0f && game.playthrough < Pact.RUNS
+            Text(
+                if (full) "Full! Card ${game.playthrough + 1} is a different game." else "Collect all ${Pact.STAMPS} for a prize!",
+                fontSize = if (full) 20.sp else 17.sp, fontWeight = if (full) FontWeight.Bold else FontWeight.Normal, color = if (full) Ink.Text else Ink.Text2, textAlign = TextAlign.Center,
+            )
             if (game.signedAge >= 0f) Signatures(game)
             // Crossed out a letter at a time.
             else Box(contentAlignment = Alignment.CenterStart) {

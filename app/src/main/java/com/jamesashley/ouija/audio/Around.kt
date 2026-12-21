@@ -53,6 +53,30 @@ class Around(private val ctx: SceneContext) {
     /** A breath in the left (-1) or right (+1) ear, which goes with the head. */
     fun breathe(side: Float = if (rnd.nextBoolean()) 1f else -1f) { start("blow", ear(side), if (gentle) 0.45f else 0.9f, null, side); breathed = 0f }
 
+    /** Lines of hers that will be spoken from a place in the room, by id. */
+    private val voices = HashMap<String, AudioResource>()
+    private val mouth = Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) })
+    /** Where she speaks from while she is not to be seen; null: nowhere in particular, as in every other lesson. */
+    var voice: (() -> Vector3)? = null
+
+    /** Reads the recordings of the lines [ids], those there are. */
+    fun fetchVoices(ids: List<String>) { ctx.scope.launch {
+        val found = withContext(Dispatchers.IO) { ids.filter { it !in voices }.mapNotNull { n -> runCatching { n to AudioResource.load("vo-$n", "asset://vo/$n.ogg", LoadType.FROM_ASSETS) }.onFailure { Log.w(Kit.TAG, "around: no voice $n ($it)") }.getOrNull() } }
+        voices.putAll(found)
+        Log.i(Kit.TAG, "around: ${voices.size} lines to be spoken in place")
+    } }
+
+    /** Speaks the line [id] from [voice], and is true; or false if it is not to come from there, or cannot. */
+    fun speak(id: String): Boolean {
+        hush()
+        val at = voice ?: return false; val r = voices[id] ?: return false
+        mouth.e.move(at())
+        mouth.player = runCatching { mouth.e.playAudio(r).also { it.setVolume(1f) } }.onFailure { Log.w(Kit.TAG, "around: $id failed ($it)") }.getOrNull()
+        return mouth.player != null
+    }
+    fun hush() { runCatching { mouth.player?.stop(); mouth.player?.close() }; mouth.player = null }
+    fun holdVoice(on: Boolean) { runCatching { if (on) mouth.player?.pause() else mouth.player?.resume() } }
+
     private fun ear(side: Float): Vector3 {
         // The right of a heading y is (cos y, -sin y); the mouth is just behind the ear.
         val x = cos(ctx.yaw) * side * 0.16f + sin(ctx.yaw) * 0.07f; val z = -sin(ctx.yaw) * side * 0.16f + cos(ctx.yaw) * 0.07f
@@ -125,6 +149,7 @@ class Around(private val ctx: SceneContext) {
     /** One frame. [talking]: Koko is speaking; nothing new starts over her. */
     fun update(dt: Float, talking: Boolean) {
         breathed += dt
+        if (mouth.player != null) voice?.let { mouth.e.move(it()) }
         for (s in sources) if (s.left > 0f) {
             s.left -= dt; s.age += dt
             if (s.ear != 0f) s.e.move(ear(s.ear))
@@ -138,12 +163,13 @@ class Around(private val ctx: SceneContext) {
         wait = (26f - 17f * dread) * (0.6f + rnd.nextFloat() * 0.8f) * Haunt.pace(run) * if (gentle) 1.7f else 1f
     }
 
-    fun quiet() { for (s in sources) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.left = 0f } }
+    fun quiet() { hush(); for (s in sources) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.left = 0f } }
 
     private companion object {
         /** Every sound and how long it lasts, seconds. */
         val LONG = mapOf("blow" to 2.5f, "steps" to 3.6f, "scratch" to 4.0f, "weep" to 5.7f, "rattle" to 2.4f, "voices" to 3.5f, "board" to 1.5f, "drip" to 5.5f, "scan" to 5.8f, "seal" to 1.6f, "salt" to 6.3f,
             "bang" to 2.0f, "walls" to 4.3f, "skitter" to 2.0f, "slither" to 1.9f, "approach" to 4.5f, "click" to 0.4f, "knock" to 2.7f, "hum" to 4.7f,
-            "wings" to 1.5f, "growl" to 2.7f, "pant" to 2.1f, "clap" to 1.5f, "ball" to 4.3f, "creak" to 3.8f, "above" to 4.2f, "musicbox" to 5.0f, "glass" to 1.7f)
+            "wings" to 1.5f, "growl" to 2.7f, "pant" to 2.1f, "clap" to 1.5f, "ball" to 4.3f, "creak" to 3.8f, "above" to 4.2f, "musicbox" to 5.0f, "glass" to 1.7f,
+            "scream" to 1.6f, "jaw" to 1.3f, "nape" to 3.5f, "nails" to 1.8f)
     }
 }

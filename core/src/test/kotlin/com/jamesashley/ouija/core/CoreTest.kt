@@ -13,6 +13,15 @@ import kotlin.random.Random
 class CoreTest {
     private val dt = 1f / 60
 
+    @Test fun aFullCardLeadsToTheNext() {
+        val p = Pact(); p.name = "MAY"
+        assertFalse(p.nextWaits)
+        for (n in 1 until Pact.RUNS) { p.ended = Pact.PROMISED; p.again(); assertTrue(p.nextWaits); assertEquals(n + 1, p.run) }
+        // Begun, it no longer has to be offered.
+        p.beat = 3
+        assertFalse(p.nextWaits)
+    }
+
     /** Plays [seconds] with the hand resting on the planchette (or lifted) and returns the glyphs named. */
     private fun Planchette.follow(seconds: Float, lifted: Boolean = false): String {
         val out = StringBuilder()
@@ -104,6 +113,41 @@ class CoreTest {
         assertTrue(a.gone)
         repeat(180) { a.update(dt, 58f) }
         assertTrue("and does not come back", a.gone)
+    }
+
+    @Test fun nothingIsLeftToSeeByTheTimeItIsLookedAt() {
+        // The eyes run ahead of the head: it is gone before the head has come all the way round.
+        for (deg in 0..Periphery.GLANCE.toInt()) assertEquals(0f, Periphery.shyOpacity(deg.toFloat()), 0f)
+        assertEquals(1f, Periphery.shyOpacity(Periphery.SAFE), 0f)
+        val a = Apparition("shade", SightRule.SHY)
+        repeat(180) { a.update(dt, 60f) }
+        repeat(12) { a.update(dt, Periphery.GLANCE - 1f) }
+        assertTrue("gone within a fifth of a second", a.gone)
+    }
+
+    @Test fun sheIsSeenOnceAndBriefly() {
+        assertTrue(Nape.DIM < Nape.LUNGE && Nape.LUNGE < Nape.GONE && Nape.GONE < Nape.OVER)
+        assertTrue("about a second", Nape.GONE - Nape.LUNGE in 0.6f..1.5f)
+        assertTrue(Nape.away(false, 1f) >= 0.4f)
+        assertEquals(Nape.away(true, 0f), Nape.away(true, 1f), 0f)
+        for (g in 0..9) { assertTrue(Nape.metres(g + 1) <= Nape.metres(g)); assertTrue(Nape.reach(g) < 0.3f) }
+        // Never shown before the dark, and the light back on after her.
+        val l = Lesson.parse(java.io.File("../app/src/main/assets/script/lesson_8.json").readText())
+        val order = l.beats.map { it.what }.filter { it in listOf("at_back", "dark", "strike", "forget", "herself") }
+        assertEquals(listOf("at_back", "dark", "strike", "forget"), order)
+    }
+
+    @Test fun whatIsLookedForClosesIn() {
+        val c = Closing()
+        assertEquals(3f, c.metres(3f), 0f)
+        var last = 3f
+        repeat(3) { c.looked(1f); assertTrue(c.metres(3f) < last); last = c.metres(3f) }
+        assertEquals(-1f, c.side, 0f)
+        repeat(20) { c.looked(-1f) }
+        assertEquals(Closing.NEAR, c.metres(3f), 0f)
+        assertEquals("a wall nearer than that is where it stands", 0.9f, c.metres(0.9f), 0f)
+        c.clear()
+        assertEquals(3f, c.metres(3f), 0f)
     }
 
     @Test fun stalkersComeOnlyUnseen() {

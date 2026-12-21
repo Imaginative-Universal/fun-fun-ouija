@@ -24,6 +24,8 @@
     {"steer": "told", "answers": "YES|NO", "lure": "YES", "influence": 0.6},
     {"say": "r5_l3_told_yes", "text": "You told him. No. He pulled. I felt him pull.", "face": "stern", "if": "told=YES"},
     {"say": "r5_l3_told_no", "text": "Good. He heard you, though. He's got very good ears.", "face": "stern", "if": "told=NO"},
+    {"say": "r5_l3_game", "text": "You know this is just a game, right? Say yes. He's listening.", "face": "stern"},
+    {"wait": 2},
     {"do": "breach_close"},
     {"do": "close_board"},
     {"say": "r5_l3_press", "text": "Press. Quickly. Then I'm going to teach you something I've never taught anybody.", "face": "stern"},

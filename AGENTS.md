@@ -12,6 +12,9 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   setting means fewer and softer sudden scares.
 - Koko is a mascot-style child who turns into a monster. Never sexualised, at any stage.
 - No notifications.
+- **What is not seen is what frightens** (testers' discussion, December 2026). Things at the edge of sight are never got a
+  look at, in any lesson: they are gone by `Periphery.GLANCE`, and from lesson 5 the next is nearer, on the other side, with
+  its sound behind (`Closing`). Anything that is shown straight on must be horrifying, short, and shown once (core `Nape`).
 - The ghosts' tape breaks come at least 1.3 s apart (`Ghosts.LEAST`), and are fades in the gentle setting: that is how
   the no-strobing rule is kept.
 
@@ -19,6 +22,9 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 
 - The title asks who is playing, from the names in Koko's book (core `Book`), or a new game. Each name has its own
   progress. Every playthrough has nine lessons and starts again as "only a game"; `Pact.run` says which it is.
+- After an ending the player is told that the next game is another one: Koko (`*_next` in lesson 9), the card ("card 1 of
+  5") and the title, which goes straight on to it (`Pact.nextWaits`). "You know this is just a game, right?" is said twice
+  in each of playthroughs 2 to 5, just after something has gone wrong; keep it that rare.
 - Playthroughs 1 to 4 end one way: the player promises the first letter of somebody else's name and forgets (`ended` =
   `Pact.PROMISED`). NO and GOODBYE are answered and asked again. `Pact.again` then keeps the name, the count and who came through.
 
@@ -44,10 +50,10 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   sigils and tracing, the save model, the rigged deck. Tests in `CoreTest`.
 - `app/src/main/assets/script/lesson_N.json`: the lessons. Beat kinds are documented in `core/.../Script.kt`.
 - `app/`: the game. `kit/`: shared building blocks copied from bridge-pico (its hands, head, walls, audio, meshes).
-- `app/.../`: `story/` plays the beats, `board/`, `guide/` (Koko, and Herself, the 3D figure), `unseen/` (edge of vision: filmed figures, and Shade, after arcana-lab's Umbra),
+- `app/.../`: `story/` plays the beats, `board/`, `guide/` (Koko; AtBack, what is behind the chair; and Herself, a 3D figure no longer used), `unseen/` (edge of vision: filmed figures, and Shade, after arcana-lab's Umbra),
   `breach/` (holes, windows, the black mirror, the ceiling), `tarot/`, `spell/` (table magics, ink veins, book, ritual),
   `room/` (Basement; Foxfire, the opening before the title; Survey, the scan after Play; Names, the name on the walls), `audio/` (Around: sounds with a place in the room),
-  `ui/Panels.kt`. `spell/Seal.kt` is the wax seal that ends lessons 1 to 7; `spell/Ring.kt` the salt round the chair; `spell/Siphon.kt` collects the bill in lesson 8, and each time `Herself.haul` brings her nearer (distances in core `Approach`; the menu buttons move to the right while she is there, so that she never covers Quit); `spell/Mandala.kt` is the great seal alight (lesson 7; its light is additive, so it is drawn only once the basement has closed in). `Game.kt` joins them: `perform` is every "do", `rite` every "rite".
+  `ui/Panels.kt`. `spell/Seal.kt` is the wax seal that ends lessons 1 to 7; `spell/Ring.kt` the salt round the chair; `spell/Siphon.kt` collects the bill in lesson 8, and in playthrough 1 she is then behind the chair (`guide/AtBack.kt`, core `Nape`): voice and breath from behind the head, fingers at the edge of sight, then the dark and one second of her face (`props/maw.*`, from `tools/art/maw.py`). The dark is a dome 1.9 m off, so Quit stays readable inside it. `Herself`, the statue that stood there before, is still built but no script calls it; `spell/Mandala.kt` is the great seal alight (lesson 7; its light is additive, so it is drawn only once the basement has closed in). `Game.kt` joins them: `perform` is every "do", `rite` every "rite".
 - `tools/art/`: `board.py`, `cards.py`, `pages.py`, `last.py` (pictures from ComfyUI), `cutout.py` (figure off a green
   ground), `ghosts.py` -> `footage.py` -> `atlas.py` (the filmed figures: stills, loops, sheets of frames), `veins.py`,
   `fangs.py` (Koko's last look, k5), `sfx_fetch.py`, `faces.py` (Koko's eyes and mouths), `scorch.py` (her later stage, from the earlier one), `fetch.py` (sounds).

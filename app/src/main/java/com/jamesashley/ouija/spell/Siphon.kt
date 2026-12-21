@@ -58,26 +58,26 @@ class Siphon(private val ctx: SceneContext) {
         Vector3(ctx.eye.x + cos(ctx.yaw) * s - sin(ctx.yaw) * 0.32f, ctx.eye.y - 0.48f, ctx.eye.z - sin(ctx.yaw) * s - cos(ctx.yaw) * 0.32f)
     }
 
-    /** One frame. [to]: where it all goes, or null if she is not there. */
-    fun update(dt: Float, to: Vector3?) {
+    /** One frame. [to]: where it all goes, or null if she is not there; [right]: where the right hand's go, if elsewhere. */
+    fun update(dt: Float, to: Vector3?, right: Vector3? = to) {
         if (left <= 0f && back < 0f && blank) return
         clock += dt
         veil.begin(); core.begin(); fume.begin(); drops.begin()
         for (d in listOf(veil, core)) d.eye(ctx.eye)
         fume.eye(ctx.eye)
-        if (left > 0f) { left = (left - dt).coerceAtLeast(0f); if (to != null && left > 0f) drain(to) }
+        if (left > 0f) { left = (left - dt).coerceAtLeast(0f); if (to != null && left > 0f) drain(to, right ?: to) }
         if (back >= 0f) { back += dt; rise(); if (back > 9f) back = -1f }
         veil.end(); core.end(); fume.end(); drops.end()
         blank = left <= 0f && back < 0f
     }
 
-    private fun drain(to: Vector3) {
+    private fun drain(to: Vector3, right: Vector3) {
         val age = LONG - left
         // It reaches her first, then runs, and lets go at the hand's end last.
         val reach = smooth(age / 0.7f); val go = smooth((age - 2.3f) / 1.1f)
         for (h in 0..1) {
             val a = hand(h)
-            val end = lerp(a, to, reach)
+            val end = lerp(a, if (h == 0) to else right, reach)
             for (i in 0 until THREADS) {
                 val s = i * 0.37f + h * 0.19f
                 val bow = Vector3(0.16f * sin(clock * 0.7f + i * 2f) * (if (h == 0) -1f else 1f), 0.10f + 0.10f * sin(clock * 0.9f + i * 1.3f), 0f)

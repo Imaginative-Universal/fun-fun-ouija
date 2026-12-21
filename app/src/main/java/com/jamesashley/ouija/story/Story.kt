@@ -118,6 +118,9 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         return Runner.last(r.lesson, r.index, pact.facts, "board_in", "board_out") to Runner.last(r.lesson, r.index, pact.facts, "koko_enter", "koko_leave")
     }
 
+    /** Whether, part way into the current lesson, she is behind the chair. */
+    fun behind(): Boolean = runner?.let { r -> Runner.last(r.lesson, r.index, pact.facts, "at_back", "back_off") } == true
+
     /** What she says on seeing the player again, or null the first time. Asked once, before [save] moves the clock on. */
     fun greeting(): Beat? = when (pact.greeting(now())) {
         Greeting.FIRST -> null

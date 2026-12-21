@@ -37,6 +37,8 @@
     {"do": "settle"},
     {"do": "seance_out"},
     {"wait": 2},
+    {"say": "r2_l5_game", "text": "You know this is just a game, right?", "face": "happy"},
+    {"wait": 1.5},
     {"say": "r2_l5_who", "text": "Something up there is keeping them in. Or keeping something else company.", "face": "happy"},
     {"say": "r2_l5_press", "text": "Press it. Then we'll go and see. It's only polite.", "face": "happy"},
     {"rite": "press"},

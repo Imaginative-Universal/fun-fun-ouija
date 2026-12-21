@@ -20,6 +20,8 @@
     {"do": "signed"},
     {"wait": 4},
     {"say": "r2_l9_oh", "text": "Oh. Twice! You must really like it here.", "face": "joy"},
+    {"say": "r2_l9_next", "text": "That's two cards full! The next one's a different game again. It's the one with the mirror.", "face": "joy"},
+    {"wait": 1.5},
     {"do": "names"},
     {"wait": 7},
     {"do": "gust", "k": 0.5},

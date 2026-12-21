@@ -35,6 +35,7 @@
     {"wait": 5},
     {"say": "r3_l4_crack", "text": "Oh, dear. Seven years. I'll put it on your list.", "face": "joy"},
     {"do": "owe", "what": "seven years"},
+    {"say": "r3_l4_game2", "text": "You know this is just a game, right? You've gone ever so quiet.", "face": "happy"},
     {"say": "r3_l4_press", "text": "Press the wax, and mind your fingers.", "face": "happy"},
     {"rite": "press"},
     {"do": "stamp", "n": 4},

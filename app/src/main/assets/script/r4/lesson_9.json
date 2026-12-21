@@ -20,6 +20,8 @@
     {"do": "signed"},
     {"wait": 4},
     {"say": "r4_l9_oh", "text": "It's full now. I've never had a full one. I don't know what happens.", "face": "stern"},
+    {"say": "r4_l9_next", "text": "There is one more card. It isn't like the others. I don't usually get it out.", "face": "stern"},
+    {"wait": 1.5},
     {"do": "names"},
     {"wait": 7},
     {"say": "r4_l9_ask", "text": "Did you hear that? Under the stairs? No. You wouldn't. It sounded like a dog.", "face": "stern", "stage": 5},

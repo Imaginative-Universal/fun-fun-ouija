@@ -3,6 +3,7 @@ package com.jamesashley.ouija.unseen
 import android.util.Log
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.core.Apparition
+import com.jamesashley.ouija.core.Closing
 import com.jamesashley.ouija.core.Haunt
 import com.jamesashley.ouija.core.Pact
 import com.jamesashley.ouija.core.SightRule
@@ -31,6 +32,8 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
     private val rnd = Random(System.nanoTime())
     val director = UnseenDirector(rnd)
     var rule = SightRule.SHY
+        set(v) { field = v; closing.clear() }
+    private val closing = Closing()
     var gentle = false
         set(v) { field = v; skitter.gentle = v; reach.gentle = v }
     /** The playthrough: after the first, what comes unbidden is that playthrough's own ([Haunt.creatures]). */
@@ -57,7 +60,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
 
     /** Which side of the line of sight: with a stand-in for the eyes, the side the head is turned to, so that it is seen. */
     private fun side(): Float {
-        val s = director.side() * PI.toFloat() / 180f
+        val s = director.side().let { if (closing.side != 0f) abs(it) * closing.side else it } * PI.toFloat() / 180f
         val g = gaze ?: return s
         val over = g.x * ctx.look.z - g.z * ctx.look.x
         return if (over > 0f) -abs(s) else abs(s)
@@ -82,7 +85,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
             since = 0
             val s = aside ?: side()
             shade.gentle = gentle
-            shade.bring(open(atan2(-look.x, -look.z) + s, if (s < 0f) -1f else 1f), rule, if (name == "soot") 0.55f else 0.85f + 0.35f * rnd.nextFloat())
+            shade.bring(open(atan2(-look.x, -look.z) + s, if (s < 0f) -1f else 1f), closing.looks, if (name == "soot") 0.55f else 0.85f + 0.35f * rnd.nextFloat())
             Log.i(Kit.TAG, "unseen: shade %.0f deg aside".format(s * 180f / PI.toFloat()))
             stirs(shade.middle)
             return
@@ -94,10 +97,12 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
             ?: common.filter { it !in about }.randomOrNull(rnd) ?: return
         val side = aside ?: side()
         f.heading = open(atan2(-look.x, -look.z) + side, if (side < 0f) -1f else 1f)
-        f.life = Apparition(n, rule, room(f.heading, 2.2f + rnd.nextFloat() * 1.2f))
+        // One that is brought out in plain view is there for a breath, no longer; the others are never looked at at all.
+        val shown = aside != null && abs(aside) < 0.6f
+        f.life = Apparition(n, if (shown) SightRule.SEEN else SightRule.SHY, closing.metres(room(f.heading, 2.2f + rnd.nextFloat() * 1.2f)), if (shown) SHOWN else 14f)
         f.film.wear(n)
         f.film.soft = gentle
-        // Seen out of the corner of the eye it only moves; looked at, the picture itself begins to break.
+        // Out of the corner of the eye it only moves; as the lessons go on the picture itself begins to break.
         f.film.broken = rule != SightRule.SHY && n !in Pact.DEMONS
         f.film.others = if (rule == SightRule.SHY) emptyList() else common.filter { it != "crawl" && n != "crawl" }
         val p = place(f)
@@ -135,23 +140,32 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
     fun update(dt: Float) {
         if (director.due(dt, figures.count { it.life != null } + (if (shade.busy) 1 else 0) + (if (skitter.busy) 1 else 0) + (if (reach.busy) 1 else 0))) bring()
         skitter.update(dt); reach.update(dt)
-        if (shade.update(dt, angle(shade.middle))) stirs(shade.middle)
+        if (shade.update(dt, angle(shade.middle))) looked(shade.middle)
         for (f in figures) {
             val a = f.life ?: continue
             // The table moves and so does the player: it keeps clear of her all the while.
             f.heading = open(f.heading, 1f)
             val p = place(f)
-            val was = a.steps
             a.update(dt, angle(Vector3(p.x, ctx.floor + if (f.film.name == "crawl") 0.5f else 1.3f, p.z)))
             if (a.gone) {
                 Log.i(Kit.TAG, "unseen: ${a.kind} gone after %.1f s%s".format(a.age, if (a.caught) ", looked at" else ""))
-                f.life = null; f.film.hide(); f.film.update(0f); continue
+                f.life = null; f.film.hide(); f.film.update(0f); if (a.caught) looked(p); continue
             }
-            if (a.steps != was) stirs(p)
             f.film.entity.move(p, ctx.facing(p))
             f.film.opacity = a.opacity
             f.film.update(dt)
         }
+    }
+
+    /** Something at [p] was looked at, and is gone. Once they are bold, what is heard next is on the other side. */
+    private fun looked(p: Vector3) {
+        if (rule == SightRule.SHY) return
+        val side = if ((p.x - ctx.eye.x) * ctx.look.z - (p.z - ctx.eye.z) * ctx.look.x > 0f) 1f else -1f
+        closing.looked(side)
+        director.hurry(2.5f + 2f * rnd.nextFloat())
+        // As far round as it was, the other way, and behind the shoulder.
+        val h = atan2(-ctx.look.x, -ctx.look.z) - side * 2.4f
+        stirs(Vector3(ctx.eye.x - sin(h) * 1.0f, ctx.eye.y - 0.1f, ctx.eye.z - cos(h) * 1.0f))
     }
 
     /** Degrees between the line of sight and the nearest part of a thing at [p]: level sight of its middle height counts. */
@@ -167,5 +181,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
     private companion object {
         /** Radians kept between a figure and Koko, as the player sees them. */
         const val BERTH = 0.42f
+        /** Seconds that one which is meant to be seen is there. */
+        const val SHOWN = 2.4f
     }
 }

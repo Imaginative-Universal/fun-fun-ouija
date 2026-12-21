@@ -33,6 +33,8 @@ class Pact(val facts: MutableMap<String, String> = LinkedHashMap()) {
     /** How many playthroughs this player has finished, and which one they are in, 1 to [RUNS]. */
     val plays get() = int("plays")
     val run get() = (plays + 1).coerceAtMost(RUNS)
+    /** A card has been filled and the next not begun: they are to be told that there is one, and that it is another game. */
+    val nextWaits get() = plays in 1 until RUNS && lesson == 0 && beat == 0 && ended.isEmpty()
     /** What came through in earlier playthroughs and has not gone home. */
     val followers get() = DEMONS.take((plays - 1).coerceAtLeast(0))
     /** How often the card turns out to have been signed already: never only once, even the first time. */

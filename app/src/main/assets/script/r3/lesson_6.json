@@ -24,6 +24,8 @@
     {"say": "r3_l6_wrong", "text": "It's all still here. It's only the wrong way round. Your left's on your right, and your front door opens in.", "face": "happy"},
     {"do": "knock"},
     {"wait": 2},
+    {"say": "r3_l6_game", "text": "You know this is just a game, right? So it doesn't matter which side you're on.", "face": "happy"},
+    {"wait": 1.5},
     {"say": "r3_l6_hers", "text": "This is where she lives. It's always somebody's house. She never had one that was hers.", "face": "stern"},
     {"do": "owe", "what": "the way you came in"},
     {"say": "r3_l6_away", "text": "Now, manners. She doesn't like to be stared at. Look away from the mirror. Right away, over your shoulder. I'll tell you when.", "face": "stern"},

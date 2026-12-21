@@ -36,8 +36,7 @@ import kotlin.random.Random
 
 /**
  * Something black that crawls over the walls at the edge of sight: boiling smoke with a front and a wake, and rags that
- * whip out of it and are drawn back. It creeps while nobody looks and is still when somebody does; what may not be looked
- * at pours away up the wall instead. The body is Arcana Lab's Umbra (apps/umbra, Body.kt), cut down to what is needed
+ * whip out of it and are drawn back. It may never be looked at: by the time the eyes are there it is not, in any lesson. The body is Arcana Lab's Umbra (apps/umbra, Body.kt), cut down to what is needed
  * here. In place of its lightning a dull ember swells and dies inside it, at least [REST] seconds apart: no strobing.
  *
  * [reach]: metres to the wall along a heading. [clear]: a heading moved off Koko. [look]: the line of sight.
@@ -53,10 +52,12 @@ class Shade(private val ctx: SceneContext, private val reach: (Float) -> Float, 
     var life: Apparition? = null
         private set
     var gentle = false
-    private var rule = SightRule.SHY
+    /** Metres nearer than the wall it hangs, for a player who keeps looking for it. */
+    private var bold = 0f
     private var size = 1f
     private var mass = 0f
     private var leaving = false
+    private var quick = false
     /** Where on the walls it is and is going: a heading and a height, both seen from the player. */
     private var a = 0f; private var e = 0.2f
     private var goA = 0f; private var goE = 0.2f
@@ -91,11 +92,11 @@ class Shade(private val ctx: SceneContext, private val reach: (Float) -> Float, 
         dyn(bill.mesh, Shaders.params("Puff") { set("VeinGain", 0f); set("Drift", 0.14f); set("Scale", 0.55f); set("Gain", 1.15f) }?.material, -35f)
     }
 
-    /** Comes at [heading], [big] 1 for a body about a metre long. */
-    fun bring(heading: Float, rule: SightRule, big: Float) {
-        this.rule = rule; size = big; mass = 0f; leaving = false
+    /** Comes at [heading], [big] 1 for a body about a metre long; [looks]: how many before it were looked at. */
+    fun bring(heading: Float, looks: Int, big: Float) {
+        bold = 0.35f * looks.coerceAtMost(4); size = big; mass = 0f; leaving = false
         a = heading; e = 0.55f; goA = a; goE = 0.15f + 0.3f * rnd.nextFloat(); wait = 1.5f; feel = 0f; walls = reach(a); ember = 0f
-        life = Apparition("shade", rule, walls, if (rule == SightRule.SHY) 22f else 30f)
+        life = Apparition("shade", SightRule.SHY, walls, 22f)
         at = spot(); last = at
         for (j in 0 until N) { sp[j * 3] = at.x; sp[j * 3 + 1] = at.y + 0.02f * j; sp[j * 3 + 2] = at.z }
     }
@@ -104,7 +105,7 @@ class Shade(private val ctx: SceneContext, private val reach: (Float) -> Float, 
 
     /** Its place just off the wall, or under the ceiling where the line runs into that first. */
     private fun spot(): Vector3 {
-        var d = min(walls, life?.distance?.takeIf { rule == SightRule.STALK } ?: walls) - 0.28f * size
+        var d = walls - bold - 0.28f * size
         val top = ctx.floor + CEILING - 0.22f * size
         if (e > 0.05f && ctx.eye.y + tan(e) * d > top) d = (top - ctx.eye.y) / tan(e)
         d = d.coerceAtLeast(NEAR)
@@ -113,15 +114,13 @@ class Shade(private val ctx: SceneContext, private val reach: (Float) -> Float, 
 
     private fun turn(from: Float, to: Float): Float { val d = to - from; return d - TAU * floor(d / TAU + 0.5f) }
 
-    /** One frame; [deg]: its angle from the line of sight. True when it has just drawn nearer. */
+    /** One frame; [deg]: its angle from the line of sight. True when it has just been looked at, and is gone. */
     fun update(dt: Float, deg: Float): Boolean {
-        var nearer = false
+        var caught = false
         val l = life
         if (l != null) {
-            val was = l.steps
             l.update(dt, deg)
-            nearer = l.steps != was
-            if (l.gone || rule == SightRule.SHY && l.caught) { life = null; leaving = mass > 0.02f }
+            if (l.gone || l.caught) { life = null; leaving = mass > 0.02f; caught = l.caught; quick = l.caught }
         }
         if (life == null && !leaving) { if (!blank) draw(); blank = true; return false }
         blank = false
@@ -129,7 +128,7 @@ class Shade(private val ctx: SceneContext, private val reach: (Float) -> Float, 
         step(dt)
         draw()
         if (leaving && mass <= 0.02f) { leaving = false; mass = 0f }
-        return nearer
+        return caught
     }
 
     private fun move(dt: Float, deg: Float) {
@@ -137,19 +136,18 @@ class Shade(private val ctx: SceneContext, private val reach: (Float) -> Float, 
         feel -= dt
         if (feel <= 0f) { feel = 0.25f; walls += (reach(a) - walls) * 0.5f }
         if (leaving) {
-            // Up the wall and off, away from the eyes.
+            // Up the wall and off, away from the eyes; looked at, it is simply not there.
             val g = look(); val away = if (turn(atan2(-g.x, -g.z), a) < 0f) -1f else 1f
             a += away * 0.9f * dt; e = min(1.1f, e + 0.8f * dt)
-            mass = (mass - dt / 0.9f).coerceAtLeast(0f)
+            mass = (mass - dt / if (quick) 0.16f else 0.9f).coerceAtLeast(0f)
         } else if (l != null) {
             mass += (l.opacity - mass).coerceIn(-1.2f * dt, 0.6f * dt)
-            // Looked at, it is still. What is shy has not been seen yet, and need not be.
-            if (rule == SightRule.SHY || deg > Periphery.LOOKED) {
+            run {
                 wait -= dt
                 if (wait <= 0f) {
                     wait = 1.2f + 2.2f * rnd.nextFloat()
                     val g = look(); val mid = atan2(-g.x, -g.z); val side = if (turn(mid, a) < 0f) -1f else 1f
-                    goA = clear(mid + side * (if (rule == SightRule.SHY) 0.92f + 0.25f * rnd.nextFloat() else 0.45f + 0.8f * rnd.nextFloat()))
+                    goA = clear(mid + side * (0.92f + 0.25f * rnd.nextFloat()))
                     goE = if (rnd.nextFloat() < 0.3f) 0.75f else -0.12f + 0.5f * rnd.nextFloat()
                 }
                 // In short runs, as an insect goes.

@@ -3609,5 +3609,101 @@
   "score": 1.0,
   "heard": "That's yours. That's all yours. The sleep and the birthday and the good side. I was keeping them nice.",
   "item": "9VnG1Hlp2Opo2BKudZph"
+ },
+ "l8_paper": {
+  "text": "That was only paper. I've been sitting behind you since the very first lesson.",
+  "score": 1.0,
+  "heard": "That was only paper. I've been sitting behind you since the very first lesson.",
+  "item": "JzhxvbMSsVeigY5LUvlT"
+ },
+ "l8_round": {
+  "text": "Don't turn round.",
+  "score": 1.0,
+  "heard": "Don't turn round.",
+  "item": "ak0nP0S5JPKiHVsZfURy"
+ },
+ "l8_look": {
+  "text": "There. Now you may look.",
+  "score": 1.0,
+  "heard": "There, now you may look.",
+  "item": "aV6NZqlBuKTd9Fq0kDiJ"
+ },
+ "l9_round": {
+  "text": "Don't turn round.",
+  "score": 1.0,
+  "heard": "Don't turn round.",
+  "item": "ak0nP0S5JPKiHVsZfURy"
+ },
+ "l9_next": {
+  "text": "That one's full, though. There's five cards, and it's a different game every time. The next one's got an attic!",
+  "score": 1.0,
+  "heard": "That one's full though. There's five cards, and it's a different game every time. The next one's got an attic.",
+  "item": "hl3HSnMCNwaK8ykhIKfs"
+ },
+ "r2_l5_game": {
+  "text": "You know this is just a game, right?",
+  "score": 1.0,
+  "heard": "You know this is just a game, right?",
+  "item": "w883qsihZ8XXslkCMtQT"
+ },
+ "r2_l7_game": {
+  "text": "You know this is just a game, right? Good. One of us should.",
+  "score": 1.0,
+  "heard": "You know this is just a game, right? Good, one of us should.",
+  "item": "L1JKK5yz1dkEixvh2AAT"
+ },
+ "r2_l9_next": {
+  "text": "That's two cards full! The next one's a different game again. It's the one with the mirror.",
+  "score": 1.0,
+  "heard": "That's two cards full. The next one's a different game again. It's the one with the mirror.",
+  "item": "Q0KW5yVYrYEJZtLYXuYZ"
+ },
+ "r3_l4_game2": {
+  "text": "You know this is just a game, right? You've gone ever so quiet.",
+  "score": 1.0,
+  "heard": "You know this is just a game, right? You've gone ever so quiet.",
+  "item": "RAPIvhIXqBR4lb5MdFNh"
+ },
+ "r3_l6_game": {
+  "text": "You know this is just a game, right? So it doesn't matter which side you're on.",
+  "score": 1.0,
+  "heard": "You know this is just a game, right? So it doesn't matter which side you're on.",
+  "item": "5mJy2I7hkp8RvDPz0CiP"
+ },
+ "r3_l9_next": {
+  "text": "Three cards full! The next one's different. We play it outside. There's ever so much sky.",
+  "score": 1.0,
+  "heard": "Three cards full. The next one's different. We play it outside. There's ever so much sky.",
+  "item": "p45ILyYCLmtk5uf5aBeg"
+ },
+ "r4_l5_game": {
+  "text": "You know this is just a game, right? He doesn't.",
+  "score": 1.0,
+  "heard": "You know, this is just a game, right? He doesn't-",
+  "item": "tRoZipjO2IQPOGKUgsac"
+ },
+ "r4_l6_game": {
+  "text": "You know this is just a game, right? So you won't be needing the walls.",
+  "score": 1.0,
+  "heard": "You know this is just a game, right? So you won't be needing the walls.",
+  "item": "LAKFg3suYNxhn9aSnzvw"
+ },
+ "r4_l9_next": {
+  "text": "There is one more card. It isn't like the others. I don't usually get it out.",
+  "score": 1.0,
+  "heard": "There is one more card. It isn't like the others. I don't usually get it out.",
+  "item": "mhFikcguqzmiZvWETG6O"
+ },
+ "r5_l3_game": {
+  "text": "You know this is just a game, right? Say yes. He's listening.",
+  "score": 1.0,
+  "heard": "You know this is just a game, right? Say yes, he's listening.",
+  "item": "d6eGeyUH72b1nwrrBBEX"
+ },
+ "r5_l6_game": {
+  "text": "You know this is just a game, right? Please. I need one of us to think so.",
+  "score": 1.0,
+  "heard": "You know this is just a game, right? Please, I need one of us to think so.",
+  "item": "t7ohWV2TJ2DCJBmX3xrm"
  }
 }

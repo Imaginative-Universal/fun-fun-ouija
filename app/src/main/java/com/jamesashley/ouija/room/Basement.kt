@@ -56,6 +56,9 @@ class Basement(private val ctx: SceneContext) {
     var ready = false
         private set
 
+    /** Its candlelight, 1 as it is made, 0 none. */
+    var light = 1f
+
     /** Loads the models, once. It takes a while: started a lesson early, and waited for by the one that needs them. */
     suspend fun load() = once.withLock {
         if (ready) return@withLock
@@ -112,7 +115,7 @@ class Basement(private val ctx: SceneContext) {
     /** Puts the whole frame under the table standing at [at], turned by [yaw], and makes the trapdoor, shut. */
     fun settle(at: Vector3, yaw: Float) {
         root.move(Vector3(at.x, ctx.floor + 0.004f, at.z), yawQuat(yaw))
-        taken = 0f; goal = 0f; ajar = 0f; lidGoal = 0f
+        taken = 0f; goal = 0f; ajar = 0f; lidGoal = 0f; light = 1f
         for (p in pieces) { p.k = -1f }
         if (hole == null) shaft?.let { s ->
             // The hole lies on its back: its own up is away from the player, and into it is down.
@@ -154,7 +157,7 @@ class Basement(private val ctx: SceneContext) {
         }
         if (taken > 0f || shown) {
             // Candlelight, never quite still and never fast.
-            val f = 0.94f + 0.035f * sin(clock * 5.3f) + 0.025f * sin(clock * 8.9f + 1f)
+            val f = (0.94f + 0.035f * sin(clock * 5.3f) + 0.025f * sin(clock * 8.9f + 1f)) * light
             for (s in skins) s.setBaseColor(Color4(f, f * 0.985f, f * 0.96f, 1f))
         }
     }

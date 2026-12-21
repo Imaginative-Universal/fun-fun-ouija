@@ -21,6 +21,11 @@ class Speech(private val context: Context) {
     private var held = false
     private var silent = false
 
+    /** Speaks a line from a place in the room instead, if it can ([Around.speak]); and stops it, and holds it. */
+    var placed: (String) -> Boolean = { false }
+    var hush: () -> Unit = {}
+    var holdPlaced: (Boolean) -> Unit = {}
+
     var caption: String? = null
         private set
     val speaking get() = caption != null
@@ -35,7 +40,12 @@ class Speech(private val context: Context) {
         player = runCatching {
             // The file first: a line with no recording must not leave a player behind.
             context.assets.openFd("vo/$id.ogg").use { f ->
-                MediaPlayer().also { mp -> mp.setDataSource(f.fileDescriptor, f.startOffset, f.length); mp.prepare(); mp.start() }
+                MediaPlayer().also { mp ->
+                    mp.setDataSource(f.fileDescriptor, f.startOffset, f.length); mp.prepare()
+                    // Behind the player, this one only keeps the time, and just enough of the voice to be understood.
+                    if (placed(id)) mp.setVolume(UNDER, UNDER)
+                    mp.start()
+                }
             }
         }.onFailure { Log.w(Kit.TAG, "speech: $id has no recording") }.getOrNull()
         silent = player == null
@@ -64,7 +74,10 @@ class Speech(private val context: Context) {
         if (on == held) return
         held = on
         runCatching { if (on) player?.pause() else player?.start() }
+        holdPlaced(on)
     }
 
-    fun stop() { runCatching { player?.stop() }; runCatching { player?.release() }; player = null; caption = null; left = 0f }
+    fun stop() { hush(); runCatching { player?.stop() }; runCatching { player?.release() }; player = null; caption = null; left = 0f }
+
+    private companion object { const val UNDER = 0.22f }
 }

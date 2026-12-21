@@ -35,6 +35,8 @@
     {"wait": 5},
     {"say": "r2_l7_dark", "text": "Every one of them, in one breath! Happy birthday to somebody.", "face": "joy"},
     {"wait": 4},
+    {"say": "r2_l7_game", "text": "You know this is just a game, right? Good. One of us should.", "face": "happy"},
+    {"wait": 1.5},
     {"say": "r2_l7_sorry", "text": "You'd like him to be small again. I know. I've looked all through the rules. There's only bigger.", "face": "stern"},
     {"do": "owe", "what": "your next breath"},
     {"do": "owe", "what": "everything after this"},

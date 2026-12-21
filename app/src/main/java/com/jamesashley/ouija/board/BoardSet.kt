@@ -94,6 +94,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     private var glassNow = 0.16f
     private var touch = 0f
     private var clock = 0f
+    private val wood = pbr(WOOD, 0.55f)
     private val standIn: Entity
     /** 0 put away, 1 out. */
     private var out = 0f
@@ -102,8 +103,8 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     private var dragged: P2? = null
 
     init {
-        val wood = pbr(Color4(0.10f, 0.055f, 0.03f, 1f), 0.5f)
-        board.addChild(ModelEntity(MeshResource.createBox(Vector3(Board.W + 0.012f, THICK, Board.H + 0.012f), 0.004f), wood).place(Vector3(0f, THICK / 2, 0f)))
+        val dark = pbr(Color4(0.10f, 0.055f, 0.03f, 1f), 0.5f)
+        board.addChild(ModelEntity(MeshResource.createBox(Vector3(Board.W + 0.012f, THICK, Board.H + 0.012f), 0.004f), dark).place(Vector3(0f, THICK / 2, 0f)))
         val face = pbr(Color4(1f, 1f, 1f, 1f), 0.42f)
         picture?.let { face.setBaseColorTexture(it) }
         board.addChild(meshEntity("board-face", face) {
@@ -155,10 +156,19 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         pickable(heart, Vector3(0.12f, 0.06f, 0.14f))
     }
 
+    /** How much light falls on the stand-in, 1 all of it; with none it is not there. A real table goes dark with the room. */
+    var light = 1f
+        set(v) {
+            if (v == field) return
+            field = v
+            wood.setBaseColor(Color4(WOOD.red * v, WOOD.green * v, WOOD.blue * v, 1f))
+            standIn.move(if (real || v <= 0.02f) PARKED else Vector3(0f, 0f, 0f))
+        }
+
     /** A low table of our own, for a room where no real one is in reach. */
     private fun buildStandIn(): Entity {
         val e = Entity().place(PARKED)
-        e.addChild(ModelEntity(MeshResource.createBox(Vector3(1.0f, 0.03f, 0.72f), 0.012f), pbr(Color4(0.42f, 0.26f, 0.15f, 1f), 0.55f)).place(Vector3(0f, -0.015f, -0.06f)))
+        e.addChild(ModelEntity(MeshResource.createBox(Vector3(1.0f, 0.03f, 0.72f), 0.012f), wood).place(Vector3(0f, -0.015f, -0.06f)))
         root.addChild(e)
         return e
     }
@@ -321,6 +331,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     }
 
     companion object {
+        private val WOOD = Color4(0.42f, 0.26f, 0.15f, 1f)
         /** The board's face, read off the main thread: there it held the frames for over two seconds (emulator). */
         suspend fun picture(): TextureResource? = withContext(Dispatchers.IO) {
             runCatching { TextureResource.load("board/board.jpg", LoadType.FROM_ASSETS).also { it.toGlobal() } }.onFailure { Log.w(Kit.TAG, "board: no picture ($it)") }.getOrNull()

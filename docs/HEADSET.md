@@ -23,11 +23,31 @@ n. **Her reminders** late in the game (take your hand away): the dark voice, not
 o. **The window** (lessons 5 and 7): a wooden sash set into your real wall, not a screen hung on it?
 p. **Her shadow** (lesson 5): once the candle burns, it falls away from the flame.
 q. **The great seal** (lesson 7): draw the star, then keep a hand on it. Do the threads reach your palm? Too bright?
-s. **She comes nearer** (lesson 8) each time she takes something, and ends face to face. Too near, or not near enough?
+s. (Playthrough 1 no longer has this; see the new ending below.) **She comes nearer** (lesson 8) each time she takes something, and ends face to face. Too near, or not near enough?
    `Approach.metres` in core `Unseen.kt`. Can you still reach Quit, on the right, and the whole board?
 r. **Shades**: smoke figures at the edge of sight. Do they go when you look?
 
 k, l and m above are out of date: there is now one way out of playthroughs 1 to 4 (YES), and "again" is the next playthrough.
+
+## The new ending of playthrough 1, and shadows that are never seen (20 December 2026)
+
+Testers: the ending was not scary enough, and a threat that can be looked at stops being one. None of this has been on a
+headset. To go straight there: files `run1` and `lesson8` (see the next section).
+
+1. **Shadows and figures**: turn your eyes, not your head, toward one. Is it gone before you have it? If you still catch
+   them, raise `Periphery.GLANCE` (36 degrees from where the head points; the headset does not tell us where the eyes are).
+2. **Her voice** in lesson 8, from "That was only paper" on: does it come from behind your head? Loud enough? The same line
+   also plays softly in both ears (`Speech.UNDER`): lower that if it spoils the direction, raise it if words are lost.
+3. **Her fingers** beside your shoulders: at the very edge, only just there? `Nape.reach`, `Nape.SEEN`.
+4. **Turn right round** during the bill. You should hear her go round behind you, and see nothing.
+5. **The dark**: is it really black, with no strip of your room? Can you still see and press Quit?
+6. **The face**: too near, too long, too loud? `Nape.away`, `LUNGE`, `GONE`; the sound is `scream` in `AtBack.strike`. Then the
+   same in the gentle setting: no lunge, no scream, dim and further off.
+7. **After the thanks** (lesson 9): steps up to the chair, a pause, and her last words from behind.
+8. **Stairs** (lesson 7): it is seen coming down. At the bottom, look away and back: it is gone, and behind you.
+9. **The next card**: after the ending, do players understand that there is another game waiting? Koko says it when the
+   card turns out to be full, the card says "card 1 of 5", and the title offers "Play card 2".
+10. **"You know this is just a game, right?"**: twice in each of playthroughs 2 to 5. Too often, or not enough?
 
 ## The five playthroughs (new, no real hand has tried any of it)
 

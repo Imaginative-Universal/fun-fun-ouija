@@ -21,13 +21,21 @@
     {"do": "signed"},
     {"wait": 4},
     {"say": "l9_oh", "text": "Oh! You already did.", "face": "happy"},
+    {"say": "l9_next", "text": "That one's full, though. There's five cards, and it's a different game every time. The next one's got an attic!", "face": "joy"},
+    {"wait": 1.5},
     {"do": "names"},
     {"wait": 7},
     {"say": "l9_ask", "text": "Is it only a game? You always ask me that.", "face": "stern", "stage": 5},
     {"wait": 3},
     {"do": "koko_leave"},
     {"do": "signed_out"},
-    {"wait": 2},
-    {"wait": 1}
+    {"wait": 5},
+    {"do": "haunt", "what": "approach"},
+    {"wait": 5.5},
+    {"do": "at_back"},
+    {"wait": 2.5},
+    {"say": "l9_round", "text": "Don't turn round.", "face": "stern", "stage": 6},
+    {"wait": 3},
+    {"do": "back_off"}
   ]
 }
