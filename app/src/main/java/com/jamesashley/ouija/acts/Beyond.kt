@@ -160,6 +160,12 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
         return true
     }
 
+    override fun redo(b: Beat): Boolean {
+        if (b.what == "lay") laid[(b.num("n", 1f).toInt() - 1).coerceIn(0, 2)] = true else if (!super.redo(b)) return false
+        taken = goal
+        return true
+    }
+
     override fun rite(b: Beat, dt: Float): Boolean? {
         if (b.what != "lay") return null
         val n = (b.num("n", 1f).toInt() - 1).coerceIn(0, 2)

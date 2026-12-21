@@ -16,6 +16,13 @@ abstract class Act {
     open fun began(l: Lesson) {}
     /** A "do" beat. True if this act did it. */
     open fun perform(b: Beat): Boolean = false
+    /**
+     * A lesson is taken up part way, and [b], a "do" or a "rite" gone by, had left something standing: put it there again as it
+     * was, without the show. True if this act did it.
+     */
+    open fun redo(b: Beat): Boolean = b.kind == "do" && perform(b)
+    /** What this lesson needs is still being fetched, and will be put in its place when it has come. */
+    open val fetching: Boolean get() = false
     /** A "rite" beat, asked each frame: true when it is done, false while it is not, null if it is not this act's. */
     open fun rite(b: Beat, dt: Float): Boolean? = null
     /** A "do" beat this act took is still going on (or what it needs is still being fetched). */

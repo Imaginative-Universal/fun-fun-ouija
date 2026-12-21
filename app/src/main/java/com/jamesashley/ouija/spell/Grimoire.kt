@@ -244,6 +244,9 @@ class Grimoire(private val ctx: SceneContext, private val table: BoardSet) {
 
     fun rise() { shown = true; up = 0f; open = 0f; opening = false; spread = 0; turning = -1f; held = 0f; lay() }
 
+    /** Lies there as it did when the lesson was left: open or not yet, so many leaves turned. */
+    fun lie(opened: Boolean, leaves: Int) { rise(); up = 1f; if (opened) { opening = true; open = 1f }; spread = leaves.coerceIn(0, ((pages.size - 2) / 2).coerceAtLeast(0)); lay() }
+
     /** Turns one leaf over. */
     fun turn() {
         if (busy || spread * 2 + 3 >= pages.size) return

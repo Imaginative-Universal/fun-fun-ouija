@@ -90,6 +90,9 @@ headset. To go straight there: files `run1` and `lesson8` (see the next section)
 12. **The Devil's chains** (lesson 4): as Koko says "See the chains?" heavy chains rattle behind you and over your head. From there, and heavy
     enough? Louder than her? `Around.haunt("chains")`, `tools/art/chains.py`.
 
+13. **Taking a game up again**: quit in the middle of any lesson, once with things on the table, and come back. Everything that stood there
+    should stand there again (core `SetOut`, `Game.restore`). On the emulator: `lesson4` and `beat38` beside `autoplay`, or "4+beat38" in a tour.
+
 ## The five playthroughs (new, no real hand has tried any of it)
 
 To go straight to one: an empty file `run2` to `run5`, and `lesson1` to `lesson9`, beside the app's `autoplay` flag (see

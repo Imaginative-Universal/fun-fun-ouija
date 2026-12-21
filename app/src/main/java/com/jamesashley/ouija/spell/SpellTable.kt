@@ -108,6 +108,17 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     fun candleIn() { lit = false; taper.out(); candle.move(CANDLE) }
     fun coinIn() { coinAt = COIN; coinSpeed = 0f }
 
+    /** Puts back what [what] had left when the lesson was left; for "seal", the great one, drawn. */
+    fun redo(what: String, name: String) {
+        when (what) {
+            "candle" -> candleIn()
+            "light" -> lit = true
+            "coin" -> coinIn()
+            "pull" -> coinAt = Vector3(COIN.x, COIN.y, HOME_Z)
+            "seal" -> { draw("seal", name); sealed = line; trace = null; line = emptyList(); pad.move(PARKED) }
+        }
+    }
+
     /** True once the wick has been touched long enough to catch. */
     fun light(dt: Float): Boolean {
         val wick = table.world(CANDLE + Vector3(0f, TALL + 0.012f, 0f))

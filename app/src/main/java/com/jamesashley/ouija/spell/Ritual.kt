@@ -134,6 +134,16 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
         return true
     }
 
+    /** Puts back what [what] had left when the lesson was left. */
+    fun redo(what: String) {
+        when (what) {
+            "points" -> candlesIn()
+            "wake" -> for (c in candles) c.lit = true
+            "call" -> { call(); smallAge = 6f }
+            "small_turn" -> { turning = true; wrong = true; pictures.getOrNull(1)?.let { smallSkin.setBaseColorTexture(it) } }
+        }
+    }
+
     /** Answers the calling: the power is spent. */
     fun spend() { power = 0f; holding = false }
     fun call() { smallAge = 0f; wrong = false; turning = false; spend() }

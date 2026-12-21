@@ -87,7 +87,11 @@ class Around(private val ctx: SceneContext) {
         return Vector3(ctx.eye.x + x, ctx.eye.y - 0.01f, ctx.eye.z + z)
     }
 
+    /** As in [Sounds]. */
+    var muted = false
+
     private fun start(name: String, at: Vector3, volume: Float, to: Vector3?, side: Float): Source? {
+        if (muted) return null
         val r = sounds[name] ?: return null
         val s = sources.firstOrNull { it.left <= 0f } ?: return null
         s.e.move(at)

@@ -341,7 +341,8 @@ class Ouija : FuiScene() {
                 val p = story.pact
                 story.book.enter(p, "MAY")
                 repeat((run ?: 1) - 1) { p.facts["promise"] = "M"; p.again() }
-                p.lesson = at ?: 0; story.save()
+                // Taken up part way: "beat38" is that beat of it.
+                p.lesson = at ?: 0; p.beat = (1..99).firstOrNull { ctx.flag("beat$it") } ?: 0; story.save()
             }
         }
         ahead(story.pact.lesson)
@@ -536,6 +537,45 @@ class Ouija : FuiScene() {
         }
     }
 
+    /** A lesson taken up part way is being set out again, and waits until it is. */
+    private var restoring = false
+    /** Puts back, without a sound, what [standing] had left before the player when the lesson was left. */
+    private fun restore(standing: List<Beat>) {
+        if (standing.isEmpty()) return
+        restoring = true
+        ctx.scope.launch {
+            // The rooms and the book may still be on their way, and settling them would shut them again.
+            var waited = 0
+            while ((loading || acts.any { it.fetching }) && waited < 20_000) { delay(50); waited += 50 }
+            sounds.muted = true; around.muted = true
+            try {
+                val leaves = standing.count { it.what == "leaf" }; val opened = standing.any { it.kind == "rite" && it.what == "open" }
+                for (b in standing) runCatching { if (b.what == "book") book.lie(opened, leaves) else if (acts.none { it.redo(b) }) redo(b) }.onFailure { Log.w(Kit.TAG, "story: could not put back $b", it) }
+            } finally { sounds.muted = false; around.muted = false; restoring = false }
+            Log.i(Kit.TAG, "story: put back ${standing.joinToString(" ") { it.what }} after $waited ms")
+        }
+    }
+    private fun redo(b: Beat) {
+        when (b.what) {
+            "deck_in", "spread", "draw", "turn" -> cards.redo(b.what, b.text("what", b.text("spread")).ifEmpty { "three" })
+            "sight" -> { unseen.rule = SightRule.SEEN; unseen.gaze = null }
+            "candle", "light", "coin", "pull" -> spells.redo(b.what, story.pact.name)
+            "trace" -> when (b.text("shape")) { "salt" -> ring.recall(); "seal" -> spells.redo("seal", story.pact.name) }
+            "circle" -> ring.recall()
+            "mirror" -> mirror?.show()
+            "breach" -> breaches.open(b.text("what", "eye"))
+            "flick" -> breaches.drive()
+            "trapdoor" -> basement.openTrap()
+            "punch" -> basement.jump(b.num("to"))
+            "points", "wake", "call", "small_turn" -> ritual.redo(b.what)
+            "climb" -> unseen.rule = SightRule.STALK
+            "ceiling" -> throat?.open(table.world(Vector3(0f, 0f, -0.75f)), 2.32f, table.yaw)
+            "triangle" -> { ritual.drawTriangle(); reddening = true }
+            "collect" -> { paid = b.num("n").toInt(); mark.growth = 1f }
+            "mark" -> mark.growth = maxOf(mark.growth, 0.12f)
+        }
+    }
+
     /** The things done with the hands, other than at the board. True when done. */
     private fun rite(b: Beat, dt: Float): Boolean = acts.firstNotNullOfOrNull { it.rite(b, dt) } ?: when (b.what) {
         "draw" -> {
@@ -602,7 +642,7 @@ class Ouija : FuiScene() {
         koko.flame = ritual.flame(koko.at) ?: if (spells.burn > 0f) spells.flame else null
         koko.flameK = maxOf(ritual.glowing, spells.burn)
         koko.update(dt, atan2(eye.x - koko.at.x, eye.z - koko.at.z))
-        story.update(dt)
+        if (!restoring) story.update(dt)
         unseen.drifting = basement.taken > 0.5f; unseen.hushed = speech.speaking; unseen.upstaged = door?.busy == true
         unseen.within = acts.firstNotNullOfOrNull { it.within } ?: if (basement.taken > 0.5f) 2.1f else 4f
         unseen.update(dt)
@@ -644,9 +684,11 @@ class Ouija : FuiScene() {
             // one that put the board away (the cards, the spells) must not bring it back.
             if (p.beat > 0) {
                 val (board, her) = story.setOut()
-                koko.shown = her ?: true; table.shown = board ?: true
+                koko.shown = her ?: true; // Where the lesson has not said, it is as the one before left it: out in the first three, away ever after.
+                table.shown = board ?: (p.lesson in 1..2)
                 if (story.before()) { koko.turned = true; koko.fallen = true; unseen.director.enabled = false; herIs() }
                 if (story.behind()) { koko.turned = true; koko.fallen = true; unseen.director.enabled = false; standBehind() }
+                restore(story.standing())
                 Log.i(Kit.TAG, "story: taken up at beat ${p.beat}, board ${if (table.shown) "out" else "away"}")
             }
         }

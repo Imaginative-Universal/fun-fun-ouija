@@ -139,6 +139,16 @@ class CardTable(private val ctx: SceneContext, private val table: BoardSet, back
     /** Changes the faces that change, once nobody is watching them. */
     fun turn() { turning = true; waited = 0f }
 
+    /** Puts back what [what] (deck_in, spread, draw, turn) had left when the lesson was left: dealt cards lie face up at once. */
+    fun redo(what: String, spread: String) {
+        when (what) {
+            "deck_in" -> { wanted = true; out = true }
+            "spread" -> { for (s in sprites) { s.card = null; s.entity.move(PARKED) }; spread(spread) }
+            "draw" -> { val n = dealt; draw(); if (dealt > n) sprites.last { it.card != null && it.age == 0f }.age = DEAL_S }
+            "turn" -> for (s in sprites) s.card?.let { c -> val n = Deck.turned(c); s.card = n; texture(n.art)?.let { s.face.setBaseColorTexture(it) } }
+        }
+    }
+
     /** Whether the deck was touched this frame. A hand must leave it before it counts again. */
     fun touched(): Boolean {
         if (pinched) { pinched = false; return out }

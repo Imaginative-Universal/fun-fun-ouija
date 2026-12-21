@@ -16,7 +16,11 @@ class Sounds(private val ctx: SceneContext) {
     private var slideStream = 0
     private var slideVolume = 0f
 
+    /** Things are being put back where they were: nothing is heard of it. */
+    var muted = false
+
     fun play(name: String, volume: Float = 0.6f, at: Vector3? = null) {
+        if (muted) return
         sfx.play(ids[name] ?: 0, volume, at?.let { pan(it) } ?: 0f)
     }
 

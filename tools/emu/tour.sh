@@ -16,7 +16,7 @@ for l in open(sys.argv[1], encoding="utf-8"):
     beat, rest = l.strip().split(" ", 1)[1].split("|", 1)
     m = n.split("+")[0]
     if beat[0].isdigit(): m, beat = beat.split(".", 1)
-    p = f"app/src/main/assets/script/r{os.environ.get('RUN', '1')}/lesson_{m}.json"
+    p = f"app/src/main/assets/script/r{os.environ.get('RUN') or '1'}/lesson_{m}.json"
     if not os.path.exists(p): p = f"app/src/main/assets/script/lesson_{m}.json"
     beats = json.load(open(p, encoding="utf-8"))["beats"]
     kind, what = beat.split(":", 1)
@@ -29,7 +29,7 @@ print(";".join(out), end="")
 P
 )
   echo "lesson $n"
-  $A shell "am force-stop $PKG; rm -f $D/lesson* $D/keep $D/goodbye $D/run*; touch $D/lesson${n%%+*} ${RUN:+$D/run$RUN} $([ "${n#*+}" != "$n" ] && echo "$D/${n#*+}")"; $A logcat -c
+  $A shell "am force-stop $PKG; rm -f $D/lesson* $D/beat* $D/keep $D/goodbye $D/run*; touch $D/lesson${n%%+*} ${RUN:+$D/run$RUN} $([ "${n#*+}" != "$n" ] && echo "$D/${n#*+}")"; $A logcat -c
   $A shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   LOOKS="$LOOKS" WAIT=${WAIT:-420} bash tools/emu/look.sh "$OUT"
   mv "$OUT/stream.txt" "$OUT/stream$n.txt"

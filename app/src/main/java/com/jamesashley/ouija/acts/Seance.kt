@@ -123,6 +123,8 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
         return true
     }
 
+    override fun redo(b: Beat): Boolean { if (b.what != "kindle") return super.redo(b); for (l in lights) l.taper.light(true); return true }
+
     override fun rite(b: Beat, dt: Float): Boolean? = when (b.what) {
         "kindle" -> {
             val tips = (0..1).flatMap { k -> listOfNotNull(ctx.jointPos[k * Joint.N + Joint.tip(0)], ctx.jointPos[k * Joint.N + Joint.tip(1)]) }

@@ -471,6 +471,32 @@ class CoreTest {
         }
     }
 
+    /** A lesson taken up anywhere is set out again: what each thing done with the hands is done to stands there by then. */
+    @Test fun whatTheHandsNeedIsPutBack() {
+        val needs = mapOf("draw" to listOf("deck_in", "spread"), "light" to listOf("candle"), "pull" to listOf("coin"), "flick" to listOf("breach"), "open" to listOf("book"),
+            "wake" to listOf("points"), "kindle" to listOf("seance"), "glass" to listOf("glass_in"), "lay" to listOf("leaves"), "turn_sky" to listOf("chart_in"),
+            "star" to listOf("chart_in"), "unlid" to listOf("trunk"), "fight" to listOf("foe"), "parry" to listOf("arms", "practice"))
+        var seen = 0
+        for (f in File("../app/src/main/assets/script").walk().filter { it.name.startsWith("lesson_") }) {
+            val l = Lesson.parse(f.readText())
+            for ((i, b) in l.beats.withIndex()) if (b.kind == "rite") for (n in needs[b.what].orEmpty()) {
+                seen++; assertTrue("${f.parentFile.name}/${f.name}, beat $i: ${b.what} without $n", SetOut.before(l, i, emptyMap()).any { it.what == n })
+            }
+        }
+        assertTrue(seen > 40)
+    }
+
+    /** The tester's stop: "why are there twenty-three in yours", and no card to draw. */
+    @Test fun theCardsAreDealtAgain() {
+        val l = lessonFile(4)
+        fun at(id: String) = SetOut.before(l, l.beats.indexOfFirst { it.what == id }, mapOf("past" to "a")).map { it.what }
+        assertEquals(listOf("deck_in", "spread") + List(6) { "draw" }, at("l4_count"))
+        assertEquals(listOf("deck_in", "spread", "draw", "draw", "draw", "turn"), at("l4_moon"))
+        assertEquals(emptyList<String>(), at("l4_deck").minus("deck_in"))
+        // And in the fifth, the mirror gone by then stays gone.
+        assertTrue(SetOut.before(lessonFile(5), 999, emptyMap()).none { it.what in setOf("mirror", "candle", "coin", "breach") })
+    }
+
     /** Nobody can reach right round a chair: most of a ring is enough, and one hand held still is not. */
     @Test fun theRingClosesOnceMostOfItLies() {
         val c = Circle()

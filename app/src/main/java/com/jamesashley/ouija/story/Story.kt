@@ -11,6 +11,7 @@ import com.jamesashley.ouija.core.Greeting
 import com.jamesashley.ouija.core.Lesson
 import com.jamesashley.ouija.core.Pact
 import com.jamesashley.ouija.core.Runner
+import com.jamesashley.ouija.core.SetOut
 import com.jamesashley.ouija.guide.Koko
 import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.kit.Save
@@ -117,6 +118,9 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         val r = runner ?: return null to null
         return Runner.last(r.lesson, r.index, pact.facts, "board_in", "board_out") to Runner.last(r.lesson, r.index, pact.facts, "koko_enter", "koko_leave")
     }
+
+    /** What the current lesson, taken up part way, had put before the player by then. */
+    fun standing(): List<Beat> = runner?.let { r -> SetOut.before(r.lesson, r.index, pact.facts) }.orEmpty()
 
     /** Whether, part way into the current lesson, she is behind the chair. */
     fun behind(): Boolean = runner?.let { r -> Runner.last(r.lesson, r.index, pact.facts, "at_back", "back_off") } == true

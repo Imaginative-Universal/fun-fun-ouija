@@ -149,6 +149,12 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
         return true
     }
 
+    override fun redo(b: Beat): Boolean {
+        if (b.what == "look_away") nearGoal = (nearGoal + 0.25f).coerceAtMost(1f) else if (!super.redo(b)) return false
+        near = nearGoal; taken = goal; away = awayGoal
+        return true
+    }
+
     /** Done with the eyes alone: looking right away from her for a while, or meeting her eyes and not looking away. */
     override fun rite(b: Beat, dt: Float): Boolean? {
         val a = angle(mid())

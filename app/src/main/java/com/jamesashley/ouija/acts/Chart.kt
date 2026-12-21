@@ -129,6 +129,13 @@ class Chart(private val ctx: SceneContext, private val table: BoardSet, private 
         joined = bright.flatMapIndexed { i, s -> bright.drop(i + 1).filter { abs(it.up - s.up) < 0.30f && abs(turn(it.a - s.a)) * cos(s.up) < 0.36f }.take(1).map { s to it } }
     }
 
+    override fun redo(b: Beat): Boolean {
+        if (b.what != "star") return super.redo(b)
+        val n = b.num("n", 1f).toInt().coerceIn(1, 4); lit[n] = true
+        if (n == 4) { wrong = true; stopped = true }
+        return true
+    }
+
     override fun rite(b: Beat, dt: Float): Boolean? {
         when (b.what) {
             "turn_sky" -> {

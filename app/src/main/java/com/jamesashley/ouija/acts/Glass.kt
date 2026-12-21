@@ -171,6 +171,15 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
         return true
     }
 
+    override fun redo(b: Beat): Boolean {
+        when (b.what) {
+            "glass" -> { want = (want + 1).coerceAtMost(FAR.size - 1); step = want }
+            "glass_crack" -> { front = 1.2f; want = 6; step = 6 }
+            else -> return super.redo(b)
+        }
+        return true
+    }
+
     override fun rite(b: Beat, dt: Float): Boolean? {
         if (b.what != "glass") return null
         if (pinched) { pinched = false; laid(null); return true }

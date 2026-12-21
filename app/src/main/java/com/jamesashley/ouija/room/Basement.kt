@@ -148,7 +148,7 @@ class Basement(private val ctx: SceneContext) {
     val trapOut get() = lidGoal > 0f || ajar > 0.01f
     fun take(k: Float) { goal = k }
     /** All of it at once, for a lesson taken up down here. */
-    fun jump() { goal = 1f; taken = 1f }
+    fun jump(k: Float = 1f) { goal = k; taken = k }
 
     fun clear() { goal = 0f; taken = 0f; hole?.close(); lidGoal = 0f; ajar = 0f; root.move(PARKED) }
 

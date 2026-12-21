@@ -135,6 +135,16 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         }
     }
 
+    override val fetching get() = loading
+    override fun redo(b: Beat): Boolean {
+        when (b.what) {
+            "rise" -> { goal = b.num("to"); taken = goal }
+            "unlid" -> { opened = true; lift = 1f }
+            else -> return super.redo(b)
+        }
+        return true
+    }
+
     override fun busy(b: Beat) = loading && b.what in NEEDS
 
     override fun perform(b: Beat): Boolean {
