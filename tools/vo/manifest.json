@@ -1089,9 +1089,10 @@
   "heard": "This is Fun Fun Ouija. It's only a game. It's for ages eight and up."
  },
  "r2_l1_board": {
-  "text": "Ta-da! Letters, numbers, yes and no. I'll show you how it works. Hand on the little heart.",
+  "text": "Ta-da! The same board as last time. You know how it works. Hand on the little heart.",
   "score": 1.0,
-  "heard": "Ta-da! Letters, numbers, yes and no. I'll show you how it works. Hand on the little heart."
+  "heard": "Ta-da! The same board as last time. You know how it works. Hand on the little heart.",
+  "item": "saVXxa9cjh2ImhdPap4G"
  },
  "r2_l1_early": {
   "text": "Oh! I didn't even ask it anything yet. Look, it remembers you too!",
@@ -1106,9 +1107,10 @@
   "item": "TgGkTLwiQ2QB2XhHFh67"
  },
  "r2_l1_rules": {
-  "text": "Three rules. Never play alone. Never let go in the middle. And always say goodbye. You're nodding as if you knew.",
+  "text": "The rules again. Never play alone. Never let go in the middle. And always say goodbye. You did two of them beautifully last time.",
   "score": 1.0,
-  "heard": "Three rules: never play alone, never let go in the middle, and always say goodbye. You're nodding as if you knew."
+  "heard": "The rules again. Never play alone, never let go in the middle, and always say goodbye. You did two of them beautifully last time.",
+  "item": "6lLqufqTLOkZSuhWAnT7"
  },
  "r2_l1_sit": {
   "text": "And I was just about to ask, board, board, what should my old friend do first? It's so quick today!",
@@ -1128,20 +1130,22 @@
   "item": "UMxLbYKXpR3Vttk4DJ39"
  },
  "r2_l1_bye": {
-  "text": "Let's say goodbye, and you can have your first stamp.",
+  "text": "Let's say goodbye, and you can have the first stamp on your new card.",
   "score": 1.0,
-  "heard": "Let's say goodbye, and you can have your first stamp."
+  "heard": "Let's say goodbye, and you can have the first stamp on your new card.",
+  "item": "IBzgCG7vOC7OTs1kCtqm"
  },
  "r2_l1_press": {
-  "text": "Press the red wax, right here, until the ring is full. You're good at this!",
+  "text": "The red wax, like last time. Press until the ring is full. See? You remember everything!",
   "score": 1.0,
-  "heard": "Press the red wax right here until the ring is full. You're good at this."
+  "heard": "The red wax, like last time. Press until the ring is full. See? You remember everything.",
+  "item": "Wu90qPRzf8IUkALuqYkP"
  },
  "r2_l1_end": {
-  "text": "Stamp number one! Out of seven. You remember what happens at seven. No? Oh. Good.",
-  "score": 1.0,
-  "heard": "Stamp number one out of seven. You remember what happens at seven? No? Oh, good.",
-  "item": "icM4agGr5stAYGG3EISh"
+  "text": "Stamp number one! Do you remember what happened at seven last time? No? Oh. Good.",
+  "score": 0.903,
+  "heard": "Stamp number one. Do you remember what happened at 7:00 last time? No? Oh, good.",
+  "item": "N8QSaNXYS7peqrHCEyZz"
  },
  "r2_l2_hello": {
   "text": "Lesson two is a guessing game. The board gives the answer, and we guess the question!",
@@ -1184,9 +1188,10 @@
   "heard": "One more, ready? Here comes the answer."
  },
  "r2_l2_forgot": {
-  "text": "When you forgot. So the question is, when did we meet? No. That doesn't make any sense at all.",
+  "text": "When you forgot. Forgot what? You remember our game. The board, and the cards, and the stamps. There wasn't anything else.",
   "score": 1.0,
-  "heard": "When you forgot. So the question is, when did we meet? No, that doesn't make any sense at all."
+  "heard": "When you forgot? Forgot what? You remember our game? The board and the cards and the stamps? There wasn't anything else.",
+  "item": "EiIKRiOVPAO3slsZy3rC"
  },
  "r2_l2_bye": {
   "text": "That's enough guessing. Say goodbye nicely.",
@@ -1194,9 +1199,10 @@
   "heard": "That's enough guessing. Say goodbye nicely."
  },
  "r2_l2_press": {
-  "text": "The wax, please. You press so nicely. Like somebody who's done it before.",
+  "text": "The wax, please. You always press so nicely.",
   "score": 1.0,
-  "heard": "The wax, please. You press so nicely, like somebody who's done it before."
+  "heard": "The wax, please. You always press so nicely.",
+  "item": "3jnD8BrFvHuDmvxdWG86"
  },
  "r2_l2_end": {
   "text": "Two stamps! And only one little fib, and it wasn't yours.",
@@ -1274,9 +1280,10 @@
   "heard": "Do you like my dress? I'm growing. It must be all the company."
  },
  "r2_l4_what": {
-  "text": "No board today. Today is a seance. That's French for sitting down. You've been practising all week!",
-  "score": 0.941,
-  "heard": "No board today. Today is a seance. That's French for sitting down. You've been practicing all week."
+  "text": "No board today, and no cards. We did cards last time. Today is a seance. That's French for sitting down.",
+  "score": 1.0,
+  "heard": "No board today and no cards. We did cards last time. Today is a seance. That's French for sitting down.",
+  "item": "6jYX9hd0KC8rCIuHCvqx"
  },
  "r2_l4_candles": {
   "text": "Six candles. They can't see us very well, so we make a light. Touch each one and want it lit.",
@@ -1414,9 +1421,10 @@
   "heard": "There, look up. They even left the ladder down for you. Weren't they kind?"
  },
  "r2_l6_sit": {
-  "text": "No, stay sitting. You never have to go anywhere. I told you that the first time. I mean, I'm telling you now.",
-  "score": 1.0,
-  "heard": "No, stay sitting. You never have to go anywhere. I told you that the first time. I mean, I'm telling you now."
+  "text": "No, stay sitting. You never have to go anywhere. Last time the cellar came to you, remember? It was only pretend. So is this.",
+  "score": 0.958,
+  "heard": "No, stay sitting. You never have to go anywhere. Last time, the seller came to you, remember? It was only pretend. So is this.",
+  "item": "GFpoGfU79kA7HCwXsnbY"
  },
  "r2_l6_roof": {
   "text": "Mind your head. The roof's coming down to say hello.",
@@ -1539,9 +1547,10 @@
   "heard": "Seven stamps. That's all of them. That's everybody's favorite part."
  },
  "r2_l8_prize": {
-  "text": "Seven stamps, so you get a prize. It's the same prize. You won't remember that it's the same.",
+  "text": "Seven stamps, so you get a prize. You had one last time, too. You remember the stamps. You don't remember the prize.",
   "score": 1.0,
-  "heard": "Seven stamps, so you get a prize. It's the same prize. You won't remember that it's the same."
+  "heard": "Seven stamps, so you get a prize. You had one last time too. You remember the stamps, you don't remember the prize.",
+  "item": "t3HddcE5MBE0YQTURfzV"
  },
  "r2_l8_ring": {
   "text": "Look at the ring on his head. It's for hanging. What do you hang over a door?",
@@ -1604,9 +1613,10 @@
   "heard": "I can make you forget it, all of it, the wind and the wings. I only want somebody else to sit in your chair."
  },
  "r2_l8_choose": {
-  "text": "Yes, and you forget. You said yes so nicely before. Before what? Never mind.",
+  "text": "Yes, and you forget. You said yes so nicely last time. No, you don't remember that part. That's what the yes was for.",
   "score": 1.0,
-  "heard": "Yes, and you forget. You said yes so nicely before. Before what? Never mind."
+  "heard": "Yes, and you forget. You said yes so nicely last time. No, you don't remember that part. That's what the yes was for.",
+  "item": "uTOSexTV3iBo4DUer1SK"
  },
  "r2_l8_no": {
   "text": "That isn't a word up here. Nobody says goodbye to the wind. Again.",
@@ -1634,9 +1644,10 @@
   "heard": "Promised. Breathe in. Now hold it, and we'll go backwards until you don't need to."
  },
  "r2_l9_thanks": {
-  "text": "Thanks for playing! That was your very first time, and you were wonderful.",
+  "text": "Thanks for playing again! That's twice now, and you were even better than last time.",
   "score": 1.0,
-  "heard": "Thanks for playing. That was your very first time, and you were wonderful."
+  "heard": "Thanks for playing again. That's twice now, and you were even better than last time.",
+  "item": "utOJY3a0qyuFHutBYiHi"
  },
  "r2_l9_safe": {
   "text": "See? There's your ceiling. No hatch. There was never a hatch. It was only a game.",
@@ -1644,14 +1655,16 @@
   "heard": "See? There's your ceiling. No hatch. There was never a hatch. It was only a game."
  },
  "r2_l9_hi": {
-  "text": "Hi! I'm Koko! Have we met?",
-  "score": 0.833,
-  "heard": "Hi, I'm Coco. Have we met?"
+  "text": "Hi! It's me again! Wasn't that fun?",
+  "score": 1.0,
+  "heard": "Hi, it's me again. Wasn't that fun?",
+  "item": "H5OIN2AREMG7HizLcYZW"
  },
  "r2_l9_card": {
-  "text": "Let's make you a stamp card! Sign here. Any line you like.",
+  "text": "Let's start you a new stamp card! Sign here. Any line you like.",
   "score": 1.0,
-  "heard": "Let's make you a stamp card. Sign here, any line you like."
+  "heard": "Let's start you a new stamp card. Sign here. Any line you like.",
+  "item": "LJwTZaLDXC2xMxhYWVA6"
  },
  "r2_l9_oh": {
   "text": "Oh. Twice! You must really like it here.",
@@ -3726,5 +3739,23 @@
   "score": 1.0,
   "heard": "Oh, it's found the door. Don't worry, somebody nailed it shut from this side.",
   "item": "Xvb75D3AF1UidLykuV9D"
+ },
+ "dont_look_1": {
+  "text": "Don't look! You'll break the seance.",
+  "score": 1.0,
+  "heard": "Don't look. You'll break the seance.",
+  "item": "hX1knToirEuQQnLHoGTh"
+ },
+ "dont_look_2": {
+  "text": "Eyes on the candles. If you look at them, you'll break the seance.",
+  "score": 1.0,
+  "heard": "Eyes on the candles. If you look at them, you'll break the seance.",
+  "item": "58xGZSH2ym9pyoX9hYGx"
+ },
+ "dont_look_3": {
+  "text": "I said don't look. They haven't finished putting their faces on.",
+  "score": 1.0,
+  "heard": "I said don't look. They haven't finished putting their faces on.",
+  "item": "PFDU6WZlx4gDfYXvXFfV"
  }
 }

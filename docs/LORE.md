@@ -42,7 +42,9 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
 - The licence to depart fails because it is spoken by the one in the triangle.
 - GOODBYE is the one rule she had to teach: it is the rule of the game she is wearing. She does not let it work until the
   fifth playthrough, when she has been beaten and there is nothing left for her to hold on with.
-- The forgetting is a trade: the player's memory and a promise, for being let go. It is why every playthrough is the first.
+- The forgetting is a trade: the player's memory and a promise, for being let go. What is forgotten is what was
+  real in it. In playthrough 2 the player remembers the last one, but only as a game they enjoyed: Koko speaks of it, and
+  of what they have forgotten only by a slip, until lesson 8.
 - Her book holds the name of everyone who has played. To be crossed out of it is to be free of her.
 - She left the dog out of her own name, and taught the player to fight him because paper has no hands. The spells work on
   anything that has a name, and she has one.

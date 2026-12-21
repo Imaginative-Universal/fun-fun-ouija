@@ -79,5 +79,5 @@ class Speech(private val context: Context) {
 
     fun stop() { hush(); runCatching { player?.stop() }; runCatching { player?.release() }; player = null; caption = null; left = 0f }
 
-    private companion object { const val UNDER = 0.22f }
+    private companion object { const val UNDER = 0.08f }
 }

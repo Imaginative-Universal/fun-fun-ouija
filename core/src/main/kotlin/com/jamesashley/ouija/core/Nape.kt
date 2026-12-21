@@ -16,6 +16,8 @@ object Nape {
     // The strike, in seconds: a shape in the dark, then the face, then nothing.
     const val DIM = 4.6f
     const val LUNGE = 6.4f
+    /** Dead silence before it. */
+    const val HUSH = 0.28f
     const val GONE = 7.5f
     /** Dark and silent until here. */
     const val OVER = 9.8f

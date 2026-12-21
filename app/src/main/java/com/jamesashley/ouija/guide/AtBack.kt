@@ -58,6 +58,7 @@ class AtBack(private val ctx: SceneContext, private val around: Around, private 
     private var grip = 0
     private var clock = 0f
     private var breath = 0f
+    private var wet = 1
     private var back = 0f
     private var moved = 9f
     /** Which shoulder her hand is at, how far it has come round, and how long it stays away. */
@@ -167,7 +168,10 @@ class AtBack(private val ctx: SceneContext, private val around: Around, private 
             breath -= dt
             if (breath <= 0f && !talking && hit < 0f) {
                 breath = Nape.breath(grip)
-                around.play("nape", behind(Nape.metres(grip), 0.10f * side), Nape.loud(grip) * if (gentle) 0.5f else 1f)
+                if (wet++ % 2 == 1) around.play("drool1", behind(0.3f, -0.12f * side), if (gentle) 0.35f else 0.8f)
+                // By turns at one place, and going from one ear to the other.
+                val v = Nape.loud(grip) * if (gentle) 0.5f else 1f
+                if (wet % 2 == 1) around.pass("nape", v, side, Nape.metres(grip)) else around.play("nape", behind(Nape.metres(grip), 0.10f * side), v)
             }
         }
         if (here || !blank) hand(dt)
@@ -215,9 +219,13 @@ class AtBack(private val ctx: SceneContext, private val around: Around, private 
         hit += dt
         fun at(n: Int, s: Float, act: () -> Unit) { if (cue == n && hit >= s) { cue++; act() } }
         // The last thing heard is behind them, so that it is not where they are braced for it.
-        at(0, 0.4f) { around.play("nape", behind(0.18f, 0.12f), if (gentle) 0.5f else 1f, behind(0.18f, -0.12f)) }
-        at(1, Nape.DIM) { around.play("jaw", ahead(0.6f), if (gentle) 0.3f else 0.9f) }
-        at(2, Nape.LUNGE) { if (!gentle) around.play("scream", ahead(0.35f), 1f); Log.i(Kit.TAG, "at back: seen${if (gentle) ", gently" else ""}") }
+        at(0, 0.4f) { around.pass("nape", if (gentle) 0.5f else 1f, 1f, 0.2f) }
+        // Something goes round them, nearer and louder, and stops; for a moment there is nothing at all.
+        at(1, Nape.LUNGE - Nape.HUSH - 1.8f) { around.rise(if (gentle) 0.25f else 0.9f) }
+        at(2, Nape.DIM) { around.play("jaw", ahead(0.6f), if (gentle) 0.3f else 0.9f) }
+        at(3, Nape.LUNGE - Nape.HUSH) { around.quiet() }
+        at(4, Nape.LUNGE) { if (!gentle) { around.play("scream", ahead(0.35f), 1f); around.shock() }; Log.i(Kit.TAG, "at back: seen${if (gentle) ", gently" else ""}") }
+        at(5, Nape.GONE) { if (!gentle) around.whirl() }
         val dim = smooth((hit - Nape.DIM) / 1.4f)
         val go = if (gentle) 0f else smooth((hit - Nape.LUNGE) / 0.13f)
         if (hit < Nape.DIM || hit >= Nape.GONE) hide()

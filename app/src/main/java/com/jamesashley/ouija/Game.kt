@@ -149,7 +149,7 @@ class Ouija : FuiScene() {
         cast = run
         Log.i(Kit.TAG, "acts: playthrough $run has ${wanted.size}, ${acts.size} made")
     }
-    private fun seance(): Act = Seance(ctx, table, sounds, around, candles)
+    private fun seance(): Act = Seance(ctx, table, sounds, around, candles) { id -> story.interject(id) }
     /** The title is asking who is playing. */
     var asking = false
         private set
@@ -205,7 +205,7 @@ class Ouija : FuiScene() {
     private val started get() = story.pact.lesson > 0 || story.pact.beat > 0
     // Under the title; then lying on the table beside the board, in the table's own plane, so nothing can stand before them.
     private val onTable get() = !onTitle && !looking && !refinding
-    override val menuAt get() = if (onTable) table.world(Vector3(table.side * 0.39f, 0.004f, -0.06f)) else ctx.ahead(0.98f, ctx.eyeHeight - 0.36f)
+    override val menuAt get() = if (onTable) table.world(Vector3(table.side * if (acts.any { it.crowded }) 0.49f else 0.39f, 0.004f, if (acts.any { it.crowded }) -0.11f else -0.06f)) else ctx.ahead(0.98f, ctx.eyeHeight - 0.36f)
     override val menuTurn get() = if (onTable) yawQuat(table.yaw) * Quat(X_AXIS, (-PI / 2).toFloat()) else null
     override val menuScale get() = 0.75f
     override val quitLabel get() = Pact.quitLabel(story.pact.lesson)
@@ -274,7 +274,7 @@ class Ouija : FuiScene() {
         speech.placed = { id -> around.speak(id) }; speech.hush = { around.hush() }; speech.holdPlaced = { around.holdVoice(it) }
         cards = CardTable(ctx, table, backing.await()) { p -> unseen.angle(p) > 30f }; cards.make()
         siphon = Siphon(ctx); delay(FRAME)
-        mandala = Mandala(ctx, table); delay(FRAME)
+        mandala = Mandala(ctx, table).also { it.throb = { v -> around.play("throb", table.world(Vector3(0f, 0.01f, 0f)), v * (if (speech.speaking) 0.6f else 1f) * (if (gentle) 0.6f else 1f) * (1f - atBack.dark)) } }; delay(FRAME)
         wall = Names(ctx); delay(FRAME)
         soften(); delay(FRAME)
         story = Story(ctx, table, koko, speech, sounds, saved)
@@ -300,7 +300,7 @@ class Ouija : FuiScene() {
                 ctx.scope.launch { basement.load(); book.load(story.pact.name); basement.settle(table.at, table.yaw); loading = false }
             } else if (below) {
                 loading = true
-                if (throat == null && l.beats.any { it.what == "ceiling" }) throat = Throat(ctx, table, around)
+                if (throat == null && l.beats.any { it.what == "ceiling" }) throat = Throat(ctx, table, around).also { it.gentle = gentle }
                 ctx.scope.launch {
                     ritual.prepare(); basement.load(); if (l.beats.any { it.what == "herself" }) herself.load(); if (l.beats.any { it.what == "strike" }) atBack.load()
                     if (basement.taken < 0.9f) { basement.settle(table.at, table.yaw); basement.jump() }
@@ -384,7 +384,7 @@ class Ouija : FuiScene() {
         // Their pictures are many and nothing before the title needs them, so they keep out of the way of the opening.
         ctx.scope.launch { while (onTitle && !titled) delay(100)
         // More of them know the way here with each lesson.
-        ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (n >= 4) listOf("near") else emptyList()) + (if (n >= 6) listOf("walk") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList())) } }
+        ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (n >= 4) listOf("near") else emptyList()) + (if (n >= 6) listOf("steps") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList())) } }
 
     /** Play was pressed. If anyone has played before, she asks whether this is one of them. */
     fun play() {
@@ -679,7 +679,7 @@ class Ouija : FuiScene() {
         spells.heat = ritual.power
         mandala.on = basement.taken > 0.9f; spells.alight = mandala.on; mandala.gentle = gentle
         mandala.update(dt, spells.drawn, spells.tip, ritual.power, ritual.holding)
-        herself.board = table.shown; herself.talking = speech.speaking; herself.update(dt)
+        herself.board = table.shown; herself.talking = speech.speaking; herself.loud = speech.level(); herself.update(dt)
         atBack.update(dt, speech.speaking); ((1f - atBack.dark) * herself.room).let { basement.light = it; table.light = it; ring.light = it }
         seal.update(dt)
         if (reddening) ring.stain = (ring.stain + dt / 6f).coerceAtMost(1f)

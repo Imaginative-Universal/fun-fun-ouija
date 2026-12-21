@@ -9,7 +9,7 @@
     {"do": "board_out"},
     {"do": "koko_enter"},
     {"say": "r2_l4_hello", "text": "Do you like my dress? I'm growing. It must be all the company.", "face": "happy"},
-    {"say": "r2_l4_what", "text": "No board today. Today is a seance. That's French for sitting down. You've been practising all week!", "face": "joy"},
+    {"say": "r2_l4_what", "text": "No board today, and no cards. We did cards last time. Today is a seance. That's French for sitting down.", "face": "joy"},
     {"do": "seance"},
     {"say": "r2_l4_candles", "text": "Six candles. They can't see us very well, so we make a light. Touch each one and want it lit.", "face": "happy"},
     {"rite": "kindle"},

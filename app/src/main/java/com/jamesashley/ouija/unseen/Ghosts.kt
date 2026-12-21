@@ -107,7 +107,7 @@ class Ghosts(private val ctx: SceneContext) {
             this.name = name; sheet = s
             runCatching { skin.material.setParameter("Tex", s.texture) }.onFailure { Log.w(Kit.TAG, "ghosts: no picture on $name ($it)") }
             skin.set("Cols", s.cols.toFloat()); skin.set("Rows", s.rows.toFloat())
-            val h = if (name == "crawl") height * 0.42f else height
+            val h = when (name) { "crawl" -> height * 0.42f; "steps" -> STEPS; else -> height }
             wide = h * s.aspect; high = h
             card.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(h * s.aspect, h, 1f))
         }
@@ -151,7 +151,9 @@ class Ghosts(private val ctx: SceneContext) {
 
     private companion object {
         const val NEAR = "near"
-        val HAIR = listOf("tall", "walk")
+        /** Metres a cell of her on the stairs is high (tools/art/steps.py): bent over she takes up less of it. */
+        const val STEPS = 1.90f
+        val HAIR = listOf("tall")
         /** Seconds between one break of the picture and the next, at the least: quick changes, never a strobe. */
         const val LEAST = 1.3f
         const val BREAK = 0.34f

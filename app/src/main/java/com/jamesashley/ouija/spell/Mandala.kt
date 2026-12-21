@@ -65,6 +65,11 @@ class Mandala(private val ctx: SceneContext, private val table: BoardSet) {
     private var flare = 0f
     private var due = 0f
     private var blank = true
+    /** Seconds to the next beat, and how much of the last one is left. */
+    private var next = 0f
+    private var beat = 0f
+    /** Its heart beats: how loud, 0..1. */
+    var throb: (Float) -> Unit = {}
 
     init {
         fun add(e: Entity, sort: Float) { e.components.set(SortAsUIElementComponent(sort)); table.root.addChild(e) }
@@ -102,7 +107,10 @@ class Mandala(private val ctx: SceneContext, private val table: BoardSet) {
         flare = (flare - dt / 1.6f).coerceAtLeast(0f)
         spin += dt * (0.12f + 0.9f * warm + 0.5f * flare)
         shed(dt, tip)
-        val blaze = lit * (0.50f + 0.18f * warm + 0.45f * smooth(flare) * (if (gentle) 0.4f else 1f))
+        // It is heard from the first line drawn, slow and low; under the hand it quickens, and is loud when the call is answered.
+        beat = (beat - dt / 0.55f).coerceAtLeast(0f); next -= dt
+        if (want > 0f && next <= 0f) { next = 2.0f - 0.35f * held - 0.85f * warm; beat = 1f; throb((0.18f + 0.20f * done.coerceAtMost(1f) + 0.22f * held + 0.40f * warm).coerceAtMost(1f)) }
+        val blaze = lit * (0.50f + 0.10f * beat * beat + 0.18f * warm + 0.45f * smooth(flare) * (if (gentle) 0.4f else 1f))
         wheel?.run { set("Wound", wound); set("Gain", blaze * 0.95f); set("Reach", 0.35f + 0.45f * warm + 0.3f * flare); set("Heat", 0.7f + 0.5f * warm) }
         ring?.move(Vector3(0f, 0.007f, 0f), Quat(X_AXIS, (-PI / 2).toFloat()), R + 0.012f)
         val eye = table.local(ctx.eye)

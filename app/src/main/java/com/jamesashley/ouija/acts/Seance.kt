@@ -36,6 +36,7 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
+import kotlinx.coroutines.launch
 
 /** Draws a mesh that is rewritten every frame, in the root's frame; [sort] orders it among the see-through things. */
 internal fun SceneContext.wear(mesh: MeshResource, material: Material?, sort: Float) {
@@ -47,10 +48,12 @@ internal fun SceneContext.wear(mesh: MeshResource, material: Material?, sort: Fl
  * round the player's chair, and at the end all go the same way: up. What lies on the table floats while they are near.
  * The smoke and ribbons are Arcana Lab's (its seance); who they are is ours.
  */
-class Seance(private val ctx: SceneContext, private val table: BoardSet, private val sounds: Sounds, private val around: Around, tapers: Candles) : Act() {
+class Seance(private val ctx: SceneContext, private val table: BoardSet, private val sounds: Sounds, private val around: Around, tapers: Candles, private val say: (String) -> Unit) : Act() {
+    private val sitters = Sitters(ctx, table, around)
+    private var looks = 0
     private val c = Vector3(0f, 1.2f, 0f)
     private val half = Vector3(4f, 3f, 4f)
-    private val smoke = Puffs(SOULS * 7, c, half, "seance-smoke")
+    private val smoke = Puffs(SOULS * 7 + 2 * Sitters.SMOKE, c, half, "seance-smoke")
     private val veils = Ribbons(SOULS * (3 * (TRAIL - 1) + 2 * (HEM - 1)), c, half, "seance-veils")
     private val dark = Dimmer(ctx.root, 1.6f)
 
@@ -96,9 +99,15 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
         ctx.wear(veils.mesh, Shaders.params("Flow") { set("Speed", 0.35f); set("Scale", 3f); set("Warp", 0.8f); set("Core", 0.12f) }?.material, -41f)
     }
 
+    override val crowded get() = sitters.seated
     override val atWork get() = working > 0f
 
-    override fun began(l: Lesson) { if (l.beats.none { it.what == "seance" }) clear() }
+    override fun began(l: Lesson) {
+        sitters.leave(true)
+        if (l.beats.none { it.what == "seance" }) clear()
+        if (l.beats.any { it.what == "join" }) ctx.scope.launch { sitters.load() }
+    }
+    override suspend fun ahead(run: Int, lesson: Int) { if (run == 2 && lesson in 3..6 || run in 3..4 && lesson == 6) sitters.load() }
 
     override fun perform(b: Beat): Boolean {
         when (b.what) {
@@ -112,18 +121,18 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
                 sounds.play("breath", 0.6f, table.at); around.play("voices", table.world(Vector3(0f, 0.3f, -0.3f)), 0.5f)
             }
             "lift" -> { lifting = true; sounds.play("whisper", 0.4f, table.at) }
-            "settle" -> { lifting = false; sounds.play("thump", 0.5f, table.at) }
+            "settle" -> { lifting = false; sitters.leave(); sounds.play("thump", 0.5f, table.at) }
             "souls_near" -> { nearer = 1f; around.play("weep", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.2f), 0.5f) }
             // Every one of them goes the same way.
             "souls_up" -> { for (s in souls) if (s.here && s.leaving < 0f) s.leaving = -0.001f - 0.25f * s.i + 0.25f * SOULS; sounds.play("breath", 0.9f) }
-            "puff_out" -> { for (l in lights) l.taper.light(false); sounds.play("breath", 0.8f, table.at) }
-            "seance_out" -> { out = false; lifting = false; for (s in souls) s.here = false; for (l in lights) l.taper.light(false) }
+            "puff_out" -> { sitters.leave(true); for (l in lights) l.taper.light(false); sounds.play("breath", 0.8f, table.at) }
+            "seance_out" -> { out = false; sitters.leave(); lifting = false; for (s in souls) s.here = false; for (l in lights) l.taper.light(false) }
             else -> return false
         }
         return true
     }
 
-    override fun redo(b: Beat): Boolean { if (b.what != "kindle") return super.redo(b); for (l in lights) l.taper.light(true); return true }
+    override fun redo(b: Beat): Boolean { if (b.what == "join") { sitters.come(true); return true }; if (b.what != "kindle") return super.redo(b); for (l in lights) l.taper.light(true); return true }
 
     override fun rite(b: Beat, dt: Float): Boolean? = when (b.what) {
         "kindle" -> {
@@ -136,7 +145,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
             lights.all { it.taper.lit }
         }
         // Both hands flat on the table, and kept there: between Menu and Quit on one side and the edge on the other.
-        "join" -> keep(b, dt) { p -> p.let { abs(it.x) < 0.30f && it.z in -0.34f..0.40f && it.y in -0.03f..0.12f } }
+        "join" -> { sitters.come(); keep(b, dt) { p -> p.let { abs(it.x) < 0.30f && it.z in -0.34f..0.40f && it.y in -0.03f..0.12f } } }
         // Both hands lifted to about the height of the face.
         "raise" -> keep(b, dt) { p -> p.y + table.at.y > ctx.eye.y - 0.16f }
         else -> null
@@ -178,7 +187,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     }
 
     override fun clear() {
-        out = false; lifting = false; lift = 0f; dim = 0f; dark.level = 0f; held = 0f; near = 0f; nearer = 0f; faked = 0f
+        sitters.leave(true); out = false; lifting = false; lift = 0f; dim = 0f; dark.level = 0f; held = 0f; near = 0f; nearer = 0f; faked = 0f
         for (s in souls) { s.here = false; s.seen = 0f }
         for (l in lights) { l.taper.out(); l.taper.root.move(PARKED) }
     }
@@ -191,10 +200,11 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
         dark.follow(ctx.eye)
         lift = ease(lift, if (lifting) 1f else 0f, dt, if (lifting) 1.8f else 0.35f)
         near = ease(near, nearer, dt, 3f)
+        if (sitters.update(dt)) say("dont_look_${1 + looks++ % 3}")
         if (out) { val eye = table.local(ctx.eye); for (l in lights) {
             val p = Vector3(l.at.x, lift * (0.13f + 0.05f * sin(clock * 0.9f + l.k * 1.9f)), l.at.z)
             l.taper.root.move(p, yawQuat(lift * 0.5f * sin(clock * 0.5f + l.k)))
-            l.taper.update(dt, p, eye, if (souls.any { it.here }) 0.45f else held / 8f)
+            l.taper.update(dt, p, eye, (if (souls.any { it.here }) 0.45f else held / 8f) * (1f - sitters.watched) - 0.9f * sitters.watched)
         } } else for (l in lights) l.taper.root.move(PARKED)
         walk(dt)
         paint()
@@ -235,6 +245,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
         smoke.begin(); veils.begin()
         smoke.eye(ctx.eye); veils.eye(ctx.eye)
         for (s in souls) if (s.seen > 0.02f && s.kept > 0) soul(s)
+        sitters.shoulders(smoke, clock)
         smoke.end(); veils.end()
     }
 
@@ -280,7 +291,8 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
         const val LIGHTS = 6
         const val TRAIL = 16
         const val HEM = 11
-        const val TALL = 0.068f
+        /** From the foot of the ivory candle to the end of its wick, as tools/models/props.py makes it. */
+        const val TALL = 0.104f
         const val CLEAR = 0.65f
     }
 }

@@ -115,13 +115,15 @@ class Door(private val ctx: SceneContext, private val around: Around, private va
         if (t < 0f) return
         val was = t; t += dt; clock += dt; hit = (hit - dt).coerceAtLeast(0f)
         val v = if (gentle) 0.4f else 1f
+        // As loud as if it were half as far away.
+        fun heard(p: Vector3) = world(p).let { Vector3(ctx.eye.x + (it.x - ctx.eye.x) * NEAR, ctx.eye.y + (it.y - ctx.eye.y) * NEAR, ctx.eye.z + (it.z - ctx.eye.z) * NEAR) }
         while (next < BLOWS.size && t >= BLOWS[next]) {
             hit = RING; next++; shed(if (next == BLOWS.size) 26 else 11)
-            around.play("pound", world(MIDDLE), v * if (next == BLOWS.size) 1f else 0.8f)
+            around.play("pound", heard(MIDDLE), v)
             Log.i(Kit.TAG, "door: blow $next")
         }
-        if (was < LEAN && t >= LEAN) { around.play("bend", world(MIDDLE), v); around.play("wet", world(FACE), v * 0.9f); Log.i(Kit.TAG, "door: it leans") }
-        if (was < LEAN + 2.3f && t >= LEAN + 2.3f) around.play("tick", world(FACE), v)
+        if (was < LEAN && t >= LEAN) { around.play("bend", heard(MIDDLE), v); around.play("wet", heard(FACE), v * 0.9f); Log.i(Kit.TAG, "door: it leans") }
+        if (was < LEAN + 2.3f && t >= LEAN + 2.3f) around.play("tick", heard(FACE), v)
         val k = bent(); bend(k); draw(k, dt)
         if (t > LAST + DUST) { clear(); Log.i(Kit.TAG, "door: it gives up") }
     }
@@ -129,6 +131,7 @@ class Door(private val ctx: SceneContext, private val around: Around, private va
     companion object {
         /** Seconds from the start: slow blows and quick ones while Koko talks over them, then the lean, and the last. */
         private const val LEAN = 6.4f
+        private const val NEAR = 0.45f
         private const val LAST = 11.0f
         private val BLOWS = floatArrayOf(0.3f, 1.2f, 2.6f, 3.1f, 5.4f, LAST)
         /** Seconds a blow is seen in the wood. */

@@ -30,8 +30,8 @@ class Around(private val ctx: SceneContext) {
     /** The playthrough: what the room sounds of, and how hard (core's [Haunt]). */
     var run = 1
     var gentle = false
-    private class Source(val e: Entity) { var player: AudioPlayerController? = null; var left = 0f; var ear = 0f; var with: (() -> Vector3)? = null; var walk: Pair<Vector3, Vector3>? = null; var age = 0f; var long = 1f }
-    private val sources = List(8) { Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) }) }
+    private class Source(val e: Entity) { var player: AudioPlayerController? = null; var left = 0f; var ear = 0f; var with: (() -> Vector3)? = null; var walk: ((Float) -> Vector3)? = null; var age = 0f; var long = 1f }
+    private val sources = List(11) { Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) }) }
     private val sounds = HashMap<String, AudioResource>()
     private val rnd = Random(System.nanoTime())
     private var wait = 14f
@@ -53,6 +53,40 @@ class Around(private val ctx: SceneContext) {
 
     /** Plays [name] from a thing that moves: [at] is where it is, each frame. */
     fun follow(name: String, volume: Float, at: () -> Vector3) { start(name, at(), volume, null, 0f)?.with = at }
+
+    /**
+     * Plays [name] going round the player's head while it lasts: from [from] to [to] radians of the way they face now (to the
+     * left; PI is straight behind), [away] metres off and [up] metres over the floor, each at a share 0..1 of the way.
+     */
+    fun circle(name: String, volume: Float, from: Float, to: Float, away: (Float) -> Float, up: (Float) -> Float) {
+        // The way they faced stays: whoever turns to look finds it was where they heard it.
+        val yaw = ctx.yaw
+        fun at(k: Float): Vector3 { val h = yaw + from + (to - from) * k; val d = away(k); return Vector3(ctx.eye.x - sin(h) * d, ctx.floor + up(k), ctx.eye.z - cos(h) * d) }
+        start(name, at(0f), volume, null, 0f)?.walk = ::at
+    }
+
+    /** Somebody goes by right behind them: [name], from the ear on [side] (1: the left) round the back of the head to the other. */
+    fun pass(name: String, volume: Float, side: Float = if (rnd.nextBoolean()) 1f else -1f, away: Float = 0.5f, up: Float = ctx.eye.y - ctx.floor - 0.05f) {
+        val half = PI.toFloat() / 2
+        circle(name, volume, side * half * 0.9f, side * half * 3.1f, { k -> away * (1f - 0.18f * sin(k * PI.toFloat())) }, { up })
+        Log.i(Kit.TAG, "around: $name goes by behind, from the ${if (side > 0f) "left" else "right"}")
+    }
+
+    /** What comes up to the shock, going round and in, and stops short of it. */
+    fun rise(volume: Float) = circle("riser", volume, PI.toFloat() * 0.8f, -PI.toFloat() * 1.2f, { k -> 1.9f - 1.5f * k }, { k -> ctx.eye.y - ctx.floor + 0.5f - 0.5f * k })
+
+    /** From every side at once, a different sound from each, so that there is nowhere it comes from. */
+    fun shock() {
+        val up = ctx.eye.y - ctx.floor; val half = PI.toFloat() / 2
+        start("shock1", round(0f, 0.5f, up - 0.5f), 1f, null, 0f)
+        start("shock2", round(half * 0.8f, 0.45f, up), 0.9f, null, 0f)
+        start("shock3", round(-half * 0.8f, 0.45f, up), 0.9f, null, 0f)
+        start("shock4", round(PI.toFloat(), 0.4f, up), 1f, null, 0f)
+        start("shock5", Vector3(ctx.eye.x, ctx.eye.y + 0.7f, ctx.eye.z), 0.9f, null, 0f)
+        Log.i(Kit.TAG, "around: the shock, ${sources.count { it.left > 0f }} at once")
+    }
+    /** And what is left of it, twice round and away. */
+    fun whirl() = circle("whirl", 0.9f, PI.toFloat() * 0.4f, PI.toFloat() * 4.4f, { k -> 0.4f + 2.2f * k * k }, { k -> ctx.eye.y - ctx.floor + 0.6f * k })
 
     /** A breath in the left (-1) or right (+1) ear, which goes with the head. */
     fun breathe(side: Float = if (rnd.nextBoolean()) 1f else -1f) { start("blow", ear(side), if (gentle) 0.45f else 0.9f, null, side); breathed = 0f }
@@ -95,7 +129,7 @@ class Around(private val ctx: SceneContext) {
         val r = sounds[name] ?: return null
         val s = sources.firstOrNull { it.left <= 0f } ?: return null
         s.e.move(at)
-        s.ear = side; s.walk = to?.let { at to it }; s.age = 0f; s.long = LONG.getValue(name); s.left = s.long + 0.3f
+        s.ear = side; s.walk = to?.let { b -> { k -> Vector3(at.x + (b.x - at.x) * k, at.y + (b.y - at.y) * k, at.z + (b.z - at.z) * k) } }; s.age = 0f; s.long = LONG.getValue(name); s.left = s.long + 0.3f
         s.player = runCatching { s.e.playAudio(r).also { it.setVolume(volume.coerceIn(0f, 1f)) } }.onFailure { Log.w(Kit.TAG, "around: $name failed ($it)") }.getOrNull()
         return s
     }
@@ -130,9 +164,11 @@ class Around(private val ctx: SceneContext) {
         val v = volume ?: ((0.45f + 0.5f * dread) * Haunt.loud(run) * if (gentle) 0.6f else 1f)
         when (n) {
             "blow" -> breathe(side)
-            // Somebody crosses behind the chair.
-            "steps" -> play(n, round(side * 2.2f, 2.0f, 0.1f), v, round(side * -2.5f, 1.3f, 0.1f))
-            "voices" -> play(n, round(side * 1.7f, 0.9f, 1.4f), v * 0.8f, round(side * 3.4f, 0.7f, 1.4f))
+            // Somebody crosses behind the chair: from one ear to the other, close, and as near as it is their own height.
+            "steps" -> pass(n, v, side, 1.1f, 0.15f)
+            "pass" -> pass(n, v.coerceAtLeast(0.6f), side, 0.55f)
+            "run" -> pass(n, v.coerceAtLeast(0.6f), side, 0.9f, 0.3f)
+            "voices" -> pass(n, v * 0.8f, side, 0.35f)
             "rattle" -> play(n, round(back, 0.9f, 1.5f), v)
             "weep" -> play(n, round(back, 2.8f, 0.7f), v)
             // Right behind, as loud as it gets: the one meant to make them jump. Gentle, it is only a door somewhere.
@@ -143,7 +179,7 @@ class Around(private val ctx: SceneContext) {
             "walls", "knock", "glass" -> play(n, wall(4f, if (n == "walls") 0.4f + rnd.nextFloat() * 1.6f else 1.2f) ?: round(back, 2.6f, 1.2f), v)
             // Across the floor under the chair, from one side to the other.
             "skitter" -> play(n, round(side * 1.3f, 1.1f, 0.02f), v, round(side * -1.9f, 1.2f, 0.02f))
-            "slither" -> play(n, round(side * 2.6f, 0.35f, 0.0f), v, round(side * 3.3f, 0.25f, 0.0f))
+            "slither" -> pass(n, v, side, 0.5f, 0.05f)
             "ball" -> play(n, round(back, 3.4f, 0.03f), v, round(side * 0.4f, 0.45f, 0.03f))
             "above" -> play(n, round(side * 1.2f, 1.6f, 2.6f), v, round(side * -2.6f, 1.4f, 2.6f))
             "wings" -> play(n, round(side * 2.6f, 1.2f, 2.3f), v, round(side * -0.6f, 2.5f, 2.6f))
@@ -165,7 +201,7 @@ class Around(private val ctx: SceneContext) {
             s.left -= dt; s.age += dt
             if (s.ear != 0f) s.e.move(ear(s.ear))
             s.with?.let { s.e.move(it()) }
-            s.walk?.let { (a, b) -> val k = (s.age / s.long).coerceIn(0f, 1f); s.e.move(Vector3(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k)) }
+            s.walk?.let { s.e.move(it((s.age / s.long).coerceIn(0f, 1f))) }
             if (s.left <= 0f) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.ear = 0f; s.walk = null; s.with = null }
         }
         if (dread <= 0f) return
@@ -186,8 +222,12 @@ class Around(private val ctx: SceneContext) {
             // What the figures are heard by, and the picture breaking as one becomes another.
             "tick" to 2.0f, "wet" to 2.5f, "wheeze" to 2.5f, "moan" to 2.0f, "drag" to 1.9f, "flicker" to 0.8f,
             // The barred door.
-            "pound" to 0.9f, "bend" to 2.4f,
+            "pound" to 1.6f, "bend" to 2.4f,
             // The Devil on the card.
-            "chains" to 6.2f)
+            "chains" to 6.2f,
+            // The seal's own beat, the mouth in the ceiling, and hers (tools/art/deep.py).
+            "throb" to 1.2f, "maw1" to 10.5f, "maw2" to 10.5f, "maw3" to 10.5f, "drool1" to 3.5f, "drool2" to 4.0f,
+            // Going by behind; and the shock at the end of the basement, one for each side.
+            "pass" to 4.4f, "run" to 2.0f, "riser" to 1.8f, "shock1" to 2.4f, "shock2" to 2.4f, "shock3" to 2.4f, "shock4" to 2.4f, "shock5" to 2.4f, "whirl" to 2.6f)
     }
 }

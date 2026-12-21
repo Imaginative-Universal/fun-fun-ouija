@@ -39,6 +39,8 @@ abstract class Act {
     open val tall: Boolean get() = false
     /** Lesson [lesson] (0 first) of playthrough [run] is not far off: fetch what it will need, and return when it is here. */
     open suspend fun ahead(run: Int, lesson: Int) {}
+    /** Something of this act's lies where Menu and Quit are: they move aside. */
+    open val crowded: Boolean get() = false
     open fun update(dt: Float) {}
     open fun pinch(e: Entity): Boolean = false
     open fun clear() {}

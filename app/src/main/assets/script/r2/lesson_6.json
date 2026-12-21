@@ -16,7 +16,7 @@
     {"wait": 5},
     {"say": "r2_l6_look", "text": "There! Look up. They even left the ladder down for you. Weren't they kind?", "face": "joy"},
     {"wait": 5},
-    {"say": "r2_l6_sit", "text": "No, stay sitting. You never have to go anywhere. I told you that the first time. I mean, I'm telling you now.", "face": "stern"},
+    {"say": "r2_l6_sit", "text": "No, stay sitting. You never have to go anywhere. Last time the cellar came to you, remember? It was only pretend. So is this.", "face": "stern"},
     {"do": "rise", "to": 0.35},
     {"wait": 5},
     {"say": "r2_l6_roof", "text": "Mind your head. The roof's coming down to say hello.", "face": "happy"},

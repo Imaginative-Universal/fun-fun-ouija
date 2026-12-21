@@ -45,6 +45,12 @@ DARK = {
        "[d]asetrate={r}*0.6,aresample={r},atempo=1.6667,tremolo=f=34:d=0.85,lowpass=f=1400,volume=0.6[e];[a][c][e]amix=3:normalize=0,aecho=0.8:0.5:60|97:0.24|0.15",
     6: "asetrate={r}*0.76,aresample={r},atempo=1.3158,asplit=3[a][b][d];[b]asetrate={r}*0.5,aresample={r},atempo=2.0,volume=0.95[c];"
        "[d]asetrate={r}*0.55,aresample={r},atempo=1.8182,tremolo=f=27:d=0.9,lowpass=f=1200,volume=0.8[e];[a][c][e]amix=3:normalize=0,aecho=0.8:0.55:80|131|197:0.3|0.22|0.14",
+    # Out of the mask: slower, lower, close and dry, because it is said into the player's face. Under the words a growl and an
+    # octave below; over them the same words whispered (every phase thrown to chance), which keeps them understood.
+    7: "asetrate={r}*0.72,aresample={r},atempo=1.25,equalizer=f=2600:t=q:w=1:g=5,asplit=4[a][b][d][w];[b]asetrate={r}*0.5,aresample={r},atempo=2.0,volume=1.0[c];"
+       "[d]asetrate={r}*0.52,aresample={r},atempo=1.9231,tremolo=f=23:d=0.95,lowpass=f=1100,volume=1.25[e];"
+       "[w]highpass=f=900,afftfilt=real='hypot(re,im)*cos((random(0)*2-1)*6.28)':imag='hypot(re,im)*sin((random(1)*2-1)*6.28)':win_size=512:overlap=0.8,volume=1.1[v];"
+       "[a][c][e][v]amix=4:normalize=0,acompressor=threshold=0.12:ratio=4:attack=5:release=120,aecho=0.8:0.5:43|71:0.18|0.10",
 }
 
 

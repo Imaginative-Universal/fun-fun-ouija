@@ -58,6 +58,12 @@ class Herself(private val ctx: SceneContext, private val around: Around, private
     /** Seconds since all light went; negative: it has not. */
     private var looming = -1f
     private var breath = 6f
+    private val jaw = Jaw(ctx, root)
+    /** Seconds to the next sound of her mouth, which is heard behind the player, wherever she stands. */
+    private var drool = 0f
+    private var drools = 0
+    /** 0..1: how loud she is speaking now. */
+    var loud = 0f
     var talking = false
     private var life: Apparition? = null
     private var heading = 0f
@@ -98,13 +104,14 @@ class Herself(private val ctx: SceneContext, private val around: Around, private
         }.place(Vector3(at.x, at.y, at.z + 0.01f)).also { it.components.set(SortAsUIElementComponent(-3f)) }) }
         // Drawn before what she takes and before her eyes: neither is dimmed by it.
         Shaders.params("Puff") { set("Drift", 0.10f) }?.let { p -> ctx.root.addChild(ModelEntity(mist.mesh, p.material).place(Vector3(0f, 0f, 0f)).also { it.components.set(SortAsUIElementComponent(-20f)) }) }
+        jaw.load()
         loaded = true
         Log.i(Kit.TAG, "herself: ready")
     }
 
     /** She stands [away] metres off, [aside] radians from the table's heading [yaw]. */
     fun come(yaw: Float, aside: Float, away: Float) {
-        first = yaw; heading = yaw + aside; leaving = -1f; taken = 0; stoop = 0f; refused = false; pull = -1f; seat = ctx.eye; looming = -1f; fed = 0f; breath = 6f
+        first = yaw; heading = yaw + aside; leaving = -1f; taken = 0; stoop = 0f; refused = false; pull = -1f; seat = ctx.eye; looming = -1f; fed = 0f; breath = 6f; drool = 5f; jaw.shut()
         life = Apparition("herself", SightRule.STALK, away).also { it.nearest = Approach.metres(0, false) }
     }
 
@@ -121,7 +128,7 @@ class Herself(private val ctx: SceneContext, private val around: Around, private
     var mouth: Vector3? = null
         private set
     fun banish() { if (life != null) leaving = 0f }
-    fun clear() { life = null; mouth = null; pull = -1f; looming = -1f; gloom = 0f; root.move(PARKED) }
+    fun clear() { life = null; mouth = null; pull = -1f; looming = -1f; gloom = 0f; jaw.shut(); root.move(PARKED) }
 
     fun update(dt: Float) {
         gloom = (gloom + if (life != null && leaving < 0f) dt / 3f else -dt / 2f).coerceIn(0f, 1f)
@@ -167,7 +174,17 @@ class Herself(private val ctx: SceneContext, private val around: Around, private
         mouth = Vector3(x + (ctx.eye.x - x) / d * 0.5f, ctx.floor + 1.62f - sink, z + (ctx.eye.z - z) / d * 0.5f)
         breath -= dt
         if (breath <= 0f && !talking && leaving < 0f) { breath = if (looming >= 0f) 3.6f else 8f; around.play("nape", mouth!!, if (gentle) 0.4f else 0.8f) }
-        root.move(Vector3(x, ctx.floor - sink, z), yawQuat(atan2(ctx.eye.x - x, ctx.eye.z - z)))
+        // The nearer she is the wider her mouth, and the more it runs.
+        val hunger = if (leaving >= 0f) 0f else if (looming >= 0f) 1f else smooth((1.90f - a.distance) / 0.60f)
+        drool -= dt
+        if (hunger > 0.12f && drool <= 0f) {
+            drool = 6.5f - 2.8f * hunger
+            val s = sin(ctx.yaw); val c = cos(ctx.yaw); val aside = if (drools % 2 == 0) 0.16f else -0.16f
+            around.play("drool${1 + drools++ % 2}", Vector3(ctx.eye.x + s * 0.34f + c * aside, ctx.eye.y - 0.04f, ctx.eye.z + c * 0.34f - s * aside), (0.45f + 0.55f * hunger) * (if (gentle) 0.45f else 1f) * if (talking) 0.6f else 1f)
+        }
+        val turn = atan2(ctx.eye.x - x, ctx.eye.z - z)
+        root.move(Vector3(x, ctx.floor - sink, z), yawQuat(turn))
+        jaw.update(dt, hunger * if (gentle) 0.45f else 1f, loud, Vector3(x, ctx.floor - sink, z), turn)
     }
 
     /** Dark mist, turning slowly about her: thick at the floor and at her sides, thinner before her face. */

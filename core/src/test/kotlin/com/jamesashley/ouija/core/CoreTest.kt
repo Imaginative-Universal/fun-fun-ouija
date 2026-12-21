@@ -568,10 +568,11 @@ class CoreTest {
 
     @Test fun eachPlaythroughIsHauntedByItsOwn() {
         assertEquals("the first is as it was", Haunt.FIRST, Haunt.creatures(1))
-        assertEquals(listOf("board", "steps", "voices", "scratch", "steps", "weep", "voices", "rattle", "scratch"), Haunt.sounds(1).map { it.name })
+        assertEquals(listOf("board", "steps", "voices", "scratch", "steps", "weep", "voices", "rattle", "scratch"), Haunt.sounds(1).map { it.name } - Haunt.BEHIND)
+        for (r in 1..Pact.RUNS) assertTrue("run $r has somebody go by behind", Haunt.sounds(r).map { it.name }.containsAll(Haunt.BEHIND))
         for (r in 2..Pact.RUNS) {
             assertTrue("run $r sees nothing of the first", Haunt.creatures(r).none { it in Haunt.FIRST })
-            val first = Haunt.sounds(1).map { it.name }.toSet()
+            val first = Haunt.sounds(1).map { it.name }.toSet() - Haunt.BEHIND
             assertTrue("run $r sounds mostly of its own", Haunt.sounds(r).count { it.name !in first } >= Haunt.sounds(r).size - 2)
             assertTrue("run $r harder than the one before", Haunt.pace(r) < Haunt.pace(r - 1) && Haunt.loud(r) > Haunt.loud(r - 1) && Haunt.dread(r, 0.3f) > Haunt.dread(r - 1, 0.3f))
         }

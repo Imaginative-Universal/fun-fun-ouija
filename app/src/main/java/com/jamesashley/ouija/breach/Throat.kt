@@ -37,7 +37,7 @@ import kotlinx.coroutines.yield
  * The ceiling torn open: a house above the house, and one above that, each with the same hole in its floor, turning a
  * little against the last, and at the top of them all something that opens. It bleeds into the room ([Blood]).
  */
-class Throat(private val ctx: SceneContext, table: BoardSet, around: Around) {
+class Throat(private val ctx: SceneContext, table: BoardSet, private val around: Around) {
     private val blood = Blood(ctx, table, around)
     private val hole = Breach(ctx.root, PARKED, Quat(X_AXIS, (PI / 2).toFloat()), 0.95f, 23)
     private val floors = ArrayList<Entity>()
@@ -108,10 +108,14 @@ class Throat(private val ctx: SceneContext, table: BoardSet, around: Around) {
         hole.world.addChild(eye)
     }
 
+    private var moan = 0f
+    private var moans = 0
+    var gentle = false
+
     /** Opens in the ceiling over [at], [height] above the floor. */
     fun open(at: Vector3, height: Float, yaw: Float) {
         hole.root.move(Vector3(at.x, ctx.floor + height, at.z), Quat(Vector3(0f, 1f, 0f), yaw) * Quat(X_AXIS, (PI / 2).toFloat()))
-        age = 0f; closing = false; over = Vector3(at.x, ctx.floor + height, at.z)
+        moan = 1.6f; age = 0f; closing = false; over = Vector3(at.x, ctx.floor + height, at.z)
         blood.open(Vector3(at.x, ctx.floor + height, at.z))
         hole.open()
     }
@@ -136,6 +140,9 @@ class Throat(private val ctx: SceneContext, table: BoardSet, around: Around) {
         if (age < 0f) return
         age += dt
         boil()
+        // It moans, from as deep as it goes; one begins before the last has died away.
+        moan -= dt
+        if (!closing && moan <= 0f) { moan = 7.2f; around.play("maw${1 + moans++ % 3}", Vector3(over.x, over.y + 0.35f, over.z), if (gentle) 0.45f else 1f); Log.i(Kit.TAG, "throat: it moans") }
         // What has fallen lies a while after the ceiling is whole again.
         if (closing && hole.open <= 0f) { hole.root.move(PARKED); blood.update(dt); return }
         for ((i, f) in floors.withIndex()) f.move(Vector3(0f, 0f, -0.25f - STEP * i), Quat(Z_AXIS, 0.13f * i + 0.02f * i * sin(age * 0.23f)))

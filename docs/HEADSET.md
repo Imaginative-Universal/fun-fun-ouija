@@ -166,3 +166,22 @@ From the first version, still worth a look:
   come when that is done. Do they fly evenly now? The log says how long the wait was and the longest frame
   (`opening: the fires go …`, `opening: the fires flew …`).
 - **The line of light round the table** is one band with rounded corners. Are they clean on your own table?
+
+## The basement and the seance (new, 21 December; seen on the emulator only, its sounds heard by nobody)
+
+- **The seal's beat** (lessons 7 and 8): a double thud from the middle of the table, quicker and louder under your hands.
+  Does it come from the seal? Is it too much under her voice? `Mandala.throb`.
+- **The door**: the blows are heavier and sound as if the door were half as far away (`Door.NEAR`). Loud enough now?
+- **The mouth in the ceiling** moans from inside itself. Does it come from above?
+- **The woman on the stairs** is seen from the side, a foot on each of two steps, another way each time you look. Do her feet
+  stand on the treads? Does she look flat? She turns a little toward you (`Stairs.side`).
+- **Koko at the end** (lesson 8): her voice is deeper, with a growl and a whisper, and should come from the figure. Is it
+  understood? Her jaw opens as she nears, spit hangs from it, and the wet sounds are behind you.
+- **The face in the dark**: something goes round you and nearer, a moment of nothing, then a different sound from each of
+  five sides and the scream in front. TOO LOUD? Start with the volume low. `Around.shock`; gentle has none of it.
+- **Going by behind you** (every playthrough): feet and cloth, or someone running, from one ear round to the other.
+  Does it pass behind, or through your head? `Around.pass`, `away`.
+- **The seance** (playthrough 2, lessons 4, 5 and 7): flames on the wicks; a hand comes to rest beside each of yours, a pale
+  one on the right, a green one on the left. Do they lie on the table beside your own hands, and stay out of them? Turn to
+  look: "Don't look! You'll break the seance." Does she say it only when you mean to look, and not when you look at your
+  own hands? `Sitters.update`: 9 degrees for a hand, 17 for an elbow, 22 for a shoulder.

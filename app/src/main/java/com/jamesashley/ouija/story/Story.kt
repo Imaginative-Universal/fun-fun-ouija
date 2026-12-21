@@ -144,6 +144,11 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         speech.say(if (b in common.beats && stage >= 3) "${b.what}_s$stage" else b.what, runner?.fill(b.text("text")) ?: b.text("text"))
     }
     /** She calls out the common line [id], whatever else is going on, unless she is already speaking. */
+    /** Has her say the common line [id] as soon as she has done speaking, before anything else is said; the script waits for it. */
+    fun interject(id: String) { aside = id; asideAge = 0f }
+    private var aside: String? = null
+    private var asideAge = 0f
+    private var interrupting = false
     fun cry(id: String) { if (!speech.speaking) common.lines.firstOrNull { it.what == id }?.let { say(it) } ?: Log.w(Kit.TAG, "story: no line $id") }
     private val stages = HashMap<Int, Int>()
     private fun voiceOf(n: Int) = stages.getOrPut(n) { (runner?.lesson?.takeIf { it.id == "l${n + 1}" } ?: lesson(n))?.stage ?: 0 }
@@ -157,7 +162,14 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         saveIn -= dt
         if (saveIn <= 0f) { saveIn = 10f; save() }
         val r = runner ?: return
+        if (interrupting && !speech.speaking) interrupting = false
+        aside?.let { id ->
+            asideAge += dt
+            if (asideAge > 9f) aside = null
+            else if (!speech.speaking) { aside = null; interrupting = true; Log.i(Kit.TAG, "story: she puts in $id"); cry(id) }
+        }
         if (playing == null) {
+            if (interrupting) return
             val b = r.current
             if (b == null) { press(); runner = null; pact.beat = 0; save(); ended(); return }
             playing = b; age = 0f; nags = 0; nagging = false

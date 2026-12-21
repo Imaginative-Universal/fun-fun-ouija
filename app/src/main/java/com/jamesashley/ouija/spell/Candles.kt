@@ -68,14 +68,14 @@ class Candles {
 
         fun light(on: Boolean) { if (on != lit) { lit = on; (if (on) warm else cold)?.let { skin.setBaseColorTexture(it) } } }
 
-        /** One frame: [eye] in the frame the candle stands in, at [at]; [stand] 0..1 draws the flame up and redder. */
+        /** One frame: [eye] in the frame the candle stands in, at [at]; [stand] 0..1 draws the flame up and redder; below 0, to -1, it gutters. */
         fun update(dt: Float, at: Vector3, eye: Vector3, stand: Float = 0f) {
             clock += dt
             burn = (burn + (if (lit) dt else -dt) * 2.5f).coerceIn(0f, 1f)
             val w = 0.97f + 0.02f * sin(clock * 7.1f) + 0.015f * sin(clock * 12.7f)
             val b = if (lit) (DIM + (1f - DIM) * burn) * w else DIM
             skin.setBaseColor(Color4(b, b, b, 1f))
-            fire?.set("Burn", burn * (0.62f + 0.38f * stand)); fire?.set("Red", stand * 0.8f)
+            fire?.set("Burn", burn * (0.62f + 0.38f * stand)); fire?.set("Red", stand.coerceAtLeast(0f) * 0.8f)
             halo?.set("Gain", burn * (0.30f + 0.22f * stand) * w, 0.005f)
             flame.move(Vector3(0.0025f, tall, 0f), yawQuat(atan2(eye.x - at.x, eye.z - at.z)))
         }

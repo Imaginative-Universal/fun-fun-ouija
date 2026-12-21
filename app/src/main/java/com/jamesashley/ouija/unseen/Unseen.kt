@@ -64,7 +64,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     private var since = 0
     /** What came through in this player's earlier playthroughs: only these of the demons are ever met out here. */
     var followers: List<String> = emptyList()
-    private val common get() = ghosts.names.filter { it != "walk" && it !in Pact.DEMONS }
+    private val common get() = ghosts.names.filter { it != "steps" && it !in Pact.DEMONS }
 
     /** Which side of the line of sight: with a stand-in for the eyes, the side the head is turned to, so that it is seen. */
     private fun side(): Float {

@@ -18,10 +18,12 @@ object Haunt {
     /** What crawls about the floor at the player's feet, and what reaches up from under the chair. */
     const val SKITTER = "skitter"
     const val REACH = "reach"
+    /** What goes by right behind the player, from one ear to the other: in every playthrough. */
+    val BEHIND = listOf("pass", "run")
 
     /** What each figure is heard by, from where it stands: the [n]th time. */
     fun voice(figure: String, n: Int): String = when (figure) {
-        "tall", "walk" -> if (n % 2 == 0) "tick" else "wet"
+        "tall", "steps" -> if (n % 2 == 0) "tick" else "wet"
         "bent" -> "tick"
         "old" -> "wheeze"
         "veil" -> "moan"
@@ -33,19 +35,19 @@ object Haunt {
 
     fun sounds(run: Int): List<Sound> = when (run.coerceIn(1, Pact.RUNS)) {
         1 -> listOf(Sound("board", 0f), Sound("steps", 0.15f), Sound("voices", 0.15f), Sound("scratch", 0.3f), Sound("steps", 0.3f),
-            Sound("weep", 0.45f), Sound("voices", 0.45f), Sound("rattle", 0.6f), Sound("scratch", 0.6f))
+            Sound("weep", 0.45f), Sound("voices", 0.45f), Sound("rattle", 0.6f), Sound("scratch", 0.6f), Sound("pass", 0.25f, 2), Sound("run", 0.55f))
         // The roof: the hatch, wings, and something heavy that walks about up there.
         2 -> listOf(Sound("board", 0f), Sound("above", 0.1f, 2), Sound("creak", 0.1f), Sound("wings", 0.2f), Sound("knock", 0.25f),
-            Sound("walls", 0.3f), Sound("ball", 0.35f), Sound("bang", 0.4f), Sound("skitter", 0.4f), Sound("approach", 0.55f))
+            Sound("walls", 0.3f), Sound("ball", 0.35f), Sound("bang", 0.4f), Sound("skitter", 0.4f), Sound("approach", 0.55f), Sound("pass", 0.2f, 2), Sound("run", 0.5f))
         // Glass: who taps on it, hums to herself, and clicks her tongue.
         3 -> listOf(Sound("glass", 0.05f, 2), Sound("hum", 0.1f), Sound("click", 0.2f), Sound("musicbox", 0.25f), Sound("clap", 0.3f),
-            Sound("weep", 0.35f), Sound("approach", 0.4f), Sound("slither", 0.45f), Sound("bang", 0.5f), Sound("walls", 0.55f))
+            Sound("weep", 0.35f), Sound("approach", 0.4f), Sound("slither", 0.45f), Sound("bang", 0.5f), Sound("walls", 0.55f), Sound("pass", 0.15f, 2), Sound("run", 0.45f))
         // The wheel of legs: things that roll and run, and a count kept on the door.
         4 -> listOf(Sound("skitter", 0.05f, 2), Sound("knock", 0.1f), Sound("ball", 0.15f), Sound("walls", 0.2f), Sound("click", 0.3f),
-            Sound("approach", 0.35f), Sound("slither", 0.4f), Sound("above", 0.45f), Sound("bang", 0.5f), Sound("clap", 0.55f))
+            Sound("approach", 0.35f), Sound("slither", 0.4f), Sound("above", 0.45f), Sound("bang", 0.5f), Sound("clap", 0.55f), Sound("run", 0.2f, 2), Sound("pass", 0.3f))
         // The dog: in the walls, under the chair, behind it, and everything that came before it all at once.
         else -> listOf(Sound("walls", 0.05f, 2), Sound("growl", 0.1f), Sound("pant", 0.15f), Sound("skitter", 0.2f), Sound("approach", 0.25f, 2),
-            Sound("slither", 0.3f), Sound("bang", 0.35f), Sound("knock", 0.4f), Sound("clap", 0.45f), Sound("above", 0.5f), Sound("glass", 0.55f))
+            Sound("slither", 0.3f), Sound("bang", 0.35f), Sound("knock", 0.4f), Sound("clap", 0.45f), Sound("above", 0.5f), Sound("glass", 0.55f), Sound("pass", 0.15f, 2), Sound("run", 0.3f))
     }
 
     /** What may come at the edge of sight unbidden. Demons that followed the player are added to it elsewhere. */
@@ -67,5 +69,5 @@ object Haunt {
     fun loud(run: Int): Float = 1f + 0.08f * (run.coerceIn(1, Pact.RUNS) - 1)
 
     /** Every sound any playthrough may make: each must be a file in assets/sfx3d. */
-    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet() + listOf("tick", "wet", "wheeze", "moan", "drag", "rattle", FLICKER, "pound", "bend")
+    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet() + listOf("tick", "wet", "wheeze", "moan", "drag", "rattle", FLICKER, "pound", "bend", "riser", "shock1", "shock2", "shock3", "shock4", "shock5", "whirl")
 }

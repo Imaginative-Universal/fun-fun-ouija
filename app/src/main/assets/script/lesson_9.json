@@ -34,7 +34,7 @@
     {"wait": 5.5},
     {"do": "at_back"},
     {"wait": 2.5},
-    {"say": "l9_round", "text": "Don't turn round.", "face": "stern", "stage": 6},
+    {"say": "l9_round", "text": "Don't turn round.", "face": "stern", "stage": 7},
     {"wait": 3},
     {"do": "back_off"}
   ]
