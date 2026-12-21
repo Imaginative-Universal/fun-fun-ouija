@@ -64,7 +64,9 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     private var since = 0
     /** What came through in this player's earlier playthroughs: only these of the demons are ever met out here. */
     var followers: List<String> = emptyList()
-    private val common get() = ghosts.names.filter { it != "steps" && it !in Pact.DEMONS }
+    private val common get() = ghosts.names.filter { it != "steps" && it !in Pact.DEMONS && (indoors || it !in Haunt.HERS) }
+    /** She with the wet hair is in the house ([Haunt.indoors]): till then another comes when she is called. */
+    var indoors = true
 
     /** Which side of the line of sight: with a stand-in for the eyes, the side the head is turned to, so that it is seen. */
     private fun side(): Float {
@@ -102,7 +104,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         since++
         val f = figures.firstOrNull { it.life == null } ?: return
         val about = figures.mapNotNull { if (it.life != null) it.film.name else null }
-        val n = name?.takeIf { ghosts.has(it) } ?: followers.filter { ghosts.has(it) && it !in about }.randomOrNull(rnd)?.takeIf { rnd.nextFloat() < 0.3f }
+        val n = name?.takeIf { ghosts.has(it) && (indoors || it !in Haunt.HERS) } ?: followers.filter { ghosts.has(it) && it !in about }.randomOrNull(rnd)?.takeIf { rnd.nextFloat() < 0.3f }
             ?: common.filter { it !in about }.randomOrNull(rnd) ?: return
         val drifts = drifting && aside == null
         val side = aside ?: side().let { if (drifts) (if (it < 0f) -1f else 1f) * Drift.FIRST * PI.toFloat() / 180f else it }

@@ -20,7 +20,7 @@
     {"say": "l3_again", "text": "Ask again. Ask for its name.", "face": "stern"},
     {"spell": "NANASHI"},
     {"say": "l3_name", "text": "Nanashi. That means, the one with no name. That isn't me. I'm Koko. You know I'm Koko.", "face": "happy"},
-    {"do": "unseen", "kind": "tall"},
+    {"do": "unseen", "kind": "old"},
     {"say": "l3_want", "text": "Board, board, what do you want?", "face": "happy"},
     {"spell": "A WAY IN", "if": "want=a"},
     {"spell": "YOUR EYES", "if": "want=b"},

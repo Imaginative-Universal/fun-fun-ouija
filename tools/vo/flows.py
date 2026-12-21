@@ -27,15 +27,15 @@ with contextlib.redirect_stdout(Quiet()):
     import vo  # noqa: E402
 import el  # noqa: E402
 
-C = vo.CAST["koko"]
 
 
 def wanted():
-    return [(i, t) for _, i, _w, _s, t in vo.lines() if not (vo.TAKES / f"{i}.wav").exists()]
+    return [(i, t, w) for _, i, w, _s, t in vo.lines() if not (vo.TAKES / f"{i}.wav").exists()]
 
 
-def history(since=None):
-    """{text: [history ids, newest first]} of the takes made by flows in her voice and with her settings."""
+def history(who):
+    """{text: [history ids, newest first]} of the takes made by flows in the voice of [who] of the cast, with its settings."""
+    C = vo.CAST[who]
     out, after = {}, None
     while True:
         q = {"page_size": 1000, "voice_id": C["voice_id"], **({"start_after_history_item_id": after} if after else {})}
@@ -65,10 +65,10 @@ def keep(job):
 
 def better(have):
     man = vo.manifest()
-    for _, lid, _w, _s, text in vo.lines():
+    for _, lid, who, _s, text in vo.lines():
         m = man.get(lid, {})
         if m.get("score", 1) >= vo.GOOD or "item" not in m: continue
-        for item in have.get(text.strip(), []):
+        for item in have[who].get(text.strip(), []):
             if item == m["item"]: continue
             wav, n = hear(lid, text, item)
             print(f"{lid} {m['score']:.2f} {m['heard']!r} -> {n['score']:.2f} {n['heard']!r}")
@@ -80,11 +80,11 @@ def better(have):
 
 
 def main():
-    have = history()
+    have = {w: history(w) for w in vo.CAST}
     if CMD == "better": return better(have)
     want = wanted()
-    ready = [(i, t, have[t.strip()][0]) for i, t in want if t.strip() in have]
-    print("wanted", len(want), "made", len(ready), "still to make", len(want) - len(ready), "takes made twice", sum(len(v) - 1 for v in have.values()))
+    ready = [(i, t, have[w][t.strip()][0]) for i, t, w in want if t.strip() in have[w]]
+    print("wanted", len(want), "made", len(ready), "still to make", len(want) - len(ready), "takes made twice", sum(len(v) - 1 for h in have.values() for v in h.values()))
     if CMD != "fetch": return
     man = vo.manifest()
     with ThreadPoolExecutor(4) as pool:

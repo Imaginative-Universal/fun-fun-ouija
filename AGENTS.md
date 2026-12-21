@@ -69,6 +69,10 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 - `tools/vo/vo.py`: her voice. Lines in `common.json` can come in any lesson, so each is built in all her later voices
   (`<id>_s3` to `_s6`) and `Story.say` picks one. `record` speaks only new or changed lines (the month's quota is small), `build` writes the
   files. Run both after changing a "say" line.
+  A line with `"who": "fox"` is the nine-tailed fox's (cast.json: a man's voice, not Koko's). "Ouija" in a line needs a `spoken`
+  text with "Wee-jee", or she says it wrong.
+- In playthrough 1 the woman with the wet hair, and the two like her, are never in the room before lesson 7's stairs (core
+  `Haunt.indoors`); the window and the mirror may show her.
 - `docs/SPIKES.md`: what was proven, and what was not. `docs/LORE.md`: what the script borrows, and what is ours.
 
 ## Working here
@@ -77,6 +81,10 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   `./gradlew --no-daemon --no-watch-fs "-Pkotlin.compiler.execution.strategy=in-process" :core:test :app:assembleDebug`
   with `JAVA_HOME` set to Android Studio's `jbr`. Something on this PC suspends Gradle's JVMs: run
   `tools/gradle/unsuspend.ps1` beside the build and stop it after.
+- Release: `:app:assembleRelease`, signed by `keystore.properties` (git-ignored; the key is `~/.android/ouija-release.jks`). A clone
+  without that file signs with the debug key: copy it in before building an APK to hand in. A release does not install over a
+  debug build, and uninstalling loses the save, so the headset keeps debug builds while the game is being tested.
+- Submitting: `D:/Source/Repos/pico-submit/verify_tag.sh` (fresh clone, version check, tag `v<version>`). A tag never moves.
 - Emulator: `bash tools/emu/check_app.sh <name> <seconds> [first lesson 1-9]` (`RUN=2` to `5` for a later playthrough, with a tour each: `tour_r2.txt` to `tour_r5.txt`;
   `PROBE=tools/emu/look.sh LOOKS=...` for stills in other directions) takes the shared lock, runs, records to `shots/<name>/`,
   stops the emulator and frees the lock. `PROBE=tools/emu/tour.sh TOUR=tools/emu/tour.txt` takes stills and clips through

@@ -38,7 +38,7 @@
     {"spell": "DONT TURN", "if": "behind=a"},
     {"spell": "STILL ME", "if": "behind=b"},
     {"spell": "TWO NOW", "if": "behind=c"},
-    {"do": "unseen", "kind": "tall"},
+    {"do": "unseen", "kind": "veil"},
     {"wait": 4},
     {"say": "l2_a5", "text": "Tee-hee! It's such a tease. There's nothing there. It's only pixels on glass.", "face": "laugh"},
     {"say": "l2_bye", "text": "That's enough for today. Say goodbye, nicely.", "face": "happy"},
