@@ -5,6 +5,7 @@ import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.board.BoardSet
 import com.jamesashley.ouija.breach.Breach
+import com.jamesashley.ouija.breach.Water
 import com.jamesashley.ouija.core.Beat
 import com.jamesashley.ouija.core.Lesson
 import com.jamesashley.ouija.kit.Kit
@@ -60,7 +61,10 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     private val edge = FloatArray(72) { i -> outline(TAU * i / 72) }
     private val glass = Breach(table.root, PARKED, Quat.identity(), 1f, 0, edge)
     private val touch = Entity().also { pickable(it, Vector3(2 * HALF_W, 2 * HALF_H, 0.03f)); glass.root.addChild(it.place(Vector3(0f, 0f, 0f))) }
-    private val her = ghosts.film(TALL, -28f)
+    private val her = ghosts.film(TALL, -28f, wet = true)
+    /** The glass gives like water wherever a hand goes into it. */
+    private val water = Water(ctx, glass.root, "glass", HALF_W, HALF_H, -26f, { x, y -> kotlin.math.hypot(x, y) < outline(atan2(y, x)) }, ::local, ::room)
+    private var dips = 0
 
     /** Two of the pieces are large enough to see her in. */
     private inner class Piece(seed: Int, val a: Float, val up: Float, val away: Float) {
@@ -180,7 +184,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
         return true
     }
 
-    private fun on(p: Vector3) = abs(p.x) < HALF_W && abs(p.y) < HALF_H && p.z in -0.07f..0.045f
+    private fun on(p: Vector3) = abs(p.x) < HALF_W && abs(p.y) < HALF_H && p.z in -0.35f..0.045f
 
     private fun laid(hand: Int?) {
         want = (want + 1).coerceAtMost(FAR.size - 1); covered = 0.6f
@@ -196,7 +200,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
         if (b.what != "glass") return false
         fake += dt
         // Away first, then on it.
-        val p = room(Vector3(0.02f, -0.02f, if (fake < 0.8f) 0.16f else 0.006f))
+        val p = room(Vector3(0.02f, -0.02f, if (fake < 0.8f) 0.16f else 0.006f - 0.07f * smooth((fake - 0.8f) / 0.3f)))
         table.fakeHandAt(table.local(p))
         return true
     }
@@ -232,6 +236,8 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
         clock += dt; working -= dt; covered -= dt
         glass.update(dt)
         for (p in pieces) p.hole.update(dt)
+        water.update(dt, shown && burst < 0f && rise > 0.98f)
+        if (water.dips != dips) { dips = water.dips; around.play("slither", room(Vector3(0f, 0f, 0f)), 0.4f) }
         if (!shown) { draw(dt); return }
         rise = ease(rise, 1f, dt, 0.5f)
         if (burst < 0f || glass.open > 0.01f) glass.root.move(Vector3(AT.x, AT.y - 0.12f * (1f - rise), AT.z), Quat(X_AXIS, LEAN), smooth(rise).coerceAtLeast(0.001f))
@@ -239,7 +245,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
         // She comes nearer behind a hand, or behind the player's back; never in front of their eyes.
         if (step < want && (covered > 0f || angle(room(Vector3(0f, 0f, 0f))) > 25f)) step = want
         // Her pictures may come after the lesson has begun; until then the glass is empty.
-        her?.let { h -> if (h.name != HER && ghosts.has(HER)) h.wear(HER); h.opacity = if (h.name == HER) 1f else 0f; h.entity.move(Vector3(0.10f * (1f - step / 6f) + 0.01f * sin(clock * 0.4f), HEADS[step] - EYES, FAR[step])); h.update(dt) }
+        her?.let { h -> if (h.name != HER && ghosts.has(HER)) h.wear(HER); h.opacity = if (h.name == HER) 1f else 0f; val p = Vector3(0.10f * (1f - step / 6f) + 0.01f * sin(clock * 0.4f), HEADS[step] - EYES, FAR[step]); h.entity.move(p); water.bend(h, p); h.update(dt) }
         if (front in 0f..1.3f) front += dt * 1.6f
         if (burst >= 0f) { burst += dt; hang(dt) }
         draw(dt)

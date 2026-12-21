@@ -41,6 +41,7 @@ import com.jamesashley.ouija.kit.scene.Shaders
 import com.jamesashley.ouija.kit.scene.X_AXIS
 import com.jamesashley.ouija.kit.scene.yawQuat
 import com.jamesashley.ouija.room.Basement
+import com.jamesashley.ouija.room.Door
 import com.jamesashley.ouija.room.Foxfire
 import com.jamesashley.ouija.room.Names
 import com.jamesashley.ouija.room.Survey
@@ -110,6 +111,7 @@ class Ouija : FuiScene() {
     private lateinit var spells: SpellTable
     private lateinit var mark: HandMark
     private var mirror: BlackMirror? = null
+    private var door: Door? = null
     private var tracing = false
     private lateinit var basement: Basement
     private lateinit var book: Grimoire
@@ -245,7 +247,7 @@ class Ouija : FuiScene() {
         // What is read from files comes in beside the shaders, none of it on the main thread.
         val face = ctx.scope.async { BoardSet.picture() }; val backing = ctx.scope.async { CardTable.backing() }
         candles = Candles(); val wax = ctx.scope.launch { candles.load() }
-        Shaders.warm("Soft", "Flip", "Flame", "Blood", "Scan", "Edge", "Veins", "Herself", "FlowAdd", "Spark", "Wheel", "Dissolve", "Phosphor")
+        Shaders.warm("Soft", "Flip", "Flame", "Blood", "Scan", "Edge", "Veins", "Herself", "Water", "Wet", "FlowAdd", "Spark", "Wheel", "Dissolve", "Phosphor")
         // A frame between each, so that the opening goes on moving.
         speech = Speech(ctx.context)
         table = BoardSet(ctx, face.await()); delay(FRAME)
@@ -255,7 +257,7 @@ class Ouija : FuiScene() {
         around = Around(ctx); delay(FRAME)
         unseen = Unseen(ctx, ghosts, around) { if (koko.shown) table.world(koko.at) else null }.also { it.director.enabled = false; it.blind = ctx.flag("still") }
         unseen.stirs = { p -> if (unseen.rule != SightRule.SHY) around.play(listOf("rattle", "voices", "board").random(), p, if (gentle) 0.2f else 0.45f) }
-        breaches = Breaches(ctx, ghosts); delay(FRAME)
+        breaches = Breaches(ctx, ghosts).also { it.flickers = { p -> around.play(Haunt.FLICKER, p, if (gentle) 0.3f else 0.7f) } }; delay(FRAME)
         wax.join()
         spells = SpellTable(ctx, table, sounds, candles); delay(FRAME)
         seal = Seal(ctx, table, around); delay(FRAME)
@@ -290,7 +292,7 @@ class Ouija : FuiScene() {
             breaches.prepare(l.beats.filter { it.what == "breach" && Runner.holds(it.text("if"), story.pact.facts) }.map { it.text("what", "eye") })
             spells.clear(); tracing = false; drawing = false; seal.clear(); ring.clear(); stairs.clear()
             mark.growth = if (p0() < 4) 0f else ((p0() - 4) * 0.2f + 0.12f).coerceAtMost(1f)
-            if (mirror == null && l.beats.any { it.what == "mirror" }) ghosts.film(2.0f, -27f)?.let { f -> mirror = BlackMirror(table, { p -> unseen.angle(p) < 22f }, f) }
+            if (mirror == null && l.beats.any { it.what == "mirror" }) ghosts.film(2.0f, -27f, wet = true)?.let { f -> mirror = BlackMirror(ctx, around, table, { p -> unseen.angle(p) < 22f }, f) }
             if (l.beats.any { it.what == "draw" }) cards.prepare()
             if (l.beats.any { it.what == "trapdoor" }) {
                 loading = true
@@ -356,7 +358,7 @@ class Ouija : FuiScene() {
     /** Fetches, while nothing waits for it, what lesson [n] will need. */
     private fun ahead(n: Int) { ctx.scope.launch { cast(story.pact.run); story.prefetch(n); if (n == 3) cards.prefetch(); for (a in acts) a.ahead(story.pact.run, n); if (n in 5..7 && story.pact.run == 1) basement.load()
         // More of them know the way here with each lesson.
-        ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (n >= 6) listOf("walk") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList()))
+        ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (n >= 4) listOf("near") else emptyList()) + (if (n >= 6) listOf("walk") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList()))
         if (n <= 2) Eye.load()
         if (n in 4..6) breaches.load() } }
 
@@ -474,6 +476,7 @@ class Ouija : FuiScene() {
             "candle" -> spells.candleIn()
             "coin" -> spells.coinIn()
             "mirror" -> mirror?.show()
+            "mirror_dip" -> mirror?.ask()
             "mirror_out" -> mirror?.hide()
             "spells_out" -> spells.clear()
             "owe" -> { story.pact.owe(b.text("what")); mark.growth = (mark.growth + 0.05f).coerceAtMost(1f); sounds.play("whisper", 0.25f) }
@@ -489,7 +492,8 @@ class Ouija : FuiScene() {
             "points" -> ritual.candlesIn()
             "call" -> { mandala.answer(); ritual.call(); sounds.play("thump", 0.8f) }
             "small_turn" -> ritual.turnSmall()
-            "climb" -> { mandala.answer(); ritual.spend(); breaches.climb(); unseen.rule = SightRule.STALK; unseen.clear(); stairs.begin(); sounds.play("breath", 0.7f, breaches.at("window")) }
+            "door" -> { breaches.climb(); if (door == null) door = basement.door(around); door?.let { it.gentle = gentle; it.begin() } }
+            "climb" -> { door?.clear(); mandala.answer(); ritual.spend(); breaches.climb(); unseen.rule = SightRule.STALK; unseen.clear(); stairs.begin(); sounds.play("breath", 0.7f, breaches.at("window")) }
             "ceiling" -> { mandala.answer(); ritual.spend(); throat?.open(table.world(Vector3(0f, 0f, -0.75f)), 2.32f, table.yaw); sounds.play("tear", if (gentle) 0.5f else 1f) }
             "ceiling_close" -> { throat?.close(); sounds.play("stone", 0.7f) }
             "snuff" -> ritual.snuff()
@@ -599,6 +603,7 @@ class Ouija : FuiScene() {
         koko.flameK = maxOf(ritual.glowing, spells.burn)
         koko.update(dt, atan2(eye.x - koko.at.x, eye.z - koko.at.z))
         story.update(dt)
+        unseen.drifting = basement.taken > 0.5f; unseen.hushed = speech.speaking; unseen.upstaged = door?.busy == true
         unseen.within = acts.firstNotNullOfOrNull { it.within } ?: if (basement.taken > 0.5f) 2.1f else 4f
         unseen.update(dt)
         breaches.update(dt)
@@ -628,6 +633,7 @@ class Ouija : FuiScene() {
         if (looking && !survey.running) found()
         throat?.update(dt)
         if (credits >= 0f) credits += dt
+        door?.update(dt)
         mirror?.update(dt)
         if (rest > 0f) { rest -= dt; if (rest <= 0f) next() }
         if (starting && !looking && !speech.speaking && cast == story.pact.run) {

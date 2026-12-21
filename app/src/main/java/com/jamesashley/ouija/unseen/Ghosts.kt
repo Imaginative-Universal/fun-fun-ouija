@@ -51,19 +51,19 @@ class Ghosts(private val ctx: SceneContext) {
     }
 
     fun has(name: String) = name in sheets
-    val names get() = sheets.keys.toList()
+    val names get() = sheets.keys.filter { it != NEAR }
 
     /**
      * One figure, [height] metres tall with its feet at the entity's origin, or null without the shader. [sort]: what is
      * drawn first is drawn behind; Koko's paper is at -13 and up. It is nowhere until its entity is given a parent: [stand], or
-     * a hole's world.
+     * a hole's world. [wet]: it stands behind a mirror that gives like water ([com.jamesashley.ouija.breach.Water.bend]).
      */
-    fun film(height: Float, sort: Float = -30f): Film? {
-        val skin = Shaders.params("Flip") ?: return null
+    fun film(height: Float, sort: Float = -30f, wet: Boolean = false): Film? {
+        val skin = Shaders.params(if (wet) "Wet" else "Flip") ?: return null
         return Film(skin, height, sort)
     }
 
-    inner class Film(private val skin: Params, private val height: Float, sort: Float) {
+    inner class Film(val skin: Params, private val height: Float, sort: Float) {
         // One metre square, its foot at the middle of its lower edge: a change of sheet only changes the scale.
         private val card = meshEntity("ghost", skin.material) {
             quadUv(Vector3(-0.5f, 0f, 0f), Vector3(0.5f, 0f, 0f), Vector3(0.5f, 1f, 0f), Vector3(-0.5f, 1f, 0f), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
@@ -72,7 +72,15 @@ class Ghosts(private val ctx: SceneContext) {
         private val rnd = Random(System.nanoTime())
         var name = ""
             private set
+        /** All but upon the player: the woman whose face the hair covers shows it. */
+        var near = false
+            set(v) { if (v != field) { field = v; if (name in HAIR) wear(name) } }
         private var sheet: Sheet? = null
+        /** Metres its picture is wide and high. */
+        var wide = 1f
+            private set
+        var high = 1f
+            private set
         /** Frames a second. */
         var rate = 9f
         var opacity = 0f
@@ -85,6 +93,9 @@ class Ghosts(private val ctx: SceneContext) {
         var broken = false
         var soft = false
         var others: List<String> = emptyList()
+        /** Called as the picture breaks; true: it will clear on another figure. */
+        var flickers: ((Boolean) -> Unit)? = null
+        private var becomes: String? = null
         private var at = rnd.nextFloat() * 20f
         private var next = 2f
         private var tear = 0f
@@ -92,11 +103,12 @@ class Ghosts(private val ctx: SceneContext) {
         private var dip = 1f
 
         fun wear(name: String) {
-            val s = sheets[name] ?: return
+            val s = (if (near && name in HAIR) sheets[NEAR] else null) ?: sheets[name] ?: return
             this.name = name; sheet = s
             runCatching { skin.material.setParameter("Tex", s.texture) }.onFailure { Log.w(Kit.TAG, "ghosts: no picture on $name ($it)") }
             skin.set("Cols", s.cols.toFloat()); skin.set("Rows", s.rows.toFloat())
             val h = if (name == "crawl") height * 0.42f else height
+            wide = h * s.aspect; high = h
             card.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(h * s.aspect, h, 1f))
         }
 
@@ -108,13 +120,14 @@ class Ghosts(private val ctx: SceneContext) {
             at += dt * rate
             if (broken) {
                 next -= dt
-                if (next <= 0f) { next = LEAST + rnd.nextFloat() * 3.2f; tear = BREAK; swapped = false }
+                if (next <= 0f) { next = LEAST + rnd.nextFloat() * 3.2f; tear = BREAK; swapped = false
+                    becomes = others.filter { it != name && it in sheets }.randomOrNull(rnd)?.takeIf { rnd.nextFloat() < 0.6f }; flickers?.invoke(becomes != null) }
             }
             if (tear > 0f) {
                 tear = (tear - dt).coerceAtLeast(0f)
                 if (!swapped && tear < BREAK / 2) {
                     swapped = true
-                    others.filter { it != name && it in sheets }.randomOrNull(rnd)?.takeIf { rnd.nextFloat() < 0.6f }?.let { wear(it) }
+                    becomes?.let { wear(it) }
                     at = rnd.nextFloat() * (sheet?.frames ?: 1)
                 }
             }
@@ -137,6 +150,8 @@ class Ghosts(private val ctx: SceneContext) {
     }
 
     private companion object {
+        const val NEAR = "near"
+        val HAIR = listOf("tall", "walk")
         /** Seconds between one break of the picture and the next, at the least: quick changes, never a strobe. */
         const val LEAST = 1.3f
         const val BREAK = 0.34f

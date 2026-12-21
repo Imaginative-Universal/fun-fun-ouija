@@ -281,6 +281,11 @@ fun CreditsPanel(game: Ouija) {
     Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
             Text("Thanks for playing!", fontSize = 44.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
+            // Said at once: many take the headset off before Koko comes back to say it.
+            if (!game.free && game.playthrough < Pact.RUNS) Text(
+                "That was game ${game.playthrough} of ${Pact.RUNS}. Game ${game.playthrough + 1} is a different one: ${when (game.playthrough) { 1 -> "The Attic"; 2 -> "The Other Room"; 3 -> "The Plain"; else -> "The Last One" }}.",
+                fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ink.Text,
+            )
             for ((i, r) in rows.withIndex()) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 val on = t > 4f + 5f * i
                 Text(if (on) r.first else " ", fontSize = 17.sp, color = Ink.Text2)

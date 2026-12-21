@@ -21,10 +21,8 @@ import com.jamesashley.ouija.kit.scene.plus
 import com.jamesashley.ouija.kit.scene.times
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelEntity
-import com.pico.spatial.core.ecs.resource.BlendingMode
-import com.pico.spatial.core.ecs.resource.MeshResource
-import com.pico.spatial.core.ecs.resource.PhysicallyBasedMaterial
 import com.pico.spatial.core.math.Color4
+import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
 import kotlin.math.PI
 import kotlin.math.cos
@@ -66,7 +64,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     private var poked = false
 
     private val coin = Entity().place(PARKED).also { e ->
-        e.addChild(ModelEntity(MeshResource.createCylinder(0.0025f, 0.016f), pbr(Color4(0.80f, 0.58f, 0.22f, 1f), 0.25f, 1f)))
+        e.addChild(Coin.make())
         pickable(e, Vector3(0.1f, 0.06f, 0.1f))
         table.root.addChild(e)
     }
@@ -82,8 +80,6 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
         table.root.addChild(ModelEntity(grains.mesh, glow(white, 1f)).place(Vector3(0f, 0f, 0f)))
     }
 
-    private fun pbr(c: Color4, rough: Float, metal: Float = 0f) =
-        PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(c); setRoughness(rough); setMetallic(metal) }
 
     /** Lays out [shape] to be traced: "sigil" (of [name]) or "salt", the ring. */
     fun draw(shape: String, name: String) {
@@ -164,6 +160,11 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
         }
     }
 
+    /** Seconds since the line last grew, its length so far, and how fast it grows (metres, seconds). */
+    private var rubbed = 9f
+    private var grown = 0f
+    private var pen = 0f
+
     fun clear() {
         trace = null; line = emptyList(); salted = emptyList(); sealed = emptyList(); heat = 0f; cursor = null
         pad.move(PARKED); candle.move(PARKED); lit = false; taper.out(); coinAt = null
@@ -180,10 +181,19 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
             palm[k] = p
         }
         trace?.let { t ->
-            cursor?.let { t.touch(it) }
-            for (w in tips()) { val l = table.local(w); if (l.y in -0.03f..0.035f && t.touch(P2(l.x, -l.z)) && !salt) sounds.glint() }
+            var on = cursor?.takeIf { t.touch(it) }
+            for (w in tips()) { val l = table.local(w); if (l.y in -0.03f..0.035f && t.touch(P2(l.x, -l.z))) on = P2(l.x, -l.z) }
+            if (on != null) rubbed = 0f
         }
-        coin.move(coinAt ?: PARKED)
+        // The pencil is heard while the line grows, as fast as it grows.
+        rubbed += dt
+        val far = trace?.let { t -> (1 until minOf(t.next, line.size)).sumOf { i -> kotlin.math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y).toDouble() }.toFloat() } ?: 0f
+        if (dt > 0f) pen += ((far - grown).coerceAtLeast(0f) / dt - pen) * (dt * 8f).coerceAtMost(1f)
+        grown = far
+        sounds.grease(if (trace == null || salt || rubbed > 0.18f) 0f else pen.coerceIn(0.03f, 0.4f), dt, trace?.target?.let { table.world(up(it)) })
+        // It chatters over the wood as it comes, so the light runs round it.
+        val tilt = 0.16f * coinSpeed.coerceAtMost(0.5f)
+        coin.move(coinAt?.let { Vector3(it.x, it.y + tilt * Coin.R, it.z) } ?: PARKED, Quat(Vector3(cos(clock * 24f), 0f, sin(clock * 24f)), tilt))
         taper.light(lit); taper.update(dt, CANDLE, table.local(ctx.eye))
         paint()
     }
@@ -226,6 +236,6 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
         const val TALL = 0.104f
         const val HOME_Z = 0.13f
         val CANDLE = Vector3(0.19f, 0f, -0.10f)
-        val COIN = Vector3(0f, 0.0015f, -0.17f)
+        val COIN = Vector3(0f, 0.0004f, -0.17f)
     }
 }

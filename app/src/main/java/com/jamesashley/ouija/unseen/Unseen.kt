@@ -4,6 +4,7 @@ import android.util.Log
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.core.Apparition
 import com.jamesashley.ouija.core.Closing
+import com.jamesashley.ouija.core.Drift
 import com.jamesashley.ouija.core.Haunt
 import com.jamesashley.ouija.core.Pact
 import com.jamesashley.ouija.core.SightRule
@@ -26,8 +27,8 @@ import kotlin.random.Random
  * shown by core's rules. [guide]: a
  * point of the root's frame they must not be seen behind (Koko is paper: whatever stood behind her showed through), or null.
  */
-class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: Around, private val guide: () -> Vector3?) {
-    private class Figure(val film: Ghosts.Film) { var life: Apparition? = null; var heading = 0f }
+class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private val around: Around, private val guide: () -> Vector3?) {
+    private class Figure(val film: Ghosts.Film) { var life: Apparition? = null; var heading = 0f; var from = 0f; var said = 0; var speaks = 0f; var at = Vector3(0f, 1f, 0f); var close = false }
 
     private val rnd = Random(System.nanoTime())
     val director = UnseenDirector(rnd)
@@ -45,10 +46,17 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
 
     // Made at the start: the first shader of a kind holds up the frames.
     private val figures = (0 until 3).mapNotNull { ghosts.film(1.85f, -30f - it)?.let { f -> f.stand(); Figure(f) } }
+    init { for (f in figures) f.film.flickers = { other -> around.follow(Haunt.FLICKER, (if (other) 0.9f else 0.35f) * if (gentle) 0.4f else 1f) { f.at }; if (other) f.speaks = 0.7f } }
     private val look get() = gaze ?: ctx.look
     /** No wall is further than this: the basement's stones stand nearer than the room's walls. */
     var within = 4f
     private val shade = Shade(ctx, { h -> room(h, within) }, { h -> open(h, 1f) }) { look }
+    /** In the basement: figures come nearer, sliding out to the edge of sight, each with its own sound ([Drift]). */
+    var drifting = false
+    /** Koko is speaking: nothing new is heard over her. */
+    var hushed = false
+    /** Something else is to be watched just now ([com.jamesashley.ouija.room.Door]): nothing comes by itself to stand in front of it. */
+    var upstaged = false
     /** For stills on the emulator only (the "still" flag): what runs from being seen stays put, so it can be shot. */
     var blind = false
     private val skitter = Skitter(ctx, around) { p -> if (blind) 180f else angle(p) }
@@ -68,6 +76,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
 
     /** Brings [name], or any that is ready, out where it is not seen to arrive, or [aside] radians from the line of sight. */
     fun bring(name: String? = null, aside: Float? = null) {
+        if (upstaged && name == null && aside == null) return
         // Later playthroughs: their own things, or a demon that followed the player here.
         val pick = name ?: if (run > 1) (Haunt.creatures(run) + followers.filter { ghosts.has(it) }).randomOrNull(rnd) else null
         if (pick == Haunt.SKITTER || pick == Haunt.REACH) {
@@ -95,19 +104,21 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
         val about = figures.mapNotNull { if (it.life != null) it.film.name else null }
         val n = name?.takeIf { ghosts.has(it) } ?: followers.filter { ghosts.has(it) && it !in about }.randomOrNull(rnd)?.takeIf { rnd.nextFloat() < 0.3f }
             ?: common.filter { it !in about }.randomOrNull(rnd) ?: return
-        val side = aside ?: side()
+        val drifts = drifting && aside == null
+        val side = aside ?: side().let { if (drifts) (if (it < 0f) -1f else 1f) * Drift.FIRST * PI.toFloat() / 180f else it }
         f.heading = open(atan2(-look.x, -look.z) + side, if (side < 0f) -1f else 1f)
         // One that is brought out in plain view is there for a breath, no longer; the others are never looked at at all.
         val shown = aside != null && abs(aside) < 0.6f
         f.life = Apparition(n, if (shown) SightRule.SEEN else SightRule.SHY, closing.metres(room(f.heading, 2.2f + rnd.nextFloat() * 1.2f)), if (shown) SHOWN else 14f)
-        f.film.wear(n)
+        f.from = if (drifts) f.life!!.distance else 0f; f.said = rnd.nextInt(2); f.speaks = 0.8f; f.close = false
+        f.film.near = false; f.film.wear(n)
         f.film.soft = gentle
         // Out of the corner of the eye it only moves; as the lessons go on the picture itself begins to break.
         f.film.broken = rule != SightRule.SHY && n !in Pact.DEMONS
         f.film.others = if (rule == SightRule.SHY) emptyList() else common.filter { it != "crawl" && n != "crawl" }
-        val p = place(f)
+        val p = place(f); f.at = Vector3(p.x, ctx.floor + 1.5f, p.z)
         Log.i(Kit.TAG, "unseen: $n %.0f deg aside, %.1f m".format(side * 180f / PI.toFloat(), f.life!!.distance))
-        stirs(p)
+        if (!drifts) stirs(p)
     }
 
     /** [heading], or the nearest one past Koko on the side [way] if it would put a figure behind her. */
@@ -144,8 +155,9 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
         for (f in figures) {
             val a = f.life ?: continue
             // The table moves and so does the player: it keeps clear of her all the while.
+            if (f.from > 0f) drift(f, a, dt)
             f.heading = open(f.heading, 1f)
-            val p = place(f)
+            val p = place(f); f.at = Vector3(p.x, ctx.floor + if (f.film.name == "crawl") 0.25f else 1.5f, p.z)
             a.update(dt, angle(Vector3(p.x, ctx.floor + if (f.film.name == "crawl") 0.5f else 1.3f, p.z)))
             if (a.gone) {
                 Log.i(Kit.TAG, "unseen: ${a.kind} gone after %.1f s%s".format(a.age, if (a.caught) ", looked at" else ""))
@@ -155,6 +167,23 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
             f.film.opacity = a.opacity
             f.film.update(dt)
         }
+    }
+
+    /** Nearer, further round to the side, and heard: louder as it comes. */
+    private fun drift(f: Figure, a: Apparition, dt: Float) {
+        a.distance = Drift.metres(a.distance, dt, gentle).coerceAtMost(room(f.heading, within))
+        var d = (f.heading - ctx.yaw) * 180f / PI.toFloat()
+        while (d > 180f) d -= 360f; while (d < -180f) d += 360f
+        f.heading = ctx.yaw + Drift.turn(d, Drift.aside(a.distance, f.from, gentle), dt) * PI.toFloat() / 180f
+        f.film.near = a.distance < CLOSE
+        f.speaks -= dt
+        if (f.speaks > 0f || hushed || a.opacity < 0.05f) return
+        val k = ((f.from - a.distance) / (f.from - Drift.nearest(gentle)).coerceAtLeast(0.1f)).coerceIn(0f, 1f)
+        val s = Haunt.voice(f.film.name, f.said++)
+        around.follow(s, (0.55f + 0.45f * k) * if (gentle) 0.5f else 1f) { f.at }
+        // The nearer, the less time between.
+        f.speaks = 5.5f - 2.2f * k
+        Log.i(Kit.TAG, "unseen: ${f.film.name} $s at %.1f m, %.0f deg".format(a.distance, kotlin.math.abs(d)))
     }
 
     /** Something at [p] was looked at, and is gone. Once they are bold, what is heard next is on the other side. */
@@ -181,6 +210,8 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
     private companion object {
         /** Radians kept between a figure and Koko, as the player sees them. */
         const val BERTH = 0.42f
+        /** Metres at which the hair is out of her face. */
+        const val CLOSE = 1.25f
         /** Seconds that one which is meant to be seen is there. */
         const val SHOWN = 2.4f
     }

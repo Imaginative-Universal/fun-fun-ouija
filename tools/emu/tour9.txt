@@ -1,0 +1,9 @@
+# The struck coin, a hand in the black mirror, the basement's figures, the barred door and the woman with the wet hair.
+5 do:coin|2|0|-34|5coin
+5 say:l5_wet|3|rec|9|5dip
+6 say:l6_wait|1|0|-30|6end
+7 do:breach|3|-14|0|7window
+7 do:door|0|rec|11|7door
+7 do:climb|0|-64|14|7s1
+7 do:climb|0|40|0|7away1
+7 do:climb|0|-75|8|7s2

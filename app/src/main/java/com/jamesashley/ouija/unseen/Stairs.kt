@@ -3,6 +3,7 @@ package com.jamesashley.ouija.unseen
 import android.util.Log
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.core.Descent
+import com.jamesashley.ouija.core.Haunt
 import com.jamesashley.ouija.core.Periphery
 import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.kit.SceneContext
@@ -25,8 +26,12 @@ import kotlin.math.hypot
 class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private val around: Around, private val world: (Vector3) -> Vector3, private val angle: (Vector3) -> Float) {
     private val film = ghosts.film(1.85f, -29f)?.also { it.stand() }
     private var way: Descent? = null
+    init { film?.flickers = { _ -> if (way != null && !lost) around.follow(Haunt.FLICKER, if (gentle) 0.2f else 0.5f) { Vector3(at.x, at.y + 1.5f, at.z) } } }
     private var at = Vector3(0f, 0f, 0f)
     private var sounded = 0f
+    private var said = 0
+    /** Seconds her face is still to be seen. */
+    private var shown = 0f
     private var near = false
     private var looks = 0
     private var arrived = false
@@ -39,7 +44,7 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     fun begin() {
         val f = film ?: return
         if (!ghosts.has("walk")) { Log.w(Kit.TAG, "stairs: no walk"); return }
-        f.wear("walk"); f.rate = 0f; f.opacity = 0f; f.soft = gentle; f.broken = false; f.others = emptyList()
+        f.near = false; f.wear("walk"); f.rate = 0f; f.opacity = 0f; f.soft = gentle; f.broken = false; f.others = emptyList()
         way = Descent(); looks = 0; arrived = false; sounded = 0f; near = false; lost = false; crept = 0f
         Log.i(Kit.TAG, "stairs: it starts down")
     }
@@ -59,8 +64,8 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     fun update(dt: Float) {
         val f = film ?: return
         val w = way ?: return
-        f.opacity = (f.opacity + if (lost) -dt / 0.15f else dt / 1.2f).coerceIn(0f, 1f)
-        sounded -= dt
+        f.opacity = (f.opacity + if (lost && shown <= 0f) -dt / 0.15f else dt / 1.2f).coerceIn(0f, 1f)
+        sounded -= dt; shown -= dt
         if (!arrived) {
             val i = w.at.toInt().coerceAtMost(10); val k = w.at - i
             val a = tread(i); val b = tread(i + 1)
@@ -73,26 +78,35 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
             if (f.name == "walk") f.seek((i + go) / 2f)
             if (w.looks != looks) { looks = w.looks; Log.i(Kit.TAG, "stairs: caught on tread %.1f, look %d".format(w.at, looks)) }
             // Her steps are heard while she is not watched, and stop when she is.
-            if (w.still) sounded = 0.4f else if (sounded <= 0f) { sounded = 3.2f; around.play("steps", at, 1f) }
+            if (w.still) sounded = 0.4f else if (sounded <= 0f) { sounded = 3.2f; heard(1f) }
             if (w.down) { arrived = true; f.wear("tall"); f.rate = 9f; f.broken = true; Log.i(Kit.TAG, "stairs: it is down after $looks looks") }
         } else {
             val deg = off(Vector3(at.x, at.y + 1.4f, at.z)); val seen = deg < 55f
             // Coming down it is meant to be seen. After that, once it has come on unseen, nobody gets another look.
-            if (!lost && crept > 0.25f && deg < Periphery.GLANCE) { lost = true; near = true; around.play("steps", at, 0.9f, Vector3(ctx.eye.x + sin(ctx.yaw) * 0.8f, ctx.floor, ctx.eye.z + cos(ctx.yaw) * 0.8f)); around.breathe(); Log.i(Kit.TAG, "stairs: looked at, and gone behind the chair") }
+            if (!lost && crept > 0.25f && deg < Periphery.GLANCE) { lost = true; near = true; shown = if (hypot(ctx.eye.x - at.x, ctx.eye.z - at.z) < FACE) 0.55f else 0f; f.near = shown > 0f; if (shown > 0f) around.follow(Haunt.FLICKER, if (gentle) 0.3f else 1f) { at }; around.play("steps", at, 0.9f, Vector3(ctx.eye.x + sin(ctx.yaw) * 0.8f, ctx.floor, ctx.eye.z + cos(ctx.yaw) * 0.8f)); around.breathe(); Log.i(Kit.TAG, "stairs: looked at, and gone behind the chair") }
             val dx = ctx.eye.x - at.x; val dz = ctx.eye.z - at.z; val d = hypot(dx, dz)
             if (lost) {} else if (!seen && d > 0.95f) {
                 crept += CREEP * dt
                 at = Vector3(at.x + dx / d * CREEP * dt, ctx.floor, at.z + dz / d * CREEP * dt)
-                if (sounded <= 0f) { sounded = 3.6f; around.play("steps", at, 0.7f) }
+                if (sounded <= 0f) { sounded = 3.6f; heard(0.8f) }
             } else if (d <= 0.95f && !near) { near = true; around.breathe(); Log.i(Kit.TAG, "stairs: behind the chair") }
         }
         f.entity.move(at, ctx.facing(at))
         f.update(dt)
     }
 
+    /** A step, and then what comes out of her throat, by turns. */
+    private fun heard(v: Float) {
+        val k = v * if (gentle) 0.5f else 1f
+        if (said % 2 == 0) around.play("steps", at, k) else around.follow(Haunt.voice("tall", said / 2), k) { Vector3(at.x, at.y + 1.5f, at.z) }
+        said++
+    }
+
     private companion object {
         const val X = -1.94f
         /** Metres a second it walks at the bottom while nobody looks: slow enough to be caught moving now and then. */
         const val CREEP = 0.2f
+        /** Metres within which the last look finds her face. */
+        const val FACE = 1.7f
     }
 }

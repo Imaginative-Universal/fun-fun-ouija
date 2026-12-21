@@ -7,7 +7,7 @@ package com.jamesashley.ouija.core
  *
  * Borrowed (docs/LORE.md): the two claps from The Conjuring; the tongue click from Hereditary; the ball that rolls to
  * the feet from The Changeling; steps overhead and the slam from Paranormal Activity; the three knocks from The
- * Babadook; the music box from Insidious; the humming from Mama; nails on the window from Salem's Lot.
+ * Babadook; the clicking in the throat from A Quiet Place; the music box from Insidious; the humming from Mama; nails on the window from Salem's Lot.
  */
 object Haunt {
     /** A sound of the room: [name], from what dread on, and how many shares of the draw it has. */
@@ -18,6 +18,18 @@ object Haunt {
     /** What crawls about the floor at the player's feet, and what reaches up from under the chair. */
     const val SKITTER = "skitter"
     const val REACH = "reach"
+
+    /** What each figure is heard by, from where it stands: the [n]th time. */
+    fun voice(figure: String, n: Int): String = when (figure) {
+        "tall", "walk" -> if (n % 2 == 0) "tick" else "wet"
+        "bent" -> "tick"
+        "old" -> "wheeze"
+        "veil" -> "moan"
+        "crawl" -> "drag"
+        else -> "rattle"
+    }
+    /** One figure becoming another. */
+    const val FLICKER = "flicker"
 
     fun sounds(run: Int): List<Sound> = when (run.coerceIn(1, Pact.RUNS)) {
         1 -> listOf(Sound("board", 0f), Sound("steps", 0.15f), Sound("voices", 0.15f), Sound("scratch", 0.3f), Sound("steps", 0.3f),
@@ -55,5 +67,5 @@ object Haunt {
     fun loud(run: Int): Float = 1f + 0.08f * (run.coerceIn(1, Pact.RUNS) - 1)
 
     /** Every sound any playthrough may make: each must be a file in assets/sfx3d. */
-    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet()
+    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet() + listOf("tick", "wet", "wheeze", "moan", "drag", "rattle", FLICKER, "pound", "bend")
 }

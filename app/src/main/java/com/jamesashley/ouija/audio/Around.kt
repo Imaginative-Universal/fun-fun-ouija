@@ -29,7 +29,7 @@ class Around(private val ctx: SceneContext) {
     /** The playthrough: what the room sounds of, and how hard (core's [Haunt]). */
     var run = 1
     var gentle = false
-    private class Source(val e: Entity) { var player: AudioPlayerController? = null; var left = 0f; var ear = 0f; var walk: Pair<Vector3, Vector3>? = null; var age = 0f; var long = 1f }
+    private class Source(val e: Entity) { var player: AudioPlayerController? = null; var left = 0f; var ear = 0f; var with: (() -> Vector3)? = null; var walk: Pair<Vector3, Vector3>? = null; var age = 0f; var long = 1f }
     private val sources = List(8) { Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) }) }
     private val sounds = HashMap<String, AudioResource>()
     private val rnd = Random(System.nanoTime())
@@ -48,7 +48,10 @@ class Around(private val ctx: SceneContext) {
     }
 
     /** Plays [name] at [at] (root frame), moving to [to] while it lasts. */
-    fun play(name: String, at: Vector3, volume: Float = 1f, to: Vector3? = null) = start(name, at, volume, to, 0f)
+    fun play(name: String, at: Vector3, volume: Float = 1f, to: Vector3? = null) { start(name, at, volume, to, 0f) }
+
+    /** Plays [name] from a thing that moves: [at] is where it is, each frame. */
+    fun follow(name: String, volume: Float, at: () -> Vector3) { start(name, at(), volume, null, 0f)?.with = at }
 
     /** A breath in the left (-1) or right (+1) ear, which goes with the head. */
     fun breathe(side: Float = if (rnd.nextBoolean()) 1f else -1f) { start("blow", ear(side), if (gentle) 0.45f else 0.9f, null, side); breathed = 0f }
@@ -83,12 +86,13 @@ class Around(private val ctx: SceneContext) {
         return Vector3(ctx.eye.x + x, ctx.eye.y - 0.01f, ctx.eye.z + z)
     }
 
-    private fun start(name: String, at: Vector3, volume: Float, to: Vector3?, side: Float) {
-        val r = sounds[name] ?: return
-        val s = sources.firstOrNull { it.left <= 0f } ?: return
+    private fun start(name: String, at: Vector3, volume: Float, to: Vector3?, side: Float): Source? {
+        val r = sounds[name] ?: return null
+        val s = sources.firstOrNull { it.left <= 0f } ?: return null
         s.e.move(at)
         s.ear = side; s.walk = to?.let { at to it }; s.age = 0f; s.long = LONG.getValue(name); s.left = s.long + 0.3f
         s.player = runCatching { s.e.playAudio(r).also { it.setVolume(volume.coerceIn(0f, 1f)) } }.onFailure { Log.w(Kit.TAG, "around: $name failed ($it)") }.getOrNull()
+        return s
     }
 
     /** A point [away] metres off, [aside] radians round from where the player faces (PI: straight behind). */
@@ -153,8 +157,9 @@ class Around(private val ctx: SceneContext) {
         for (s in sources) if (s.left > 0f) {
             s.left -= dt; s.age += dt
             if (s.ear != 0f) s.e.move(ear(s.ear))
+            s.with?.let { s.e.move(it()) }
             s.walk?.let { (a, b) -> val k = (s.age / s.long).coerceIn(0f, 1f); s.e.move(Vector3(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k)) }
-            if (s.left <= 0f) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.ear = 0f; s.walk = null }
+            if (s.left <= 0f) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.ear = 0f; s.walk = null; s.with = null }
         }
         if (dread <= 0f) return
         wait -= dt
@@ -163,13 +168,17 @@ class Around(private val ctx: SceneContext) {
         wait = (26f - 17f * dread) * (0.6f + rnd.nextFloat() * 0.8f) * Haunt.pace(run) * if (gentle) 1.7f else 1f
     }
 
-    fun quiet() { hush(); for (s in sources) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.left = 0f } }
+    fun quiet() { hush(); for (s in sources) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.left = 0f; s.with = null; s.walk = null; s.ear = 0f } }
 
     private companion object {
         /** Every sound and how long it lasts, seconds. */
         val LONG = mapOf("blow" to 2.5f, "steps" to 3.6f, "scratch" to 4.0f, "weep" to 5.7f, "rattle" to 2.4f, "voices" to 3.5f, "board" to 1.5f, "drip" to 5.5f, "scan" to 5.8f, "seal" to 1.6f, "salt" to 6.3f,
             "bang" to 2.0f, "walls" to 4.3f, "skitter" to 2.0f, "slither" to 1.9f, "approach" to 4.5f, "click" to 0.4f, "knock" to 2.7f, "hum" to 4.7f,
             "wings" to 1.5f, "growl" to 2.7f, "pant" to 2.1f, "clap" to 1.5f, "ball" to 4.3f, "creak" to 3.8f, "above" to 4.2f, "musicbox" to 5.0f, "glass" to 1.7f,
-            "scream" to 1.6f, "jaw" to 1.3f, "nape" to 3.5f, "nails" to 1.8f)
+            "scream" to 1.6f, "jaw" to 1.3f, "nape" to 3.5f, "nails" to 1.8f,
+            // What the figures are heard by, and the picture breaking as one becomes another.
+            "tick" to 2.0f, "wet" to 2.5f, "wheeze" to 2.5f, "moan" to 2.0f, "drag" to 1.9f, "flicker" to 0.8f,
+            // The barred door.
+            "pound" to 0.9f, "bend" to 2.4f)
     }
 }

@@ -67,6 +67,27 @@ headset. To go straight there: files `run1` and `lesson8` (see the next section)
 7. **Filmed figures at the edge of sight** (every playthrough) and on the stairs had never been in the scene at all: only
    heard and logged (`Film.stand()` now puts them there). So every one you meet is new. Too many, too bright, too near?
 
+### Mirrors like water, and the basement's figures (21 December 2026; neither tried with a real hand or heard)
+
+1. **The black mirror** (lesson 5): when Koko says "Put a finger in", do. Do rings run out from the finger, and
+   does what stands in the mirror bend with them? **Does the part of your finger past the glass vanish?** While a mirror is up the system's own cut-out of your hands is off
+   (`hands: ours to cover` in the log) and we keep a window open for the part this side of the glass. If the whole hand
+   vanishes, or shows through whole, or its outline is ragged or late, say which: `Water.RADII`, `Water.SKIN`.
+2. **The tall mirror** (playthrough 3, lessons 4 and 5): the same, up to the wrist.
+3. **The basement's figures** (lessons 6 to 8, playthrough 1): each comes nearer while it slides out to the very edge of sight. Can you
+   see that something is there, and never quite get it? Turn slowly, then fast. Core `Drift`: `FIRST`, `LAST`, `PACE`.
+4. **Their sounds**: clicking in the throat and wet breath (the woman with the wet hair, on the stairs too), clicking (the
+   bent one), wheezing (the old one), a moan (the veiled one), dragging (the crawling one). From the right place? Any that sound silly?
+5. **The flicker**: a snap of torn tape when one figure becomes another; fainter when it only changes its stance.
+6. **The woman with the wet hair** is the first night's picture again: no face under the hair, until she is within about a metre (the basement,
+   `Unseen.CLOSE`; the last look at her below the stairs, `Stairs.FACE`; the black mirror when she is right behind the glass). Is it seen, and long enough?
+7. **The door** (lesson 7): she leaves the window and tries the barred door (blows, a long lean that bends the planks, one last blow) before
+   the stairs. `room/Door.kt`, `tools/models/door.py`. Too loud? Do you see the wood bend, with the head and hands in it?
+8. **The coin** (lesson 5) is struck metal now, with a fox on it. Does it read as gold, and catch the light as it slides?
+9. **The credits** say at once that the next game is a different one. Did you want to play it?
+10. **Drawing the glyph** (lesson 5) squeaks like a grease pencil, louder and higher the quicker the finger. `Sounds.grease`, `tools/art/grease.py`.
+11. **Playthrough 2** opens with "Oh good. You came back." and Koko knows the player throughout lesson 1.
+
 ## The five playthroughs (new, no real hand has tried any of it)
 
 To go straight to one: an empty file `run2` to `run5`, and `lesson1` to `lesson9`, beside the app's `autoplay` flag (see

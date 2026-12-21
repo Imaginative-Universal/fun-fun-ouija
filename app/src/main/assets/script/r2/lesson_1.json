@@ -7,27 +7,27 @@
   "rule": "shy",
   "beats": [
     {"do": "koko_enter"},
-    {"say": "r2_l1_hello", "text": "Konnichiwa! Hello, hello! I'm Koko! Is this your first time? It looks like your first time.", "face": "joy"},
+    {"say": "r2_l1_hello", "text": "Oh good. You came back. Remember? We had so much fun together last time. Do you remember that?", "face": "joy"},
     {"say": "r2_l1_game", "text": "This is Fun Fun Ouija! It's only a game. It's for ages eight and up!", "face": "happy"},
     {"do": "board_in"},
     {"say": "r2_l1_board", "text": "Ta-da! Letters, numbers, yes and no. I'll show you how it works. Hand on the little heart.", "face": "joy"},
     {"rite": "touch"},
     {"spell": "{name}"},
-    {"say": "r2_l1_early", "text": "Oh! I didn't even ask it anything yet. Is that your name? What a lucky guess!", "face": "laugh"},
-    {"say": "r2_l1_met", "text": "It does that. It says things it's heard before. But it can't have heard yours. We've only just met.", "face": "happy"},
+    {"say": "r2_l1_early", "text": "Oh! I didn't even ask it anything yet. Look, it remembers you too!", "face": "laugh"},
+    {"say": "r2_l1_met", "text": "It does that. It keeps everybody's name. You're the only one who ever came back to hear it.", "face": "happy"},
     {"do": "stamp_card"},
     {"say": "r2_l1_rules", "text": "Three rules. Never play alone. Never let go in the middle. And always say goodbye. You're nodding as if you knew.", "face": "happy"},
     {"spell": "SIT DOWN"},
-    {"say": "r2_l1_sit", "text": "And I was just about to ask, board, board, what should my new friend do first? It's so quick today!", "face": "joy"},
+    {"say": "r2_l1_sit", "text": "And I was just about to ask, board, board, what should my old friend do first? It's so quick today!", "face": "joy"},
     {"say": "r2_l1_silly", "text": "Let's ask something silly. Board, board, what do ghosts have for tea?", "face": "joy"},
     {"spell": "SAME AS LAST TIME"},
-    {"say": "r2_l1_last", "text": "That isn't even funny. There wasn't a last time. Stop it, board.", "face": "stern"},
+    {"say": "r2_l1_last", "text": "That isn't even funny. We didn't have tea last time. Did we? Stop it, board.", "face": "stern"},
     {"say": "r2_l1_bye", "text": "Let's say goodbye, and you can have your first stamp.", "face": "happy"},
     {"spell": "GOODBYE"},
     {"do": "close_board"},
     {"say": "r2_l1_press", "text": "Press the red wax, right here, until the ring is full. You're good at this!", "face": "happy"},
     {"rite": "press"},
     {"do": "stamp", "n": 1},
-    {"say": "r2_l1_end", "text": "Stamp number one! Out of seven. I wonder what happens at seven? I've never seen anybody get there.", "face": "joy"}
+    {"say": "r2_l1_end", "text": "Stamp number one! Out of seven. You remember what happens at seven. No? Oh. Good.", "face": "joy"}
   ]
 }

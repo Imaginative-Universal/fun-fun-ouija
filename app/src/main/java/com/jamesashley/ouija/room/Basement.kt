@@ -65,20 +65,32 @@ class Basement(private val ctx: SceneContext) {
         val t0 = System.nanoTime()
         dress("shell") { e, n -> if (n.startsWith("tile_")) add(e, 0f) }
         dress("cellar") { e, n -> if (n.startsWith("prop_")) add(e, 0.12f) }
+        val stands = skins.lastOrNull()
+        // The same door, bent: it wears the cellar's picture.
+        dress("door", stands) { e, n -> if (n.startsWith("door_") && bent.none { it.getName() == n }) { bent += e; e.move(Vector3(0f, -60f, 0f)) } }
+        bent.sortBy { it.getName() }
         shaft = dress("shaft") { _, _ -> }
         lid = dress("lid") { _, _ -> }?.also { root.addChild(it.place(PARKED)) }
         ready = pieces.isNotEmpty()
         Log.i(Kit.TAG, "basement: ${pieces.size} pieces in ${(System.nanoTime() - t0) / 1_000_000} ms")
     }
 
+    private val bent = ArrayList<Entity>()
+    /** The barred door, to be tried from the other side; null if it is not loaded. */
+    fun door(around: com.jamesashley.ouija.audio.Around): Door? {
+        val p = pieces.firstOrNull { it.e.getName() == "prop_door" } ?: return null
+        return if (bent.size < 2) null else Door(ctx, around, bent, p.e, p.at, root) { q -> val o = root.components[TransformComponent::class.java]!!; val r = o.position; val c = cos(turned); val s = sin(turned); Vector3(r.x + q.x * c + q.z * s, r.y + q.y, r.z - q.x * s + q.z * c) }
+    }
+    private var turned = 0f
+
     /** Loads [name].glb, puts its baked picture on every part, and shows each part to [each] by name. */
-    private suspend fun dress(name: String, each: (Entity, String) -> Unit): Entity? {
+    private suspend fun dress(name: String, wears: UnlitMaterial? = null, each: (Entity, String) -> Unit): Entity? {
         val t0 = System.nanoTime()
         val model = withContext(Dispatchers.IO) { runCatching { Entity.load(uriString = "asset://props/$name.glb") } }
             .onFailure { Log.w(Kit.TAG, "basement: no $name.glb", it) }.getOrNull() ?: return null
-        val skin = UnlitMaterial.create().apply { setApplyToneMapping(false); setCullingMode(MaterialCullingMode.BACK) }
+        val skin = wears ?: UnlitMaterial.create().apply { setApplyToneMapping(false); setCullingMode(MaterialCullingMode.BACK) }
         val t1 = System.nanoTime()
-        withContext(Dispatchers.IO) { runCatching {
+        if (wears == null) withContext(Dispatchers.IO) { runCatching {
             val b = ctx.context.assets.open("props/$name.jpg").use { BitmapFactory.decodeStream(it) }
             val t = System.nanoTime()
             TextureResource.create(b, TextureCreateOption().apply { this.name = "props-$name"; mipmapMode = TextureMipmapMode.GENERATE_ALL }).apply { toGlobal() }.also {
@@ -87,7 +99,7 @@ class Basement(private val ctx: SceneContext) {
         } }
             .onSuccess { skin.setBaseColorTexture(it) }.onFailure { Log.w(Kit.TAG, "basement: no $name.jpg", it) }
         val t2 = System.nanoTime()
-        skins += skin
+        if (wears == null) skins += skin
         val parts = ArrayList<Entity>()
         fun walk(e: Entity) {
             e.components[ModelComponent::class.java]?.let { e.components.set(ModelComponent(it.mesh, skin)) }
@@ -98,7 +110,7 @@ class Basement(private val ctx: SceneContext) {
         yield()
         for (e in parts) each(e, e.getName())
         Log.i(Kit.TAG, "basement: $name model %d, picture %d, parts %d ms".format((t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, (System.nanoTime() - t2) / 1_000_000))
-        if (name == "shell" || name == "cellar") root.addChild(model.place(Vector3(0f, 0f, 0f)))
+        if (name == "shell" || name == "cellar" || name == "door") root.addChild(model.place(Vector3(0f, 0f, 0f)))
         return model
     }
 
@@ -114,7 +126,7 @@ class Basement(private val ctx: SceneContext) {
 
     /** Puts the whole frame under the table standing at [at], turned by [yaw], and makes the trapdoor, shut. */
     fun settle(at: Vector3, yaw: Float) {
-        root.move(Vector3(at.x, ctx.floor + 0.004f, at.z), yawQuat(yaw))
+        root.move(Vector3(at.x, ctx.floor + 0.004f, at.z), yawQuat(yaw)); turned = yaw
         taken = 0f; goal = 0f; ajar = 0f; lidGoal = 0f; light = 1f
         for (p in pieces) { p.k = -1f }
         if (hole == null) shaft?.let { s ->

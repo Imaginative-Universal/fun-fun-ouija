@@ -45,6 +45,8 @@ import kotlinx.coroutines.withContext
  */
 class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
     private val film: Ghosts.Film? = ghosts.film(1.95f, -28f)
+    /** One face becomes another behind the hole at that place. */
+    var flickers: (Vector3) -> Unit = {}
     private val night = UnlitMaterial.create().apply { setApplyToneMapping(false); setCullingMode(MaterialCullingMode.NONE); setBaseColor(Color4(0.80f, 0.86f, 1f, 1f)) }
     private val paint = UnlitMaterial.create().apply { setApplyToneMapping(false); setCullingMode(MaterialCullingMode.NONE); setBaseColor(Color4(0.88f, 0.88f, 0.88f, 1f)) }
     /** The window's two parts: "casing", on the wall, and "sash", set back in its thickness. */
@@ -193,7 +195,7 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         val come = smooth((h.age - 2.5f) / 5f)
         signal?.set("Gain", 1.15f - 0.55f * come); signal?.set("Distress", if (gentle) 0.03f else 0.05f + 0.10f * come)
         val f = h.film ?: return
-        if (f.name.isEmpty() || h.age < 0.1f) { f.wear(ghosts.names.filter { it in FACES }.randomOrNull() ?: return); f.others = FACES; f.broken = true; f.soft = gentle }
+        if (f.name.isEmpty() || h.age < 0.1f) { f.wear(ghosts.names.filter { it in FACES }.randomOrNull() ?: return); f.others = FACES; f.broken = true; f.soft = gentle; f.flickers = { other -> if (other && f.opacity > 0.1f) flickers(h.at) } }
         f.opacity = come
         val x = (lx / lz * -0.5f).coerceIn(-0.3f, 0.3f)
         f.entity.move(Vector3(x, -1.70f, -0.75f + 0.25f * smooth((h.age - 6f) / 6f)), yawQuat(atan2(lx - x, lz + 0.7f)))
@@ -206,7 +208,7 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
     fun drive() { for (h in holes) if (h.kind == "window" && h.driven < 0f) h.driven = 0f }
 
     /** Whoever is at the window leaves it, for good: it is in the room. */
-    fun climb() { for (h in holes) if (h.kind == "window") { h.driven = 0f; h.gone = true } }
+    fun climb() { for (h in holes) if (h.kind == "window" && !h.gone) { h.driven = 0f; h.gone = true } }
 
     fun update(dt: Float) {
         for (h in holes) {

@@ -11,8 +11,16 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[2]
 SRC, OUT = ROOT / "media/ghost", ROOT / "app/src/main/assets/ghost"
 OUT.mkdir(parents=True, exist_ok=True)
-SHEETS = {"tall": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6)}
+SHEETS = {"tall": (6, 4), "near": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6)}
 SIZE = 2048
+
+
+GREY = ("tall", "walk", "near")
+
+
+def linen(c):
+    l = (c @ np.array([0.4, 0.4, 0.2], np.float32))[..., None]
+    return (c * 0.25 + l * 0.75) * np.array([0.93, 0.95, 0.92], np.float32)
 
 
 @lru_cache(None)
@@ -43,8 +51,8 @@ def key(im):
 
 
 def other_foot(keyed):
-    """The footage lifts one foot only. The second half of the loop is the same step with everything below the hips turned
-    over left to right."""
+    """The footage lifts one foot only. The second half of the loop is the same step turned
+    over left to right, all of her: her long sleeves hang past the hips."""
     full = np.stack([np.dstack([c, a]) for c, a in keyed])
     moved = np.abs(full[:, int(full.shape[1] * .6):] - full[0, int(full.shape[1] * .6):]).mean((1, 2, 3))
     on = np.where(moved > moved.max() * 0.22)[0]
@@ -55,8 +63,7 @@ def other_foot(keyed):
     mid = (xs[0] + xs[-1]) / 2
     h, w = a0.shape
     back = np.clip(np.round(2 * mid - np.arange(w)).astype(int), 0, w - 1)
-    k = np.clip((np.arange(h) / h - 0.50) / 0.10, 0, 1)[:, None, None]
-    turned = [f * (1 - k) + f[:, back] * k for f in pick]
+    turned = [f[:, back] for f in pick]
     return [(f[..., :3], f[..., 3]) for f in pick + turned]
 
 
@@ -71,6 +78,9 @@ if __name__ == "__main__":
             # The last frame is the first again.
             frames = [Image.open(files[round(i * (len(files) - 1) / n)]).convert("RGB") for i in range(n)]
         keyed = [key(f) for f in frames]
+        if name in GREY:
+            # The gown took the ground's colour: grave linen, not turquoise.
+            keyed = [(linen(c), a) for c, a in keyed]
         if name == "walk":
             keyed = other_foot(keyed)
         solid = np.max([a for _, a in keyed], 0) > 0.5

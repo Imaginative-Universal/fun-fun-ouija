@@ -11,8 +11,10 @@ from ghosts import HOST, OUT, ROOT, call
 STILL = " The camera is locked off and does not move. The background stays perfectly flat plain bright green. Photorealistic horror film."
 # name: (still, width, height, frames, motion)
 CLIPS = {
-    "tall": ("tall", 560, 1120, 49, "The ghost woman stands and sways very slowly, her shoulders lift with a slow breath, wet hair and gown stir as if under water, her fingers curl and uncurl." + STILL),
-    "walk": ("tall", 560, 1120, 49, "The ghost woman walks slowly straight toward the camera on the spot with stiff dragging steps, first one bare foot and then the other stepping forward, knees lifting under the gown, hips and shoulders lurching, arms hanging, hair swinging." + STILL),
+    # Her face is never lit here: it stays black under the hair. "near" is the same woman when she is all but upon the player.
+    "tall": ("tall", 512, 1120, 49, "The ghost woman stands and sways very slowly, her shoulders lift with a slow breath, long wet black hair and gown stir as if under water, her fingers curl and uncurl. Her face stays completely hidden in black shadow under the hair." + STILL),
+    "near": ("near", 512, 1120, 49, "The ghost woman stares straight into the camera without blinking from under her wet hair, her head tilts slowly with small jerks, her black mouth opens far too wide and closes again, wet hair stirs." + STILL),
+    "walk": ("tall", 512, 1120, 49, "Her face stays completely hidden in black shadow under the hair. The ghost woman walks slowly straight toward the camera on the spot with stiff dragging steps, first one bare foot and then the other stepping forward, knees lifting under the gown, hips and shoulders lurching, arms hanging, hair swinging." + STILL),
     "old": ("old", 560, 1120, 49, "The old man ghost's jaw slowly opens wider and closes, his head tilts in small jerks from side to side, his bony fingers twitch, his white hair drifts." + STILL),
     "veil": ("veil", 560, 1120, 49, "The shrouded figure writhes slowly inside the wet cloth, the face pushes forward against it screaming and sinks back, the torn cloth drifts." + STILL),
     "bent": ("bent", 560, 1120, 49, "The ghost woman's broken head rolls slowly on her shoulder with sudden small jerks, her body sways, her fingers spread, her hair swings." + STILL),

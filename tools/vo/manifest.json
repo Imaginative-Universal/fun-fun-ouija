@@ -531,9 +531,10 @@
   "heard": "Stay in your seat. You don't have to go down. Down can come up."
  },
  "l6_wall": {
-  "text": "Don't mind the walls. They were only ever in front of it.",
+  "text": "There go your walls. They were only ever there to hide this.",
   "score": 1.0,
-  "heard": "Don't mind the walls. They were only ever in front of it."
+  "heard": "There go your walls. They were only ever there to hide this.",
+  "item": "BIAvXcGINZIU5haINiU5"
  },
  "l6_room": {
   "text": "Say bye-bye to your room. Wave, if you like. It can't see you any more.",
@@ -1076,9 +1077,10 @@
   "heard": "Oh, I don't know what to call you. Don't tell me. Board, board, who is this?"
  },
  "r2_l1_hello": {
-  "text": "Konnichiwa! Hello, hello! I'm Koko! Is this your first time? It looks like your first time.",
-  "score": 0.938,
-  "heard": "Konnichiwa. Hello, hello. I'm Coco. Is this your first time? It looks like your first time."
+  "text": "Oh good. You came back. Remember? We had so much fun together last time. Do you remember that?",
+  "score": 1.0,
+  "heard": "Oh, good. You came back, remember? We had so much fun together last time. Do you remember that?",
+  "item": "p3in2mo4DmmI5Wbvo04p"
  },
  "r2_l1_game": {
   "text": "This is Fun Fun Ouija! It's only a game. It's for ages eight and up!",
@@ -1091,14 +1093,16 @@
   "heard": "Ta-da! Letters, numbers, yes and no. I'll show you how it works. Hand on the little heart."
  },
  "r2_l1_early": {
-  "text": "Oh! I didn't even ask it anything yet. Is that your name? What a lucky guess!",
+  "text": "Oh! I didn't even ask it anything yet. Look, it remembers you too!",
   "score": 1.0,
-  "heard": "Oh, I didn't even ask it anything yet. Is that your name? What a lucky guess."
+  "heard": "Oh, I didn't even ask it anything yet. Look, it remembers you too.",
+  "item": "ohR8FyXe8jdJ7vFfVnaz"
  },
  "r2_l1_met": {
-  "text": "It does that. It says things it's heard before. But it can't have heard yours. We've only just met.",
+  "text": "It does that. It keeps everybody's name. You're the only one who ever came back to hear it.",
   "score": 1.0,
-  "heard": "It does that. It says things it's heard before, but it can't have heard yours. We've only just met."
+  "heard": "It does that. It keeps everybody's name. You're the only one who ever came back to hear it.",
+  "item": "TgGkTLwiQ2QB2XhHFh67"
  },
  "r2_l1_rules": {
   "text": "Three rules. Never play alone. Never let go in the middle. And always say goodbye. You're nodding as if you knew.",
@@ -1106,9 +1110,10 @@
   "heard": "Three rules: never play alone, never let go in the middle, and always say goodbye. You're nodding as if you knew."
  },
  "r2_l1_sit": {
-  "text": "And I was just about to ask, board, board, what should my new friend do first? It's so quick today!",
+  "text": "And I was just about to ask, board, board, what should my old friend do first? It's so quick today!",
   "score": 1.0,
-  "heard": "And I was just about to ask, \"Board, board, what should my new friend do first?\" It's so quick today."
+  "heard": "And I was just about to ask, \"Board, board, what should my old friend do first?\" It's so quick today.",
+  "item": "Y7PmdW3RFdbQ1ZSi8B5a"
  },
  "r2_l1_silly": {
   "text": "Let's ask something silly. Board, board, what do ghosts have for tea?",
@@ -1116,9 +1121,10 @@
   "heard": "Let's ask something silly. Board, board, what do ghosts have for tea?"
  },
  "r2_l1_last": {
-  "text": "That isn't even funny. There wasn't a last time. Stop it, board.",
+  "text": "That isn't even funny. We didn't have tea last time. Did we? Stop it, board.",
   "score": 1.0,
-  "heard": "That isn't even funny. There wasn't a last time. Stop it, Board."
+  "heard": "That isn't even funny. We didn't have tea last time, did we? Stop it, Board.",
+  "item": "UMxLbYKXpR3Vttk4DJ39"
  },
  "r2_l1_bye": {
   "text": "Let's say goodbye, and you can have your first stamp.",
@@ -1131,9 +1137,10 @@
   "heard": "Press the red wax right here until the ring is full. You're good at this."
  },
  "r2_l1_end": {
-  "text": "Stamp number one! Out of seven. I wonder what happens at seven? I've never seen anybody get there.",
+  "text": "Stamp number one! Out of seven. You remember what happens at seven. No? Oh. Good.",
   "score": 1.0,
-  "heard": "Stamp number one out of seven. I wonder what happens at seven. I've never seen anybody get there."
+  "heard": "Stamp number one out of seven. You remember what happens at seven? No? Oh, good.",
+  "item": "icM4agGr5stAYGG3EISh"
  },
  "r2_l2_hello": {
   "text": "Lesson two is a guessing game. The board gives the answer, and we guess the question!",
@@ -3706,5 +3713,17 @@
   "score": 1.0,
   "heard": "You know this is just a game, right? Please, I need one of us to think so.",
   "item": "t7ohWV2TJ2DCJBmX3xrm"
+ },
+ "l5_wet": {
+  "text": "Put a finger in, if you like. It isn't glass. Count them when you take them out.",
+  "score": 1.0,
+  "heard": "Put a finger in if you like. It isn't glass. Count them when you take them out.",
+  "item": "sXrHzcez8GlDm4EFvdFE"
+ },
+ "l7_door": {
+  "text": "Oh, it's found the door. Don't worry. Somebody nailed it shut. From this side.",
+  "score": 1.0,
+  "heard": "Oh, it's found the door. Don't worry, somebody nailed it shut from this side.",
+  "item": "Xvb75D3AF1UidLykuV9D"
  }
 }

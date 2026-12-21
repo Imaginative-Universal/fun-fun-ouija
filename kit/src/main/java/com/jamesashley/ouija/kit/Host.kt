@@ -51,6 +51,8 @@ import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.foundation.content.SpatialView
 import com.pico.spatial.ui.foundation.dsl.DefaultStage
+import com.pico.spatial.ui.platform.LocalStageUpperLimbRenderModelManager
+import com.pico.spatial.ui.platform.ability.UpperLimbRenderMode
 import com.pico.spatial.ui.foundation.dsl.SpatialAppScope
 import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
@@ -165,6 +167,8 @@ class SceneContext(val context: Context, val root: Entity, val sfx: Sfx, val wal
     /** True while either hand is faked this frame. */
     var faking = false
         internal set
+    /** The scene decides itself what lies over the player's hands: the system's cut-out of them is off. */
+    var ownHands = false
     /** Whether [look] is the real eyes this frame (else the head's forward line). */
     var lookFromEyes = false
         internal set
@@ -221,6 +225,8 @@ private fun Host(make: () -> FuiScene) {
     val head = remember { Head(context) }
     val hands = remember { Hands(context) }
     val stageYaw = remember { floatArrayOf(0f) }
+    val limbs = LocalStageUpperLimbRenderModelManager.current
+    val limbsOwn = remember { booleanArrayOf(false) }
     val dragging = remember { booleanArrayOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var ready by remember { mutableStateOf(false) }
@@ -333,6 +339,11 @@ private fun Host(make: () -> FuiScene) {
                     ctx.jointPos = hands.jointPos; ctx.jointRot = hands.jointRot
                     ctx.tips[0] = hands.tips[0]; ctx.tips[1] = hands.tips[1]
                     if (real.any { it != null }) ctx.handsLive = true
+                    if (ctx.ownHands != limbsOwn[0]) {
+                        limbsOwn[0] = ctx.ownHands
+                        val r = runCatching { limbs.setUpperLimbRenderMode(if (ctx.ownHands) UpperLimbRenderMode.Hidden else UpperLimbRenderMode.Default).toString() }.getOrElse { "failed: $it" }
+                        Log.i(Kit.TAG, "hands: ${if (ctx.ownHands) "ours to cover" else "as the system shows them"} ($r)")
+                    }
                     val pinches = real.toMutableList()
                     ctx.faking = ctx.fake[0] != null || ctx.fake[1] != null
                     if (ctx.faking) {

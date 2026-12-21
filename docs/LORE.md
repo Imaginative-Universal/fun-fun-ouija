@@ -29,7 +29,9 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
 - **Film scares** (the room's sounds in playthroughs 2 to 5, core's `Haunt`): two claps in the dark (*The Conjuring*);
   a tongue click (*Hereditary*); a ball that rolls up to the feet (*The Changeling*); steps overhead and a door that
   slams behind (*Paranormal Activity*); three knocks (*The Babadook*); a music box (*Insidious*); humming (*Mama*);
-  a nail on the window (*Salem's Lot*). Only the idea of each moment is taken; every sound is newly made.
+  a nail on the window (*Salem's Lot*); clicking in a throat (*A Quiet Place*, the figures of the first playthrough's
+  basement). Only the idea of each moment is taken; every sound is newly made.
+- **The mirror that gives like water**: Cocteau's *Orphée* and Carpenter's *Prince of Darkness*. Only the idea is taken.
 
 ## Ours
 

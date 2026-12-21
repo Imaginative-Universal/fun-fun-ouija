@@ -4,6 +4,8 @@ tools/shaders/pack.ps1 into app/src/main/assets/ouijashaders.bundle. The builder
 (the route: D:/Source/Repos/PICO-SHADER-GRAPH.md).
 
   Flip      a figure from an atlas of frames: crossfades, tears in slices, and grain (tools/art/atlas.py makes the atlas)
+  Wet       Flip seen through a mirror whose surface has rings running over it: the picture bends with them
+  Water     those rings on the mirror itself (breach/Water.kt; the waves are worked out for each pixel, not simulated)
   Soft      a soft round light on a quad: eyes, a flame's halo, the glow under the planchette
   Flame     a candle flame on an upright quad
   Scan      the ring of light that goes out over the room at the start; its entity stands at the centre
@@ -72,13 +74,56 @@ def blend(g, color, opacity, culling="NONE"):
     return g
 
 
-def flip():
+RINGS = 8
+
+
+def rings(g, x, y):
+    """The rings of up to RINGS drops at (x, y), metres: their height, and how steep they are to the right and up.
+    X, Y: where each went in; R: how far its front has come; A: how strong it still is."""
+    high, right, up = 0.0, 0.0, 0.0
+    for i in range(RINGS):
+        dx, dy = g.sub(x, g.p(f"X{i}")), g.sub(y, g.p(f"Y{i}"))
+        d = g.maxf(g.sqrt(g.add(g.mul(dx, dx), g.mul(dy, dy))), 0.002)
+        q = g.sub(d, g.p(f"R{i}"))
+        # A short train of waves behind the front, and nothing before it.
+        e = g.mul(g.mul(g.smoothstep(q, -0.060, -0.012), inv(g, g.smoothstep(q, -0.004, 0.010))), g.p(f"A{i}"))
+        a = g.mul(q, 2 * 3.14159 / 0.021)
+        s = g.div(g.mul(g.cos(a), e), d)
+        high, right, up = g.add(g.mul(g.sin(a), e), high), g.add(g.mul(s, dx), right), g.add(g.mul(s, dy), up)
+    return high, right, up
+
+
+def drops(): return {f"{k}{i}": ("float", 0.0) for i in range(RINGS) for k in "XYRA"}
+
+
+def water():
+    """uv in metres from the middle of the glass. Quicksilver: bright where it leans to the light, dark where it leans away."""
+    g = Graph("Water", drops())
+    x, y = g.uv(0)
+    high, right, up = rings(g, x, y)
+    # The height keeps a ring whole all the way round; the slope lights it from the upper left.
+    l = g.add(g.mul(high, 0.60), g.mul(g.sub(up, right), 0.52))
+    lit = g.smoothstep(l, -0.05, 0.05)
+    # The sun on it, from the water's own normal (a Shadertoy the owner found): sharp, and only where it faces the light.
+    n = g.normalize(g.vec3(g.mul(right, -0.55), g.mul(up, -0.55), 1.0))
+    sun = g.power(g.maxf(g.dot(n, (-0.276, 0.276, 0.921)), 0.0), 60.0)
+    glint = g.clamp(g.mul(sun, g.smoothstep(g.add(g.absf(right), g.absf(up)), 0.02, 0.15)))
+    c = rgb(g, *[g.add(g.mix("float", k, dark, lit), g.mul(glint, 0.5)) for k, dark in ((0.50, 0.006), (0.60, 0.009), (0.70, 0.016))])
+    return blend(g, c, g.minf(g.add(g.mul(g.absf(l), 0.8), g.mul(glint, 0.8)), 0.95))
+
+
+def flip(wet=False):
     """Cell and Next are whole frame numbers, Mix how far from one to the other. Tear 0..1 slides slices sideways."""
-    g = Graph("Flip", {"Tex": ("filename", BLANK), "Cell": ("float", 0.0), "Next": ("float", 0.0), "Mix": ("float", 0.0),
+    g = Graph("Wet" if wet else "Flip", {"Tex": ("filename", BLANK), "Cell": ("float", 0.0), "Next": ("float", 0.0), "Mix": ("float", 0.0),
                        "Cols": ("float", 6.0), "Rows": ("float", 4.0), "Opacity": ("float", 1.0), "Tear": ("float", 0.0),
-                       "Grain": ("float", 0.25), "Gain": ("float", 1.0)})
+                       "Grain": ("float", 0.25), "Gain": ("float", 1.0),
+                       **({"AtX": ("float", 0.0), "AtY": ("float", 0.0), "PerU": ("float", 1.0), "PerV": ("float", 1.0), "Bend": ("float", 0.0), **drops()} if wet else {})})
     t = clock(g)
     u, v = g.uv(0)
+    if wet:
+        # Where the eye's line to this point of the picture goes through the glass; Bend: metres, at the steepest.
+        _, right, up = rings(g, g.add(g.p("AtX"), g.mul(u, g.p("PerU"))), g.add(g.p("AtY"), g.mul(v, g.p("PerV"))))
+        u, v = g.add(u, g.div(g.mul(right, g.p("Bend")), g.p("PerU"))), g.add(v, g.div(g.mul(up, g.p("Bend")), g.p("PerV")))
     step = g.floor(g.mul(t, 9.0))
     slip = g.mul(g.mul(g.sub(hash1(g, g.add(g.mul(g.floor(g.mul(v, 22.0)), 3.71), step)), 0.5), g.p("Tear")), 0.5)
     uu = g.clamp(g.add(u, slip), 0.008, 0.992)
@@ -282,7 +327,7 @@ def hide():
 
 
 def main():
-    graphs = [flip(), soft(), flame(), scan(), edge(), veins(), herself(), blood(), hide(), eye()]
+    graphs = [flip(), flip(True), water(), soft(), flame(), scan(), edge(), veins(), herself(), blood(), hide(), eye()]
     os.makedirs(SCENES, exist_ok=True)
     os.makedirs(os.path.dirname(BLANK), exist_ok=True)
     make_signs.make(SIGNS)

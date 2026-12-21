@@ -137,6 +137,42 @@ class CoreTest {
         assertEquals(listOf("herself", "dark", "strike", "forget"), order)
     }
 
+    @Test fun figuresInTheBasementComeNearerAndFurtherOut() {
+        for (gentle in listOf(false, true)) {
+            var m = 2.1f; var deg = -Drift.FIRST; var was = 0f
+            repeat(60 * 16) {
+                val n = Drift.metres(m, dt, gentle); assertTrue(n <= m); m = n
+                deg = Drift.turn(deg, Drift.aside(m, 2.1f, gentle), dt)
+                assertTrue("it never swings back in: $deg", -deg >= was - 1e-3f); was = -deg
+            }
+            assertEquals(Drift.nearest(gentle), m, 1e-3f)
+            assertEquals("still on its own side, at the edge", -Drift.LAST, deg, 0.5f)
+        }
+        // A slow turn of the head drives it before it; a quick one is on it.
+        var slow = 50f; repeat(60) { slow = Drift.turn(slow - 20f * dt, 50f, dt) }
+        assertTrue(slow > Periphery.GLANCE)
+        var fast = 50f; repeat(30) { fast = Drift.turn(fast - 90f * dt, 50f, dt) }
+        assertTrue(fast < Periphery.GLANCE)
+    }
+
+    @Test fun theMirrorGivesLikeWaterAndLiesStillAgain() {
+        val r = Rings()
+        assertTrue(r.calm)
+        // A whole hand: five fingers, each its own ring; two that touch make one.
+        for (i in 0 until 5) r.drop(i * 0.03f, 0f, 0.9f)
+        r.update(dt); r.drop(0.005f, 0f, 0.9f)
+        repeat(12) { r.update(dt) }
+        assertEquals(5, (0 until Rings.SLOTS).count { r.strength(it) > 0f })
+        var was = 0f
+        repeat(60) { r.update(dt); assertTrue("it only spreads", r.reach(0) > was); was = r.reach(0); assertTrue(r.strength(0) in 0f..1f) }
+        assertTrue("it reaches the frame of the small mirror: $was", was > 0.12f)
+        // Moving about never cuts a ring short, however long.
+        repeat(600) { val old = FloatArray(Rings.SLOTS) { i -> r.strength(i) }; r.drop(it * 0.01f % 0.1f, 0f, 0.3f)
+            for (i in old.indices) assertTrue("ring $i was cut", old[i] < 0.01f || r.strength(i) >= old[i] - 1e-4f); r.update(dt) }
+        repeat(180) { r.update(dt) }
+        assertTrue("still again", r.calm)
+    }
+
     @Test fun sheComesDownTheStairsOnlyUnseen() {
         val d = Descent()
         repeat(180) { d.update(dt, 90f) }

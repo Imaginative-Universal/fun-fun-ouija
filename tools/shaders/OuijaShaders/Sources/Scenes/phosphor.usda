@@ -39,7 +39,7 @@ def Xform "Root"
                 bool depthWrite = 0
                 string materialType = "SHADER_GRAPH"
                 float opacityThreshold = 0
-                string shaderGraphGuid = "7c1b5f20-3e84-4a6d-b1c9-0d52e7a31a0f"
+                string shaderGraphGuid = "7c1b5f20-3e84-4a6d-b1c9-0d52e7a31a11"
             }
         )
         {
