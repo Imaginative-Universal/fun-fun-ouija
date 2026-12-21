@@ -77,6 +77,10 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   `./gradlew --no-daemon --no-watch-fs "-Pkotlin.compiler.execution.strategy=in-process" :core:test :app:assembleDebug`
   with `JAVA_HOME` set to Android Studio's `jbr`. Something on this PC suspends Gradle's JVMs: run
   `tools/gradle/unsuspend.ps1` beside the build and stop it after.
+- Release: `:app:assembleRelease`, signed by `keystore.properties` (git-ignored; the key is `~/.android/ouija-release.jks`). A clone
+  without that file signs with the debug key: copy it in before building an APK to hand in. A release does not install over a
+  debug build, and uninstalling loses the save, so the headset keeps debug builds while the game is being tested.
+- Submitting: `D:/Source/Repos/pico-submit/verify_tag.sh` (fresh clone, version check, tag `v<version>`). A tag never moves.
 - Emulator: `bash tools/emu/check_app.sh <name> <seconds> [first lesson 1-9]` (`RUN=2` to `5` for a later playthrough, with a tour each: `tour_r2.txt` to `tour_r5.txt`;
   `PROBE=tools/emu/look.sh LOOKS=...` for stills in other directions) takes the shared lock, runs, records to `shots/<name>/`,
   stops the emulator and frees the lock. `PROBE=tools/emu/tour.sh TOUR=tools/emu/tour.txt` takes stills and clips through
