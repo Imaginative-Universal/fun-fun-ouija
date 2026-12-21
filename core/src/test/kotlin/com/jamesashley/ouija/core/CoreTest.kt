@@ -134,7 +134,31 @@ class CoreTest {
         // Never shown before the dark, and the light back on after her.
         val l = Lesson.parse(java.io.File("../app/src/main/assets/script/lesson_8.json").readText())
         val order = l.beats.map { it.what }.filter { it in listOf("at_back", "dark", "strike", "forget", "herself") }
-        assertEquals(listOf("at_back", "dark", "strike", "forget"), order)
+        assertEquals(listOf("herself", "dark", "strike", "forget"), order)
+    }
+
+    @Test fun sheComesDownTheStairsOnlyUnseen() {
+        val d = Descent()
+        repeat(180) { d.update(dt, 90f) }
+        assertEquals("she waits at the top to be seen", 0f, d.at, 0f)
+        d.update(dt, 20f)
+        val places = ArrayList<Float>()
+        var guard = 0
+        while (!d.down && guard++ < 40) {
+            repeat(120) { d.update(dt, 20f) }
+            val at = d.at
+            repeat(120) { d.update(dt, 20f) }
+            assertEquals("still while she is looked at", at, d.at, 0f)
+            places += at
+            repeat(60) { d.update(dt, 90f) }
+        }
+        assertTrue("met several times on the way: $places", places.size in 4..11)
+        assertTrue("and somewhere else each time", places.zipWithNext().all { (a, b) -> b - a >= 1f })
+        val alone = Descent(); alone.update(dt, 20f)
+        repeat(180) { alone.update(dt, 90f) }
+        assertTrue("one look away is not enough to miss her: ${alone.at}", alone.at <= Descent.MOST + 0.1f)
+        repeat(60 * 90) { alone.update(dt, 90f) }
+        assertTrue("but she does arrive", alone.down)
     }
 
     @Test fun whatIsLookedForClosesIn() {

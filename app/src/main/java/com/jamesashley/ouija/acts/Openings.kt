@@ -100,8 +100,8 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
         }
         val w = hole(door, turned(door), 1f, 0, Breach.rect(0.39f, 0.92f)).world
         ctx.scope.launch { Beyond.picture()?.let { Beyond.strips(w, it) } }
-        bird = ghosts.film(2.0f, -31f)
-        her = ghosts.film(1.7f, -27f)?.also { it.entity.removeFromParent(); m.world.addChild(it.entity) }
+        bird = ghosts.film(2.0f, -31f)?.also { it.stand() }
+        her = ghosts.film(1.7f, -27f)?.also { m.world.addChild(it.entity) }
         Log.i(Kit.TAG, "openings: four made")
     }
 

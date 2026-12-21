@@ -1,0 +1,19 @@
+# Lesson 5 on into 6 in one go with the glowing circle and the book's letters; the woman on the stairs; the fox in the mist.
+5 shape:salt|3|0|-50|5pour
+5 log:story: stamp 5|0|0|-50|5ring
+5 6.say:l6_circle|2|-6|-38|6left
+5 6.say:l6_named|3|8|-38|6name
+5 6.say:l6_wait|1|50|0|6away
+5 6.say:l6_three|1|0|-42|6three
+7 do:breach|2.5|-14|0|7window
+7 do:climb|0|-64|14|7s1
+7 do:climb|0|40|0|7away1
+7 do:climb|0|-75|8|7s2
+7 do:climb|0|40|0|7away2
+7 do:climb|0|-95|0|7s3
+7 do:climb|0|-115|-5|7s4
+8 do:herself|5|0|2|8fox
+8 say:l8_bill|1|0|2|8fox3
+8 say:l8_b4|0|0|0|8near
+8 do:dark|1.5|0|2|8dark
+8 do:strike|0|0|2|8face

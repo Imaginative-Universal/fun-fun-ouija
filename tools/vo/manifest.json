@@ -170,9 +170,10 @@
   "heard": "Now we ask it one. Board, board, how many are in this room?"
  },
  "l2_a2": {
-  "text": "Two! That's you, and me. See how clever it is?",
+  "text": "Three! That's you, and me, and whoever's moving the heart. See how clever it is?",
   "score": 1.0,
-  "heard": "Two, that's you and me. See how clever it is?"
+  "heard": "Three. That's you and me and whoever's moving the heart. See how clever it is?",
+  "item": "RolKNK4If5FeHJQQBCgg"
  },
  "l2_a3": {
   "text": "Oh. It's probably counting wrong.",

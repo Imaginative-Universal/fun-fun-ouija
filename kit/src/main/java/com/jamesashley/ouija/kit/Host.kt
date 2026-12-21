@@ -132,6 +132,8 @@ class SceneContext(val context: Context, val root: Entity, val sfx: Sfx, val wal
     var eye = Vector3(0f, 1.6f, 0f)
     /** Unit gaze (eyes when tracked, else the face) this frame, root frame. */
     var look = Vector3(0f, 0f, -1f)
+    /** Unit direction of the face this frame, root frame. */
+    var face = Vector3(0f, 0f, -1f)
     /** Heading of the face, radians, 0 = -z. */
     var yaw = 0f
     /** The floor's height in the root's frame (the scan's floor when found, else 0). */
@@ -321,6 +323,7 @@ private fun Host(make: () -> FuiScene) {
                     if (head.read(root)) {
                         head.eye?.let { ctx.eye = it }
                         head.look?.let { ctx.look = it }
+                        head.face?.let { ctx.face = it }
                         ctx.lookFromEyes = head.fromEyes
                         ctx.yaw = head.yaw
                     }

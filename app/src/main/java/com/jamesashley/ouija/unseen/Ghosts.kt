@@ -55,7 +55,8 @@ class Ghosts(private val ctx: SceneContext) {
 
     /**
      * One figure, [height] metres tall with its feet at the entity's origin, or null without the shader. [sort]: what is
-     * drawn first is drawn behind; Koko's paper is at -13 and up.
+     * drawn first is drawn behind; Koko's paper is at -13 and up. It is nowhere until its entity is given a parent: [stand], or
+     * a hole's world.
      */
     fun film(height: Float, sort: Float = -30f): Film? {
         val skin = Shaders.params("Flip") ?: return null
@@ -128,6 +129,9 @@ class Ghosts(private val ctx: SceneContext) {
             skin.set("Grain", 0.22f + if (soft) 0f else bump * 0.9f, 0.01f)
             skin.set("Gain", gain); skin.set("Opacity", opacity * dip)
         }
+
+        /** Puts it in the room itself. */
+        fun stand() { ctx.root.addChild(entity) }
 
         fun hide() { opacity = 0f; entity.move(PARKED) }
     }

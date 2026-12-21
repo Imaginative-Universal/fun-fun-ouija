@@ -266,7 +266,7 @@ class Ouija : FuiScene() {
         basement = Basement(ctx)
         book = Grimoire(ctx, table); delay(FRAME)
         ritual = Ritual(ctx, table, sounds, candles) { p -> unseen.angle(p) < 30f }; ritual.make()
-        herself = Herself(ctx) { p -> unseen.angle(p) }; delay(FRAME)
+        herself = Herself(ctx, around) { p -> unseen.angle(p) }; delay(FRAME)
         atBack = AtBack(ctx, around, { p -> if (unseen.blind) 180f else unseen.angle(p) }) { table.yaw }; delay(FRAME)
         speech.placed = { id -> around.speak(id) }; speech.hush = { around.hush() }; speech.holdPlaced = { around.holdVoice(it) }
         cards = CardTable(ctx, table, backing.await()) { p -> unseen.angle(p) > 30f }; cards.make()
@@ -308,7 +308,7 @@ class Ouija : FuiScene() {
             for (a in acts) a.began(l)
             quitBack()
             // What she will say from behind the chair, there or in the thanks afterwards.
-            l.beats.indexOfFirst { it.what == "at_back" }.takeIf { it >= 0 }?.let { i -> around.fetchVoices(l.beats.drop(i).filter { it.kind == "say" }.map { it.what }) }
+            l.beats.indexOfFirst { it.what == "at_back" || it.what == "herself" }.takeIf { it >= 0 }?.let { i -> around.fetchVoices(l.beats.drop(i).filter { it.kind == "say" }.map { it.what }) }
             // All her clothes are wanted again when it is taken backwards.
             if (l.beats.any { it.what == "forget" }) ctx.scope.launch { for (w in listOf("k4", "k3", "k0")) koko.prefetch(w) }
             ahead(story.pact.lesson + 1)
@@ -498,13 +498,13 @@ class Ouija : FuiScene() {
             // From here there is only her: nobody else stands in the way.
             "koko_turn" -> { koko.turned = true; unseen.clear(); unseen.director.enabled = false }
             "koko_fall" -> { koko.fallen = true; sounds.play("page", 0.9f) }
-            "herself" -> { herself.come(table.yaw, 0.35f, 2.1f); sounds.play("breath", 0.9f) }
+            "herself" -> { herIs(); sounds.play("breath", 0.9f) }
             "nearer" -> { herself.nearer(); atBack.closer(); sounds.play("breath", 1f) }
             // From here she is behind the chair and nothing else makes a sound: whatever is heard, it is her.
             "at_back" -> standBehind()
             "back_off" -> quitBack()
-            "dark" -> { tune = ""; around.dread = 0f; ritual.snuff(); atBack.darken() }
-            "strike" -> { koko.shown = false; reddening = false; ring.clear(); ritual.clear(); siphon.clear(); atBack.strike() }
+            "dark" -> { tune = ""; around.dread = 0f; ritual.snuff(); atBack.darken(); herself.loom(gentle) }
+            "strike" -> { koko.shown = false; reddening = false; ring.clear(); ritual.clear(); siphon.clear(); herself.clear(); atBack.strike() }
             "banish" -> { herself.banish(); ritual.clear(); ring.clear(); unseen.clear(); sounds.play("tear", if (gentle) 0.4f else 0.8f) }
             "collect" -> { val n = b.num("n").toInt(); paid = n; siphon.begin(); herself.haul(gentle); atBack.closer(); mark.growth = 1f; sounds.play("breath", 0.7f); sounds.play("whisper", 0.4f) }
             "forget" -> { forgetting = 0f; undone = 0; siphon.undo(); sounds.play("rewind", 1f) }
@@ -555,6 +555,8 @@ class Ouija : FuiScene() {
         else -> { Log.w(Kit.TAG, "game: no such rite $b"); true }
     }
 
+    /** What was wearing the paper stands before the player, in the dark of its own making, and is all that is heard. */
+    private fun herIs() { around.dread = 0f; around.voice = { herself.mouth ?: atBack.voice }; herself.come(table.yaw, 0.30f, 1.95f) }
     private fun standBehind() { around.dread = 0f; around.voice = { atBack.voice }; atBack.begin() }
     private fun quitBack() { around.voice = null; atBack.clear(); basement.light = 1f; table.light = 1f }
 
@@ -609,8 +611,8 @@ class Ouija : FuiScene() {
         spells.heat = ritual.power
         mandala.on = basement.taken > 0.9f; spells.alight = mandala.on; mandala.gentle = gentle
         mandala.update(dt, spells.drawn, spells.tip, ritual.power, ritual.holding)
-        herself.board = table.shown; herself.update(dt)
-        atBack.update(dt, speech.speaking); (1f - atBack.dark).let { basement.light = it; table.light = it }
+        herself.board = table.shown; herself.talking = speech.speaking; herself.update(dt)
+        atBack.update(dt, speech.speaking); ((1f - atBack.dark) * herself.room).let { basement.light = it; table.light = it; ring.light = it }
         seal.update(dt)
         if (reddening) ring.stain = (ring.stain + dt / 6f).coerceAtMost(1f)
         ring.update(dt)
@@ -637,6 +639,7 @@ class Ouija : FuiScene() {
             if (p.beat > 0) {
                 val (board, her) = story.setOut()
                 koko.shown = her ?: true; table.shown = board ?: true
+                if (story.before()) { koko.turned = true; koko.fallen = true; unseen.director.enabled = false; herIs() }
                 if (story.behind()) { koko.turned = true; koko.fallen = true; unseen.director.enabled = false; standBehind() }
                 Log.i(Kit.TAG, "story: taken up at beat ${p.beat}, board ${if (table.shown) "out" else "away"}")
             }

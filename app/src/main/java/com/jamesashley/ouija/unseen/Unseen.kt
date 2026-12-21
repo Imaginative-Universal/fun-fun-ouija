@@ -44,7 +44,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, around: 
     var stirs: (Vector3) -> Unit = {}
 
     // Made at the start: the first shader of a kind holds up the frames.
-    private val figures = (0 until 3).mapNotNull { ghosts.film(1.85f, -30f - it)?.let { f -> Figure(f) } }
+    private val figures = (0 until 3).mapNotNull { ghosts.film(1.85f, -30f - it)?.let { f -> f.stand(); Figure(f) } }
     private val look get() = gaze ?: ctx.look
     /** No wall is further than this: the basement's stones stand nearer than the room's walls. */
     var within = 4f

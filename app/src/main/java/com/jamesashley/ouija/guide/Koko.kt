@@ -178,10 +178,9 @@ class Koko(private val context: Context, parent: Entity) {
         val over = sin(k * PI.toFloat()) * 0.16f
         val sway = sin(clock * 1.7f) * 0.018f
         val nod = voice * 0.03f
-        // Always toward the player, onto the table: with her back turned, that is backwards, and her face lies upward.
-        val down = if (turn > 0.5f) -1f else 1f
-        val lean = Quat(X_AXIS, (-PI / 2).toFloat() * (1f - k) + over + nod + down * (PI / 2).toFloat() * 0.97f * fell * fell)
-        hinge.move(Vector3(0f, lift + 0.004f * fell + kotlin.math.abs(sin(clock * 3.1f)) * 0.004f * voice, 0f), lean * Quat(Z_AXIS, sway))
+        // With her back turned she tips away from the player, and there is nothing between them and what stood behind her.
+        val lean = Quat(X_AXIS, (-PI / 2).toFloat() * (1f - k) + over + nod + (PI / 2).toFloat() * 0.97f * fell * fell)
+        hinge.move(Vector3(0f, lift + kotlin.math.abs(sin(clock * 3.1f)) * 0.004f * voice, 0f), lean * Quat(Z_AXIS, sway))
 
         // The shadow stands when she stands. Later it sways to a beat of its own, and reaches further than she is tall.
         val own = if (act >= 1) sin(clock * 0.9f) * 0.10f else sway

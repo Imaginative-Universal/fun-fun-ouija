@@ -29,6 +29,9 @@ class Head(private val context: Context) {
     /** Unit direction of the gaze in the frame's space. */
     var look: Vector3? = null
         private set
+    /** Unit direction the face points, whatever the eyes do. */
+    var face: Vector3? = null
+        private set
     /** Whether [look] came from the eyes this frame. */
     var fromEyes = false
         private set
@@ -90,7 +93,7 @@ class Head(private val context: Context) {
         }.getOrNull()
         if (fromEyes != (gaze != null)) Log.i(Kit.TAG, "head: gaze now from the ${if (gaze != null) "eyes" else "head"}")
         fromEyes = gaze != null
-        look = gaze ?: fwd
+        look = gaze ?: fwd; face = fwd
         return true
     }
 }

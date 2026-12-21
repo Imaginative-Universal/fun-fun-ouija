@@ -245,7 +245,8 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         val away = if (h.driven >= 0f) h.driven * h.driven * 9f else 0f
         val x = (lx / lz * -0.7f).coerceIn(-0.5f, 0.5f) + 0.015f * sin(h.age * 0.7f) - away
         val f = h.film ?: return
-        if (f.name.isEmpty() || h.age < 0.1f) { f.wear(ghosts.names.filter { it in FACES }.randomOrNull() ?: return); f.others = FACES; f.broken = true; f.soft = gentle }
+        // Always the woman with the wet hair, who later takes the stairs: testers knew her again.
+        if (f.name.isEmpty() || h.age < 0.1f) { f.wear(if (ghosts.has(HER)) HER else ghosts.names.filter { it in FACES }.randomOrNull() ?: return); f.others = emptyList(); f.broken = true; f.soft = gentle }
         f.opacity = if (away > 4f) 0f else rise
         // Feet far below the sill: what fills the glass is its head and shoulders.
         f.entity.move(if (away > 4f) Vector3(0f, -9f, -0.7f) else Vector3(x, -1.66f - 1.0f * (1f - rise), -0.7f), yawQuat(atan2(lx - x, lz + 0.7f)))
@@ -256,6 +257,7 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
 
     private companion object {
         val FACES = listOf("tall", "old", "veil")
+        const val HER = "tall"
         /** Half the hole's width. */
         const val HOLE = 0.34f
         /** Behind the wall: far enough that its lashes stay there. */

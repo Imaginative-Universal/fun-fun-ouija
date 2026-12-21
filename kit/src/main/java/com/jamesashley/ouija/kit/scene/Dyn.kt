@@ -86,26 +86,37 @@ abstract class Dyn(val cap: Int, private val quadsPerShape: Int, centre: Vector3
         var used = n
         for (h in hist) used = maxOf(used, h)
         if (used == 0) return true
+        // The renderer has no room just now: what was drawn last stays a moment longer, and the game goes on.
+        if (System.nanoTime() < waitUntil) return false
         // The first uploads write it all: the copies behind the first one may be memory another mesh has used, and what
         // is left in it shows as long coloured bars (Guardian, when its scene was built twice).
-        if (whole > 0) { whole--; used = cap }
+        val all = whole > 0
+        if (all) { whole--; used = cap }
         for (s in n until used) for (k in 0 until vPerShape) { val o = (s * vPerShape + k) * STRIDE; buf[o] = 0f; buf[o + 1] = 0f; buf[o + 2] = 0f }
-        hist[hi] = n; hi = (hi + 1) % hist.size
         val floats = used * vPerShape * STRIDE
         val t0 = System.nanoTime()
         val ok = runCatching { mesh.updateRawMeshVertexBuffer(0) { bb -> bb.asFloatBuffer().put(buf, 0, floats); true } }.getOrDefault(false)
         // A slot that is never freed blocks the caller 500 ms a time (the basement, December 2026): say which mesh.
         val ms = (System.nanoTime() - t0) / 1e6
-        if (ms > 100 && slow++ % 20 == 0) android.util.Log.w(com.jamesashley.ouija.kit.Kit.TAG, "mesh %s: upload took %.0f ms (%d slow)".format(name, ms, slow))
+        // While something big was loading, every mesh waited its 500 ms in every frame, and lesson 6 stood still for 14 s.
+        // Now one that waits speaks for all: none is tried again for [hold], twice as long each time it happens again.
+        if (ms > 100) {
+            waitUntil = System.nanoTime() + hold * 1_000_000L
+            android.util.Log.w(com.jamesashley.ouija.kit.Kit.TAG, "mesh %s: upload took %.0f ms; none for %d ms".format(name, ms, hold))
+            hold = (hold * 2).coerceAtMost(4000L)
+        } else if (ok) hold = 1500L
+        if (ok) { hist[hi] = n; hi = (hi + 1) % hist.size } else if (all) whole++
         return ok
     }
-    private var slow = 0
     private val hist = IntArray(4)
     private var whole = 4
     private var hi = 0
 
     protected companion object {
         const val STRIDE = 11
+        /** For every dynamic mesh together: when (nanoTime) the next upload may be tried, and how many ms to wait after a slow one. */
+        private var waitUntil = 0L
+        private var hold = 1500L
         fun quads(bb: java.nio.ByteBuffer, count: Int) {
             for (q in 0 until count) {
                 val v = q * 4; val o = q * 6

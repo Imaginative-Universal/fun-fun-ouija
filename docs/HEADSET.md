@@ -36,7 +36,7 @@ headset. To go straight there: files `run1` and `lesson8` (see the next section)
 
 1. **Shadows and figures**: turn your eyes, not your head, toward one. Is it gone before you have it? If you still catch
    them, raise `Periphery.GLANCE` (36 degrees from where the head points; the headset does not tell us where the eyes are).
-2. **Her voice** in lesson 8, from "That was only paper" on: does it come from behind your head? Loud enough? The same line
+2. (Items 2 to 4 now belong to lesson 9 only; in lesson 8 she is in front, see the next section.) **Her voice** behind the chair: does it come from behind your head? Loud enough? The same line
    also plays softly in both ears (`Speech.UNDER`): lower that if it spoils the direction, raise it if words are lost.
 3. **Her fingers** beside your shoulders: at the very edge, only just there? `Nape.reach`, `Nape.SEEN`.
 4. **Turn right round** during the bill. You should hear her go round behind you, and see nothing.
@@ -44,10 +44,28 @@ headset. To go straight there: files `run1` and `lesson8` (see the next section)
 6. **The face**: too near, too long, too loud? `Nape.away`, `LUNGE`, `GONE`; the sound is `scream` in `AtBack.strike`. Then the
    same in the gentle setting: no lunge, no scream, dim and further off.
 7. **After the thanks** (lesson 9): steps up to the chair, a pause, and her last words from behind.
-8. **Stairs** (lesson 7): it is seen coming down. At the bottom, look away and back: it is gone, and behind you.
+8. **Stairs** (lesson 7): see the next section.
 9. **The next card**: after the ending, do players understand that there is another game waiting? Koko says it when the
    card turns out to be full, the card says "card 1 of 5", and the title offers "Play card 2".
 10. **"You know this is just a game, right?"**: twice in each of playthroughs 2 to 5. Too often, or not enough?
+
+## After the owner's playthrough (21 December 2026)
+
+1. **The circle** (lesson 5) is now Arcana Lab's: two rough lines of sand, 1.07 m from you. It glows,
+   with low mist over it, brightest where it falls and all round when it closes. Too bright, or too faint, in your room? Does it lie flat on your floor? Does it run under furniture oddly?
+2. **Stairs** (lesson 7): the woman with the wet hair stands at the top until you look. Look away and back: she is lower,
+   standing another way, and quite still while you look. Core `Descent`: `CAUGHT`, `MOST` (treads each time), `PACE`.
+3. **The window** (lessons 5 and 7) is always the same woman.
+4. **The ending** (lesson 8): the paper falls away from you, the light goes down, and she is in front in dark mist. Can you
+   make out a shape, and no more? Eyes bright enough? `Herself.SHADOW`, `MIST`, `room`, `CLOSE`. Do the threads clearly run
+   from your hands to her?
+5. **The book** (lesson 6): letters burn while you face it, brightest where your eyes rest. The log says `grimoire: read at ... by the eyes` (or `head`,
+   if eye tracking was refused). `Grimoire.REACH` is how far round. Is it in the right place, or beside it?
+6. **No standstill** at the start of lesson 6: `mesh ...: upload took ... none for ... ms` once or twice is all right;
+   `worst gap` of seconds is not.
+
+7. **Filmed figures at the edge of sight** (every playthrough) and on the stairs had never been in the scene at all: only
+   heard and logged (`Film.stand()` now puts them there). So every one you meet is new. Too many, too bright, too near?
 
 ## The five playthroughs (new, no real hand has tried any of it)
 
