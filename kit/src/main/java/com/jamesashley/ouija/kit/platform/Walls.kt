@@ -192,6 +192,43 @@ class Walls(private val context: Context) {
         return half(p) + half(p.reversed())
     }
 
+    /** The ceiling's height above the floor in [frame], from the planes the scan calls ceiling; null when there are none. */
+    fun ceiling(frame: Entity): Float? {
+        val all = anchors.values.toList()
+        val floor = floor(frame) ?: 0f
+        val ys = all.filter { it.semantics == SemanticLabelType.CEILING }
+            .mapNotNull { a -> runCatching { a.vertices.map { world(frame, a, it).y } }.getOrNull()?.takeIf { it.size >= 3 && it.max() - it.min() < 0.1f }?.average()?.toFloat() }
+            .map { it - floor }.filter { it in 1.9f..3.6f }.sorted()
+        return ys.getOrNull(ys.size / 2)
+    }
+
+    /**
+     * Somewhere to sit: the seat of a chair or sofa in [frame], [at] its middle (y in the frame, not above the floor),
+     * [height] above the floor, [wide] its longer side, and [facing] the flat way a sitter on it looks, when a back to it
+     * was found (a standing plane of the same name close behind it), else null.
+     */
+    class Seat(val at: Vector3, val height: Float, val wide: Float, val facing: Vector3?, val label: SemanticLabelType)
+
+    /** Every chair and sofa seat in [frame], 0.25 to 0.75 m up. */
+    fun seats(frame: Entity): List<Seat> {
+        val all = anchors.values.toList()
+        val floor = floor(frame) ?: 0f
+        val kinds = setOf(SemanticLabelType.CHAIR, SemanticLabelType.SOFA)
+        val backs = all.filter { it.semantics in kinds && it.planeOrientation == PlaneOrientation.VERTICAL }
+            .mapNotNull { a -> runCatching { a.vertices.map { world(frame, a, it) } }.getOrNull()?.takeIf { it.size >= 3 }?.let { pts -> a.semantics to pts.fold(Vector3(0f, 0f, 0f)) { s, p -> s + p } * (1f / pts.size) } }
+        return all.filter { it.semantics in kinds && it.planeOrientation != PlaneOrientation.VERTICAL }.mapNotNull { a ->
+            val pts = runCatching { a.vertices.map { world(frame, a, it) } }.getOrNull()?.takeIf { it.size >= 3 } ?: return@mapNotNull null
+            if (pts.maxOf { it.y } - pts.minOf { it.y } > 0.08f) return@mapNotNull null
+            val c = pts.fold(Vector3(0f, 0f, 0f)) { s, p -> s + p } * (1f / pts.size)
+            val h = c.y - floor
+            if (h !in 0.25f..0.75f) return@mapNotNull null
+            val wide = runCatching { a.boundingBoxSize.let { maxOf(it.x, it.y) } }.getOrDefault(0.5f)
+            val back = backs.filter { it.first == a.semantics }.map { it.second }
+                .minByOrNull { Vector3(it.x - c.x, 0f, it.z - c.z).len() }?.takeIf { Vector3(it.x - c.x, 0f, it.z - c.z).len() < 0.9f }
+            Seat(c, h, wide, back?.let { Vector3(c.x - it.x, 0f, c.z - it.z).normalized() }, a.semantics)
+        }
+    }
+
     /** The floor plane's height in [frame] (the Stage's y = 0 is not always the floor), or null when none is found. */
     fun floor(frame: Entity): Float? = anchors.values.toList()
         .filter { it.planeOrientation == PlaneOrientation.HORIZONTAL_UPWARD && it.semantics == SemanticLabelType.FLOOR }

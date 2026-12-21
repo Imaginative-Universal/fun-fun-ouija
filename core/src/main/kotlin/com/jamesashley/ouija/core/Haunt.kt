@@ -21,8 +21,8 @@ object Haunt {
     /** What goes by right behind the player, from one ear to the other: in every playthrough. */
     val BEHIND = listOf("pass", "run")
 
-    /** The woman with the wet hair, and the two who would be taken for her. */
-    val HERS = listOf("tall", "bent", "crawl")
+    /** The woman with the wet hair, whose face it covers. */
+    val HERS = listOf("tall")
 
     /**
      * Whether she may be met in the room, in [lesson] (from 0). In the first playthrough she is outside: at the window, at the

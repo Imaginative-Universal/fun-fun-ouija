@@ -21,6 +21,8 @@ CLIPS = {
     "lilith": ("lilith", 560, 1120, 49, "The robed owl woman stands almost perfectly still and watches the camera, her head turns slowly a little too far to one side and back again, the feathers of her robe stir in a faint wind." + STILL),
     "pazuzu": ("pazuzu", 560, 1120, 49, "The bronze winged demon stands watching the camera, its folded wings open a little and close, its head tilts slowly, its chest lifts with a slow breath, the fringe of its kilt blows in a wind." + STILL),
     "crawl": ("crawl", 960, 752, 49, "The ghost woman crawls on the spot toward the camera, hand over hand, shoulders rolling, hair swaying, with sudden jerks, staring into the camera." + STILL),
+    "creep": ("creep", 960, 752, 49, "The dead old man crawls on the spot toward the camera, hand over hand, his bony shoulders rolling, his head jerking suddenly from side to side, staring into the camera, his jaw opening and closing." + STILL),
+    "sit": ("sit", 576, 736, 49, "The dead old woman sits perfectly upright and still with her skeletal hands in her lap, her head turns very slowly a little to one side and back to stare straight into the camera, her bony fingers twitch, her black veil stirs in a faint draught, her chest does not move." + STILL),
     "face": ("face", 720, 720, 81, "The dead woman stares straight into the camera without blinking, then her head tilts slowly, her black mouth opens far too wide in a silent scream, and closes again. Wet hair moves. The camera does not move. The background stays black. Photorealistic horror film."),
 }
 

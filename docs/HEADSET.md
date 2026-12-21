@@ -172,10 +172,20 @@ From the first version, still worth a look:
 - **The seal's beat** (lessons 7 and 8): a double thud from the middle of the table, quicker and louder under your hands.
   Does it come from the seal? Is it too much under her voice? `Mandala.throb`.
 - **The door**: the blows are heavier and sound as if the door were half as far away (`Door.NEAR`). Loud enough now?
-- **The mouth in the ceiling** moans from inside itself. Does it come from above?
+- **The mouth in the ceiling** moans from inside itself. Does it come from above? It is new inside: broken boards, then a
+  red gullet with rings of teeth, and the eye at the far end. Can you see all the way up from your chair?
+- **Drawing** (your name in lesson 5, the seal in lesson 7): the line burns itself in. Where it has got to is an ember with a thread
+  of smoke, in place of the white cube. Can you still see where to put your finger?
+- **At the basement window**: she leaves it to the right before the first blow on the door, and after the last one goes by it from the
+  door to the stairs. Does Koko stand in the way of it from your chair?
+- **The small one** (lesson 7) changes when you look away, or after 12 seconds if you never do. Before, staring at it stopped the game.
+- **From one playthrough to the next**: about half the waiting, quicker credits, and only the end of the opening before the title.
+- **The Sight** (lesson 4): three of them. One crawls, one hangs through your ceiling from the waist down, and one sits on
+  your own chair or sofa if the scan knows one. Does it sit ON it, at the right height, facing the right way?
 - **The woman on the stairs** is seen from the side, a foot on each of two steps, another way each time you look. Do her feet
   stand on the treads? Does she look flat? She turns a little toward you (`Stairs.side`).
-- **The fox at the end** (lesson 8): a man's voice now, deep and slow, and it should come from the figure. Is it
+- **The fox at the end** (lesson 8): a new man's voice, deep and slow, from the figure, with a lower double behind you on
+  both sides and a whisper going round your head. Too much? Is it
   understood? Her jaw opens as she nears, spit hangs from it, and the wet sounds are behind you.
 - **The face in the dark**: something goes round you and nearer, a moment of nothing, then a different sound from each of
   five sides and the scream in front. TOO LOUD? Start with the volume low. `Around.shock`; gentle has none of it.

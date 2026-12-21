@@ -44,7 +44,7 @@
     {"rite": "draw"},
     {"say": "l4_c6", "text": "And before you, Death. Don't make that face. Everyone tells you it only means change. It does. It means change.", "face": "happy"},
     {"do": "whisper"},
-    {"say": "l4_count", "text": "A deck like this has twenty-two cards. Zero to twenty-one. So, why are there twenty-three in yours?", "face": "stern"},
+    {"say": "l4_count", "text": "A deck like this has twenty-two cards. So, why are there twenty-three in yours?", "face": "stern"},
     {"rite": "draw"},
     {"wait": 2},
     {"say": "l4_guest", "text": "The Guest. It isn't in any other deck. It's only in yours.", "face": "happy"},

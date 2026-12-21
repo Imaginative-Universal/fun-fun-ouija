@@ -8,12 +8,17 @@ import com.jamesashley.ouija.core.Trace
 import com.jamesashley.ouija.kit.SceneContext
 import com.jamesashley.ouija.kit.platform.Joint
 import com.jamesashley.ouija.kit.scene.DynLines
+import com.jamesashley.ouija.kit.scene.Embers
 import com.jamesashley.ouija.kit.scene.Motes
 import com.jamesashley.ouija.kit.scene.PARKED
+import com.jamesashley.ouija.kit.scene.Puffs
+import com.jamesashley.ouija.kit.scene.Shaders
+import com.jamesashley.ouija.kit.scene.TAU
 import com.jamesashley.ouija.kit.scene.dist
 import com.jamesashley.ouija.kit.scene.glow
 import com.jamesashley.ouija.kit.scene.len
 import com.jamesashley.ouija.kit.scene.minus
+import com.jamesashley.ouija.kit.scene.meshEntity
 import com.jamesashley.ouija.kit.scene.move
 import com.jamesashley.ouija.kit.scene.pickable
 import com.jamesashley.ouija.kit.scene.place
@@ -21,8 +26,10 @@ import com.jamesashley.ouija.kit.scene.plus
 import com.jamesashley.ouija.kit.scene.times
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelEntity
+import com.pico.spatial.core.ecs.SortAsUIElementComponent
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
+import com.pico.spatial.core.math.Vector2
 import com.pico.spatial.core.math.Vector3
 import kotlin.math.PI
 import kotlin.math.cos
@@ -38,6 +45,19 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
 
     private var line: List<P2> = emptyList()
     private var trace: Trace? = null
+    /** When each step of the line was burned in, on [clock]: it cools from there. */
+    private var burnt = FloatArray(0)
+    private var burnedTo = 0
+    // Where the line has come to, it smoulders: a small ember, hot in the middle, a thread of smoke, and sparks while it burns on.
+    private val ember = Shaders.params("Soft") { set("Color", Color4(1f, 0.20f, 0.03f, 1f)); set("Gain", 0f); set("Core", 0f) }
+    private val coal = ember?.let { p -> meshEntity("spell-ember", p.material) {
+        quadUv(Vector3(-0.5f, 0f, 0.5f), Vector3(0.5f, 0f, 0.5f), Vector3(0.5f, 0f, -0.5f), Vector3(-0.5f, 0f, -0.5f), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
+    }.place(PARKED) }
+    private val wisp = Puffs(WISPS, Vector3(0f, 0f, 0f), box, "spell-wisp")
+    private val sparks = Embers(60).also { it.floor = 0.002f }
+    private val spray = DynLines(60, Vector3(0f, 0f, 0f), box, "spell-sparks")
+    private val rnd = Random(5)
+    private var due = 0f
     private var salt = false
     private var salted: List<P2> = emptyList()
     private var sealing = false
@@ -78,6 +98,10 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     init {
         table.root.addChild(ModelEntity(lines.mesh, glow(white, 0.95f)).place(Vector3(0f, 0f, 0f)))
         table.root.addChild(ModelEntity(grains.mesh, glow(white, 1f)).place(Vector3(0f, 0f, 0f)))
+        fun over(e: Entity, sort: Float) { e.components.set(SortAsUIElementComponent(sort)); table.root.addChild(e) }
+        coal?.let { over(it, -19f) }
+        over(ModelEntity(spray.mesh, glow(white, 1f)).place(Vector3(0f, 0f, 0f)), -18f)
+        Shaders.params("Puff") { set("Drift", 0.10f) }?.let { over(ModelEntity(wisp.mesh, it.material).place(Vector3(0f, 0f, 0f)), -17f) }
     }
 
 
@@ -92,6 +116,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
         // A grain every 12 mm; a finger passes within two and a half centimetres.
         trace = Trace(line, 0.026f, 0.012f)
         line = Trace.resample(line, 0.012f)
+        burnt = FloatArray(line.size); burnedTo = 0
         pad.move(Vector3(0f, 0f, 0f))
     }
 
@@ -177,7 +202,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     private var pen = 0f
 
     fun clear() {
-        trace = null; line = emptyList(); salted = emptyList(); sealed = emptyList(); heat = 0f; cursor = null
+        trace = null; line = emptyList(); salted = emptyList(); sealed = emptyList(); heat = 0f; cursor = null; sparks.clear()
         pad.move(PARKED); candle.move(PARKED); lit = false; taper.out(); coinAt = null
     }
 
@@ -206,7 +231,40 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
         val tilt = 0.16f * coinSpeed.coerceAtMost(0.5f)
         coin.move(coinAt?.let { Vector3(it.x, it.y + tilt * Coin.R, it.z) } ?: PARKED, Quat(Vector3(cos(clock * 24f), 0f, sin(clock * 24f)), tilt))
         taper.light(lit); taper.update(dt, CANDLE, table.local(ctx.eye))
+        smoulder(dt)
         paint()
+    }
+
+    /** The place the line has come to: it glows and smokes there, brighter under the finger, and breathes while it waits for one. */
+    private fun smoulder(dt: Float) {
+        val t = trace?.takeIf { !salt }; val at = t?.target
+        if (t != null) while (burnedTo < minOf(t.next, burnt.size)) burnt[burnedTo++] = clock
+        val under = (1f - rubbed / 0.5f).coerceIn(0f, 1f)
+        sparks.update(dt)
+        wisp.begin(); wisp.eye(table.local(ctx.eye)); spray.begin()
+        if (at == null) { coal?.move(PARKED); due = 0f }
+        else {
+            // Two slow waves that never fall in step: a coal that is blown on, not a lamp that blinks.
+            val breath = 0.62f + 0.20f * sin(clock * 2.3f) + 0.10f * sin(clock * 5.9f + 1f)
+            ember?.set("Gain", breath + (1.15f - breath) * under, 0.01f); ember?.set("Core", 0.25f + 0.60f * under, 0.01f)
+            val size = 0.034f + 0.004f * sin(clock * 3.1f) + 0.012f * under
+            coal?.move(up(at) + Vector3(0f, 0.002f, 0f), null, size)
+            for (i in 0 until WISPS) {
+                val ph = clock * 0.42f + i / WISPS.toFloat(); val f = ph - kotlin.math.floor(ph)
+                val sway = 0.010f * f * sin(clock * 1.3f + f * 5f)
+                wisp.color(0.20f, 0.17f, 0.17f, (0.16f + 0.22f * under) * (f * 6f).coerceAtMost(1f) * (1f - f))
+                wisp.puff(at.x + sway, 0.008f + 0.085f * f, -at.y + sway * 0.6f, 0.012f + 0.034f * f, i * 0.37f, f, i + f)
+            }
+            // The great seal alight throws its own ([Mandala]).
+            due += if (alight) 0f else dt * (2f + 45f * under * (pen / 0.15f).coerceAtMost(1f))
+            while (due >= 1f) {
+                due -= 1f
+                val a = rnd.nextFloat() * TAU; val v = 0.02f + 0.10f * rnd.nextFloat()
+                sparks.emit(at.x, 0.006f, -at.y, sin(a) * v, 0.08f + 0.22f * rnd.nextFloat(), cos(a) * v, 0.25f + 0.4f * rnd.nextFloat(), 1f, 0.28f, 0.05f, 1.4f)
+            }
+        }
+        sparks.draw(spray, 0.0011f)
+        wisp.end(); spray.end()
     }
 
     private fun paint() {
@@ -216,11 +274,13 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
             for (i in 1 until line.size) {
                 val done = i < t.next
                 if (done && (salt || sealing && alight)) continue
-                val ahead = (i - t.next) in 0..6
-                if (done) lines.color(0.95f, 0.10f, 0.16f, 0.95f) else lines.color(1f, 0.86f, 0.55f, if (ahead) 0.85f else 0.28f)
+                if (done) {
+                    // Burned in white-orange, it cools to blood.
+                    val hot = (1f - (clock - burnt[i]) / COOL).coerceIn(0f, 1f).let { it * it }
+                    lines.color(0.80f + 0.20f * hot, 0.06f + 0.62f * hot, 0.08f + 0.22f * hot, 0.95f)
+                } else lines.color(1f, 0.86f, 0.55f, 0.26f + 0.50f * (1f - (i - t.next) / 9f).coerceIn(0f, 1f))
                 lines.rod(up(line[i - 1]), up(line[i]), if (done) 0.0045f else 0.0025f)
             }
-            t.target?.let { m -> val r = 0.006f + 0.003f * sin(clock * 6f); lines.color(1f, 0.95f, 0.8f, 1f); lines.rod(up(m) + Vector3(-r, 0f, 0f), up(m) + Vector3(r, 0f, 0f), r * 2) }
         }
         if (sealed.isNotEmpty() && !alight) {
             val b = 0.45f + 0.10f * sin(clock * 2.4f) + 0.55f * heat
@@ -246,6 +306,9 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     private companion object {
         const val TALL = 0.104f
         const val HOME_Z = 0.13f
+        const val WISPS = 7
+        /** Seconds a burned line takes to cool. */
+        const val COOL = 2.6f
         val CANDLE = Vector3(0.19f, 0f, -0.10f)
         val COIN = Vector3(0f, 0.0004f, -0.17f)
     }

@@ -55,7 +55,12 @@ class Door(private val ctx: SceneContext, private val around: Around, private va
     var gentle = false
     val busy get() = t >= 0f
 
-    fun begin() { t = 0f; next = 0; hit = 0f; Log.i(Kit.TAG, "door: it tries the door") }
+    /** Seconds before it starts: whoever it is has to get there. */
+    private var hold = 0f
+    /** The last blow has fallen, and the silence after it. */
+    val quiet get() = t < 0f || t > LAST + HUSH
+
+    fun begin(after: Float = 0f) { hold = after; t = 0f; next = 0; hit = 0f; Log.i(Kit.TAG, "door: it tries the door") }
     fun clear() { t = -1f; bend(0f); for (s in specks) s.age = 9f; draw(0f, 0f) }
 
     /** Dust out of the lintel and the joints, more for a harder blow. */
@@ -113,6 +118,7 @@ class Door(private val ctx: SceneContext, private val around: Around, private va
 
     fun update(dt: Float) {
         if (t < 0f) return
+        if (hold > 0f) { hold -= dt; return }
         val was = t; t += dt; clock += dt; hit = (hit - dt).coerceAtLeast(0f)
         val v = if (gentle) 0.4f else 1f
         // As loud as if it were half as far away.
@@ -133,6 +139,7 @@ class Door(private val ctx: SceneContext, private val around: Around, private va
         private const val LEAN = 6.4f
         private const val NEAR = 0.45f
         private const val LAST = 11.0f
+        private const val HUSH = 1.3f
         private val BLOWS = floatArrayOf(0.3f, 1.2f, 2.6f, 3.1f, 5.4f, LAST)
         /** Seconds a blow is seen in the wood. */
         private const val RING = 0.45f

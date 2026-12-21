@@ -287,11 +287,11 @@ fun CreditsPanel(game: Ouija) {
                 fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ink.Text,
             )
             for ((i, r) in rows.withIndex()) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                val on = t > 4f + 5f * i
+                val on = t > 2f + 2.4f * i
                 Text(if (on) r.first else " ", fontSize = 17.sp, color = Ink.Text2)
                 Text(if (on) r.second else " ", fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Ink.Text)
             }
-            Text(if (t > 33f) "Nothing here can touch the real world." else " ", fontSize = 18.sp, color = Ink.Text2)
+            Text(if (t > 14f) "Nothing here can touch the real world." else " ", fontSize = 18.sp, color = Ink.Text2)
         }
     }
 }

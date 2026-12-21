@@ -87,6 +87,8 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
     private var pictures: List<TextureResource?> = emptyList()
     private var smallAge = -1f
     private var turning = false
+    /** Seconds it has waited for the player to look away. */
+    private var stared = 0f
     private var wrong = false
 
     private val ground = DynLines(420, Vector3(0f, 0.5f, 0f), Vector3(4f, 2.5f, 4f), "rite-ground")
@@ -146,7 +148,7 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
 
     /** Answers the calling: the power is spent. */
     fun spend() { power = 0f; holding = false }
-    fun call() { smallAge = 0f; wrong = false; turning = false; spend() }
+    fun call() { smallAge = 0f; wrong = false; turning = false; stared = 0f; spend() }
     /** It changes the next time it is not looked at. */
     fun turnSmall() { turning = true }
     val changing get() = turning && !wrong
@@ -191,7 +193,9 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
         val p = Vector3(0.30f * go, -0.10f + 0.18f * k + hop + 0.003f * sin(clock * 3f), -0.16f * go)
         val eye = table.local(ctx.eye)
         small.move(p, yawQuat(atan2(eye.x - p.x, eye.z - p.z)), if (wrong) 1.18f else 1f)
-        if (turning && !wrong && !watched(table.world(p))) { wrong = true; pictures.getOrNull(1)?.let { smallSkin.setBaseColorTexture(it) }; Log.i(Kit.TAG, "ritual: the small one has changed") }
+        if (turning) stared += dt
+        // While nobody looks; but whoever will not look away is not kept waiting for ever.
+        if (turning && !wrong && (stared > STARE || !watched(table.world(p)))) { wrong = true; pictures.getOrNull(1)?.let { smallSkin.setBaseColorTexture(it) }; Log.i(Kit.TAG, "ritual: the small one has changed") }
     }
 
     private fun paint(dt: Float) {
@@ -214,5 +218,5 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
         ground.end()
     }
 
-    private companion object { const val TALL = 0.068f }
+    private companion object { const val TALL = 0.068f; const val STARE = 12f }
 }

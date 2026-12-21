@@ -104,6 +104,13 @@ class Around(private val ctx: SceneContext) {
     fun fetchVoices(ids: List<String>) { ctx.scope.launch {
         val found = withContext(Dispatchers.IO) { ids.filter { it !in voices }.mapNotNull { n -> runCatching { n to AudioResource.load("vo-$n", "asset://vo/$n.ogg", LoadType.FROM_ASSETS) }.onFailure { Log.w(Kit.TAG, "around: no voice $n ($it)") }.getOrNull() } }
         voices.putAll(found)
+        // Only the fox's lines have these; the others are not looked for.
+        val deep = withContext(Dispatchers.IO) {
+            val there = runCatching { ctx.context.assets.list("vo_deep") }.getOrNull().orEmpty().toSet()
+            ids.flatMap { listOf("${it}_low", "${it}_hiss") }.filter { "$it.ogg" in there && it !in voices }
+                .mapNotNull { n -> runCatching { n to AudioResource.load("vo-$n", "asset://vo_deep/$n.ogg", LoadType.FROM_ASSETS) }.onFailure { Log.w(Kit.TAG, "around: no $n ($it)") }.getOrNull() }
+        }
+        voices.putAll(deep)
         Log.i(Kit.TAG, "around: ${voices.size} lines to be spoken in place")
     } }
 
@@ -113,10 +120,31 @@ class Around(private val ctx: SceneContext) {
         val at = voice ?: return false; val r = voices[id] ?: return false
         mouth.e.move(at())
         mouth.player = runCatching { mouth.e.playAudio(r).also { it.setVolume(1f) } }.onFailure { Log.w(Kit.TAG, "around: $id failed ($it)") }.getOrNull()
+        if (mouth.player != null) surround(id)
         return mouth.player != null
     }
-    fun hush() { runCatching { mouth.player?.stop(); mouth.player?.close() }; mouth.player = null }
-    fun holdVoice(on: Boolean) { runCatching { if (on) mouth.player?.pause() else mouth.player?.resume() } }
+
+    /** Two that say it after the fox from behind the player, left and right, and one whispering it round their head. */
+    private val chorus = List(3) { Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) }) }
+    private var spoken = 0f
+    private fun surround(id: String) {
+        val low = voices["${id}_low"] ?: return; val hiss = voices["${id}_hiss"] ?: return
+        spoken = 0f; ring()
+        for ((i, c) in chorus.withIndex()) c.player = runCatching { c.e.playAudio(if (i < 2) low else hiss).also { it.setVolume((if (i < 2) 0.6f else 0.8f) * if (gentle) 0.4f else 1f) } }
+            .onFailure { Log.w(Kit.TAG, "around: $id's double failed ($it)") }.getOrNull()
+        Log.i(Kit.TAG, "around: $id from all round, ${chorus.count { it.player != null }} behind the fox")
+    }
+
+    /** Where they are now: the two keep to the back of the head, the whisper goes round it, close by one ear and then far off. */
+    private fun ring() {
+        val up = ctx.eye.y - ctx.floor
+        chorus[0].e.move(round(2.2f, 1.1f, up - 0.35f)); chorus[1].e.move(round(-2.2f, 1.1f, up - 0.35f))
+        chorus[2].e.move(round(PI.toFloat() * 0.5f + spoken * TURN, 0.95f - 0.65f * cos(spoken * TURN * 1.5f), up + 0.15f * sin(spoken)))
+    }
+
+    private val speakers get() = chorus + mouth
+    fun hush() { for (s in speakers) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null } }
+    fun holdVoice(on: Boolean) { for (s in speakers) runCatching { if (on) s.player?.pause() else s.player?.resume() } }
 
     private fun ear(side: Float): Vector3 {
         // The right of a heading y is (cos y, -sin y); the mouth is just behind the ear.
@@ -200,6 +228,7 @@ class Around(private val ctx: SceneContext) {
     fun update(dt: Float, talking: Boolean) {
         breathed += dt
         if (mouth.player != null) voice?.let { mouth.e.move(it()) }
+        if (chorus[2].player != null) { spoken += dt; ring() }
         for (s in sources) if (s.left > 0f) {
             s.left -= dt; s.age += dt
             if (s.ear != 0f) s.e.move(ear(s.ear))
@@ -217,6 +246,8 @@ class Around(private val ctx: SceneContext) {
     fun quiet() { hush(); for (s in sources) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.left = 0f; s.with = null; s.walk = null; s.ear = 0f } }
 
     private companion object {
+        /** Radians a second the whisper goes round the head: once in seven seconds. */
+        const val TURN = 0.9f
         /** Every sound and how long it lasts, seconds. */
         val LONG = mapOf("blow" to 2.5f, "steps" to 3.6f, "scratch" to 4.0f, "weep" to 5.7f, "rattle" to 2.4f, "voices" to 3.5f, "board" to 1.5f, "drip" to 5.5f, "scan" to 5.8f, "seal" to 1.6f, "salt" to 6.3f,
             "bang" to 2.0f, "walls" to 4.3f, "skitter" to 2.0f, "slither" to 1.9f, "approach" to 4.5f, "click" to 0.4f, "knock" to 2.7f, "hum" to 4.7f,

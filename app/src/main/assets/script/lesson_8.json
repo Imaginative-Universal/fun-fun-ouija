@@ -64,6 +64,6 @@
     {"do": "forget"},
     {"do": "close_board"},
     {"do": "end"},
-    {"wait": 6}
+    {"wait": 2.5}
   ]
 }

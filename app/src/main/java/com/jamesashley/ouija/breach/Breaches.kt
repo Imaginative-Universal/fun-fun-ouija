@@ -82,6 +82,9 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         var framed = false
         /** Seconds since the thing was driven off; negative: it has not been. */
         var driven = -1f
+        /** Seconds since she set off to the right, for the door; and since she came back past, on her way to the stairs. Negative: not yet. */
+        var aside = -1f
+        var past = -1f
         var gone = false
     }
     private val holes = ArrayList<Hole>()
@@ -210,6 +213,23 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
     /** Whoever is at the window leaves it, for good: it is in the room. */
     fun climb() { for (h in holes) if (h.kind == "window" && !h.gone) { h.driven = 0f; h.gone = true } }
 
+    /** Whoever is at the window goes out of it to the right, where the basement's door is. */
+    fun shift() { for (h in holes) if (h.kind == "window" && !h.gone && h.aside < 0f) { h.aside = 0f; h.driven = -1f; Log.i(Kit.TAG, "breach: she goes to the door") } }
+
+    /** She goes by outside, from the door to the stairs: right to left, seen from the side, and does not look in. False: there is no window to pass. */
+    fun pass(): Boolean {
+        val h = holes.firstOrNull { it.kind == "window" && it.opened && !it.gone } ?: return false
+        h.past = 0f
+        if (ghosts.has("steps")) h.film?.let { it.broken = false; it.rate = 0f; it.wear("steps"); it.seek(UPRIGHT / 8f) }
+        Log.i(Kit.TAG, "breach: she goes by the window")
+        return true
+    }
+    /** The basement's window is hers alone until she has left it for the stairs. */
+    val staged get() = fixed != null && holes.any { it.kind == "window" && it.opened && !it.gone }
+    val passing get() = holes.any { it.past in 0f..PASS && !it.gone }
+    /** A place [x] metres to the right of the window's middle, for the sound of her. */
+    fun beside(x: Float): Vector3? = holes.firstOrNull { it.kind == "window" }?.let { Vector3(it.at.x + cos(it.yaw) * x, it.at.y - 1.2f, it.at.z - sin(it.yaw) * x) }
+
     fun update(dt: Float) {
         for (h in holes) {
             h.breach.update(dt)
@@ -245,11 +265,23 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         if (h.driven >= 0f) { h.driven += dt; if (h.driven > 14f && !h.gone) { h.driven = -1f; h.age = 0f } }
         val rise = smooth((h.age - 1.2f) / 2.2f)
         val away = if (h.driven >= 0f) h.driven * h.driven * 9f else 0f
-        val x = (lx / lz * -0.7f).coerceIn(-0.5f, 0.5f) + 0.015f * sin(h.age * 0.7f) - away
         val f = h.film ?: return
+        if (h.past >= 0f && !h.gone) {
+            h.past += dt
+            val k = h.past / PASS
+            // She walks: up and down a little with each step, and quicker in the middle of it.
+            val step = h.past * TAU * 0.55f
+            f.opacity = if (k < 1f) 1f else 0f
+            f.entity.move(if (k < 1f) Vector3(FROM - (FROM + OUT) * k - 0.025f * sin(step * 2f), -1.24f + 0.022f * abs(sin(step)), -0.62f) else Vector3(0f, -9f, -0.7f), yawQuat(0f))
+            f.update(dt)
+            return
+        }
+        if (h.aside >= 0f) h.aside += dt
+        val go = smooth(h.aside / SHIFT)
+        val x = ((lx / lz * -0.7f).coerceIn(-0.5f, 0.5f) + 0.015f * sin(h.age * 0.7f)) * (1f - go) + OUT * go - away
         // Always the woman with the wet hair, who later takes the stairs: testers knew her again.
         if (f.name.isEmpty() || h.age < 0.1f) { f.wear(if (ghosts.has(HER)) HER else ghosts.names.filter { it in FACES }.randomOrNull() ?: return); f.others = emptyList(); f.broken = true; f.soft = gentle }
-        f.opacity = if (away > 4f) 0f else rise
+        f.opacity = if (away > 4f || go >= 1f) 0f else rise
         // Feet far below the sill: what fills the glass is its head and shoulders.
         f.entity.move(if (away > 4f) Vector3(0f, -9f, -0.7f) else Vector3(x, -1.66f - 1.0f * (1f - rise), -0.7f), yawQuat(atan2(lx - x, lz + 0.7f)))
         f.update(dt)
@@ -257,14 +289,24 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
 
     fun clear() { film?.entity?.removeFromParent(); for (h in holes) h.breach.root.removeFromParent(); holes.clear(); snow = null }
 
-    private companion object {
-        val FACES = listOf("tall", "old", "veil")
-        const val HER = "tall"
+    companion object {
+        /** Seconds she takes to leave the glass for the door. */
+        const val SHIFT = 1.7f
+        private val FACES = listOf("tall", "old", "veil")
+        private const val HER = "tall"
+        /** Which of the pictures of her on the stairs is upright, with her face hidden. */
+        private const val UPRIGHT = 4
+        /** Metres to the side at which the wall hides her, from any chair. */
+        private const val OUT = 1.35f
+        /** Seconds she takes to pass. */
+        private const val PASS = 5.4f
+        /** Metres to the right she comes from: just out of sight. */
+        private const val FROM = 1.0f
         /** Half the hole's width. */
-        const val HOLE = 0.34f
+        private const val HOLE = 0.34f
         /** Behind the wall: far enough that its lashes stay there. */
-        const val DEPTH = -0.74f
+        private const val DEPTH = -0.74f
         /** So much larger than life-size to the hole that the corners of its lids are out of sight. */
-        const val FILL = 1.16f
+        private const val FILL = 1.16f
     }
 }

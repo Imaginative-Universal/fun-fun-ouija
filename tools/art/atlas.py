@@ -11,11 +11,11 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[2]
 SRC, OUT = ROOT / "media/ghost", ROOT / "app/src/main/assets/ghost"
 OUT.mkdir(parents=True, exist_ok=True)
-SHEETS = {"tall": (6, 4), "near": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6)}
+SHEETS = {"tall": (6, 4), "near": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6), "creep": (4, 6), "sit": (6, 4)}
 SIZE = 2048
 
 
-GREY = ("tall", "walk", "near")
+GREY = ("tall", "walk", "near", "creep", "sit")
 
 
 def linen(c):

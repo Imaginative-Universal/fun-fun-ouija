@@ -73,6 +73,11 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   text with "Wee-jee", or she says it wrong.
 - In playthrough 1 the woman with the wet hair, and the two like her, are never in the room before lesson 7's stairs (core
   `Haunt.indoors`); the window and the mirror may show her.
+- The Sight (lesson 4, `Unseen.sight`) brings three: one crawls, one stands in the room above with only its legs through the ceiling,
+  and one sits on a real chair or sofa if the scan has one that faces the player (kit `Walls.seats`), else stands.
+- The fox's lines also have two layers each in `assets/vo_deep/` (made by `vo.py build`), which `Around.surround` plays behind the
+  player and round their head.
+- `breach/Throat.kt`: the mouth in the ceiling; it leans along the player's line of sight. Its pictures: `tools/models/throat_tex.py`.
 - `docs/SPIKES.md`: what was proven, and what was not. `docs/LORE.md`: what the script borrows, and what is ours.
 
 ## Working here

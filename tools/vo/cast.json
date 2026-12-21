@@ -12,8 +12,8 @@
   }
  },
  "fox": {
-  "voice_name": "Branok - Evil and Villainous (shared library)",
-  "voice_id": "Vs5CmVCVJwW4odQS2pVf",
+  "voice_name": "Matthew Schmitz - Reptilian (shared library)",
+  "voice_id": "xYWUvKNK6zWCgsdAK7Wi",
   "model": "eleven_multilingual_v2",
   "settings": {
    "stability": 0.4,

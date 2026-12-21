@@ -47,10 +47,19 @@ DARK = {
        "[d]asetrate={r}*0.55,aresample={r},atempo=1.8182,tremolo=f=27:d=0.9,lowpass=f=1200,volume=0.8[e];[a][c][e]amix=3:normalize=0,aecho=0.8:0.55:80|131|197:0.3|0.22|0.14",
     # The fox out of the mask, another voice altogether (cast "fox", a man's, deep already): a shade lower, an octave below that,
     # a growl, and a little of the same words whispered. Close and dry, because it is said into the player's face.
-    7: "asetrate={r}*0.94,aresample={r},atempo=1.0638,asplit=4[a][b][d][w];[b]asetrate={r}*0.5,aresample={r},atempo=2.0,lowpass=f=700,volume=0.55[c];"
+    7: "asetrate={r}*0.85,aresample={r},atempo=1.1765,asplit=4[a][b][d][w];[b]asetrate={r}*0.5,aresample={r},atempo=2.0,lowpass=f=700,volume=0.55[c];"
        "[d]asetrate={r}*0.7,aresample={r},atempo=1.4286,tremolo=f=23:d=0.9,lowpass=f=900,volume=0.55[e];"
        "[w]highpass=f=1200,afftfilt=real='hypot(re,im)*cos((random(0)*2-1)*6.28)':imag='hypot(re,im)*sin((random(1)*2-1)*6.28)':win_size=512:overlap=0.8,volume=0.6[v];"
        "[a][c][e][v]amix=4:normalize=0,equalizer=f=2600:t=q:w=1:g=3,acompressor=threshold=0.12:ratio=3:attack=5:release=120,aecho=0.8:0.5:43|71:0.14|0.08",
+}
+
+
+# The fox speaks from all round the player (audio/Around.kt): beside the line itself, from in front, a deep double that comes
+# a little late from both sides behind, and a whisper that goes round the head. One file each, assets/vo_deep/<id>_<layer>.ogg.
+DEEP = {
+    "low": "asetrate={r}*0.52,aresample={r},atempo=1.9231,tremolo=f=19:d=0.45,lowpass=f=1500,aecho=0.8:0.6:110|190:0.35|0.2,adelay=45,loudnorm=I=-18:TP=-1.5:LRA=11",
+    "hiss": "asetrate={r}*0.85,aresample={r},atempo=1.1765,highpass=f=900,afftfilt=real='hypot(re,im)*cos((random(0)*2-1)*6.28)':imag='hypot(re,im)*sin((random(1)*2-1)*6.28)':win_size=512:overlap=0.8,"
+            "aecho=0.8:0.5:70|140:0.3|0.2,adelay=90,loudnorm=I=-20:TP=-1.5:LRA=11",
 }
 
 
@@ -139,6 +148,11 @@ def build(a):
             chain = f"[0:a]{tail}[t];[t]{dark + ',' if dark else ''}loudnorm=I=-16:TP=-1.5:LRA=11,aresample={RATE}[o]"
             ff("-i", str(src), "-filter_complex", chain, "-map", "[o]", "-ac", "1", "-c:a", "libvorbis", "-q:a", "4", str(out))
             n += 1
+        for layer, f in DEEP.items() if stage == 7 else ():
+            deep = OUT.parent / "vo_deep" / f"{lid}_{layer}.ogg"
+            deep.parent.mkdir(exist_ok=True)
+            if a.force or not deep.exists() or deep.stat().st_mtime < src.stat().st_mtime:
+                ff("-i", str(src), "-filter_complex", f"[0:a]{trim},areverse,{trim},areverse,{f.format(r=RATE)},aresample={RATE}[o]", "-map", "[o]", "-ac", "1", "-c:a", "libvorbis", "-q:a", "3", str(deep))
         x = np.frombuffer(ff("-i", str(out), "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-"), np.int16).astype(np.float32)
         step = RATE // 20
         x = np.pad(x, (0, -len(x) % step)).reshape(-1, step)
