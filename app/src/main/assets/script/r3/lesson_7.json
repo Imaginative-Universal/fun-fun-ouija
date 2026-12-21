@@ -36,6 +36,6 @@
     {"say": "r3_l7_press", "text": "The last one. Press it, and I'll hold the mirror steady.", "face": "stern"},
     {"rite": "press"},
     {"do": "stamp", "n": 7},
-    {"say": "r3_l7_end", "text": "Seven! You do collect nicely. You've a whole drawer of these somewhere. I mean, you will have.", "face": "joy"}
+    {"say": "r3_l7_end", "text": "Seven! That's twenty-one you've pressed for me, all together. You only ever remember the wax.", "face": "joy"}
   ]
 }

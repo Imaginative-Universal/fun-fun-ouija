@@ -94,7 +94,7 @@ fun TitlePanel(game: Ouija) {
     }
 }
 
-/** She asks whether they have met. Everyone in her book is there to be chosen, [PAGE] at a time. */
+/** She asks whether they have played before. Everyone in her book is there to be chosen, [PAGE] at a time. */
 @Composable
 private fun WhoPanel(game: Ouija) {
     var from by remember { mutableIntStateOf(0) }
@@ -103,7 +103,7 @@ private fun WhoPanel(game: Ouija) {
     Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
             Text("Have you played before?", fontSize = 40.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
-            Text("I don't think we've met. But is one of these you?", fontSize = 21.sp, color = Ink.Text2, textAlign = TextAlign.Center)
+            Text("If you have, I kept your place. Which one is you?", fontSize = 21.sp, color = Ink.Text2, textAlign = TextAlign.Center)
             for (row in shown.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 for (n in row) Press(if (n == Book.NAMELESS) "No name yet" else if (game.cardOf(n) > 1) "$n, card ${game.cardOf(n)}" else n, false, Modifier.width(280.dp)) { game.pick(n) }
             }

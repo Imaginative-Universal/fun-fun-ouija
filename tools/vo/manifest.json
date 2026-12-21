@@ -1677,10 +1677,10 @@
   "heard": "Did you leave a window open? No, you didn't, did you?"
  },
  "r3_l1_hello": {
-  "text": "Hello, hello! I'm Koko, and this is Fun Fun Ouija! I'm so happy to meet somebody new!",
-  "score": 0.941,
-  "heard": "Hello, hello. I'm Coco, and this is Fun Fun Ouija. I'm so happy to meet somebody new.",
-  "item": "9w3SN2xTO5bwfLooKgSJ"
+  "text": "Hello, hello! It's you again! That's three times now. I was hoping it would be you.",
+  "score": 1.0,
+  "heard": "Hello, hello, it's you again. That's three times now. I was hoping it would be you.",
+  "item": "szX9J18W5J6U5Pqjz9pC"
  },
  "r3_l1_game": {
   "text": "It's only a game. Nobody's ever been hurt by a game. Well. Not by the cardboard part.",
@@ -1701,16 +1701,16 @@
   "item": "cS6DNmUYYJUjl0wqLSY2"
  },
  "r3_l1_name": {
-  "text": "Board, board, what's my new friend called?",
-  "score": 1.0,
-  "heard": "Board, board, what's my new friend called?",
-  "item": "utR0UzBgRzPsUPehvePG"
+  "text": "Board, board, who's my favourite friend?",
+  "score": 0.5,
+  "heard": "Bored, bored. Who's my favorite friend?",
+  "item": "MKiKgswiGttSNVE8VmCy"
  },
  "r3_l1_met": {
-  "text": "There! And now it'll say how nice it is to meet you.",
+  "text": "There! And now it'll say how nice it is to see you.",
   "score": 1.0,
-  "heard": "There, and now it'll say how nice it is to meet you.",
-  "item": "9ShWA77XdLYI8iGjFEeI"
+  "heard": "There. And now it'll say how nice it is to see you.",
+  "item": "aIkC8iO3TrgN6Vd68mbu"
  },
  "r3_l1_again": {
   "text": "It means, let's do it again. That's all it means.",
@@ -1755,10 +1755,10 @@
   "item": "YWOwxYS2UoobIZB8ofEU"
  },
  "r3_l1_end": {
-  "text": "Stamp number one! You've got very steady hands, for a beginner.",
-  "score": 1.0,
-  "heard": "Stamp number one. You've got very steady hands for a beginner.",
-  "item": "SbtsXw7YJHc0dqDInZth"
+  "text": "Stamp number one! You've got very steady hands. You always did.",
+  "score": 0.909,
+  "heard": "Step number one, you've got very steady hands. You always did.",
+  "item": "Nz6KTsq83vVr0mwo7GkZ"
  },
  "r3_l2_hello": {
   "text": "Lesson two is Copycat! I say a word, and the board spells it back. It's the easiest game there is.",
@@ -2247,10 +2247,10 @@
   "item": "xW89iHYlieJKvEyYE161"
  },
  "r3_l7_end": {
-  "text": "Seven! You do collect nicely. You've a whole drawer of these somewhere. I mean, you will have.",
-  "score": 1.0,
-  "heard": "Seven. You do collect nicely. You've a whole drawer of these somewhere. I mean, you will have.",
-  "item": "wCtGBL7gvkxixXVlJCsc"
+  "text": "Seven! That's twenty-one you've pressed for me, all together. You only ever remember the wax.",
+  "score": 0.8,
+  "heard": "Seven. That's 21 you've pressed for me altogether. You only ever remember the wax.",
+  "item": "muzgVa1sa0d7Th3jW17m"
  },
  "r3_l8_prize": {
   "text": "Seven stamps. Here's your prize. You get to find out whose hand was on the other side.",
@@ -2391,16 +2391,16 @@
   "item": "HZwgqYxHygK5yiY0hbqA"
  },
  "r3_l8_hush": {
-  "text": "Promised. Shut your eyes. When you open them, it'll be the first time you ever did.",
+  "text": "Promised. Shut your eyes. When you open them, it was only a game. It's always only a game.",
   "score": 1.0,
-  "heard": "Promised. Shut your eyes. When you open them, it'll be the first time you ever did.",
-  "item": "11SK74BRGIEkWdinNwjL"
+  "heard": "Promised. Shut your eyes. When you open them, it was only a game. It's always only a game.",
+  "item": "MvIqaccNtcOLN1HyOcDD"
  },
  "r3_l9_thanks": {
-  "text": "Thanks for playing! You've never played before, and it showed. In a good way.",
+  "text": "Thanks for playing! Three times now, and you only ever remember the nice parts. That's how I like it.",
   "score": 1.0,
-  "heard": "Thanks for playing. You've never played before, and it showed, in a good way.",
-  "item": "sdfl3p7LJxfKPrtZRYDb"
+  "heard": "Thanks for playing. Three times now, and you only ever remember the nice parts. That's how I like it.",
+  "item": "eKK1oHVLlY9UswOEiThj"
  },
  "r3_l9_safe": {
   "text": "See? Your room's the right way round. Your left's on your left. I checked. It was only a game.",
@@ -2409,22 +2409,22 @@
   "item": "obq9FXgCVTORDG5j0Cs2"
  },
  "r3_l9_hi": {
-  "text": "Hi! I'm Koko! Have we met?",
-  "score": 0.833,
-  "heard": "Hi, I'm Coco. Have we met?",
-  "item": "C5MAWCiVPlTGXrYibAtw"
+  "text": "Hi! It's me again! You were so good at that one.",
+  "score": 1.0,
+  "heard": "Hi. It's me again. You were so good at that one.",
+  "item": "HrC6a12j8dn52RPxGWFb"
  },
  "r3_l9_card": {
-  "text": "Let's make you a stamp card! Sign anywhere there's still room.",
+  "text": "Let's start your next stamp card! Sign anywhere there's still room.",
   "score": 1.0,
-  "heard": "Let's make you a stamp card. Sign anywhere there's still room.",
-  "item": "WHZEMvWKfDBhOEaDLaqE"
+  "heard": "Let's start your next stamp card. Sign anywhere there's still room.",
+  "item": "EU4BmSb16GeuC0cz3cAE"
  },
  "r3_l9_oh": {
-  "text": "Three of you! And they've all got the same handwriting. Isn't that funny?",
+  "text": "Three times! And your handwriting gets smaller every time. Isn't that funny?",
   "score": 1.0,
-  "heard": "Three of you, and they've all got the same handwriting. Isn't that funny?",
-  "item": "c2zI9dB9zRUz2hKs39I8"
+  "heard": "Three times, and your handwriting gets smaller every time. Isn't that funny?",
+  "item": "9wfrQ1JW8MCF4ex7MhhG"
  },
  "r3_l9_ask": {
   "text": "When you take this off, there'll be a dark screen. Don't look in it straight away.",
@@ -2433,16 +2433,16 @@
   "item": "elhCYZ9HHTBp7323aqPy"
  },
  "r4_l1_hello": {
-  "text": "Hello! I'm Koko! You're exactly on time. I mean, you're here. Anybody who's here is on time.",
-  "score": 0.941,
-  "heard": "Hello, I'm Coco. You're exactly on time. I mean, you're here. Anybody who's here is on time.",
-  "item": "iDUtmSHZt36bYpgNAyEA"
+  "text": "You came back! That's four times. And you're exactly on time. You always are.",
+  "score": 1.0,
+  "heard": "You came back. That's four times, and you're exactly on time. You always are.",
+  "item": "94uPPd4MXJJUPAA2zHMI"
  },
  "r4_l1_game": {
-  "text": "This is Fun Fun Ouija. It's only a game, and it only takes as long as it takes.",
+  "text": "It's only a game, the same as before, and it only takes as long as it takes.",
   "score": 1.0,
-  "heard": "This is Fun Fun Ouija. It's only a game, and it only takes as long as it takes.",
-  "item": "6ycvEE9SHvR5FBRcAYDe"
+  "heard": "It's only a game, the same as before, and it only takes as long as it takes.",
+  "item": "DtIedm3GXZzobFMH0CwK"
  },
  "r4_l1_hand": {
   "text": "Hand on the little heart. Gently. It's been waiting.",
@@ -3075,10 +3075,10 @@
   "item": "jTh8ts9un4QmDfKQdNzv"
  },
  "r4_l8_hush": {
-  "text": "Promised. Nine. Ten. Eleven. Keep going, until you've never heard of me.",
+  "text": "Promised. Nine. Ten. Eleven. Keep going, until it was only a game.",
   "score": 0.833,
-  "heard": "Promised, nine, 10, 11. Keep going until you've never heard of me.",
-  "item": "juYOFhcsiORBvr3QnIPn"
+  "heard": "Promised nine, 10, 11, keep going until it was only a game.",
+  "item": "IeHikBp1QcwSdl0yfcpK"
  },
  "r4_l9_thanks": {
   "text": "Thanks for playing! Wasn't that quick? It felt as if it was over before it began.",
@@ -3093,16 +3093,16 @@
   "item": "snJUc0RvS0BIsR3AKiMr"
  },
  "r4_l9_hi": {
-  "text": "Hello! I'm Koko! Have we met? You'd tell me if we had.",
-  "score": 0.917,
-  "heard": "Hello, I'm Coco. Have we met? You'd tell me if we had.",
-  "item": "GuvzeBjbKO9dGMHmLZHf"
+  "text": "Hello! It's me! Four times! Nobody's ever played it four times.",
+  "score": 1.0,
+  "heard": "Hello, it's me. Four times. Nobody's ever played it four times.",
+  "item": "uObHizIXAvPsumskcLUd"
  },
  "r4_l9_card": {
-  "text": "Let's make you a stamp card! There's one line left. It's as if it was saved for you.",
+  "text": "Let's sign you in again! There's one line left. I saved it for you.",
   "score": 1.0,
-  "heard": "Let's make you a stamp card. There's one line left. It's as if it was saved for you.",
-  "item": "ST9hB7IR8G5JyQzKGHCd"
+  "heard": "Let's sign you in again. There's one line left. I saved it for you.",
+  "item": "c8YBIrBmL8Gm6jVaDxeq"
  },
  "r4_l9_oh": {
   "text": "It's full now. I've never had a full one. I don't know what happens.",
@@ -3117,22 +3117,22 @@
   "item": "RXvpUY6M1n3h0r88YRwe"
  },
  "r5_l1_hello": {
-  "text": "Hello, hello! I'm Koko! Did you shut the door behind you? All the way?",
-  "score": 0.929,
-  "heard": "Hello, hello, I'm Coco. Did you shut the door behind you all the way?",
-  "item": "WLCyeNuZrv4gNpcFNpIP"
+  "text": "Oh, it's you! Good. Did you shut the door behind you? All the way?",
+  "score": 1.0,
+  "heard": "Oh, it's you. Good. Did you shut the door behind you all the way?",
+  "item": "LC7137pb1eVLzhBDbRn4"
  },
  "r5_l1_game": {
-  "text": "This is Fun Fun Ouija! It's only a game. We'll play it quite quickly today.",
+  "text": "It's only a game, the same as always. We'll play it quite quickly today.",
   "score": 1.0,
-  "heard": "This is Fun Fun Ouija. It's only a game. We'll play it quite quickly today.",
-  "item": "S95KvEEejSZJYBvz4Rnj"
+  "heard": "It's only a game, the same as always. We'll play it quite quickly today.",
+  "item": "qgPfsNvzC9RmyaUnwfDo"
  },
  "r5_l1_hand": {
-  "text": "Hand on the little heart. You know how. I mean, you'll pick it up.",
+  "text": "Hand on the little heart. You know how. You've done it four times.",
   "score": 1.0,
-  "heard": "Hand on the little heart, you know how. I mean, you'll pick it up.",
-  "item": "mFwhcbJJK9zUbIGlTrAt"
+  "heard": "Hand on the little heart. You know how. You've done it four times.",
+  "item": "NWDDOmgGxRN1hTviCOA5"
  },
  "r5_l1_met": {
   "text": "Lovely. And nobody else. Just the two of us.",

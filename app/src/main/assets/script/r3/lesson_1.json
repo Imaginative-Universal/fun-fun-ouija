@@ -7,16 +7,16 @@
   "rule": "shy",
   "beats": [
     {"do": "koko_enter"},
-    {"say": "r3_l1_hello", "text": "Hello, hello! I'm Koko, and this is Fun Fun Ouija! I'm so happy to meet somebody new!", "face": "joy"},
+    {"say": "r3_l1_hello", "text": "Hello, hello! It's you again! That's three times now. I was hoping it would be you.", "face": "joy"},
     {"say": "r3_l1_game", "text": "It's only a game. Nobody's ever been hurt by a game. Well. Not by the cardboard part.", "face": "happy"},
     {"do": "board_in"},
     {"say": "r3_l1_hand", "text": "Hand on the little heart, and I'll put mine on the other side. It takes two.", "face": "happy"},
     {"rite": "touch"},
     {"spell": "THREE"},
     {"say": "r3_l1_three", "text": "Three? No, silly board. One, two. Me and you.", "face": "laugh"},
-    {"say": "r3_l1_name", "text": "Board, board, what's my new friend called?", "face": "happy"},
+    {"say": "r3_l1_name", "text": "Board, board, who's my favourite friend?", "face": "happy"},
     {"spell": "{name}"},
-    {"say": "r3_l1_met", "text": "There! And now it'll say how nice it is to meet you.", "face": "joy"},
+    {"say": "r3_l1_met", "text": "There! And now it'll say how nice it is to see you.", "face": "joy"},
     {"spell": "AGAIN"},
     {"say": "r3_l1_again", "text": "It means, let's do it again. That's all it means.", "face": "stern"},
     {"do": "stamp_card"},
@@ -31,6 +31,6 @@
     {"say": "r3_l1_press", "text": "Now press the wax until the ring is full. Like that. Yes. Exactly like that.", "face": "happy"},
     {"rite": "press"},
     {"do": "stamp", "n": 1},
-    {"say": "r3_l1_end", "text": "Stamp number one! You've got very steady hands, for a beginner.", "face": "joy"}
+    {"say": "r3_l1_end", "text": "Stamp number one! You've got very steady hands. You always did.", "face": "joy"}
   ]
 }

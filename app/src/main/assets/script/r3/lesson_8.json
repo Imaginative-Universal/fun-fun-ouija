@@ -45,7 +45,7 @@
     {"steer": "promise", "letters": 1},
     {"say": "r3_l8_press", "text": "And press. There.", "face": "stern"},
     {"rite": "press"},
-    {"say": "r3_l8_hush", "text": "Promised. Shut your eyes. When you open them, it'll be the first time you ever did.", "face": "stern"},
+    {"say": "r3_l8_hush", "text": "Promised. Shut your eyes. When you open them, it was only a game. It's always only a game.", "face": "stern"},
     {"do": "board_out"},
     {"do": "forget"},
     {"do": "close_board"},

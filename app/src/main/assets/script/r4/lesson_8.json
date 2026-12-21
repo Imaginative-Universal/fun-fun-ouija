@@ -44,7 +44,7 @@
     {"steer": "promise", "letters": 1},
     {"say": "r4_l8_press", "text": "Press. There. That's the clock wound.", "face": "stern"},
     {"rite": "press"},
-    {"say": "r4_l8_hush", "text": "Promised. Nine. Ten. Eleven. Keep going, until you've never heard of me.", "face": "stern"},
+    {"say": "r4_l8_hush", "text": "Promised. Nine. Ten. Eleven. Keep going, until it was only a game.", "face": "stern"},
     {"do": "board_out"},
     {"do": "forget"},
     {"do": "close_board"},

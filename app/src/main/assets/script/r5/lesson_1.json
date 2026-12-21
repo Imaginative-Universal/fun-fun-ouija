@@ -7,10 +7,10 @@
   "rule": "shy",
   "beats": [
     {"do": "koko_enter"},
-    {"say": "r5_l1_hello", "text": "Hello, hello! I'm Koko! Did you shut the door behind you? All the way?", "face": "joy"},
-    {"say": "r5_l1_game", "text": "This is Fun Fun Ouija! It's only a game. We'll play it quite quickly today.", "face": "happy"},
+    {"say": "r5_l1_hello", "text": "Oh, it's you! Good. Did you shut the door behind you? All the way?", "face": "joy"},
+    {"say": "r5_l1_game", "text": "It's only a game, the same as always. We'll play it quite quickly today.", "face": "happy"},
     {"do": "board_in"},
-    {"say": "r5_l1_hand", "text": "Hand on the little heart. You know how. I mean, you'll pick it up.", "face": "happy"},
+    {"say": "r5_l1_hand", "text": "Hand on the little heart. You know how. You've done it four times.", "face": "happy"},
     {"rite": "touch"},
     {"say": "r5_l1_who", "text": "Board, board, who's come to play?", "face": "joy"},
     {"spell": "{name}"},

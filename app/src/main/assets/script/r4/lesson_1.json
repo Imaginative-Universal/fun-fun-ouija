@@ -7,8 +7,8 @@
   "rule": "shy",
   "beats": [
     {"do": "koko_enter"},
-    {"say": "r4_l1_hello", "text": "Hello! I'm Koko! You're exactly on time. I mean, you're here. Anybody who's here is on time.", "face": "joy"},
-    {"say": "r4_l1_game", "text": "This is Fun Fun Ouija. It's only a game, and it only takes as long as it takes.", "face": "happy"},
+    {"say": "r4_l1_hello", "text": "You came back! That's four times. And you're exactly on time. You always are.", "face": "joy"},
+    {"say": "r4_l1_game", "text": "It's only a game, the same as before, and it only takes as long as it takes.", "face": "happy"},
     {"do": "board_in"},
     {"say": "r4_l1_hand", "text": "Hand on the little heart. Gently. It's been waiting.", "face": "happy"},
     {"rite": "touch"},
