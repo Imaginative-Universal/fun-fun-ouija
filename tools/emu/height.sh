@@ -6,8 +6,9 @@ until_log() { local end=$((SECONDS + $2)); while [ $SECONDS -lt $end ]; do local
 until_log "autoplay: step 0" 60 && still look
 until_log "height: open" 120 && still height
 until_log "height: the hand lies" 60 && still measured
+until_log "table: shown by hand" 60 && still shown
 until_log "height: looking again" 60 && still again
 until_log "autoplay: no table" 1 ; sleep 1
 n=$(log | grep -cE "story: l1/"); end=$((SECONDS + 60)); while [ $SECONDS -lt $end ] && [ "$(log | grep -cE 'story: l1/')" -le "$n" ]; do sleep 0.5; done
 [ "$(log | grep -cE 'story: l1/')" -gt "$n" ] && echo "the lesson goes on" || echo "THE LESSON STOPPED"
-log | grep -E "height:|table: (set|stand|table)|autoplay: no|frame failed|FATAL|story: l1/" | cut -c7-150
+log | grep -E "height:|table: (set|stand|table|shown)|walls: |autoplay: no|frame failed|FATAL|story: l1/" | cut -c7-150

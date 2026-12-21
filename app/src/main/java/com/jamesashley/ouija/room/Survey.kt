@@ -37,10 +37,13 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
     private var chosen = -1f
     /** Seconds the player has spent looking down. */
     private var looked = 0f
+    private var enough = ENOUGH
     private var pulse = 0f
     private var again = 0f
     private var listed = 0f
-    private var drawnAt = Vector3(0f, 0f, 0f)
+    private var drawn = emptyList<Vector3>()
+    /** The table's edge is no longer where it was drawn. */
+    private fun moved() = table.outline.let { o -> o.size != drawn.size || o.any { p -> drawn.minOf { dist(it, p) } > 0.02f } }
     private var flare = 0f
     private var fade = 1f
     /** The room is still being looked over. */
@@ -55,8 +58,11 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
     /** The player would rather play without one. */
     fun giveUp() { if (age >= 0f && chosen < 0f) { table.report(); table.own(); choose() } }
 
-    fun begin() {
+    /** [anew]: the last look went wrong, so what the scan knew is forgotten, and there is longer to look. */
+    fun begin(anew: Boolean = false) {
         clear()
+        enough = if (anew) ENOUGH_ANEW else ENOUGH
+        if (anew) ctx.walls.again()
         age = 0f; chosen = -1f; looked = 0f; again = 0f; listed = 0f; fade = 1f
         table.unsettle()
         pulse()
@@ -93,7 +99,7 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
         val o = table.outline
         rim?.removeFromParent(); rim = null
         if (o.size < 3) return
-        length = 0f; drawnAt = table.at
+        length = 0f; drawn = o
         rim = meshEntity("survey-rim", m.material) {
             for (i in o.indices) {
                 val a = o[i] + Vector3(0f, 0.004f, 0f); val b = o[(i + 1) % o.size] + Vector3(0f, 0.004f, 0f)
@@ -153,14 +159,14 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
         if (chosen < 0f) {
             // A run with no player has no head to bow.
             if (ctx.look.y < DOWN || ctx.autoplay) looked += dt
-            if (looked < ENOUGH || again > 0f) return
+            if (looked < enough || again > 0f) return
             again = AGAIN
             if (table.seek()) { table.report(); choose() }
             else if (age > listed) { listed = age + 3f; table.report() }
             return
         }
         // The scan goes on drawing the table larger and truer for a moment: follow it until she comes.
-        if (table.real && running && again <= 0f) { again = AGAIN; if (table.seek() && dist(table.at, drawnAt) > 0.015f) outline() }
+        if (table.real && running && again <= 0f) { again = AGAIN; if (table.seek() && moved()) outline() }
         // It stays until the board is down on it, or a while, if this lesson has none.
         if (table.shown || age > chosen + 22f) fade = (fade - dt / 2.5f).coerceAtLeast(0f)
         flare = (flare - dt / 1.4f).coerceAtLeast(0f)
@@ -176,6 +182,7 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
         const val DOWN = -0.35f
         /** Seconds of looking down before anything is chosen, so that the scan is of now. */
         const val ENOUGH = 1.2f
+        const val ENOUGH_ANEW = 4f
         const val STUCK = 5f
         const val PATIENCE = 12f
         const val AGAIN = 0.4f

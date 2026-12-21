@@ -90,7 +90,7 @@ class Ouija : FuiScene() {
         Panel(TITLE, 680, 720) { TitlePanel(this) },
         Panel(CAPTION, 640, 190) { CaptionPanel(this) },
         Panel(LOOK, 560, 300) { LookPanel(this) },
-        Panel(HEIGHT, 560, 520) { HeightPanel(this) },
+        Panel(HEIGHT, 560, 580) { HeightPanel(this) },
         Panel(ANSWER, 620, 90) { AnswerPanel(this) },
         Panel(CARD, 380, 490) { CardPanel(this) },
         Panel(TALLY, 340, 400) { TallyPanel(this) },
@@ -405,9 +405,13 @@ class Ouija : FuiScene() {
     /** A place that was built round the table cannot follow it elsewhere. */
     val canRefind get() = story.pact.lesson <= 4 && basement.taken <= 0f && !basement.trapOut
     fun nudge(d: Float) { if (adjusting) { measured = false; measuring = false; table.raise(d); survey.mark() } }
-    fun measure() { if (adjusting) { measuring = true; measured = false; for (p in palms) p.clear() } }
+    fun measure() { if (adjusting) { measuring = true; placing = false; measured = false; for (p in palms) p.clear() } }
+    /** The hand waited for says where the board goes as well as how high: the scan may be wrong, and it will be wrong again. */
+    var placing = false
+        private set
+    fun placeByHand() { if (adjusting && canRefind) { measure(); placing = true } }
     fun heightDone() { adjusting = false; measuring = false; survey.clear() }
-    fun refind() { if (adjusting && canRefind) { heightDone(); refinding = true; survey.begin() } }
+    fun refind() { if (adjusting && canRefind) { heightDone(); refinding = true; survey.begin(anew = true) } }
 
     /** While the height is being set, or the table looked for again, only that goes on. True if it is. */
     private fun setting(dt: Float): Boolean {
@@ -422,7 +426,12 @@ class Ouija : FuiScene() {
             if (tips.size < 4) { palms[k].clear(); continue }
             val y = palms[k].update(dt, tips.map { it.y }, P2(tips[1].x, tips[1].z), table.at.y) ?: continue
             Log.i(Kit.TAG, "height: the hand lies at %.3f, the table was at %.3f".format(y, table.at.y))
-            measuring = false; table.raise(y - table.at.y); survey.mark(); measured = true
+            measuring = false
+            if (placing) {
+                table.put(Vector3(tips.map { it.x }.average().toFloat(), y, tips.map { it.z }.average().toFloat()))
+                story.pact.facts["table"] = "1"
+            } else table.raise(y - table.at.y)
+            survey.mark(); measured = true
             break
         }
         ctx.show(LOOK, lead(dt))
@@ -648,6 +657,7 @@ class Ouija : FuiScene() {
     private var wait = 0f
     /** The emulator sets the table's height once, every way there is (tools/emu/height.sh). */
     private var tried = -1f
+    private var aim = Vector3(0f, 0f, 0f)
     private fun tryHeight(dt: Float): Boolean {
         if (tried < 0f) { if (!table.shown || !onTable || !ctx.flag("height")) return false; tried = 0f; extra(); return true }
         if (tried > 900f) return refinding
@@ -657,7 +667,9 @@ class Ouija : FuiScene() {
         if (at(10f)) measure()
         if (tried > 14f && measuring) ctx.fake[1] = com.jamesashley.ouija.kit.platform.FakePose.open(table.world(Vector3(0.12f, 0.03f, 0.10f))).also { it.yaw = table.yaw }
         if (measured) ctx.fake[1] = null
-        if (at(22f)) { ctx.fake[1] = null; refind(); Log.i(Kit.TAG, "height: looking again"); tried = 1000f }
+        if (at(20f)) { ctx.fake[1] = null; aim = table.world(Vector3(0.20f, 0.03f, 0.06f)); placeByHand() }
+        if (tried > 23f && measuring) ctx.fake[1] = com.jamesashley.ouija.kit.platform.FakePose.open(aim).also { it.yaw = table.yaw }
+        if (at(36f)) { ctx.fake[1] = null; refind(); Log.i(Kit.TAG, "height: looking again"); tried = 1000f }
         return true
     }
     override fun autoplay(t: Float, dt: Float) {

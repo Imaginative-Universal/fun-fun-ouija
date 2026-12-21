@@ -73,16 +73,76 @@ object TableFit {
             val c = P2(x0 + i * STEP, y0 + j * STEP)
             val d = c.dist(eye)
             if (d !in REACH) continue
-            val k = abs(d - BEST)
-            if (k >= cost) continue
             val look = (c - eye) * (1f / d)
+            // Of places as near as each other, the one most nearly ahead; else the board hops from side to side.
+            val k = abs(d - BEST) + ASIDE * (1f - (look.x * ahead.x + look.y * ahead.y))
+            if (k >= cost) continue
             if (cone > -1f && look.x * ahead.x + look.y * ahead.y < cone) continue
             // Square to the table's sides, turned whichever of the four ways is nearest to facing the player.
             val yaw = square?.let { s -> s + round((atan2(-look.x, -look.y) - s) / QUARTER) * QUARTER } ?: atan2(-look.x, -look.y)
-            val f = P2(-sin(yaw), -cos(yaw))
-            val r = P2(-f.y, f.x)
-            val fits = listOf(-1f to -1f, -1f to 1f, 1f to -1f, 1f to 1f).all { (a, b) -> inside(top, c + r * (a * w / 2) + f * (b * h / 2)) }
-            if (fits) { cost = k; best = Spot(c, yaw) }
+            if (fits(top, Spot(c, yaw), w, h)) { cost = k; best = Spot(c, yaw) }
+        }
+        return best
+    }
+
+    /** Whether a board of this size, lying at [s], is on the table [top] with all four corners. */
+    fun fits(top: List<P2>, s: Spot, w: Float = Board.W, h: Float = Board.H): Boolean {
+        val f = P2(-sin(s.yaw), -cos(s.yaw))
+        val r = P2(-f.y, f.x)
+        return listOf(-1f to -1f, -1f to 1f, 1f to -1f, 1f to 1f).all { (a, b) -> inside(top, s.at + r * (a * w / 2) + f * (b * h / 2)) }
+    }
+
+    /** A spot the player has shown with a hand at [hand]: there, but never too near the eyes or out of reach, facing them. */
+    fun shown(hand: P2, eye: P2, ahead: P2): Spot {
+        val d = hand.dist(eye)
+        val look = if (d > 0.05f) (hand - eye) * (1f / d) else ahead
+        return Spot(eye + look * d.coerceIn(REACH), atan2(-look.x, -look.y))
+    }
+
+    /**
+     * The table without the scan's mistakes: the scan often runs a corner of it out over a lap or the edge of a seat. The
+     * rectangle that agrees best with [top], cut back at each side to where the table is nearly its full breadth; [top]
+     * itself when no rectangle is much like it, as for a round table.
+     */
+    fun tidy(top: List<P2>): List<P2> {
+        if (top.size < 3) return top
+        val x0 = top.minOf { it.x }; val x1 = top.maxOf { it.x }; val y0 = top.minOf { it.y }; val y1 = top.maxOf { it.y }
+        val step = maxOf(0.02f, kotlin.math.sqrt((x1 - x0) * (y1 - y0) / 2500f))
+        val cells = ArrayList<P2>()
+        for (i in 0..((x1 - x0) / step).toInt()) for (j in 0..((y1 - y0) / step).toInt()) P2(x0 + (i + 0.5f) * step, y0 + (j + 0.5f) * step).let { if (inside(top, it)) cells += it }
+        if (cells.size < 20) return top
+        var best = top; var agrees = LIKE
+        for (deg in 0 until 90 step 2) {
+            val a = Math.toRadians(deg.toDouble()).toFloat(); val c = cos(a); val s = sin(a)
+            val us = FloatArray(cells.size) { cells[it].x * c + cells[it].y * s }; val vs = FloatArray(cells.size) { cells[it].y * c - cells[it].x * s }
+            /** The stretch of [of] over which the table, between [lo] and [hi] of [across], is nearly as broad as anywhere. */
+            fun cut(of: FloatArray, across: FloatArray, lo: Float, hi: Float, from: Float, to: Float): Pair<Float, Float>? {
+                val bin = step * 2f
+                val n = ((to - from) / bin).toInt().coerceAtLeast(1)
+                val low = FloatArray(n) { hi }; val high = FloatArray(n) { lo }
+                for (k in of.indices) if (across[k] in lo..hi && of[k] in from..to) {
+                    val i = ((of[k] - from) / (to - from) * n).toInt().coerceAtMost(n - 1)
+                    low[i] = minOf(low[i], across[k]); high[i] = maxOf(high[i], across[k])
+                }
+                val broad = FloatArray(n) { (high[it] - low[it]).coerceAtLeast(0f) }
+                val least = broad.max() * BROAD
+                val first = broad.indexOfFirst { it >= least }; val last = broad.indexOfLast { it >= least }
+                return if (first < 0) null else (from + (to - from) * first / n) to (from + (to - from) * (last + 1) / n)
+            }
+            // Which pair of sides is cut back first matters: a corner run out makes the table longer one way only.
+            for (first in 0..1) {
+                var u0 = us.min() - step / 2; var u1 = us.max() + step / 2; var v0 = vs.min() - step / 2; var v1 = vs.max() + step / 2
+                repeat(4) { k ->
+                    if (k % 2 == first) cut(vs, us, u0, u1, v0, v1)?.let { v0 = it.first; v1 = it.second }
+                    else cut(us, vs, v0, v1, u0, u1)?.let { u0 = it.first; u1 = it.second }
+                }
+                val kept = us.indices.count { us[it] in u0..u1 && vs[it] in v0..v1 } * step * step
+                val both = kept / ((u1 - u0) * (v1 - v0) + cells.size * step * step - kept)
+                if (both > agrees) {
+                    agrees = both
+                    best = listOf(u0 to v0, u1 to v0, u1 to v1, u0 to v1).map { (u, v) -> P2(u * c - v * s, u * s + v * c) }
+                }
+            }
         }
         return best
     }
@@ -116,5 +176,11 @@ object TableFit {
     }
 
     private const val STEP = 0.03f
+    /** What it costs a spot to lie aside: metres, at a right angle. */
+    private const val ASIDE = 0.25f
+    /** How much of its greatest breadth a table still has at its edge. */
+    private const val BROAD = 0.9f
+    /** What a rectangle and the scan must have in common, of all they cover together, for the table to be that rectangle. */
+    private const val LIKE = 0.75f
     private const val QUARTER = (PI / 2).toFloat()
 }

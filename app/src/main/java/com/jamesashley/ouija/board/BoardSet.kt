@@ -37,6 +37,7 @@ import com.pico.spatial.core.math.Vector2
 import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.sense.base.SemanticLabelType
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -180,18 +181,30 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     /** Nothing is chosen, and nothing of it stands in the room: the player is still being asked to look for a table. */
     fun unsettle() { real = false; root.move(PARKED); standIn.move(PARKED); outline = emptyList() }
 
+    /** What each outline came to: the same one is asked about again and again. */
+    private val tidied = HashMap<List<P2>, List<P2>>()
+
     /** Looks for a real table ([TableFit.choose]) and goes to it. False if there is none yet. */
     fun seek(): Boolean {
         // Seen from nearer, the floor may have turned out to lie elsewhere. One too near the eyes is something else.
         ctx.walls.floor(ctx.root)?.takeIf { ctx.eye.y - it > 0.75f }?.let { ctx.floor = it }
         // A sofa, a bed or a chair the scan knows by name is never taken for a table. The height sorts out the real floors.
         val tops = ctx.walls.surfaces(ctx.root).filter { it.table || it.label in NAMELESS }.mapNotNull { t -> plane(t)?.takeIf { it.flat() }?.let { t to it } }
-        val pick = TableFit.choose(tops.map { (t, p) -> TableFit.Top(t.outline.map { P2(it.x, it.z) }, p.y, t.table) }, P2(ctx.eye.x, ctx.eye.z), ctx.eye.y, P2(-sin(ctx.yaw), -cos(ctx.yaw)), ctx.floor) ?: return false
+            .filter { (_, p) -> TableFit.level(p.y, ctx.eye.y, ctx.floor) }
+        if (tidied.size > 40) tidied.clear()
+        val raw = tops.map { (t, p) -> TableFit.Top(t.outline.map { P2(it.x, it.z) }, p.y, t.table) }
+        val tidy = raw.map { TableFit.Top(tidied.getOrPut(it.outline) { TableFit.tidy(it.outline) }, it.y, it.table) }
+        fun choose(of: List<TableFit.Top>) = TableFit.choose(of, P2(ctx.eye.x, ctx.eye.z), ctx.eye.y, P2(-sin(ctx.yaw), -cos(ctx.yaw)), ctx.floor)?.let { it to of[it.top].outline }
+        val (pick, edge) = choose(tidy) ?: choose(raw) ?: return false
         val (top, p) = tops[pick.top]
+        // While the scan is followed the board stays where it was put, as long as that is still on the table.
+        val was = TableFit.Spot(P2(at.x, at.z), yaw)
+        val spot = if (real && abs(was.yaw - pick.spot.yaw) < 0.06f && abs(at.y - lift - p.at(was.at)) < 0.03f && TableFit.fits(edge, was)) was else pick.spot
+        if (!real) Log.i(Kit.TAG, "table: scanned " + raw[pick.top].outline.joinToString(" ") { "%.2f,%.2f".format(it.x, it.y) } + "; taken as " + edge.joinToString(" ") { "%.2f,%.2f".format(it.x, it.y) })
         real = true
         // As high as the table is just there.
-        at = Vector3(pick.spot.at.x, p.at(pick.spot.at) + lift, pick.spot.at.y); yaw = pick.spot.yaw
-        outline = top.outline.map { Vector3(it.x, p.at(P2(it.x, it.z)) + lift, it.z) }
+        at = Vector3(spot.at.x, p.at(spot.at) + lift, spot.at.y); yaw = spot.yaw
+        outline = edge.map { Vector3(it.x, p.at(it) + lift, it.y) }
         settled("${pick.how} (${top.label}, %.1f deg, lifted %.3f)".format(p.tilt, lift))
         return true
     }
@@ -203,6 +216,15 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         at = Vector3(ctx.eye.x + f.x * 0.62f, ctx.eye.y - 0.46f, ctx.eye.z + f.z * 0.62f); yaw = ctx.yaw
         outline = listOf(-0.5f to 0.30f, 0.5f to 0.30f, 0.5f to -0.42f, -0.5f to -0.42f).map { (x, z) -> world(Vector3(x, 0f, z)) }
         settled("stand-in")
+    }
+
+    /** The player has shown where, with a hand lying on the table: a table's worth round it, whatever the scan says. */
+    fun put(hand: Vector3) {
+        val s = TableFit.shown(P2(hand.x, hand.z), P2(ctx.eye.x, ctx.eye.z), P2(-sin(ctx.yaw), -cos(ctx.yaw)))
+        real = true
+        at = Vector3(s.at.x, hand.y, s.at.y); yaw = s.yaw
+        outline = listOf(-0.42f to 0.24f, 0.42f to 0.24f, 0.42f to -0.30f, -0.42f to -0.30f).map { (x, z) -> world(Vector3(x, 0f, z)) }
+        settled("shown by hand")
     }
 
     private fun settled(how: String) {

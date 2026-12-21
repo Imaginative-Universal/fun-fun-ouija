@@ -277,6 +277,30 @@ class CoreTest {
         assertNull("round", TableFit.square(List(24) { i -> val a = i * kotlin.math.PI.toFloat() / 12; P2(kotlin.math.cos(a), kotlin.math.sin(a)) }))
     }
 
+    @Test fun aCornerScannedOverALapIsNotTheTable() {
+        fun spin(p: P2, t: Float) = P2(p.x * kotlin.math.cos(t) - p.y * kotlin.math.sin(t), p.x * kotlin.math.sin(t) + p.y * kotlin.math.cos(t))
+        for (t in listOf(0f, 0.28f, -0.6f)) {
+            // A table 1 m by 0.6 m, its near edge 0.4 m off, and a corner of it run out to 0.1 m from the player.
+            val scan = listOf(P2(-0.5f, -1.0f), P2(0.5f, -1.0f), P2(0.5f, -0.4f), P2(0.05f, -0.1f), P2(-0.5f, -0.4f)).map { spin(it, t) }
+            val top = TableFit.tidy(scan)
+            assertEquals(4, top.size)
+            val near = top.maxOf { spin(it, -t).y }
+            assertTrue("near edge at $near, turned $t", near in -0.46f..-0.30f)
+            assertTrue("far edge", top.minOf { spin(it, -t).y } in -1.06f..-0.94f)
+            assertTrue("the board fits", TableFit.spot(top, P2(0f, 0f), ahead = spin(P2(0f, -1f), t)) != null)
+        }
+        val round = List(24) { i -> val a = i * kotlin.math.PI.toFloat() / 12; P2(0.5f * kotlin.math.cos(a), 0.5f * kotlin.math.sin(a)) }
+        assertEquals("a round table stays round", round, TableFit.tidy(round))
+    }
+
+    @Test fun theBoardGoesWhereTheHandShows() {
+        val eye = P2(0f, 0f); val ahead = P2(0f, -1f)
+        val s = TableFit.shown(P2(0.3f, -0.4f), eye, ahead)
+        assertEquals(0.5f, s.at.dist(eye), 1e-3f); assertEquals(0.3f, s.at.x, 1e-3f)
+        assertEquals("not in the lap", 0.30f, TableFit.shown(P2(0f, -0.1f), eye, ahead).at.dist(eye), 1e-3f)
+        assertEquals("nor under the chin", 0f, TableFit.shown(eye, eye, ahead).yaw, 1e-3f)
+    }
+
     @Test fun theTableIsFoundEvenWhenTheScanIsUnsure() {
         fun top(x0: Float, z0: Float, x1: Float, z1: Float, y: Float, table: Boolean) = TableFit.Top(listOf(P2(x0, z0), P2(x1, z0), P2(x1, z1), P2(x0, z1)), y, table)
         val eye = P2(0f, 0f); val ahead = P2(0f, -1f)

@@ -147,13 +147,15 @@ fun HeightPanel(game: Ouija) {
                 when {
                     game.measuring && !game.handsSeen -> "I can't see your hands! Hold one up in front of you."
                     game.measuring && game.laid > 0.1f -> "Keep it still... ${(game.laid * 100).toInt()}%"
+                    game.measuring && game.placing -> "Lay one hand flat where the middle of the board should go, and keep it still."
                     game.measuring -> "Lay one hand flat on the table, fingers out, and keep it still."
                     game.measured -> "Got it! Does the glowing line lie on your table now?"
-                    else -> "The glowing line should lie on top of your real table."
+                    else -> "The glowing line should lie on top of your real table. Wrong place? Show me with your hand!"
                 },
                 fontSize = 21.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium, color = Ink.Text, textAlign = TextAlign.Center, minLines = 2,
             )
             Press("Measure with my hand", !game.measuring && !game.measured, Modifier.width(440.dp)) { game.measure() }
+            if (game.canRefind) Press("Put the board under my hand", false, Modifier.width(440.dp)) { game.placeByHand() }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Press("Lower", false, Modifier.width(214.dp)) { game.nudge(-0.005f) }
                 Press("Higher", false, Modifier.width(214.dp)) { game.nudge(0.005f) }

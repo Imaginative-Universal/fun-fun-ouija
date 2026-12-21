@@ -77,6 +77,10 @@ To go straight to one: an empty file `run2` to `run5`, and `lesson1` to `lesson9
     After Play a sign sinks to the table and asks the player to look down: do the eyes follow it, and is it in the way?
     **Table height** (the button between Menu and Quit): does laying a hand on the table put the line on its top? The log
     says what it read (`height:` and `table: set to`). `HandLevel.SKIN` is the guess to change if it is always a little off.
+    21 December: the scan ran a corner of the table out between the player's legs. The line should now be a plain rectangle
+    on the table (`table: scanned ...; taken as ...` in the log has both outlines, to test `TableFit.tidy` on). **Find it
+    again** restarts plane detection (`walls: looking again`), but the headset keeps its own map and may report the same
+    planes; **Put the board under my hand** is the way out when it does: does the board land where the hand lay?
 17. **The start**: foxfires a second or two after launch, with the loading behind them. Do they ever freeze?
 18. **The eye** (lesson 3): skin at first, then it opens, looks about and finds you. Does it look at your face from where you
     sit? Does your room shine in it? Do the lashes stay behind the wall? `Eye.AWAKE` is how long it sleeps. Also try the

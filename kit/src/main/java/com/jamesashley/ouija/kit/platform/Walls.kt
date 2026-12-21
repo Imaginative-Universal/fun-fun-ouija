@@ -49,6 +49,7 @@ class Walls(private val context: Context) {
     private val main = Handler(Looper.getMainLooper())
     private var started = false
     private var waitLogged = false
+    private companion object { const val WAIT = 5000L }
 
     val granted get() = context.checkSelfPermission(SPATIAL_PERMISSION) == PackageManager.PERMISSION_GRANTED
 
@@ -78,6 +79,19 @@ class Walls(private val context: Context) {
         subscription?.cancel(); subscription = null
         if (started) runCatching { PlaneTrackingManager.stop() }
         started = false
+    }
+
+    /**
+     * Forgets every plane and starts detection again, so that only what the headset reports from now on counts. There is
+     * no public call that makes the headset itself forget: it may well report the same planes. If it reports none within
+     * [WAIT] ms, the old ones are taken back.
+     */
+    fun again() {
+        if (!started) return
+        val old = HashMap(anchors)
+        stop(); anchors.clear(); start()
+        Log.i(Kit.TAG, "walls: looking again, ${old.size} planes forgotten")
+        main.postDelayed({ Log.i(Kit.TAG, "walls: ${anchors.size} planes since"); if (anchors.isEmpty()) anchors.putAll(old) }, WAIT)
     }
 
     private fun world(frame: Entity, a: PlaneAnchor, v: Vector3): Vector3 {
