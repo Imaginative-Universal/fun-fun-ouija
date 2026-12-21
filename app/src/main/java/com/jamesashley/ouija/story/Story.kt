@@ -10,6 +10,7 @@ import com.jamesashley.ouija.core.Book
 import com.jamesashley.ouija.core.Greeting
 import com.jamesashley.ouija.core.Lesson
 import com.jamesashley.ouija.core.Pact
+import com.jamesashley.ouija.core.Patience
 import com.jamesashley.ouija.core.Runner
 import com.jamesashley.ouija.core.SetOut
 import com.jamesashley.ouija.guide.Koko
@@ -170,9 +171,12 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         }
         if (playing == null) {
             if (interrupting) return
+            // Hurrying the player just as they did it: she finishes what she was saying before she says the next thing.
+            if (nagging && speech.speaking && r.current?.kind == "say") return
+            nagging = false
             val b = r.current
             if (b == null) { press(); runner = null; pact.beat = 0; save(); ended(); return }
-            playing = b; age = 0f; nags = 0; nagging = false
+            playing = b; age = 0f; nags = 0; patience.begin()
             Log.i(Kit.TAG, "story: ${r.lesson.id}/${r.index} $b")
             start(b)
         }
@@ -289,15 +293,14 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     private fun rest(dt: Float): Boolean { rested += dt; return (rested > 1.1f).also { if (it) rested = 0f } }
 
     private fun nag(touching: Boolean, dt: Float, rite: Boolean = false) {
-        if (touching || speech.speaking) { untouched = 0f; return }
-        untouched += dt
-        if (untouched < 6f + 5f * nags) return
-        untouched = 0f
+        if (!speech.speaking) nagging = false
+        if (!patience.due(dt, touching || speech.speaking, rite)) return
+        nagging = true; Log.i(Kit.TAG, "story: she hurries them after %.0f s".format(age))
         val late = voiceOf(pact.lesson) >= 4
         say(common.lines.first { it.what == if (rite) (if (late && nags % 2 == 0) "nag_rite_late" else "nag_rite") else if (late) "nag_late_${nags % 3 + 1}" else "nag_${nags % 3 + 1}" })
         nags++
     }
-    private var untouched = 0f
+    val patience = Patience()
 
     private fun now() = System.currentTimeMillis() / 1000
 
@@ -314,7 +317,11 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     fun autoplay() {
         val b = playing
         val p = table.planchette
-        if (b != null && b.kind == "rite" && b.what != "touch" && b.what != "lift" && b.what != "hold_bye") { autoRite(b); return }
+        if (b != null && b.kind == "rite" && b.what != "touch" && b.what != "lift" && b.what != "hold_bye") {
+            // "slow": dawdles till she has begun to hurry the player, and does it while she speaks.
+            if (ctx.flag("slow") && age < Patience.RITE + 1.5f) ctx.fake[1] = null else autoRite(b)
+            return
+        }
         val needs = b != null && (b.kind == "spell" || b.kind == "steer" || b.kind == "rite" && (b.what == "touch" || b.what == "hold_bye") || b.what == "eight" || b.what == "countdown")
         if (!needs || !table.shown) { ctx.fake[1] = null; return }
         if (b!!.what == "hold_bye") { table.fakeHand(Board.glyphs.getValue(Board.GOODBYE)); return }

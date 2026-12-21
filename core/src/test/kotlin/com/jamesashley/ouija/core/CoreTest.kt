@@ -589,6 +589,21 @@ class CoreTest {
             assertTrue("lesson $n calls ${b.text("kind")}", b.what != "unseen" || b.text("kind") !in Haunt.HERS)
     }
 
+    @Test fun aMovingHandIsNotHurried() {
+        fun wait(p: Patience, rite: Boolean, moves: Boolean): Float {
+            var t = 0f
+            while (t < 200f) { t += 0.1f; p.stir(0, if (moves) t * 0.2f else 0.004f * (t.toInt() % 2), 0f, 0f); if (p.due(0.1f, false, rite)) return t }
+            return t
+        }
+        val p = Patience()
+        assertEquals(Patience.RITE, wait(p, true, false), 0.5f)
+        assertEquals("the second time longer", Patience.RITE + 10f, wait(p, true, false), 0.5f)
+        p.begin(); assertEquals("moving", Patience.MOST, wait(p, true, true), 0.5f)
+        p.begin(); assertEquals("the heart", Patience.HEART, wait(p, false, true), 0.5f)
+        // What was waited at the last thing does not count against the next.
+        repeat(170) { p.due(0.1f, false, true) }; p.begin(); assertFalse(p.due(2f, false, true))
+    }
+
     @Test fun aNewPlayerHearsHalfBetweenTheFirstTwoStamps() {
         fun heard(run: Int, stamps: Int) = Haunt.Sparing().let { s -> (1..20).count { s.next(Haunt.share(run, stamps)) } }
         assertEquals(10, heard(1, 1))

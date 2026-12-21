@@ -665,6 +665,8 @@ class Ouija : FuiScene() {
         koko.flame = ritual.flame(koko.at) ?: if (spells.burn > 0f) spells.flame else null
         koko.flameK = maxOf(ritual.glowing, spells.burn)
         koko.update(dt, atan2(eye.x - koko.at.x, eye.z - koko.at.z))
+        // A hand on its way to do something is not hurried.
+        for (k in 0..1) ctx.jointPos[k * Joint.N + Joint.tip(1)]?.let { story.patience.stir(k, it.x, it.y, it.z) }
         if (!restoring) story.update(dt)
         unseen.indoors = Haunt.indoors(story.pact.run, story.pact.lesson); unseen.drifting = basement.taken > 0.5f; unseen.hushed = speech.speaking; unseen.upstaged = door?.busy == true
         unseen.within = acts.firstNotNullOfOrNull { it.within } ?: if (basement.taken > 0.5f) 2.1f else 4f
