@@ -1,12 +1,14 @@
 """The candles, the window and the book (Blender 5.1, background), with their light baked into their pictures.
 
-    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- candle|window|book [--draft]
+    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- candle|window|book|case [--draft]
 
 Writes app/src/main/assets/props/<name>.glb and <name>.jpg (candle_lit.jpg too: the same candles with the flame inside the
 wax) and shots/prop_<name>_*.png, the baked thing as the game shows it. App axes: x right, y up, z toward the player.
 - candle: objects "ivory" (0.10 m to the rim, in a brass pan) and "blood" (0.06 m), each with its foot at the origin.
 - window: objects "casing" (on the wall: old wood, with what is left of the curtains) and "sash" (the boards that line the
   hole and the panes, set 0.10 m back in the wall), facing +z round an opening 0.68 by 0.92 m.
+- case: objects "case" (a wooden box, its foot at the origin), "lid" (shut; it turns about its own origin, the hinge at the
+  back) and "knob" (the red button, up; it goes down 9 mm).
 - book: objects "right" and "left", a cover with its half of the leaves, the spine at x = 0, lying open.
 """
 import math
@@ -193,6 +195,10 @@ def save(img, file, lift=1.5):
     print("baked", file, img.size[0])
 
 
+# Lids: shown open, exported shut.
+SHUT = []
+
+
 def finish(objs, name, img, views, extra=None):
     """Puts the baked picture on, takes the views as the game will show it, and exports."""
     def shown(i):
@@ -223,6 +229,8 @@ def finish(objs, name, img, views, extra=None):
         S.render.image_settings.file_format = "PNG"
         S.render.filepath = str(SHOTS / f"prop_{name}_{k}.png")
         bpy.ops.render.render(write_still=True)
+    for o in SHUT:
+        o.rotation_euler.x = 0
     for o in objs:
         o.data.materials.clear()
     bpy.ops.object.select_all(action="DESELECT")
@@ -595,4 +603,77 @@ def book():
     finish([right, left], "book", img, views + [((-0.12, -0.45, 0.22), (-0.1, 0, 0), 40, img), ((0.34, 0.10, 0.28), (0.1, 0.01, 0.05), 36, img)])
 
 
-{"candle": candles, "window": window, "book": book}[what]()
+# ---------------------------------------------------------------- the box with the button
+def case():
+    W2, D2, H = 0.080, 0.062, 0.078
+
+    def wood(n, l, b):
+        g = tex(n, l, 14, (1.0, 7, 7), 10, 0.7)
+        w = ramp(n, l, g, [(0.30, (0.030, 0.013, 0.007)), (0.52, (0.105, 0.045, 0.021)), (0.74, (0.20, 0.095, 0.045))])
+        wear = ramp(n, l, tex(n, l, 34, (1, 1, 1), 12, 0.8), [(0.56, (1, 1, 1)), (0.70, (0.42, 0.36, 0.30))])
+        m = n.new("ShaderNodeMix")
+        m.data_type, m.blend_type = "RGBA", "MULTIPLY"
+        m.inputs[0].default_value = 1.0
+        c = [q for q in m.inputs if q.type == "RGBA"]
+        l.new(w, c[0]); l.new(wear, c[1])
+        l.new(next(q for q in m.outputs if q.type == "RGBA"), b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.42
+        bump(n, l, b, g, 0.45, 0.0012)
+    O = mat("wood", wood)
+    brass = mat("brass", lambda n, l, b: (l.new(ramp(n, l, tex(n, l, 90), [(0.34, (0.060, 0.042, 0.018)), (0.64, (0.46, 0.30, 0.10))]), b.inputs["Base Color"]), setattr(b.inputs["Roughness"], "default_value", 0.4)))
+    felt = mat("felt", lambda n, l, b: (l.new(ramp(n, l, tex(n, l, 300), [(0.3, (0.010, 0.012, 0.010)), (0.7, (0.028, 0.034, 0.028))]), b.inputs["Base Color"]), setattr(b.inputs["Roughness"], "default_value", 1.0)))
+
+    def red(n, l, b):
+        l.new(ramp(n, l, tex(n, l, 60, detail=12, rough=0.75), [(0.30, (0.16, 0.006, 0.005)), (0.46, (0.52, 0.016, 0.012)), (0.75, (0.66, 0.030, 0.020))]), b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.24
+    R = mat("red", red)
+
+    def stud(x, y, z, r, m, flat=0.5):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=14, ring_count=8, location=app(x, y, z))
+        o = bpy.context.object
+        o.scale.z = flat
+        o.data.materials.append(m)
+        return o
+    t = 0.009
+    parts = [box(s * (W2 - t / 2), H / 2 + 0.004, 0, t, H - 0.008, 2 * D2, O, 0.0016) for s in (-1, 1)]
+    parts += [box(0, H / 2 + 0.004, s * (D2 - t / 2), 2 * W2 - 2 * t + 0.001, H - 0.008, t, O, 0.0012) for s in (-1, 1)]
+    parts.append(box(0, 0.005, 0, 2 * W2 + 0.012, 0.010, 2 * D2 + 0.012, O, 0.003))
+    parts.append(box(0, H - 0.024, 0, 2 * (W2 - t), 0.004, 2 * (D2 - t), felt, 0.0005))
+    # What the button stands in: a brass plate with a screw at each corner, and a collar.
+    parts.append(box(0, H - 0.0205, 0, 0.088, 0.0032, 0.074, brass, 0.0012))
+    parts += [stud(x * 0.038, H - 0.0189, z * 0.031, 0.0032, brass) for x in (-1, 1) for z in (-1, 1)]
+    parts.append(lathe("collar", [(0.0300, H - 0.020), (0.0296, H - 0.0135), (0.0280, H - 0.0118), (0.0262, H - 0.0130), (0.0258, H - 0.020)], brass, 64))
+    # Corners bound in brass, and half a clasp.
+    for x in (-1, 1):
+        for z in (-1, 1):
+            parts.append(box(x * (W2 - 0.0085), H * 0.5, z * (D2 + 0.0004), 0.019, 0.026, 0.0016, brass, 0.0006, 2))
+            parts.append(box(x * (W2 + 0.0004), H * 0.5, z * (D2 - 0.0085), 0.0016, 0.026, 0.019, brass, 0.0006, 2))
+            parts.append(stud(x * (W2 - 0.013), H * 0.5, z * (D2 + 0.0010), 0.0022, brass, 1.0))
+    parts.append(box(0, H - 0.012, D2 + 0.0012, 0.020, 0.016, 0.0030, brass, 0.0009, 2))
+    body = join(parts, "case")
+    # The lid, built where it lies when shut, about its hinge.
+    L, dz = 0.020, D2
+    lid = [box(0, L - 0.004, dz, 2 * W2 + 0.006, 0.008, 2 * D2 + 0.006, O, 0.0028)]
+    lid += [box(s * (W2 - t / 2), L / 2 - 0.004, dz, t, L - 0.007, 2 * D2, O, 0.0012) for s in (-1, 1)]
+    lid += [box(0, L / 2 - 0.004, dz + s * (D2 - t / 2), 2 * W2 - 2 * t + 0.001, L - 0.007, t, O, 0.0012) for s in (-1, 1)]
+    lid.append(box(0, L - 0.0088, dz, 2 * (W2 - t), 0.0016, 2 * (D2 - t), felt, 0.0004))
+    lid.append(box(0, 0.006, 2 * D2 + 0.0014, 0.016, 0.018, 0.0030, brass, 0.0009, 2))
+    lid += [box(x, L + 0.0004, dz, 0.012, 0.0014, 2 * D2 + 0.0064, brass, 0.0005, 2) for x in (-0.052, 0.052)]
+    cover = join(lid, "lid")
+    cover.location = app(0, H + 0.001, -D2)
+    knob = join([lathe("knob", [(0.0250, -0.012), (0.0250, 0.004), (0.0242, 0.0070), (0.0205, 0.0096), (0.0140, 0.0116), (0.0070, 0.0125), (0.0008, 0.0128)], R, 64)], "knob")
+    knob.location = app(0, H - 0.0118, 0)
+    atlas([body, cover, knob], 60, 0.018)
+    # Lit as it is seen: open, by candles in front of it.
+    cover.rotation_euler.x = -1.85
+    floor = box(0, -0.02, 0, 4, 0.04, 4, mat("table", lambda n, l, b: setattr(b.inputs["Base Color"], "default_value", (0.10, 0.06, 0.035, 1))))
+    sky((1.0, 0.84, 0.66), 0.45)
+    lamp(-0.35, 0.40, 0.42, 6, (1, 0.74, 0.48), 0.05); lamp(0.40, 0.30, 0.30, 4, (1, 0.70, 0.44), 0.05)
+    img = bake([body, cover, knob], "case", 1024)
+    save(img, "case", 1.0)
+    SHUT.append(cover)
+    floor.hide_render = True
+    finish([body, cover, knob], "case", img, [((0.10, 0.30, 0.32), (0, 0.06, 0), 40, img), ((-0.26, 0.10, 0.24), (0, 0.05, 0), 40, img)])
+
+
+{"candle": candles, "window": window, "book": book, "case": case}[what]()

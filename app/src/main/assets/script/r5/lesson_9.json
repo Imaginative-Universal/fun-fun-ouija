@@ -6,10 +6,17 @@
   "dread": 0.0,
   "rule": "shy",
   "beats": [
+    {"do": "koko_leave"},
     {"wait": 4},
     {"do": "credits"},
     {"wait": 26},
     {"do": "credits_out"},
+    {"wait": 2.5},
+    {"do": "board_in"},
+    {"wait": 4},
+    {"do": "farewell"},
+    {"wait": 2.5},
+    {"do": "board_out"},
     {"wait": 5}
   ]
 }

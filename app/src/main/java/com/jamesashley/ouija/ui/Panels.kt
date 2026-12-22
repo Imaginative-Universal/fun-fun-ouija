@@ -74,6 +74,7 @@ fun TitlePanel(game: Ouija) {
                 Text(
                     "Before you start: this is a horror game, though it does not begin as one. It has disturbing pictures, sudden scares, " +
                         "themes of possession and the occult, and things that appear in your own room. It is for adults. " +
+                        "In a few places the light goes out and comes back in slow flashes; the gentle setting leaves those out. " +
                         "You can stop at any time with the Quit button or the headset's own controls.",
                     fontSize = 18.sp, lineHeight = 25.sp, color = Ink.Text, textAlign = TextAlign.Center,
                 )

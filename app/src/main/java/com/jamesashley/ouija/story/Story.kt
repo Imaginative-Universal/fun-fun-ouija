@@ -47,6 +47,8 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     /** What the planchette has named so far, shown over the board. */
     var answer = ""
         private set
+    /** What the board is spelling, with its spaces; empty when the player steers. */
+    private var spelling = ""
     var card = false
         private set
     /**
@@ -130,7 +132,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     fun before(): Boolean = runner?.let { r -> Runner.last(r.lesson, r.index, pact.facts, "herself", "strike") } == true
 
     /** What she says on seeing the player again, or null the first time. Asked once, before [save] moves the clock on. */
-    fun greeting(): Beat? = when (pact.greeting(now())) {
+    fun greeting(): Beat? = if (pact.ended == Pact.FREE) null else when (pact.greeting(now())) { // Burnt, she greets nobody.
         Greeting.FIRST -> null
         Greeting.WELCOME -> "back_welcome"
         Greeting.MISSED_YOU -> "back_missed"
@@ -142,8 +144,13 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     fun say(b: Beat) {
         koko.face = b.text("face", "happy")
         val stage = voiceOf(pact.lesson)
-        speech.say(if (b in common.beats && stage >= 3) "${b.what}_s$stage" else b.what, runner?.fill(b.text("text")) ?: b.text("text"))
+        // Something else in her voice, under hers and from behind: it is written out too, for whoever cannot hear it.
+        val under = b.text("under")
+        speech.say(if (b in common.beats && stage >= 3) "${b.what}_s$stage" else b.what, (runner?.fill(b.text("text")) ?: b.text("text")) + if (under.isEmpty()) "" else "\n[from behind you] " + b.text("undertext"))
+        if (under.isNotEmpty()) beneath(under)
     }
+    /** Says the line with this id from behind the player while she is speaking. */
+    var beneath: (String) -> Unit = {}
     /** She calls out the common line [id], whatever else is going on, unless she is already speaking. */
     /** Has her say the common line [id] as soon as she has done speaking, before anything else is said; the script waits for it. */
     fun interject(id: String) { aside = id; asideAge = 0f }
@@ -210,9 +217,9 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
                 }
                 if (pressing > 0 && cues.none { it.second == "stamp" }) cues += 0.35f to "stamp"
             }
-            "spell" -> { answer = ""; stale = false; table.planchette.spell(runner!!.fill(b.what)); pact.open = true }
+            "spell" -> { answer = ""; stale = false; runner!!.fill(b.what).let { spelling = it.uppercase(); table.planchette.spell(it) }; pact.open = true }
             "steer" -> {
-                answer = ""; stale = false; pact.open = true
+                answer = ""; spelling = ""; stale = false; pact.open = true
                 val p = table.planchette
                 p.influence = b.num("influence", 1f); p.lure = Board.glyphs[b.text("lure")]
                 // A choice starts from the middle, so the last answer cannot answer it.
@@ -226,7 +233,8 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
             "do" -> when (b.what) {
                 "koko_enter" -> { if (!koko.shown) sounds.play("bell", 0.5f); koko.shown = true }
                 "eight" -> { answer = ""; table.planchette.clear(); table.planchette.eight() }
-                "countdown" -> { answer = ""; stale = false; table.planchette.clear(); table.planchette.countdown() }
+                "countdown" -> { answer = ""; spelling = ""; stale = false; table.planchette.clear(); table.planchette.countdown() }
+                "farewell" -> { answer = ""; table.planchette.farewell() }
                 "koko_leave" -> koko.shown = false
                 "board_in" -> { table.planchette.clear(); table.shown = true }
                 "board_out" -> { table.planchette.clear(); table.shown = false }
@@ -245,7 +253,8 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
             "say" -> !speech.speaking
             "wait" -> age >= b.num("wait")
             "spell" -> {
-                if (glyph != null) answer += glyph
+                // The board has no space on it; what is written down of it has.
+                if (glyph != null) { if (spelling.startsWith(answer) && spelling.getOrNull(answer.length) == ' ') answer += " "; answer += glyph }
                 nag(p.touching, dt)
                 !p.busy && !speech.speaking && age > 1f && rest(dt)
             }
@@ -282,7 +291,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
                 }
                 else -> { nag(atWork(), dt, true); rite(b, dt) }
             }
-            "do" -> if (b.what == "stamp") true else if (b.what == "eight" || b.what == "countdown") { if (glyph != null) answer += glyph; nag(p.touching, dt); !p.busy } else age > 0.9f && !staging(b)
+            "do" -> if (b.what == "stamp") true else if (b.what == "farewell") !p.busy else if (b.what == "eight" || b.what == "countdown") { if (glyph != null) answer += glyph; nag(p.touching, dt); !p.busy } else age > 0.9f && !staging(b)
             else -> true
         }
     }

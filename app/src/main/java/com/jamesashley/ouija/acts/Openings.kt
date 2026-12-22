@@ -5,8 +5,10 @@ import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.board.BoardSet
 import com.jamesashley.ouija.breach.Breach
+import com.jamesashley.ouija.breach.tornBoards
 import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.kit.SceneContext
+import com.jamesashley.ouija.kit.scene.MeshBuilder
 import com.jamesashley.ouija.kit.scene.Puffs
 import com.jamesashley.ouija.kit.scene.Shaders
 import com.jamesashley.ouija.kit.scene.TAU
@@ -16,9 +18,11 @@ import com.jamesashley.ouija.kit.scene.ease
 import com.jamesashley.ouija.kit.scene.flat
 import com.jamesashley.ouija.kit.scene.meshEntity
 import com.jamesashley.ouija.kit.scene.move
+import com.jamesashley.ouija.kit.scene.place
 import com.jamesashley.ouija.kit.scene.smooth
 import com.jamesashley.ouija.kit.scene.yawQuat
 import com.jamesashley.ouija.unseen.Ghosts
+import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.LoadType
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.TextureResource
@@ -62,9 +66,27 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
     /** Where the dog comes up. */
     val below get() = table.world(Vector3(FLOOR.x, ctx.floor - table.at.y, FLOOR.z))
 
-    /** Boarded sides going off into the dark (tools/art/stills.py, boards). */
-    private fun shaft(b: Breach, t: TextureResource, r: Float, g: Float, l: Float) {
-        val h = 0.50f; val c = listOf(-h to -h, h to -h, h to h, -h to h); val deep = -1.8f
+    /**
+     * Boarded sides going off into the dark (tools/art/stills.py, boards), the snapped boards and joists of the house round
+     * the top of them ([wood], as in the ceiling's throat), and the rungs of a ladder, each darker than the last.
+     */
+    private fun shaft(b: Breach, t: TextureResource, wood: TextureResource?, seed: Int, r: Float, g: Float, l: Float) {
+        fun lit(k: Float, of: TextureResource?) = UnlitMaterial.create().apply { of?.let { setBaseColorTexture(it) }; setBaseColor(Color4(r * k, g * k, l * k, 1f)); setCullingMode(MaterialCullingMode.NONE); setApplyToneMapping(false) }
+        val rnd = kotlin.random.Random(seed); val splinters = MeshBuilder()
+        // Made for a hole twice as wide as these.
+        val rim = Entity().place(Vector3(0f, 0f, 0f), scale = 0.5f)
+        rim.addChild(meshEntity("shaft-boards", lit(0.60f, wood)) { tornBoards(this, splinters, rnd, -0.03f, 0.06f, 0.17f, false) }.place(Vector3(0f, 0f, 0f)))
+        rim.addChild(meshEntity("shaft-joists", lit(0.34f, wood)) { tornBoards(this, splinters, rnd, -0.12f, 0.20f, 0.46f, true) }.place(Vector3(0f, 0f, 0f)))
+        rim.addChild(meshEntity("shaft-splinters", lit(0.95f, wood), splinters).place(Vector3(0f, 0f, 0f)))
+        b.world.addChild(rim)
+        for (n in 0 until RUNGS) {
+            val z = -0.34f - 0.30f * n; val k = 0.62f * (1f - n / RUNGS.toFloat()).let { it * it }
+            b.world.addChild(meshEntity("shaft-rung$n", lit(k, wood)) {
+                rod(Vector3(-0.20f, 0.30f, z), Vector3(0.20f, 0.30f, z), 0.028f)
+                for (x in floatArrayOf(-0.21f, 0.21f)) rod(Vector3(x, 0.30f, z + 0.16f), Vector3(x, 0.30f, z - 0.15f), 0.040f)
+            }.place(Vector3(0f, 0f, 0f)))
+        }
+        val h = 0.50f; val c = listOf(-h to -h, h to -h, h to h, -h to h); val deep = -3.4f
         val m = UnlitMaterial.create().apply { setBaseColorTexture(t); setBaseColor(Color4(r, g, l, 1f)); setCullingMode(MaterialCullingMode.NONE); setApplyToneMapping(false) }
         b.world.addChild(meshEntity("shaft", m) {
             for (n in 0 until 4) {
@@ -89,7 +111,7 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
         ctx.scope.launch { buer.load() }
         val quarter = PI.toFloat() / 2
         val cellar = hole(FLOOR, Quat(X_AXIS, -quarter), 0.46f, 5); val hatch = hole(Vector3(0.30f, TOP, -1.45f), Quat(X_AXIS, quarter), 0.44f, 9)
-        ctx.scope.launch { picture("boards")?.let { t -> shaft(cellar, t, 0.72f, 0.76f, 0.80f); shaft(hatch, t, 1f, 0.92f, 0.82f) } }
+        ctx.scope.launch { val wood = picture("plank"); picture("boards")?.let { t -> shaft(cellar, t, wood, 41, 0.72f, 0.76f, 0.80f); shaft(hatch, t, wood, 57, 1f, 0.92f, 0.82f) } }
         // The two upright ones are turned to the player.
         fun turned(p: Vector3) = yawQuat(atan2(-p.x, 0.45f - p.z))
         val oval = FloatArray(64) { i -> val a = TAU * i / 64; 1f / hypot(cos(a) / 0.40f, sin(a) / 0.86f) }
@@ -176,6 +198,7 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
     private companion object {
         /** Metres from the floor to the hatch. */
         const val TOP = 2.36f
+        const val RUNGS = 9
         val FLOOR = Vector3(-0.35f, 0.012f, -1.75f)
         /** How big the wheel is in here, of what he was on the plain. */
         const val SMALL = 0.42f

@@ -72,6 +72,9 @@ def lines():
                 if "{" in b.get("spoken", b["text"]):
                     sys.exit(f"{b['say']}: a voiced line cannot hold a fact: {b['text']}")
                 yield d["id"], b["say"], b.get("who", "koko"), int(b.get("stage", d["stage"])), b.get("spoken", b["text"])
+                # What is said from behind the player while she speaks: her own first voice.
+                if "under" in b:
+                    yield d["id"], b["under"], "koko", 0, b["undertext"]
 
 
 # Lines that can come in any lesson are built once in each of her voices: <id>.ogg, and <id>_s3.ogg and up.

@@ -475,7 +475,7 @@ class CoreTest {
     @Test fun whatTheHandsNeedIsPutBack() {
         val needs = mapOf("draw" to listOf("deck_in", "spread"), "light" to listOf("candle"), "pull" to listOf("coin"), "flick" to listOf("breach"), "open" to listOf("book"),
             "wake" to listOf("points"), "kindle" to listOf("seance"), "glass" to listOf("glass_in"), "lay" to listOf("leaves"), "turn_sky" to listOf("chart_in"),
-            "star" to listOf("chart_in"), "unlid" to listOf("trunk"), "fight" to listOf("foe"), "parry" to listOf("arms", "practice"))
+            "star" to listOf("chart_in"), "unlid" to listOf("trunk"), "fight" to listOf("foe"), "parry" to listOf("arms", "practice"), "button" to listOf("box_in"), "cover" to listOf("coin"), "pin" to listOf("doll_in", "doll_face"))
         var seen = 0
         for (f in File("../app/src/main/assets/script").walk().filter { it.name.startsWith("lesson_") }) {
             val l = Lesson.parse(f.readText())
@@ -589,6 +589,15 @@ class CoreTest {
             assertTrue("lesson $n calls ${b.text("kind")}", b.what != "unseen" || b.text("kind") !in Haunt.HERS)
     }
 
+    @Test fun itSaysGoodbyeWithNobodyTouchingIt() {
+        val p = Planchette(); var said: String? = null; var t = 0f
+        p.farewell()
+        while (p.busy && t < 30f) { p.update(0.02f, null, 0f)?.let { said = it }; t += 0.02f; assertFalse(p.touching) }
+        assertEquals(Board.GOODBYE, said); assertTrue("slowly: $t s", t in 2f..12f); assertFalse(p.alone)
+        // And never again by itself.
+        val at = p.pos; p.spell("A"); repeat(50) { p.update(0.02f, null, 0f) }; assertEquals(at, p.pos)
+    }
+
     @Test fun aMovingHandIsNotHurried() {
         fun wait(p: Patience, rite: Boolean, moves: Boolean): Float {
             var t = 0f
@@ -677,5 +686,22 @@ class CoreTest {
             assertEquals(1, out.count { it == "end" })
         }
         assertTrue(walk(9, hashMapOf()).map { it.what }.let { "signed" in it && "l9_ask" in it })
+    }
+
+    /** No more than two flashes in any second, and nothing changes its place while it can be seen. */
+    @Test fun theFlashesAreSlowAndHideTheMoves() {
+        for (seed in 0 until 200) {
+            val f = Flashes(3 + seed % 5, seed)
+            var was = 0f; var step = 0; val lit = ArrayList<Float>(); var t = 0f
+            while (t < f.length + 0.1f) {
+                val d = f.darkness(t)
+                if (was > 0.99f && d < 0.5f && t < f.at.last() + 0.1f) lit += t
+                if (f.step(t) != step) { step = f.step(t); assertTrue("moved in the light at $t", d > 0.9f) }
+                was = d; t += 0.005f
+            }
+            assertEquals(f.count, lit.size); assertEquals(f.count, step)
+            assertTrue("$lit", lit.zipWithNext().all { (a, b) -> b - a >= 0.5f })
+            assertEquals(0f, f.darkness(f.length), 0.001f)
+        }
     }
 }

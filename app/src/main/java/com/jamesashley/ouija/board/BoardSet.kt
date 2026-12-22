@@ -44,6 +44,7 @@ import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -90,12 +91,13 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     private val board = Entity().place(PARKED).also { root.addChild(it) }
     private val heart = Entity()
     /** The light that answers a hand on the planchette. */
-    private val halo = Shaders.params("Soft") { set("Color", Color4(0.15f, 1f, 0.78f, 1f)); set("Gain", 0f) }
+    private val halo = Shaders.params("Soft") { set("Color", Color4(1f, 0.62f, 0.24f, 1f)); set("Gain", 0f) }
     private val glass = glow(Color4(0.75f, 0.9f, 1f, 1f), 0.16f)
     private var glassNow = 0.16f
     private var touch = 0f
     private var clock = 0f
     private val wood = pbr(WOOD, 0.55f)
+    private val planks = pbr(Color4(1f, 1f, 1f, 1f), 0.42f)
     private val standIn: Entity
     /** 0 put away, 1 out. */
     private var out = 0f
@@ -163,6 +165,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
             if (v == field) return
             field = v
             wood.setBaseColor(Color4(WOOD.red * v, WOOD.green * v, WOOD.blue * v, 1f))
+            planks.setBaseColor(Color4(v, v, v, 1f))
             standIn.move(if (real || v <= 0.02f) PARKED else Vector3(0f, 0f, 0f))
         }
 
@@ -170,6 +173,15 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     private fun buildStandIn(): Entity {
         val e = Entity().place(PARKED)
         e.addChild(ModelEntity(MeshResource.createBox(Vector3(1.0f, 0.03f, 0.72f), 0.012f), wood).place(Vector3(0f, -0.015f, -0.06f)))
+        // Its planks (tools/art/tabletop.py), inside the rounded edge.
+        ctx.scope.launch {
+            val t = picture("table") ?: return@launch
+            planks.setBaseColorTexture(t)
+            e.addChild(meshEntity("table-top", planks) {
+                val w = 0.489f; val h = 0.349f; val y = 0.0004f; val z = -0.06f
+                quadUv(Vector3(-w, y, z + h), Vector3(w, y, z + h), Vector3(w, y, z - h), Vector3(-w, y, z - h), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
+            })
+        }
         root.addChild(e)
         return e
     }
@@ -353,10 +365,10 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     }
 
     companion object {
-        private val WOOD = Color4(0.42f, 0.26f, 0.15f, 1f)
+        private val WOOD = Color4(0.24f, 0.135f, 0.072f, 1f)
         /** The board's face, read off the main thread: there it held the frames for over two seconds (emulator). */
-        suspend fun picture(): TextureResource? = withContext(Dispatchers.IO) {
-            runCatching { TextureResource.load("board/board.jpg", LoadType.FROM_ASSETS).also { it.toGlobal() } }.onFailure { Log.w(Kit.TAG, "board: no picture ($it)") }.getOrNull()
+        suspend fun picture(name: String = "board"): TextureResource? = withContext(Dispatchers.IO) {
+            runCatching { TextureResource.load("board/$name.jpg", LoadType.FROM_ASSETS).also { it.toGlobal() } }.onFailure { Log.w(Kit.TAG, "board: no picture ($it)") }.getOrNull()
         }
         private val NAMELESS = setOf(SemanticLabelType.UNKNOWN, SemanticLabelType.CABINET, SemanticLabelType.FLOOR)
         /** Degrees: the scan may draw a level table a little aslant. */

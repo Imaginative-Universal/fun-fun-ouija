@@ -40,6 +40,8 @@
     {"say": "l8_always", "who": "fox", "text": "So I'll always be with you now. That part is done. But I can make you not remember it.", "face": "stern", "stage": 7},
     {"say": "l8_only", "who": "fox", "text": "You'll think it was only a game. You'll sleep. You'll even tell people it was fun.", "face": "stern", "stage": 7},
     {"say": "l8_trade", "who": "fox", "text": "I want one small thing. Somebody else, to sit in your chair. Promise them to me, and I'll make you forget.", "face": "stern", "stage": 7},
+    {"do": "unseen", "kind": "tall", "aside": 0.42},
+    {"say": "l8_last", "text": "You've met the last one who sat there. On the stairs, with the wet hair. She promised me you.", "face": "stern", "who": "fox", "stage": 7},
     {"do": "board_in"},
     {"label": "ask"},
     {"say": "l8_choose", "who": "fox", "text": "Yes, and you forget. No, and you keep it. All of it. And you keep me.", "face": "stern", "stage": 7},

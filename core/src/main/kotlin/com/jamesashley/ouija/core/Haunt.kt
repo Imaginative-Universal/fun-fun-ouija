@@ -22,7 +22,11 @@ object Haunt {
     val BEHIND = listOf("pass", "run")
 
     /** The woman with the wet hair, whose face it covers. */
-    val HERS = listOf("tall")
+    val HERS = listOf("tall", "crawl")
+    /** The figures that go on hands and knees: hers, and two that are not. */
+    val LOW = listOf("crawl", "creep", "shroud")
+    /** Pictures made for one moment only: never met about the room. */
+    val STAGED = listOf("steps", "sit", "boy", "back", "sheet1", "sheet2", "sheet3")
 
     /**
      * Whether she may be met in the room, in [lesson] (from 0). In the first playthrough she is outside: at the window, at the
@@ -36,7 +40,7 @@ object Haunt {
         "bent" -> "tick"
         "old" -> "wheeze"
         "veil" -> "moan"
-        "crawl" -> "drag"
+        "crawl", "creep", "shroud" -> "drag"
         else -> "rattle"
     }
     /** One figure becoming another. */

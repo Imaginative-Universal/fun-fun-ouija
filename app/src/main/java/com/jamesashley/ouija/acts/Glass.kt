@@ -1,6 +1,13 @@
 package com.jamesashley.ouija.acts
 
 import android.util.Log
+import com.jamesashley.ouija.kit.scene.card
+import com.jamesashley.ouija.kit.scene.flat
+import com.pico.spatial.core.ecs.LoadType
+import com.pico.spatial.core.ecs.resource.TextureResource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.pico.spatial.core.math.Vector2
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.board.BoardSet
@@ -62,6 +69,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     private val glass = Breach(table.root, PARKED, Quat.identity(), 1f, 0, edge)
     private val touch = Entity().also { pickable(it, Vector3(2 * HALF_W, 2 * HALF_H, 0.03f)); glass.root.addChild(it.place(Vector3(0f, 0f, 0f))) }
     private val her = ghosts.film(TALL, -28f, wet = true)
+    private var shroud: Shroud? = null
     /** The glass gives like water wherever a hand goes into it. */
     private val water = Water(ctx, glass.root, "glass", HALF_W, HALF_H, -26f, { x, y -> kotlin.math.hypot(x, y) < outline(atan2(y, x)) }, ::local, ::room)
     private var dips = 0
@@ -108,6 +116,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     init {
         dress(glass.world, 1.4f)
         her?.let { glass.world.addChild(it.entity) }
+        shroud = Shroud(ctx, "glass", -28.5f, -27.5f, glass.world)
         glass.root.addChild(meshEntity("glass-frame", PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
             setBaseColor(Color4(0.13f, 0.085f, 0.05f, 1f)); setRoughness(0.45f); setMetallic(0.5f); setCullingMode(MaterialCullingMode.NONE)
         }) {
@@ -139,12 +148,30 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     override val atWork get() = working > 0f
     override val tall get() = shown && burst < 0f
 
+    private suspend fun picture(name: String): TextureResource? = withContext(Dispatchers.IO) { runCatching { TextureResource.load("breach/$name.jpg", LoadType.FROM_ASSETS).also { it.toGlobal() } } }
+        .onFailure { Log.w(Kit.TAG, "glass: no $name ($it)") }.getOrNull()
+
     override suspend fun make() {
         pieces += Piece(5, 0.95f, 0.02f, 1.05f); delay(20)
         pieces += Piece(9, -1.10f, 0.12f, 1.15f); delay(20)
+        val room = picture("parlour")
+        picture("parlour_grey")?.let { t -> for (p in pieces) p.hole.world.addChild(meshEntity("glass-grey", flat().apply { setBaseColorTexture(t) }) { card(6.6f, 4.8f, 0f, 0.1f, -3.15f) }) }
         val chrome = PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color4(0.80f, 0.86f, 0.92f, 1f)); setMetallic(1f); setRoughness(0.06f) }
         for ((i, s) in broken.shards.sortedByDescending { it.area }.take(BITS).withIndex()) {
             val e = meshEntity("glass-bit$i", chrome, s.solid(false)); e.components.set(EnvironmentLightingSettingsComponent(0.6f))
+            // Each still has its own part of a room in it: the player's, and not as it is.
+            room?.let { t ->
+                val u = 0.22f + 0.56f * ((i * 0.618f) % 1f); val v = 0.30f + 0.40f * ((i * 0.377f) % 1f)
+                e.addChild(meshEntity("glass-bit-face$i", flat().apply { setBaseColorTexture(t); setBaseColor(Color4(0.62f, 0.72f, 0.80f, 1f)) }) {
+                    val q = 1f - s.bevel; val h = s.thick / 2 + 0.0004f
+                    fun at(k: Int, z: Float) = Vector3(s.px[k] * q, s.py[k] * q, z)
+                    fun uv(k: Int, way: Float) = Vector2(u + way * s.px[k] * 1.5f, v + s.py[k] * 2f)
+                    for (k in 1 until s.n - 1) {
+                        quadUv(at(0, h), at(k, h), at(k + 1, h), at(0, h), uv(0, 1f), uv(k, 1f), uv(k + 1, 1f), uv(0, 1f))
+                        quadUv(at(0, -h), at(k + 1, -h), at(k, -h), at(0, -h), uv(0, -1f), uv(k + 1, -1f), uv(k, -1f), uv(0, -1f))
+                    }
+                })
+            }
             ctx.root.addChild(e.place(PARKED)); bits += Bit(s, e)
             delay(12)
         }
@@ -159,7 +186,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
                 front = if (b.flag("cracked")) 1.2f else -1f
                 want = if (b.flag("cracked")) 5 else 0; step = want
                 for (m in marks) m.age = 99f
-                her?.let { it.gain = 0.7f; it.soft = gentle() }
+                her?.let { it.gain = 0.52f; it.soft = gentle() }
                 glass.open(); sounds.play("creak", 0.5f, table.world(AT))
             }
             "glass_crack" -> { front = 0f; sounds.play("crack", if (gentle()) 0.4f else 0.9f, table.world(AT)); want = 6 }
@@ -253,7 +280,8 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
         // She comes nearer behind a hand, or behind the player's back; never in front of their eyes.
         if (step < want && (covered > 0f || angle(room(Vector3(0f, 0f, 0f))) > 25f)) step = want
         // Her pictures may come after the lesson has begun; until then the glass is empty.
-        her?.let { h -> if (h.name != HER && ghosts.has(HER)) h.wear(HER); h.opacity = if (h.name == HER) 1f else 0f; val p = Vector3(0.10f * (1f - step / 6f) + 0.01f * sin(clock * 0.4f), HEADS[step] - EYES, FAR[step]); h.entity.move(p); water.bend(h, p); h.update(dt) }
+        her?.let { h -> if (h.name != HER && ghosts.has(HER)) h.wear(HER); h.opacity = if (h.name == HER) 1f else 0f; val p = Vector3(0.10f * (1f - step / 6f) + 0.01f * sin(clock * 0.4f), HEADS[step] - EYES, FAR[step]); h.entity.move(p); water.bend(h, p); h.update(dt)
+            shroud?.draw(dt, Vector3(0f, 0.1f, 0.7f), p, TALL, h.opacity) }
         if (front in 0f..1.3f) front += dt * 1.6f
         if (burst >= 0f) { burst += dt; hang(dt) }
         draw(dt)

@@ -18,7 +18,7 @@
     {"spell": "NO"},
     {"say": "r5_l1_no", "text": "I wasn't asking.", "face": "stern"},
     {"do": "stamp_card"},
-    {"say": "r5_l1_silly", "text": "Let's have a silly one. Board, what's a fox's favourite food?", "face": "joy"},
+    {"say": "r5_l1_silly", "text": "Let's have a silly one. Board, what's a fox's favorite food?", "face": "joy"},
     {"spell": "NO NO NO"},
     {"do": "knock"},
     {"wait": 2},

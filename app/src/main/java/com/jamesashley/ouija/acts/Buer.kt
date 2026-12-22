@@ -31,20 +31,26 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The wheel that goes round the plain: a lion's face that stays the right way up, and five legs round it that do not.
- * Unlike the others he is seen to move; he never does anything else. He keeps to a circle round the player that gets
- * smaller, and at the last he stops before them. Pictures from tools/art/ghosts.py.
+ * The wheel that goes round the plain: a dead lion's face that stays the right way up, and five starved legs round it that do
+ * not. He does not roll. He climbs over himself, a foot at a time, and rests on two of them between; those in the air hang
+ * folded. He keeps to a circle round the player that gets smaller, and at the last he comes before them in a few flashes of
+ * light ([Flicker]), and stays, in mist. Pictures from tools/art/buer.py.
  */
 class Buer(private val ctx: SceneContext, private val around: Around, private val gentle: () -> Boolean) {
     private val root = Entity().place(PARKED).also { ctx.root.addChild(it) }
     private val wheel = Entity().also { root.addChild(it.place(Vector3(0f, 0f, 0f))) }
     private val dust = Puffs(DUST, Vector3(0f, 1f, 0f), Vector3(4f, 3f, 4f), "buer-dust")
+    private val shroud = Shroud(ctx, "buer", -34.5f, -31f)
+    private val limbs = ArrayList<Entity>()
+    private val flicker = Flicker(ctx) { n -> around.play("pound", mouthless(), 0.35f + 0.10f * n) }
+    private var pose = -1
     private var skins: List<UnlitMaterial> = emptyList()
     private var loaded = false
 
@@ -71,7 +77,7 @@ class Buer(private val ctx: SceneContext, private val around: Around, private va
     suspend fun load() {
         if (loaded) return
         loaded = true
-        skins = figure(root, wheel)
+        skins = figure(root, wheel, limbs)
         ctx.wear(dust.mesh, Shaders.params("Puff") { set("VeinGain", 0f); set("Drift", 0.08f) }?.material, -34f)
         Log.i(Kit.TAG, "buer: ${skins.size} of 2 pictures")
     }
@@ -91,41 +97,63 @@ class Buer(private val ctx: SceneContext, private val around: Around, private va
     val at: Vector3? get() = if (here && leaving < 0f) Vector3(ctx.eye.x - sin(ahead + heading) * away, ctx.floor + size, ctx.eye.z - cos(ahead + heading) * away) else null
 
     /** He comes round to the front, where his face is. */
-    fun wake() { if (!here) circle(0.8f, ahead); awake = 0f; stopAt = FRONT; awayGoal = if (gentle()) 2.5f else 2.2f }
+    fun wake() { if (!here) circle(0.8f, ahead); awake = 0f; stopAt = FRONT; awayGoal = if (gentle()) 2.5f else 2.2f; if (!gentle()) { pose = -1; flicker.start(POSES.size, 4) } }
+    private fun mouthless() = near(ctx.eye, Vector3(ctx.eye.x - sin(ahead + heading) * away, ctx.floor + size, ctx.eye.z - cos(ahead + heading) * away)).first
     /** One thing more is his. */
     fun haul() { if (awake >= 0f) { taken++; awayGoal = minOf(awayGoal, Approach.metres(taken, gentle()) + 0.45f) } }
     fun nearer() { if (awake >= 0f) awayGoal = (awayGoal * 0.82f).coerceAtLeast(if (gentle()) 1.6f else 1.3f) }
     fun banish() { if (here && leaving < 0f) leaving = 0f }
-    fun clear() { here = false; awake = -1f; leaving = -1f; mouth = null; shown = 0f; root.move(PARKED) }
+    fun clear() { here = false; awake = -1f; leaving = -1f; mouth = null; shown = 0f; flicker.clear(); root.move(PARKED) }
 
     private fun turn(a: Float): Float { var d = a % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d }
 
     fun update(dt: Float) {
         clock += dt
-        if (!here) { dust.begin(); dust.end(); return }
+        flicker.update(dt)
+        if (!here) { dust.begin(); dust.end(); shroud.draw(dt, ctx.eye, PARKED, 1f, 0f); return }
         if (leaving >= 0f) { leaving += dt; if (leaving > 3f) { clear(); return } }
         shown = ease(shown, if (leaving >= 0f) 0f else 1f, dt, 0.8f)
         if (awake >= 0f) awake += dt
         val calm = if (gentle()) 0.6f else 1f
+        // In the flashes he is only ever somewhere else, half way over himself.
+        val held = flicker.on
+        if (held && flicker.step != pose) {
+            pose = flicker.step; speed = 0f; shown = 1f
+            val q = POSES.getOrNull(pose)
+            heading = q?.first ?: FRONT; away = q?.second ?: awayGoal; rolled = if (q == null) 0f else pose * 2.9f + 0.45f
+        }
         val stop = stopAt
         // Always the same way round. He slows as he comes to where he will stop.
         val most = (if (stop == null) 1.9f else 2.6f) * calm / away.coerceAtLeast(1.5f)
         val want = if (leaving >= 0f) most * 1.5f else if (stop == null) most else { var left = turn(heading - stop); if (left < 0f) left += TAU; if (left < 0.02f || left > TAU - 0.06f) 0f else minOf(most, left * 0.9f + 0.04f) }
-        speed = ease(speed, want, dt, 0.35f)
-        heading = turn(heading - speed * dt)
-        val step = (awayGoal - away).coerceIn(-dt * 0.7f * calm, dt * 1.5f)
-        away += step
-        rolled += (speed * away + abs(step)/dt.coerceAtLeast(0.001f)) * dt / size
+        // One foot, and then the next: nearly still on two of them, and then over.
+        val turnOf = TAU / LEGS; val part = (rolled / turnOf).let { it - floor(it) }
+        val gait = 0.16f + 2.9f * sin(PI.toFloat() * part).let { it * it }
+        if (!held) {
+            speed = ease(speed, want, dt, 0.35f)
+            heading = turn(heading - speed * gait * dt)
+            val step = (awayGoal - away).coerceIn(-dt * 0.7f * calm * gait, dt * 1.5f)
+            away += step
+            rolled += (speed * gait * away * dt + abs(step)) / size
+            // Stopped, he brings the last foot down.
+            if (speed * away < 0.05f && part in 0.02f..0.98f) rolled += minOf(0.5f * dt, (1f - part) * turnOf)
+        }
 
         val a = ahead + heading
         // He sways a little on his feet, standing.
         val still = 1f - (speed * away).coerceIn(0f, 1f)
-        val x = ctx.eye.x - sin(a) * away; val z = ctx.eye.z - cos(a) * away; val y = ctx.floor + size * 0.97f
+        val x = ctx.eye.x - sin(a) * away; val z = ctx.eye.z - cos(a) * away; val y = ctx.floor + size * 0.97f * cos(turnOf / 2 * (1f - 2f * part))
         val (p, k) = near(ctx.eye, Vector3(x, y, z))
         root.move(p, yawQuat(atan2(ctx.eye.x - p.x, ctx.eye.z - p.z)), size * k * smooth(shown).coerceAtLeast(0.001f))
         wheel.move(Vector3(0f, 0f, 0f), Quat(Z_AXIS, -rolled + 0.03f * still * sin(clock * 0.7f)))
+        for ((i, l) in limbs.withIndex()) {
+            val t = TAU * i / LEGS - rolled; val up = (1f + cos(t)) / 2
+            // In the air they hang from the hip, and are not quite quiet.
+            l.move(Vector3(0f, 0f, -0.012f * i), Quat(Z_AXIS, TAU * i / LEGS + 0.42f * sin(t) * up + 0.05f * up * sin(clock * (2.3f + 0.4f * i) + i * 2f)), 1f - 0.26f * up)
+        }
         // Out on the plain there is only starlight on him; the candles find him when he is close.
-        val lit = (0.34f + 0.66f * (1f - (away - 1.5f) / (FAR - 1.5f)).coerceIn(0f, 1f)) * (if (awake >= 0f) 1f else 0.75f)
+        val lit = (0.22f + 0.70f * (1f - (away - 1.5f) / (FAR - 1.5f)).coerceIn(0f, 1f)) * (if (held) 1.25f else if (awake >= 0f) 0.9f + 0.1f * sin(clock * 1.3f) else 0.75f)
+        shroud.draw(dt, ctx.eye, Vector3(p.x, p.y - size * k, p.z), 2f * size * k, if (held) 0f else smooth(shown), 0.5f)
         for (m in skins) m.setBaseColor(Color4(lit, lit * 0.96f, lit * 0.90f, 1f))
         mouth = if (awake < 2f || leaving >= 0f) null else Vector3(p.x + (ctx.eye.x - p.x) * 0.06f, p.y - 0.22f * size * k, p.z + (ctx.eye.z - p.z) * 0.06f)
 
@@ -145,7 +173,7 @@ class Buer(private val ctx: SceneContext, private val around: Around, private va
 
     companion object {
         /** His face on [root] and his legs on [wheel], half his height being 1; returns what they wear. */
-        suspend fun figure(root: Entity, wheel: Entity): List<UnlitMaterial> {
+        suspend fun figure(root: Entity, wheel: Entity, limbs: MutableList<Entity>? = null): List<UnlitMaterial> {
             val skins = ArrayList<UnlitMaterial>()
             suspend fun skin(n: String): UnlitMaterial? = withContext(Dispatchers.IO) { runCatching { TextureResource.load("buer/$n.png", LoadType.FROM_ASSETS).also { it.toGlobal() } } }
                 .onFailure { Log.w(Kit.TAG, "buer: no $n.png ($it)") }.getOrNull()?.let { t ->
@@ -156,7 +184,7 @@ class Buer(private val ctx: SceneContext, private val around: Around, private va
                     // The hip is under the mane, the hoof on the rim.
                     val w = LEG * LEG_ASPECT / 2; val r0 = 1f - LEG
                     quadUv(Vector3(-w, 1f, 0f), Vector3(w, 1f, 0f), Vector3(w, r0, 0f), Vector3(-w, r0, 0f), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
-                }.place(Vector3(0f, 0f, -0.012f * i), Quat(Z_AXIS, TAU * i / LEGS)).also { it.components.set(SortAsUIElementComponent(-33f - 0.1f * i)) })
+                }.place(Vector3(0f, 0f, -0.012f * i), Quat(Z_AXIS, TAU * i / LEGS)).also { it.components.set(SortAsUIElementComponent(-33f - 0.1f * i)); limbs?.add(it) })
             }
             skin("face")?.let { m ->
                 root.addChild(meshEntity("buer-face", m) {
@@ -170,11 +198,13 @@ class Buer(private val ctx: SceneContext, private val around: Around, private va
         private const val LEGS = 5
         private const val DUST = 14
         /** Half his height. */
-        private const val SIZE = 0.95f
+        private const val SIZE = 1.12f
+        /** Where he is in each flash as he comes, and how far off. */
+        private val POSES = listOf(-1.25f to 6f, 0.40f to 4.8f, -0.95f to 3.8f, 0.10f to 3.0f, -0.60f to 2.4f, -0.30f to 1.55f)
         /** Of his half height: the length of a leg and the width of the face with its mane. */
-        private const val LEG = 0.72f
-        private const val LEG_ASPECT = 0.363f
-        private const val FACE = 1.15f
+        private const val LEG = 0.86f
+        private const val LEG_ASPECT = 0.278f
+        private const val FACE = 1.05f
         private const val FAR = 8f
         private const val NEAR = 2.2f
         /** Behind the player's right shoulder; and ahead, to the right of Koko. */

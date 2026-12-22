@@ -8,6 +8,7 @@ import com.jamesashley.ouija.breach.Breach
 import com.jamesashley.ouija.core.Beat
 import com.jamesashley.ouija.core.Lesson
 import com.jamesashley.ouija.kit.Kit
+import com.jamesashley.ouija.unseen.Ghosts
 import com.jamesashley.ouija.kit.SceneContext
 import com.jamesashley.ouija.kit.platform.FakePose
 import com.jamesashley.ouija.kit.platform.Joint
@@ -46,11 +47,19 @@ import kotlinx.coroutines.yield
  * trunk with [Pazuzu] inside. Models from tools/models/attic.py; its frame is the table's, the origin on the floor under
  * it. [alone] is called when there should be nobody else in the room but him.
  */
-class Attic(private val ctx: SceneContext, private val table: BoardSet, private val sounds: Sounds, private val around: Around,
-            private val gentle: () -> Boolean, angle: (Vector3) -> Float, private val alone: () -> Unit) : Act() {
+class Attic(private val ctx: SceneContext, private val table: BoardSet, private val sounds: Sounds, private val around: Around, private val ghosts: Ghosts,
+            private val gentle: () -> Boolean, private val angle: (Vector3) -> Float, private val alone: () -> Unit) : Act() {
     private val root = Entity().place(PARKED).also { ctx.root.addChild(it) }
     private val him = Pazuzu(ctx, gentle, angle)
     private val wind = Wind(ctx)
+    /** What sits under the far rafters in lesson 6. Nobody speaks of it, and nothing comes of it: it hums, and its head turns when it is not watched. */
+    private val sitter = ghosts.film(TALL, -36f)?.also { it.stand(); it.hide() }
+    private val shroud = Shroud(ctx, "sitter", -36.5f, -35.5f)
+    private var sits = false
+    private var poseOf = 0
+    private var stared = 0f
+    private var hush = 0f
+    private var sat = 0f
 
     private class Piece(val e: Entity, val at: Vector3, val turn: Float) { var k = -1f }
     private val pieces = ArrayList<Piece>()
@@ -82,7 +91,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     override val within get() = if (taken > 0.5f) 1.9f else null
     override val atWork get() = low != NONE && !opened
 
-    override suspend fun ahead(run: Int, lesson: Int) { if (run == 2 && lesson in 5..7) { load() } }
+    override suspend fun ahead(run: Int, lesson: Int) { if (run == 2 && lesson in 5..7) { load(); if (lesson == 5) ghosts.fetch(SITS) } }
 
     private suspend fun load() = once.withLock {
         if (loaded) return@withLock
@@ -103,6 +112,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         trunk = keep(ctx.prop("trunk"))?.also { root.addChild(it.place(PARKED)) }
         lid = keep(ctx.prop("trunklid"))?.also { pickable(it, Vector3(0.66f, 0.30f, 0.80f)); root.addChild(it.place(PARKED)) }
         him.load()
+        him.thud = { n -> around.play("pound", him.mouth ?: world(PLACES.last()), 0.35f + 0.12f * n) }
         loaded = pieces.isNotEmpty()
         Log.i(Kit.TAG, "attic: ${pieces.size} pieces")
     }
@@ -124,7 +134,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     }
 
     override fun began(l: Lesson) {
-        forgetting = -1f; wind.stop()
+        forgetting = -1f; wind.stop(); sits = false; sat = 0f
         val up = l.beats.any { it.what == "loft" }
         if (!up && l.beats.none { it.what == "hatch" }) { clear(); return }
         loading = true; him.clear()
@@ -133,6 +143,25 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
             if (!up) settle() else if (taken < 0.9f) { settle(); goal = 1f; taken = 1f; trunkOut = true; trunkK = 1f; opened = true; lift = 1f }
             loading = false
         }
+        if (!up) ctx.scope.launch { ghosts.fetch(SITS) }
+    }
+
+    /** Looked at, it is only a shape, and the hum is louder. Looked away from, its head goes further over. */
+    private fun sitting(dt: Float) {
+        val f = sitter ?: return
+        val on = sits && taken > 0.97f && ghosts.has(SITS[poseOf])
+        sat = ease(sat, if (on) 1f else 0f, dt, if (on) 2.5f else 0.8f)
+        val p = world(CORNER)
+        if (sat < 0.01f) { f.hide(); shroud.draw(dt, ctx.eye, PARKED, 1f, 0f); return }
+        val a = angle(Vector3(p.x, p.y + 0.8f, p.z))
+        if (a < 20f) stared += dt
+        if (a > 45f && stared > 1.0f && poseOf < SITS.size - 1) { stared = 0f; poseOf++; f.wear(SITS[poseOf], TALL, false); Log.i(Kit.TAG, "attic: its head has turned, ${poseOf + 1} of ${SITS.size}") }
+        f.soft = gentle(); f.gain = 0.62f; f.opacity = sat; f.update(dt)
+        f.entity.move(p, ctx.facing(p))
+        shroud.draw(dt, ctx.eye, p, TALL, 0.85f * sat)
+        hush -= dt
+        // Under everything, always: and nearer than it is, when it is being looked at.
+        if (hush < 0f) { hush = 4.3f; val k = smooth((50f - a) / 35f); around.play("hum", Vector3(p.x, p.y + 0.8f, p.z), (if (gentle()) 0.5f else 1f) * (0.22f + 0.6f * k)) }
     }
 
     override val fetching get() = loading
@@ -154,6 +183,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
             "hatch" -> soon { hole?.open(); downGoal = 1f; sounds.play("creak", 0.9f, world(HATCH)) }
             "rise" -> { goal = b.num("to"); sounds.play("creak", 0.8f, world(HATCH)); wind.blow(0.3f) }
             "loft" -> {}
+            "sitter" -> { sits = true; poseOf = 0; stared = 0f; hush = 0f; soon { ctx.scope.launch { ghosts.fetch(SITS); sitter?.wear(SITS[poseOf], TALL, false); Log.i(Kit.TAG, "attic: it sits") } } }
             "trunk" -> { trunkOut = true; soon { him.stand(PLACES.map(::world), 0) }; sounds.play("thump", 0.8f, world(TRUNK)) }
             "statue" -> soon { if (!him.here) him.stand(PLACES.map(::world), b.num("n", 1f).toInt()) }
             "grow" -> soon { him.grow(b.num("n", 1f).toInt()) }
@@ -206,12 +236,12 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
 
     override fun clear() {
         goal = 0f; taken = 0f; downGoal = 0f; down = 0f; trunkOut = false; trunkK = 0f; opened = false; lift = 0f; forgetting = -1f
-        hole?.close(); him.clear(); wind.stop(); root.move(PARKED)
+        hole?.close(); him.clear(); wind.stop(); root.move(PARKED); sits = false; sat = 0f; sitter?.hide()
     }
 
     override fun update(dt: Float) {
         clock += dt
-        wind.update(dt); him.update(dt)
+        wind.update(dt); him.update(dt); sitting(dt)
         if (forgetting >= 0f) {
             val was = forgetting; forgetting += dt
             if (was < 0.6f && forgetting >= 0.6f) him.banish()
@@ -247,6 +277,11 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     }
 
     private companion object {
+        val SITS = listOf("sitter1", "sitter2", "sitter3")
+        /** Folded up, it is as high as somebody standing. */
+        const val TALL = 1.55f
+        /** Under the far rafters, to the left. */
+        val CORNER = Vector3(-1.25f, 0f, -2.05f)
         val NEEDS = setOf("hatch", "loft", "statue", "trunk", "unlid")
         /** The middle of the hatch: ahead and to the left, as high as most ceilings. */
         val HATCH = Vector3(-1.05f, 2.32f, -0.95f)

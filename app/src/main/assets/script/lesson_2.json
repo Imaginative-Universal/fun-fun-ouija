@@ -11,7 +11,7 @@
     {"do": "board_in"},
     {"say": "l2_hand", "text": "Hand on the heart. You remember.", "face": "happy"},
     {"rite": "touch"},
-    {"say": "l2_q1", "text": "An easy one first. Do you like sweets? Slide to yes or no.", "face": "happy", "if": "ask=a"},
+    {"say": "l2_q1", "text": "An easy one first. Do you like candy? Slide to yes or no.", "face": "happy", "if": "ask=a"},
     {"say": "l2_q1b", "text": "An easy one first. Are you afraid of spiders? Slide to yes or no.", "face": "happy", "if": "!ask=a"},
     {"steer": "sweets", "answers": "YES|NO"},
     {"say": "l2_a1", "text": "I knew you'd say that!", "face": "joy"},
