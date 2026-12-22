@@ -77,6 +77,8 @@ class AtBack(private val ctx: SceneContext, private val around: Around, private 
     private var cue = 0
     private var from = Vector3(0f, 0f, 0f)
     private var turned = 0f
+    /** Where the face is. */
+    private var mask = Vector3(0f, 1.2f, 0f)
     private var blank = true
 
     val darkening get() = darkGoal > 0f && dark < 1f
@@ -222,24 +224,27 @@ class AtBack(private val ctx: SceneContext, private val around: Around, private 
         at(0, 0.4f) { around.pass("nape", if (gentle) 0.5f else 1f, 1f, 0.2f) }
         // Something goes round them, nearer and louder, and stops; for a moment there is nothing at all.
         at(1, Nape.LUNGE - Nape.HUSH - 1.8f) { around.rise(if (gentle) 0.25f else 0.9f) }
-        at(2, Nape.DIM) { around.play("jaw", ahead(0.6f), if (gentle) 0.3f else 0.9f) }
+        at(2, Nape.DIM) { around.play("jaw", ahead(1.5f), if (gentle) 0.3f else 0.9f) }
         at(3, Nape.LUNGE - Nape.HUSH) { around.quiet() }
-        at(4, Nape.LUNGE) { if (!gentle) { around.play("scream", ahead(0.35f), 1f); around.shock() }; Log.i(Kit.TAG, "at back: seen${if (gentle) ", gently" else ""}") }
-        at(5, Nape.GONE) { if (!gentle) around.whirl() }
+        // It screams as it comes, from where it is; and all the rest lands when it does.
+        at(4, Nape.LUNGE) { if (!gentle) around.follow("scream", 1f) { mask }; Log.i(Kit.TAG, "at back: seen${if (gentle) ", gently" else ""}") }
+        at(5, Nape.LUNGE + Nape.RUSH * 0.85f) { if (!gentle) around.shock() }
+        at(6, Nape.GONE) { if (!gentle) around.whirl() }
         val dim = smooth((hit - Nape.DIM) / 1.4f)
-        val go = if (gentle) 0f else smooth((hit - Nape.LUNGE) / 0.13f)
+        val go = if (gentle) 0f else Nape.rush(hit - Nape.LUNGE)
         if (hit < Nape.DIM || hit >= Nape.GONE) hide()
         else {
             // It is before them wherever they look, until it moves; then it comes from there.
             if (hit < Nape.LUNGE || from.y == 0f) { from = ctx.eye; val to = ctx.yaw; turned = if (hit - dt < Nape.DIM) to else turned + turn(to - turned) * (dt * 5f).coerceAtMost(1f) }
             else from = ctx.eye
             val d = Nape.away(gentle, go)
-            val held = (hit - Nape.LUNGE).coerceAtLeast(0f)
+            val held = (hit - Nape.LUNGE - Nape.RUSH).coerceAtLeast(0f)
             // The head shakes too fast for a neck; it is a movement, not a flicker: its light is steady.
-            val shake = if (gentle) 0f else 0.055f * go * sin(held * 62f)
+            val shake = if (gentle) 0f else 0.055f * go * go * sin((hit - Nape.LUNGE) * 62f)
             val x = from.x - sin(turned) * d + cos(turned) * shake * 0.25f; val z = from.z - cos(turned) * d - sin(turned) * shake * 0.25f
-            val lit = if (gentle) 0.30f * dim * (1f - smooth((hit - Nape.GONE + 1.0f) / 1.0f)) else 0.13f * dim + 0.87f * go
+            val lit = if (gentle) 0.30f * dim * (1f - smooth((hit - Nape.GONE + 1.0f) / 1.0f)) else dim * Nape.lit(go)
             skin?.setBaseColor(Color4(lit, lit, lit, 1f))
+            mask = Vector3(x, from.y, z)
             face.move(Vector3(x, from.y - 0.02f + 0.03f * go, z), 1f + 0.22f * go + 0.10f * held, atan2(ctx.eye.x - x, ctx.eye.z - z) + shake)
         }
         if (hit > Nape.OVER) hit = -1f

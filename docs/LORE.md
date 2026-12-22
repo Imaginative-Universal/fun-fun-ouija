@@ -7,8 +7,11 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
 - **Kokkuri-san** (the Japanese table game behind Koko): a coin on a sheet of letters, yes and no, a spirit of fox, dog
   and tanuki. The rules the script uses: never play alone, never lift your finger before it is over, always send the
   spirit home. Sources: Wikipedia "Kokkuri"; theghostinmymachine.com; yokai.jp.
-- **Talking-board lore**: a figure eight, or a countdown through the numbers, means something is trying to leave the
-  board; end every session at GOODBYE.
+- **Talking-board lore**: a figure eight, or a countdown through the numbers, means something is trying to come through
+  the board; end every session at GOODBYE.
+- **The boy at the window** (playthrough 4, lesson 2): a dead child who floats outside, scratches at the glass and asks to be let
+  in, and cannot come in unless he is asked. The scene is a nod to Stephen King's *Salem's Lot*; the rule is old vampire folklore.
+  The boy, his picture and his words are ours.
 - **Kitsune**: a fox gains tails with age and power, nine at most. Koko's tails are the game's quiet progress meter.
 - **The hour of the ox** (1 to 3 in the morning): the hour of curses. A session then gets an extra line in lesson 7.
 - **Tarot**: the 22 major cards with their usual pictures and order. The 23rd, *The Guest*, is ours.

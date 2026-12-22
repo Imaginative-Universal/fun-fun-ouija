@@ -91,7 +91,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     private val board = Entity().place(PARKED).also { root.addChild(it) }
     private val heart = Entity()
     /** The light that answers a hand on the planchette. */
-    private val halo = Shaders.params("Soft") { set("Color", Color4(1f, 0.62f, 0.24f, 1f)); set("Gain", 0f) }
+    private val halo = Shaders.params("Soft") { set("Color", Color4(0.15f, 1f, 0.78f, 1f)); set("Gain", 0f) }
     private val glass = glow(Color4(0.75f, 0.9f, 1f, 1f), 0.16f)
     private var glassNow = 0.16f
     private var touch = 0f

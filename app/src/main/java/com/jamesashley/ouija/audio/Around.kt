@@ -33,6 +33,8 @@ class Around(private val ctx: SceneContext) {
     var gentle = false
     /** What share of the room's own sounds is heard ([Haunt.share]). */
     var share = 1f
+    /** Before the Sight: the room says little. */
+    var early = false
     private val sparing = Haunt.Sparing()
     private class Source(val e: Entity) { var player: AudioPlayerController? = null; var left = 0f; var ear = 0f; var with: (() -> Vector3)? = null; var walk: ((Float) -> Vector3)? = null; var age = 0f; var long = 1f }
     private val sources = List(11) { Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) }) }
@@ -40,7 +42,7 @@ class Around(private val ctx: SceneContext) {
     private val rnd = Random(System.nanoTime())
     private var wait = 14f
     private var breathed = 60f
-    private var last = ""
+    private val deck = Haunt.Deck(rnd)
 
     init {
         ctx.scope.launch {
@@ -195,10 +197,8 @@ class Around(private val ctx: SceneContext) {
         val may = buildList {
             for (s in Haunt.sounds(run)) if (dread > s.from || s.from == 0f) repeat(s.shares) { add(s.name) }
             if (dread > 0.25f && breathed > 75f - 35f * dread) { add("blow"); add("blow") }
-        }.filter { it != last }.ifEmpty { listOf("board") }
-        val n = may.random(rnd)
-        last = n
-        haunt(n)
+        }.ifEmpty { listOf("board") }
+        haunt(deck.draw(may))
     }
 
     /** Makes the sound [n] where it belongs about the player, as dread has it now, or [volume] if given. */
@@ -253,7 +253,7 @@ class Around(private val ctx: SceneContext) {
         wait -= dt
         if (wait > 0f || talking) return
         if (sparing.next(share)) happen() else Log.i(Kit.TAG, "around: one left out")
-        wait = (26f - 17f * dread) * (0.6f + rnd.nextFloat() * 0.8f) * Haunt.pace(run) * if (gentle) 1.7f else 1f
+        wait = (26f - 17f * dread) * (0.6f + rnd.nextFloat() * 0.8f) * Haunt.pace(run) * (if (early) Haunt.EARLY else 1f) * if (gentle) 1.7f else 1f
     }
 
     fun quiet() { hush(); for (s in sources) { runCatching { s.player?.stop(); s.player?.close() }; s.player = null; s.left = 0f; s.with = null; s.walk = null; s.ear = 0f } }
@@ -265,7 +265,7 @@ class Around(private val ctx: SceneContext) {
         val LONG = mapOf("blow" to 2.5f, "steps" to 3.6f, "scratch" to 4.0f, "weep" to 5.7f, "rattle" to 2.4f, "voices" to 3.5f, "board" to 1.5f, "drip" to 5.5f, "scan" to 5.8f, "seal" to 1.6f, "salt" to 6.3f,
             "bang" to 2.0f, "walls" to 4.3f, "skitter" to 2.0f, "slither" to 1.9f, "approach" to 4.5f, "click" to 0.4f, "knock" to 2.7f, "hum" to 4.7f,
             "wings" to 1.5f, "growl" to 2.7f, "pant" to 2.1f, "clap" to 1.5f, "ball" to 4.3f, "creak" to 3.8f, "above" to 4.2f, "musicbox" to 5.0f, "glass" to 1.7f,
-            "scream" to 1.6f, "jaw" to 1.3f, "nape" to 3.5f, "nails" to 1.8f,
+            "scream" to 1.6f, "jaw" to 1.3f, "nape" to 3.5f, "nails" to 1.8f, "letin1" to 3.7f, "letin2" to 10.4f, "thanks" to 2.0f,
             // What the figures are heard by, and the picture breaking as one becomes another.
             "tick" to 2.0f, "wet" to 2.5f, "wheeze" to 2.5f, "moan" to 2.0f, "drag" to 1.9f, "flicker" to 0.8f,
             // The barred door.

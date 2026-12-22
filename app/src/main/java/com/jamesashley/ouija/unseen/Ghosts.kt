@@ -69,14 +69,7 @@ class Ghosts(private val ctx: SceneContext) {
         private val card = meshEntity("ghost", skin.material) {
             quadUv(Vector3(-0.5f, 0f, 0f), Vector3(0.5f, 0f, 0f), Vector3(0.5f, 1f, 0f), Vector3(-0.5f, 1f, 0f), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
         }.also { it.components.set(SortAsUIElementComponent(sort)); it.components[com.pico.spatial.core.ecs.ModelComponent::class.java]?.mesh?.toGlobal() }
-        // Only the legs: the lower [LEGS] of the same picture, for one whose top half is above the ceiling.
-        private val legs = meshEntity("ghost-legs", skin.material) {
-            quadUv(Vector3(-0.5f, 0f, 0f), Vector3(0.5f, 0f, 0f), Vector3(0.5f, LEGS, 0f), Vector3(-0.5f, LEGS, 0f), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, LEGS), Vector2(0f, LEGS))
-        }.also { it.components.set(SortAsUIElementComponent(sort)); it.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(0f, 0f, 0f)) }
-        val entity = Entity().place(PARKED).also { it.addChild(card); it.addChild(legs) }
-        /** Shows only its legs ([LEGS] of it, from the feet): what is above them is through the ceiling. */
-        var cut = false
-            private set
+        val entity = Entity().place(PARKED).also { it.addChild(card) }
         /** The height it was last put on at, in place of the film's own. */
         private var tall: Float? = null
         private val rnd = Random(System.nanoTime())
@@ -112,8 +105,8 @@ class Ghosts(private val ctx: SceneContext) {
         private var swapped = true
         private var dip = 1f
 
-        /** Puts on [name], [height] metres tall (else its own), whole or ([cut]) only its legs. */
-        fun wear(name: String, height: Float?, cut: Boolean) { tall = height; this.cut = cut; wear(name) }
+        /** Puts on [name], [height] metres tall (else its own). */
+        fun wear(name: String, height: Float?) { tall = height; wear(name) }
 
         fun wear(name: String) {
             val s = (if (near && name in HAIR) sheets[NEAR] else null) ?: sheets[name] ?: return
@@ -122,9 +115,7 @@ class Ghosts(private val ctx: SceneContext) {
             skin.set("Cols", s.cols.toFloat()); skin.set("Rows", s.rows.toFloat())
             val h = tall ?: when (name) { in Haunt.LOW -> height * LOW; "steps" -> STEPS; else -> height }
             wide = h * s.aspect; high = h
-            val zero = Vector3(0f, 0f, 0f)
-            card.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(if (cut) zero else Vector3(h * s.aspect, h, 1f))
-            legs.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(if (cut) Vector3(h * s.aspect, h, 1f) else zero)
+            card.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(h * s.aspect, h, 1f))
         }
 
         /** Sets the loop [k] of the way through, for a walk driven by the ground covered. */
@@ -165,8 +156,6 @@ class Ghosts(private val ctx: SceneContext) {
     }
 
     companion object {
-        /** Of a figure, how much is left below a ceiling it stands through. */
-        const val LEGS = 0.42f
         private const val NEAR = "near"
         /** Metres a cell of her on the stairs is high (tools/art/steps.py): bent over she takes up less of it. */
         private const val STEPS = 1.90f

@@ -1,5 +1,6 @@
 package com.jamesashley.ouija.acts
 
+import com.jamesashley.ouija.core.Poke
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.board.BoardSet
@@ -89,6 +90,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     private var held = 0f
     private var working = 0f
     private var faked = 0f
+    private val pinched = Poke()
     /** How near they come: 0 round the room, 1 at the player's shoulder. */
     private var near = 0f
     private var nearer = 0f
@@ -153,6 +155,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
 
     private fun keep(b: Beat, dt: Float, right: (Vector3) -> Boolean): Boolean {
         val palms = (0..1).mapNotNull { ctx.jointPos[it * Joint.N + Joint.PALM] }.map { table.local(it) }
+        if (pinched.take()) faked = 10f
         faked = (faked - dt).coerceAtLeast(0f)
         val on = palms.size == 2 && palms.all(right) || faked > 0f
         if (on) { held += dt; working = 0.3f } else held = (held - dt * 0.7f).coerceAtLeast(0f)
@@ -182,7 +185,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     override fun pinch(e: Entity): Boolean {
         val l = lights.firstOrNull { it.taper.root == e } ?: return false
         if (!out) return false
-        if (!l.taper.lit) kindle(l) else faked = 10f
+        if (!l.taper.lit) kindle(l) else pinched.set()
         return true
     }
 

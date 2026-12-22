@@ -149,11 +149,12 @@ class Buer(private val ctx: SceneContext, private val around: Around, private va
         for ((i, l) in limbs.withIndex()) {
             val t = TAU * i / LEGS - rolled; val up = (1f + cos(t)) / 2
             // In the air they hang from the hip, and are not quite quiet.
-            l.move(Vector3(0f, 0f, -0.012f * i), Quat(Z_AXIS, TAU * i / LEGS + 0.42f * sin(t) * up + 0.05f * up * sin(clock * (2.3f + 0.4f * i) + i * 2f)), 1f - 0.26f * up)
+            l.move(Vector3(0f, 0f, -0.012f * i), Quat(Z_AXIS, TAU * i / LEGS + 0.42f * sin(t) * up + 0.75f * up * up * up * (if (sin(t) < 0f) -1f else 1f) * smooth(abs(sin(t)) * 4f + 0.35f) + 0.05f * up * sin(clock * (2.3f + 0.4f * i) + i * 2f)), 1f - 0.26f * up)
         }
         // Out on the plain there is only starlight on him; the candles find him when he is close.
         val lit = (0.22f + 0.70f * (1f - (away - 1.5f) / (FAR - 1.5f)).coerceIn(0f, 1f)) * (if (held) 1.25f else if (awake >= 0f) 0.9f + 0.1f * sin(clock * 1.3f) else 0.75f)
         shroud.draw(dt, ctx.eye, Vector3(p.x, p.y - size * k, p.z), 2f * size * k, if (held) 0f else smooth(shown), 0.5f)
+        for (m in skins) m.setOpacity(if (held) flicker.light else 1f)
         for (m in skins) m.setBaseColor(Color4(lit, lit * 0.96f, lit * 0.90f, 1f))
         mouth = if (awake < 2f || leaving >= 0f) null else Vector3(p.x + (ctx.eye.x - p.x) * 0.06f, p.y - 0.22f * size * k, p.z + (ctx.eye.z - p.z) * 0.06f)
 
@@ -204,7 +205,7 @@ class Buer(private val ctx: SceneContext, private val around: Around, private va
         /** Of his half height: the length of a leg and the width of the face with its mane. */
         private const val LEG = 0.86f
         private const val LEG_ASPECT = 0.278f
-        private const val FACE = 1.05f
+        private const val FACE = 0.80f
         private const val FAR = 8f
         private const val NEAR = 2.2f
         /** Behind the player's right shoulder; and ahead, to the right of Koko. */

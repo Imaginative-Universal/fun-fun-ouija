@@ -1,5 +1,6 @@
 package com.jamesashley.ouija.spell
 
+import com.jamesashley.ouija.core.Poke
 import android.util.Log
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.board.BoardSet
@@ -79,6 +80,7 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
     var power = 0f
         private set
     private var poke = 0f
+    private val pinched = Poke()
 
     private val pool = meshEntity("rite-pool", UnlitMaterial.create().apply { setBaseColor(Color4(0.004f, 0.002f, 0.004f, 1f)) }) { disc(Vector3(0f, 0f, 0f), UP, 1f, 48) }
         .place(PARKED).also { table.root.addChild(it) }
@@ -126,6 +128,7 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
             val p = ctx.jointPos[k * Joint.N + Joint.PALM]?.let { table.local(it) } ?: return@any false
             abs(p.x) < 0.15f && abs(p.z) < 0.16f && p.y in -0.02f..0.13f
         }
+        if (pinched.take()) poke = 12f
         poke = (poke - dt).coerceAtLeast(0f)
         val on = palm || poke > 0f
         if (on && !holding) sounds.play("whisper", 0.4f)
@@ -158,7 +161,7 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
 
     fun pinch(e: Entity): Boolean {
         val c = candles.firstOrNull { it.root == e } ?: return false
-        if (!c.lit) light(c) else poke = 12f
+        if (!c.lit) light(c) else pinched.set()
         return true
     }
 

@@ -1,5 +1,6 @@
 package com.jamesashley.ouija.acts
 
+import com.jamesashley.ouija.core.Poke
 import android.util.Log
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
@@ -66,7 +67,7 @@ class Button(private val ctx: SceneContext, private val table: BoardSet, private
     private var itself = false
     private var down = 0f
     private var pressed = false
-    private var pinched = false
+    private val pinched = Poke()
     private var asked = 0f
     private var near = 0f
     private var fake = 0f
@@ -135,7 +136,7 @@ class Button(private val ctx: SceneContext, private val table: BoardSet, private
         if (b.what != "button") return null
         if (pressed) return true
         asked += dt
-        if (pinched) { pinched = false; press(true); return true }
+        if (pinched.take()) { press(true); return true }
         if (asked > WAIT && near <= 0f) { Log.i(Kit.TAG, "button: left alone"); return true }
         return false
     }
@@ -171,10 +172,10 @@ class Button(private val ctx: SceneContext, private val table: BoardSet, private
         return true
     }
 
-    override fun pinch(e: Entity): Boolean { if (e != touch || !out || pressed) return false; pinched = true; return true }
+    override fun pinch(e: Entity): Boolean { if (e != touch || !out || pressed) return false; pinched.set(); return true }
 
     override fun clear() {
-        out = false; size = 0f; open = 0f; openGoal = 0f; pressed = false; pinched = false; down = 0f; shown = -1f; falls = -1f; near = 0f; fake = 0f
+        out = false; size = 0f; open = 0f; openGoal = 0f; pressed = false; pinched.clear(); down = 0f; shown = -1f; falls = -1f; near = 0f; fake = 0f
         root.move(PARKED); shard.close(); shard.root.move(PARKED); past.clear()
     }
 

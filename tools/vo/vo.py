@@ -148,14 +148,15 @@ def build(a):
         if a.force or not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
             dark = DARK[stage].format(r=RATE)
             tail = f"{trim},areverse,{trim},areverse"
-            chain = f"[0:a]{tail}[t];[t]{dark + ',' if dark else ''}loudnorm=I=-16:TP=-1.5:LRA=11,aresample={RATE}[o]"
+            # The effects work on a sample rate of RATE: a take of another one would come out slowed down.
+            chain = f"[0:a]aresample={RATE},{tail}[t];[t]{dark + ',' if dark else ''}loudnorm=I=-16:TP=-1.5:LRA=11,aresample={RATE}[o]"
             ff("-i", str(src), "-filter_complex", chain, "-map", "[o]", "-ac", "1", "-c:a", "libvorbis", "-q:a", "4", str(out))
             n += 1
         for layer, f in DEEP.items() if stage == 7 else ():
             deep = OUT.parent / "vo_deep" / f"{lid}_{layer}.ogg"
             deep.parent.mkdir(exist_ok=True)
             if a.force or not deep.exists() or deep.stat().st_mtime < src.stat().st_mtime:
-                ff("-i", str(src), "-filter_complex", f"[0:a]{trim},areverse,{trim},areverse,{f.format(r=RATE)},aresample={RATE}[o]", "-map", "[o]", "-ac", "1", "-c:a", "libvorbis", "-q:a", "3", str(deep))
+                ff("-i", str(src), "-filter_complex", f"[0:a]aresample={RATE},{trim},areverse,{trim},areverse,{f.format(r=RATE)},aresample={RATE}[o]", "-map", "[o]", "-ac", "1", "-c:a", "libvorbis", "-q:a", "3", str(deep))
         x = np.frombuffer(ff("-i", str(out), "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-"), np.int16).astype(np.float32)
         step = RATE // 20
         x = np.pad(x, (0, -len(x) % step)).reshape(-1, step)

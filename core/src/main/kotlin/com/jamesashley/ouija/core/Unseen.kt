@@ -105,19 +105,23 @@ object Approach {
 class UnseenDirector(private val random: Random, var dread: Float = 0f, var gentle: Boolean = false) {
     private var wait = 12f
     var enabled = true
+    /** How many more may come, or null for no end of them; and how many times longer it waits between them. */
+    var left: Int? = null
+    var slow = 1f
 
     /** The next one is no more than [seconds] off. */
     fun hurry(seconds: Float) { wait = minOf(wait, seconds * (if (gentle) 1.8f else 1f)) }
 
     /** True when one should appear now. [alive] is how many there are. */
     fun due(dt: Float, alive: Int): Boolean {
-        if (!enabled) return false
+        if (!enabled || left == 0) return false
         val most = if (dread > 0.6f) 3 else if (dread > 0.25f) 2 else 1
         if (alive >= most) return false
         wait -= dt
         if (wait > 0f) return false
         val mean = 26f - 18f * dread.coerceIn(0f, 1f)
-        wait = mean * (0.6f + random.nextFloat() * 0.8f) * (if (gentle) 1.8f else 1f)
+        wait = mean * (0.6f + random.nextFloat() * 0.8f) * (if (gentle) 1.8f else 1f) * slow
+        left = left?.minus(1)
         return true
     }
 

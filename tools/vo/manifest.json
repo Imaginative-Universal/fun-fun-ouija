@@ -252,9 +252,10 @@
   "heard": "Board. Board. Who's there?"
  },
  "l3_eight": {
-  "text": "Oh, it's drawing eights. Some people say that means it wants to get out. Silly people.",
+  "text": "Oh, it's drawing eights. Some people say that means it wants to come through. Silly people.",
   "score": 1.0,
-  "heard": "Oh, it's drawing eights. Some people say that means it wants to get out. Silly people."
+  "heard": "Oh, it's drawing eights. Some people say that means it wants to come through. Silly people.",
+  "item": "sYqiRagfH0Q6mWXUeA7g"
  },
  "l3_count": {
   "text": "It's just practising its numbers. It isn't counting down to anything.",
@@ -3949,5 +3950,29 @@
   "score": 1.0,
   "heard": "That isn't her. I'm behind you. Let me out.",
   "item": "gdALdaBtY5pmJOZIosbz"
+ },
+ "r4_l2_win": {
+  "text": "That's funny. That wall doesn't have a window.",
+  "score": 1.0,
+  "heard": "That's funny. That wall doesn't have a window.",
+  "item": "hebox2jjMI1qkEgVecMo"
+ },
+ "r4_l2_ask": {
+  "text": "He can't come in unless you say so. Those are the rules. What do you say?",
+  "score": 1.0,
+  "heard": "He can't come in unless you say so. Those are the rules. What do you say?",
+  "item": "VJsCwIP9CwYsGvZRPYtY"
+ },
+ "r4_l2_let": {
+  "text": "Oh. I was going to say, don't.",
+  "score": 1.0,
+  "heard": "Oh, I was going to say don't...",
+  "item": "lvFGySMo1fcJ6raajIMR"
+ },
+ "r4_l2_shut": {
+  "text": "Good. He'll try the next window. There's always one open somewhere.",
+  "score": 1.0,
+  "heard": "Good. He'll try the next window. There's always one open somewhere.",
+  "item": "XPTzbEMgDrlEETsk6CvF"
  }
 }

@@ -18,10 +18,16 @@ object Nape {
     const val LUNGE = 6.4f
     /** Dead silence before it. */
     const val HUSH = 0.28f
-    const val GONE = 7.5f
+    /** How long it takes to reach the player once it moves. */
+    const val RUSH = 0.42f
+    const val GONE = 7.8f
     /** Dark and silent until here. */
-    const val OVER = 9.8f
+    const val OVER = 10.1f
 
-    /** Metres from the eyes to the face, [go] of the way through its lunge. Gentle, it stays where it is. */
-    fun away(gentle: Boolean, go: Float): Float = if (gentle) 1.15f else 0.78f - 0.36f * go
+    /** How far through its rush the face is, 0..1, [t] seconds after it moved: slow for an instant, and fastest as it arrives. */
+    fun rush(t: Float): Float { val k = (t / RUSH).coerceIn(0f, 1f); return k * k }
+    /** How much light it has, [go] of the way: a shape in the dark, until it is nearly there. */
+    fun lit(go: Float): Float = 0.07f + 0.93f * go * go
+    /** Metres from the eyes to the face, [go] of the way through its rush. Gentle, it stays where it is. */
+    fun away(gentle: Boolean, go: Float): Float = if (gentle) 1.15f else 1.70f - 1.28f * go
 }

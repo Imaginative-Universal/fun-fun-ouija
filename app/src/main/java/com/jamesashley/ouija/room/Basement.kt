@@ -27,6 +27,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -60,15 +61,19 @@ class Basement(private val ctx: SceneContext) {
     var light = 1f
 
     /** Loads the models, once. It takes a while: started a lesson early, and waited for by the one that needs them. */
-    suspend fun load() = once.withLock {
+    suspend fun load(/** Nobody waits for it: it lets the picture move between one thing and the next. */ breathes: Boolean = false) = once.withLock {
+        suspend fun rest() { if (breathes) delay(400) }
         if (ready) return@withLock
         val t0 = System.nanoTime()
         dress("shell") { e, n -> if (n.startsWith("tile_")) add(e, 0f) }
+        rest()
         dress("cellar") { e, n -> if (n.startsWith("prop_")) add(e, 0.12f) }
         val stands = skins.lastOrNull()
+        rest()
         // The same door, bent: it wears the cellar's picture.
         dress("door", stands) { e, n -> if (n.startsWith("door_") && bent.none { it.getName() == n }) { bent += e; e.move(Vector3(0f, -60f, 0f)) } }
         bent.sortBy { it.getName() }
+        rest()
         shaft = dress("shaft") { _, _ -> }
         lid = dress("lid") { _, _ -> }?.also { root.addChild(it.place(PARKED)) }
         ready = pieces.isNotEmpty()
@@ -146,6 +151,8 @@ class Basement(private val ctx: SceneContext) {
     fun openTrap() { hole?.open(); lidGoal = 1f }
     /** The trapdoor is there to be looked at: nothing else should stand in front of it. */
     val trapOut get() = lidGoal > 0f || ajar > 0.01f
+    /** The stones are on their way, or going. */
+    val coming get() = goal != taken
     fun take(k: Float) { goal = k }
     /** All of it at once, for a lesson taken up down here. */
     fun jump(k: Float = 1f) { goal = k; taken = k }
