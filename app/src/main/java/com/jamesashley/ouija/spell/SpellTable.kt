@@ -230,7 +230,9 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
         sounds.grease(if (trace == null || salt || rubbed > 0.18f) 0f else pen.coerceIn(0.03f, 0.4f), dt, trace?.target?.let { table.world(up(it)) })
         // It chatters over the wood as it comes, so the light runs round it.
         val tilt = 0.16f * coinSpeed.coerceAtMost(0.5f)
-        coin.move(coinAt?.let { Vector3(it.x, it.y + tilt * Coin.R, it.z) } ?: PARKED, Quat(Vector3(cos(clock * 24f), 0f, sin(clock * 24f)), tilt))
+        // With the board out it lies on the board: under it nobody would see it.
+        val on = if (table.shown) BoardSet.THICK + 0.0008f else 0f
+        coin.move(coinAt?.let { Vector3(it.x, it.y + on + tilt * Coin.R, it.z) } ?: PARKED, Quat(Vector3(cos(clock * 24f), 0f, sin(clock * 24f)), tilt))
         taper.light(lit); taper.update(dt, CANDLE, table.local(ctx.eye))
         smoulder(dt)
         paint()

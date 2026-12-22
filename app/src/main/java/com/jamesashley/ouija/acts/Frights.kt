@@ -145,11 +145,14 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     /** A hand laid flat over the coin. */
     private fun cover(b: Beat, dt: Float): Boolean {
         val c = COIN
-        val there = (0..1).any { k -> ctx.jointPos[k * Joint.N + Joint.PALM]?.let { table.local(it) }?.let { p -> hypot(p.x - c.x, p.z - c.z) < 0.075f && p.y < 0.075f } == true }
+        // Whoever will not, or cannot, is not kept there.
+        asked += dt
+        if (asked > LEFT) { asked = 0f; held = 0f; Log.i(Kit.TAG, "frights: the coin was not covered"); return true }
+        val there = (0..1).any { k -> ctx.jointPos[k * Joint.N + Joint.PALM]?.let { table.local(it) }?.let { p -> hypot(p.x - c.x, p.z - c.z) < 0.09f && p.y < 0.09f } == true }
         held = if (there) held + dt else (held - dt).coerceAtLeast(0f)
         if (there) working = 0.4f
         if (held < b.num("seconds", 2.5f)) return false
-        held = 0f; fake = 0f; return true
+        held = 0f; fake = 0f; asked = 0f; return true
     }
 
     /** Knuckles, or fingers, brought down on the table, and answered: from the far wall, from behind, from under the table. */
@@ -179,7 +182,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     override fun auto(b: Beat, dt: Float): Boolean {
         fake += dt
         when (b.what) {
-            "cover" -> table.fakeHandAt(Vector3(COIN.x, 0.03f, COIN.z - 0.06f))
+            "cover" -> table.fakeHandAt(Vector3(COIN.x - 0.044f, 0.02f, COIN.z - 0.115f))
             "rap" -> table.fakeHandAt(Vector3(0.12f, if (fake < 1.4f) 0.10f else (0.10f - (fake - 1.4f) * 0.9f).coerceAtLeast(0.004f), 0.02f))
             else -> return false
         }
@@ -333,6 +336,8 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     }
 
     private companion object {
+        /** Seconds the coin waits for a hand. */
+        const val LEFT = 45f
         /** Where the coin lies on the table ([com.jamesashley.ouija.spell.SpellTable]). */
         val COIN = Vector3(0f, 0f, -0.17f)
         const val WAIT = 22f

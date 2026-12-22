@@ -332,8 +332,8 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         return false
     }
 
-    /** The lesson's own lines that are said only when they are called for: `<lesson>_<what>`, never reached in order. */
-    private fun lines(what: String): List<Beat> = runner?.lesson?.let { l -> l.lines.filter { it.text("if") == "never" && it.what.startsWith("${l.id}_$what") } }.orEmpty()
+    /** The lesson's own lines that are said only when they are called for: `l8_<what>` (`r2_l8_<what>` in the second playthrough), never reached in order. */
+    private fun lines(what: String): List<Beat> = runner?.lesson?.let { l -> l.lines.filter { it.text("if") == "never" && "${l.id}_$what" in it.what } }.orEmpty()
 
     private var held = 0f
     private var rested = 0f

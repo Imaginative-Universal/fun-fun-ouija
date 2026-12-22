@@ -43,6 +43,7 @@ headset. To go straight there: files `run1` and `lesson8` (see the next section)
 5. **The dark**: is it really black, with no strip of your room? Can you still see and press Quit?
 6. **The face**: a shape in the dark, 1.7 m off, then it rushes up and screams. Seen at all before it moves? Too fast, too near, too loud? `Nape.lit`, `RUSH`, `Nape.away`, `LUNGE`, `GONE`; the sound is `scream` in `AtBack.strike`. Then the
    same in the gentle setting: no lunge, no scream, dim and further off.
+   **Say no twice** (lesson 8, playthroughs 1 to 4): asked again once, in new words, then it goes on to the name without a yes.
    **Refuse the name** (lesson 8, "Who?"): go to NO, or wait 15 seconds. Leans in; then it pulls. Can you fight it, and feel it? `Refusal`, `Planchette.tug`.
 7. **After the thanks** (lesson 9): steps up to the chair, a pause, and her last words from behind.
 8. **Stairs** (lesson 7): see the next section.
@@ -213,7 +214,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 
 - **Menu tab** (everywhere): one small tab on the table, left. Look at it, or bring a finger near, and it unfolds. Does it open when you want it
   and stay shut when you do not? Quit is inside. `Game.wantMenu`: 13 degrees, 17 cm, 2.5 s.
-- **Hide and clap** (2, lesson 2): a hand flat over the coin for 2.5 s. Two claps answer from a real wall behind you.
+- **Hide and clap** (2, lesson 2): the coin lies on the board, on the little gate at the top edge; the planchette goes out of its way. A hand flat over it for 2.5 s; after 45 s it goes on alone. Two claps answer from a real wall behind you.
 - **Arms out of the ceiling** (2, lesson 3): over the table, glowing green, dripping, out of a hole full of green mist. One comes to 46 cm from your face (`Tentacles.NEAR`) and stops.
   Too near, too long? Is the hole on your real ceiling? Gentle: three arms, none near.
 - **The poppet** (2, lesson 5): pinch a pin, push it into the doll. Does a pin come to the fingers at once, and go in where you put it? Can you

@@ -46,6 +46,9 @@ class Planchette {
     /** Goes to GOODBYE by itself, slowly, and stops there. */
     fun farewell() { clear(); alone = true; path += Stop(Board.glyphs.getValue(Board.GOODBYE), Board.GOODBYE, 1.2f) }
 
+    /** Goes home by itself, out of the way of what is laid on the board. */
+    fun aside() { clear(); alone = true; path += Stop(Board.HOME, null, 0f) }
+
     /** Metres a second it creeps toward its [lure] when no hand is on it; with one, it drags against the hand. */
     private var creep = 0f
     private var strain = 0f
@@ -58,7 +61,7 @@ class Planchette {
 
     /** Goes to each letter of [text] in turn. A doubled letter is left and touched again. */
     fun spell(text: String, hold: Float = 0.55f) {
-        steering = false
+        steering = false; alone = false
         var last: String? = null
         for (g in Board.spell(text)) {
             val p = Board.glyphs.getValue(g)

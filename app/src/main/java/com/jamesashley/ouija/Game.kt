@@ -547,7 +547,7 @@ class Ouija : FuiScene() {
             "knock" -> sounds.play("knock", 0.8f, breaches.at())
             "whisper" -> sounds.play("whisper", 0.5f)
             "candle" -> spells.candleIn()
-            "coin" -> spells.coinIn()
+            "coin" -> { if (table.shown) table.planchette.aside(); spells.coinIn() }
             "mirror" -> mirror?.show()
             "mirror_dip" -> mirror?.ask()
             "mirror_out" -> mirror?.hide()

@@ -743,20 +743,29 @@ class CoreTest {
         assertEquals(2, Book.migrate(mapOf("name" to "MAY", "ended" to "goodbye", "lesson" to "8"))!!["MAY"]!!.run)
     }
 
-    /** There is one way out of a playthrough: whatever else is answered, the question is put again. */
+    /** For the coin it goes out of the way with no hand on it, and afterwards waits for a hand again. */
+    @Test fun itGoesAsideByItself() {
+        val p = Planchette(); p.spell("T"); repeat(600) { p.update(1f / 60, p.pos, 0.01f) }
+        val was = p.pos; p.aside(); repeat(600) { p.update(1f / 60, null, 1f) }
+        assertTrue("$was ${p.pos}", was.dist(Board.HOME) > 0.05f && p.pos.dist(Board.HOME) < 0.005f)
+        p.spell("GOODBYE"); val at = p.pos; repeat(120) { p.update(1f / 60, null, 1f) }
+        assertTrue("it moved with no hand", p.pos.dist(at) < 0.005f)
+    }
+
+    /** There is one way out of a playthrough: whatever is answered, it comes to a name; and no line of it is heard twice. */
     @Test fun theOnlyWayOutIsThePromise() {
-        for (no in listOf("NO", "GOODBYE")) {
-            val facts = hashMapOf("choice" to no)
-            val r = Runner(lessonFile(8), facts); val out = ArrayList<String>(); var asked = 0
-            while (r.current != null) {
-                val b = r.current!!; out += b.what
-                if (b.what == "choice" && ++asked == 3) facts["choice"] = "YES"
-                r.done(); check(out.size < 500)
-            }
-            assertEquals(3, asked)
-            assertEquals(2, out.count { it == "nearer" })
-            assertTrue("promise" in out && out.indexOf("l8_press") + 1 == out.indexOf("press") && "forget" in out)
-            assertEquals(1, out.count { it == "end" })
+        val dir = listOf(File("../app/src/main/assets/script"), File("app/src/main/assets/script")).first { it.exists() }
+        for (run in 1..4) for (first in listOf("YES", "NO", "GOODBYE")) for (second in listOf("YES", "NO", "GOODBYE")) {
+            val l = Lesson.parse(File(dir, (if (run == 1) "" else "r$run/") + "lesson_8.json").readText())
+            val r = Runner(l, hashMapOf("choice" to first, "choice2" to second)); val out = ArrayList<Beat>()
+            while (r.current != null) { out += r.current!!; r.done(); check(out.size < 500) }
+            val said = out.filter { it.kind == "say" }.map { it.what }; val what = out.map { it.what }
+            assertEquals("$run $first $second", said.size, said.toSet().size)
+            assertEquals(1, out.count { it.kind == "steer" && it.what == "promise" && it.flag("refuse") })
+            assertEquals(if (first == "YES") 0 else 1, what.count { it == "choice2" })
+            assertTrue("forget" in what && what.indexOf("promise") < what.indexOf("press")); assertEquals(1, what.count { it == "end" })
+            // What is said when the name is refused too.
+            for (k in listOf("lean", "pull", "taken")) assertTrue("$run $k", l.lines.any { it.what.endsWith("l8_$k") && it.text("if") == "never" })
         }
         assertTrue(walk(9, hashMapOf()).map { it.what }.let { "signed" in it && "l9_ask" in it })
     }
