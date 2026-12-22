@@ -1,5 +1,6 @@
 package com.jamesashley.ouija.acts
 
+import com.jamesashley.ouija.core.Poke
 import android.util.Log
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
@@ -74,7 +75,9 @@ class Chart(private val ctx: SceneContext, private val table: BoardSet, private 
     private var clock = 0f
     private var working = 0f
     private var near = 0f
-    private var pinched = false
+    private val pinched = Poke()
+    /** The star asked for was pinched. */
+    private var chosen = false
     private var fake = 0f
     /** Which of the bright stars is asked for, 1 to 4, and which have been touched. */
     private var asked = 0
@@ -139,7 +142,7 @@ class Chart(private val ctx: SceneContext, private val table: BoardSet, private 
     override fun rite(b: Beat, dt: Float): Boolean? {
         when (b.what) {
             "turn_sky" -> {
-                if (pinched) { pinched = false; spinGoal += 1.9f; return true }
+                if (pinched.take()) { spinGoal += 1.9f; return true }
                 // Whichever fingertip is lowest in the wheel turns it.
                 val tip = tips().filter { (r, _, h) -> r in 0.05f..(R + 0.06f) && abs(h) < 0.11f }.minByOrNull { abs(it.third) }
                 if (tip == null) { last = NONE; return false }
@@ -158,11 +161,12 @@ class Chart(private val ctx: SceneContext, private val table: BoardSet, private 
                 val n = b.num("n", 1f).toInt().coerceIn(1, 4); asked = n
                 if (n == 4) { wrong = true; stopped = true }
                 val at = world(star(n))
-                val on = pinched || (0..1).any { k -> intArrayOf(0, 1).any { f -> ctx.jointPos[k * Joint.N + Joint.tip(f)]?.let { dist(it, at) < 0.045f } == true } }
+                if (pinched.take()) chosen = true
+                val on = chosen || (0..1).any { k -> intArrayOf(0, 1).any { f -> ctx.jointPos[k * Joint.N + Joint.tip(f)]?.let { dist(it, at) < 0.045f } == true } }
                 if (on) { near += dt; working = 0.3f } else near = 0f
                 // The thing on the rim has to come round to a stop before it can be touched.
-                if (near < 0.15f && !pinched || n == 4 && abs(turn(rim - REST)) > 0.1f) return false
-                pinched = false; near = 0f; asked = 0; lit[n] = true; fake = 0f
+                if (near < 0.15f && !chosen || n == 4 && abs(turn(rim - REST)) > 0.1f) return false
+                chosen = false; near = 0f; asked = 0; lit[n] = true; fake = 0f
                 sounds.play(if (n == 4) "stone" else "bell", 0.5f, at)
                 Log.i(Kit.TAG, "chart: star $n touched")
                 return true
@@ -187,10 +191,10 @@ class Chart(private val ctx: SceneContext, private val table: BoardSet, private 
         return true
     }
 
-    override fun pinch(e: Entity): Boolean { if (e != touch || !out) return false; pinched = true; return true }
+    override fun pinch(e: Entity): Boolean { if (e != touch || !out) return false; pinched.set(); return true }
 
     override fun clear() {
-        out = false; seen = 0f; dark.level = 0f; turned = 0f; last = NONE; near = 0f; pinched = false; asked = 0; fake = 0f
+        out = false; seen = 0f; dark.level = 0f; turned = 0f; last = NONE; near = 0f; pinched.clear(); chosen = false; asked = 0; fake = 0f
         spin = 0f; spinGoal = 0f; wrong = false; wrongK = 0f; stopped = false; big = 0f; bigGoal = 0f
         lit.fill(false); lamp.fill(0f); lampGoal.fill(0f); touch.move(PARKED); shape.move(PARKED)
     }

@@ -12,7 +12,7 @@
     {"rite": "touch"},
     {"say": "l3_ask", "text": "Board, board, who's there?", "face": "happy"},
     {"do": "eight"},
-    {"say": "l3_eight", "text": "Oh, it's drawing eights. Some people say that means it wants to get out. Silly people.", "face": "happy"},
+    {"say": "l3_eight", "text": "Oh, it's drawing eights. Some people say that means it wants to come through. Silly people.", "face": "happy"},
     {"do": "countdown"},
     {"say": "l3_count", "text": "It's just practising its numbers. It isn't counting down to anything.", "face": "happy"},
     {"do": "knock"},

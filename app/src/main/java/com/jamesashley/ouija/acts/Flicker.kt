@@ -29,7 +29,7 @@ import kotlin.math.sin
  */
 class Flicker(private val ctx: SceneContext, private val onFlash: (Int) -> Unit = {}) {
     private val skin = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(Color4(0f, 0f, 0f, 1f)); setOpacity(0f); setDepthWrite(false); setCullingMode(MaterialCullingMode.NONE); setApplyToneMapping(false) }
-    private val veil: Entity = ModelEntity(MeshResource.createSphere(0.40f), skin).place(PARKED).also { it.components.set(SortAsUIElementComponent(60f)); ctx.root.addChild(it) }
+    private val veil: Entity = ModelEntity(MeshResource.createSphere(0.40f), skin).place(PARKED).also { it.components.set(SortAsUIElementComponent(LAST)); ctx.root.addChild(it) }
     private var plan: Flashes? = null
     private var t = 0f
     private var shown = -1
@@ -38,6 +38,9 @@ class Flicker(private val ctx: SceneContext, private val onFlash: (Int) -> Unit 
     /** Which flash is next, or is being shown; [Flashes.count] when the last is over and the light is coming back. */
     val step get() = plan?.step(t) ?: 0
     val last get() = plan?.let { step >= it.count } ?: true
+
+    /** How much can be seen, 1 all of it: what shows itself goes out with the room, whatever is drawn over what. */
+    val light get() = 1f - (plan?.darkness(t) ?: 0f)
 
     fun start(n: Int, seed: Int) { plan = Flashes(n, seed); t = 0f; shown = -1 }
     fun clear() { if (plan == null) return; plan = null; skin.setOpacity(0f); veil.move(PARKED) }
@@ -49,6 +52,16 @@ class Flicker(private val ctx: SceneContext, private val onFlash: (Int) -> Unit 
         val s = p.step(t)
         if (s != shown && s < p.count && t >= p.at[s]) { shown = s; onFlash(s) }
         veil.move(ctx.eye); skin.setOpacity(0.97f * p.darkness(t))
+    }
+
+    companion object {
+        /**
+         * Over everything else. The emulator sorts by the size of the bias, whatever its sign (+60 hid what is at -70 and not
+         * what is at -30; +1000 hid nothing): the nearer to nought, the later. Koko's face is at -9.
+         */
+        const val LAST = 5f
+        /** What burns on in the dark. */
+        const val OVER = 1.5f
     }
 }
 

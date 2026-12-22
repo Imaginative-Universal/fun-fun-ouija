@@ -76,7 +76,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
 
     private fun begin(what: String, figure: String? = null, tall: Float = 1f) {
         on = what; t = 0f; stage = 0; seen = 0f
-        film?.let { f -> f.hide(); f.broken = false; f.others = emptyList(); f.soft = gentle(); f.gain = 0.85f; if (figure != null) { if (!ghosts.has(figure)) Log.w(Kit.TAG, "frights: no $figure"); f.wear(figure, tall, false) } }
+        film?.let { f -> f.hide(); f.broken = false; f.others = emptyList(); f.soft = gentle(); f.gain = 0.85f; if (figure != null) { if (!ghosts.has(figure)) Log.w(Kit.TAG, "frights: no $figure"); f.wear(figure, tall) } }
     }
     private fun end() { Log.i(Kit.TAG, "frights: $on over"); on = ""; film?.hide(); dark.level = 0f; flicker.clear() }
 
@@ -232,7 +232,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
             stage++; seen = 0f
             if (stage > 2) { around.play("creak", Vector3(at.x, at.y + 0.5f, at.z), 0.5f); end(); return }
             val tall = if (stage == 2) 1.40f else 1.28f
-            f.wear("sheet${stage + 1}", tall, false)
+            f.wear("sheet${stage + 1}", tall)
             Log.i(Kit.TAG, "frights: the sheet, ${stage + 1} of 3")
         }
         stand(at)
@@ -287,7 +287,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         val yaw = facing(at); val l = 1.72f * 0.92f
         // The head goes from where it stood to the height of their own.
         val y = at.y + l + (ctx.eye.y - at.y - l) * n / (CHASE.size - 1f)
-        f.opacity = 1f; f.gain = 0.75f
+        f.opacity = flicker.light; f.gain = 0.75f
         f.entity.move(Vector3(at.x + sin(lean) * cos(yaw) * l, y - cos(lean) * l, at.z - sin(lean) * sin(yaw) * l), yawQuat(yaw) * Quat(Vector3(0f, 0f, 1f), lean))
     }
 

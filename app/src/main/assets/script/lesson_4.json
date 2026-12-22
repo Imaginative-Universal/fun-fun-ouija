@@ -50,7 +50,7 @@
     {"say": "l4_guest", "text": "The Guest. It isn't in any other deck. It's only in yours.", "face": "happy"},
     {"say": "l4_gift", "text": "You finished, so you get a present. You've been so good, not looking. Now you may look.", "face": "joy"},
     {"do": "sight"},
-    {"wait": 6},
+    {"wait": 8},
     {"say": "l4_sight", "text": "That's the Sight. They were always there. No, I can't take it back. Why would you want me to?", "face": "stern"},
     {"say": "l4_press", "text": "You know what to do. Press it. It's warm today, isn't it?", "face": "happy"},
     {"rite": "press"},

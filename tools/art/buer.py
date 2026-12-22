@@ -17,7 +17,11 @@ LUMA = np.array([.3, .55, .15], np.float32)
 a = load("buer_face_b0.png"); h, w = a.shape[:2]; s = w / 768
 y, x = np.mgrid[0:h, 0:w] / s; cx, cy = 392, 345
 # No candle and no shoulders: the head and its hair, and black round it that thins out.
-r = np.hypot((x - cx) / 300, (y - cy) / np.where(y > cy, 320, 330)); body = np.clip((1 - r) / .22, 0, 1); body = body * body * (3 - 2 * body)
+r = np.hypot((x - cx) / 300, (y - cy) / np.where(y > cy, 320, 330)); th = np.arctan2(y - cy, x - cx)
+soft = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
+# Not a disc: the black goes in and out like the hair, and past it only the lit strands are left.
+ragged = r * (1 + .07 * np.sin(5 * th + 1) + .06 * np.sin(11 * th + 2.2) + .05 * np.sin(23 * th) + .04 * np.sin(41 * th + 1.3))
+body = np.maximum(soft((.86 - ragged) / .26), soft((a @ LUMA) * 7 - .25) * soft((1 - r) / .15))
 shoulders = np.clip((y - 430) / 90, 0, 1) * np.clip((np.abs(x - cx) - 150) / 70, 0, 1); candle = np.clip((y - 600) / 40, 0, 1)
 c = a * (1 - np.maximum(shoulders, candle))[..., None]
 c = (c * .45 + (c @ LUMA)[..., None] * .55) * np.array([1, .97, .92])

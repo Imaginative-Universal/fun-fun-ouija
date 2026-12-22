@@ -1,5 +1,6 @@
 package com.jamesashley.ouija.spell
 
+import com.jamesashley.ouija.core.Poke
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.board.BoardSet
 import com.jamesashley.ouija.core.P2
@@ -81,7 +82,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     val flame get() = Vector3(CANDLE.x, TALL + 0.02f, CANDLE.z)
     val burn get() = if (lit) taper.burn else 0f
     private var near = 0f
-    private var poked = false
+    private val poked = Poke()
 
     private val coin = Entity().place(PARKED).also { e ->
         e.addChild(Coin.make())
@@ -149,7 +150,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
         val wick = table.world(CANDLE + Vector3(0f, TALL + 0.012f, 0f))
         val d = tips().minOfOrNull { dist(it, wick) } ?: 9f
         near = if (d < 0.045f) near + dt else 0f
-        if (near > 0.35f || poked) { poked = false; lit = true; sounds.play("flame", 0.6f, wick) }
+        if (poked.take() || near > 0.35f) { lit = true; sounds.play("flame", 0.6f, wick) }
         return lit
     }
 
@@ -160,24 +161,24 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
             val p = palm[k]
             if (p != null && p.y in 0.0f..0.40f && kotlin.math.abs(p.x - c.x) < 0.25f && p.z > c.z - 0.05f) drift[k].z else 0f
         }
-        if (poked) { poked = false; coinSpeed = 0.5f }
+        if (poked.take()) { coinSpeed = 0.5f }
         coinSpeed = if (beckon > 0.10f) maxOf(coinSpeed, beckon * 0.7f).coerceAtMost(0.5f) else coinSpeed * (1f - 2.2f * dt).coerceAtLeast(0f)
         coinAt = Vector3(c.x, c.y, (c.z + coinSpeed * dt).coerceAtMost(HOME_Z))
         return coinAt!!.z >= HOME_Z - 0.002f
     }
 
     /** A hard quick wave of either hand. */
-    fun flicked() = poked.also { poked = false } || (0..1).any { drift[it].len() > 0.95f }
+    fun flicked() = poked.take() || (0..1).any { drift[it].len() > 0.95f }
 
     private fun tips(): List<Vector3> = (0..1).flatMap { k -> listOfNotNull(ctx.jointPos[k * Joint.N + Joint.tip(0)], ctx.jointPos[k * Joint.N + Joint.tip(1)]) }
 
     /** A gaze-and-pinch works each magic too, for players whose hands are not seen well. */
     fun pinch(e: Entity): Boolean {
         if (e == pad && trace != null) { cursor = trace!!.target; return true }
-        if (e == candle || e == coin) { poked = true; return true }
+        if (e == candle || e == coin) { poked.set(); return true }
         return false
     }
-    fun pinchAny() { poked = true }
+    fun pinchAny() { poked.set() }
     fun dragBy(d: Vector3): Boolean { val c = cursor ?: return false; val l = table.local(table.world(Vector3(0f, 0f, 0f)) + d); cursor = c + P2(l.x, l.y - l.z); return true }
     fun dragEnd() { cursor = null }
 

@@ -1,5 +1,6 @@
 package com.jamesashley.ouija.acts
 
+import com.jamesashley.ouija.core.Poke
 import android.util.Log
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
@@ -80,6 +81,7 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
     private val laid = BooleanArray(3)
     private val flown = FloatArray(LEAVES.size)
     private var pinched = -1
+    private val poke = Poke()
     private var near = 0f
     private var taken = 0f
     private var goal = 0f
@@ -174,9 +176,10 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
         if (b.what != "lay") return null
         val n = (b.num("n", 1f).toInt() - 1).coerceIn(0, 2)
         val at = table.world(STACKS[n])
-        val on = pinched == n || (0..1).any { k -> intArrayOf(0, 1).any { f -> ctx.jointPos[k * Joint.N + Joint.tip(f)]?.let { dist(it, at) < 0.065f } == true } }
+        val now = poke.take() && pinched == n
+        val on = now || (0..1).any { k -> intArrayOf(0, 1).any { f -> ctx.jointPos[k * Joint.N + Joint.tip(f)]?.let { dist(it, at) < 0.065f } == true } }
         near = if (on) near + dt else 0f
-        if (near < 0.15f && pinched != n) return false
+        if (near < 0.15f && !now) return false
         near = 0f; pinched = -1; laid[n] = true
         sounds.play("page", 0.9f, at)
         return true
@@ -184,7 +187,7 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
 
     override fun auto(b: Beat, dt: Float): Boolean { if (b.what != "lay") return false; table.fakeHandAt(STACKS[(b.num("n", 1f).toInt() - 1).coerceIn(0, 2)]); return true }
 
-    override fun pinch(e: Entity): Boolean { val n = stacks.indexOf(e); if (n < 0 || !out || laid[n]) return false; pinched = n; return true }
+    override fun pinch(e: Entity): Boolean { val n = stacks.indexOf(e); if (n < 0 || !out || laid[n]) return false; pinched = n; poke.set(); return true }
 
     override fun clear() {
         out = false; rise = 0f; taken = 0f; goal = 0f; drawn = -1f; awake = false; forgetting = -1f; laid.fill(false); flown.fill(0f); pinched = -1; near = 0f

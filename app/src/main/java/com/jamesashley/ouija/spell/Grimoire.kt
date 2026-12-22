@@ -1,5 +1,6 @@
 package com.jamesashley.ouija.spell
 
+import com.jamesashley.ouija.core.Poke
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.BitmapFactory
@@ -79,7 +80,7 @@ class Grimoire(private val ctx: SceneContext, private val table: BoardSet) {
     var spread = 0
         private set
     private var held = 0f
-    private var poked = false
+    private val poked = Poke()
     private var clock = 0f
     val busy get() = turning >= 0f || opening && open < 1f || shown && up < 1f
 
@@ -259,7 +260,7 @@ class Grimoire(private val ctx: SceneContext, private val table: BoardSet) {
     fun opened(dt: Float): Boolean {
         if (!opening) {
             held = if (covered()) held + dt else (held - dt).coerceAtLeast(0f)
-            if (held > 1.4f || poked) { opening = true; poked = false }
+            if (poked.take() || held > 1.4f) { opening = true }
         }
         return open >= 1f
     }
@@ -270,7 +271,7 @@ class Grimoire(private val ctx: SceneContext, private val table: BoardSet) {
         abs(p.x - AT.x) < 0.16f + 0.10f * open && abs(p.z - AT.z) < 0.18f && p.y in 0f..0.15f
     }
 
-    fun pinch(e: Entity): Boolean = (e == root).also { if (it) poked = true }
+    fun pinch(e: Entity): Boolean = (e == root).also { if (it) poked.set() }
     fun fakePalm() { table.fakeHandAt(Vector3(AT.x - 0.04f, 0.07f, AT.z - 0.08f)) }
 
     fun clear() { shown = false }

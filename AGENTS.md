@@ -77,8 +77,12 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   text with "Wee-jee", or she says it wrong.
 - In playthrough 1 the woman with the wet hair, and the two like her, are never in the room before lesson 7's stairs (core
   `Haunt.indoors`); the window and the mirror may show her.
-- The Sight (lesson 4, `Unseen.sight`) brings three: one crawls, one stands in the room above with only its legs through the ceiling,
-  and one sits on a real chair or sofa if the scan has one that faces the player (kit `Walls.seats`), else stands.
+- The Sight (lesson 4, `Unseen.sight`) brings three women (`Haunt.three`), standing in front of the player for about 8 seconds, to be
+  looked at; then they go one by one. One who sits on a real chair or sofa (kit `Walls.seats`) comes by herself at other times.
+- `Haunt.ABOVE` (the witch, one unbidden arrival in five) hangs head down out of the ceiling above the line of sight (`Pose.ABOVE`), and
+  is gone by a glance like the rest. The flag file `witch` makes every scripted arrival her.
+- The boy at the window (run 4, lesson 2; `Breaches.floater`): `breach` with `who`, then `plead`, a YES/NO steer, `let_in` or
+  `turn_away`. His words: `tools/vo/window.py`.
 - The fox's lines also have two layers each in `assets/vo_deep/` (made by `vo.py build`), which `Around.surround` plays behind the
   player and round their head.
 - The later nights (`docs/PLAN-LATER-NIGHTS.md`): `acts/Doll.kt` (the poppet and its pins, runs 2 and 4), `acts/Button.kt` (the box, runs 3

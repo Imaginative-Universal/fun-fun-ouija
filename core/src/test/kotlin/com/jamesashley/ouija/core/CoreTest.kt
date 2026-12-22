@@ -589,6 +589,26 @@ class CoreTest {
             assertTrue("lesson $n calls ${b.text("kind")}", b.what != "unseen" || b.text("kind") !in Haunt.HERS)
     }
 
+    @Test fun aPinchIsNotSavedUp() {
+        var t = 0L
+        val p = Poke { t }
+        assertTrue("none yet", !p.take())
+        p.set(); t += 50_000_000L
+        assertTrue("just now", p.take()); assertTrue("only once", !p.take())
+        p.set(); t += 2_000_000_000L
+        assertTrue("made while she was speaking", !p.take())
+        p.set(); p.clear(); assertTrue(!p.take())
+    }
+
+    @Test fun theSightShowsThreeWomen() {
+        val all = Haunt.WOMEN + listOf("veil", "bent")
+        for (seed in 0..200) {
+            val three = Haunt.three(kotlin.random.Random(seed))
+            assertEquals("three, no two the same: $three", 3, three.toSet().size)
+            assertTrue("$three", three.all { it in all && it !in Haunt.HERS && it !in Haunt.LOW && it != Haunt.ABOVE } && three.count { it in Haunt.WOMEN } >= 2)
+        }
+    }
+
     @Test fun itSaysGoodbyeWithNobodyTouchingIt() {
         val p = Planchette(); var said: String? = null; var t = 0f
         p.farewell()

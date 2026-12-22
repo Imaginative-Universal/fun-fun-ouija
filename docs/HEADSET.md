@@ -183,8 +183,15 @@ From the first version, still worth a look:
   door to the stairs. Does Koko stand in the way of it from your chair?
 - **The small one** (lesson 7) changes when you look away, or after 12 seconds if you never do. Before, staring at it stopped the game.
 - **From one playthrough to the next**: about half the waiting, quicker credits, and only the end of the opening before the title.
-- **The Sight** (lesson 4): three of them. One crawls, one hangs through your ceiling from the waist down, and one sits on
-  your own chair or sofa if the scan knows one. Does it sit ON it, at the right height, facing the right way?
+- **The cards** (lesson 4) no longer deal themselves. A pinch or a touch counts only when a card is due, and once. Touch the
+  deck while Koko talks: nothing. Leave your hand on it: nothing until you lift it. Touch it when she asks: one card.
+- **The Sight** (lesson 4): three women standing in front of you, for 8 seconds, then they go one by one. Long enough? Too long? Are
+  they clear of Koko and of your walls? At other times one may sit on your own chair or sofa, if the scan knows one: does
+  she sit ON it, at the right height, facing the right way?
+- **The woman above you** (any playthrough, by chance): head down out of the ceiling, up and to one side, grinning. Do you
+  notice her without looking for her? Does she go when you look up? Does her body fade into your ceiling, or stop short?
+- **The boy at the window** (playthrough 4, lesson 2): he comes up out of the fog, scratches, asks to be let in. Play it twice,
+  once with yes and once with no. Is his "thank you" right behind you? Can you hear him clearly through the glass?
 - **The woman on the stairs** is seen from the side, a foot on each of two steps, another way each time you look. Do her feet
   stand on the treads? Does she look flat? She turns a little toward you (`Stairs.side`).
 - **The fox at the end** (lesson 8): a new man's voice, deep and slow, from the figure, with a lower double behind you on

@@ -1,5 +1,6 @@
 package com.jamesashley.ouija.acts
 
+import com.jamesashley.ouija.core.Poke
 import android.util.Log
 import com.jamesashley.ouija.kit.scene.card
 import com.jamesashley.ouija.kit.scene.flat
@@ -106,7 +107,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     private var covered = 0f
     private var held = 0f
     private var armed = true
-    private var pinched = false
+    private val pinched = Poke()
     private var working = 0f
     private var front = -1f
     private var burst = -1f
@@ -208,7 +209,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
 
     override fun rite(b: Beat, dt: Float): Boolean? {
         if (b.what != "glass") return null
-        if (pinched) { pinched = false; laid(null); return true }
+        if (pinched.take()) { laid(null); return true }
         val on = (0..1).firstOrNull { k -> listOf(Joint.PALM, Joint.tip(0), Joint.tip(1)).any { j -> ctx.jointPos[k * Joint.N + j]?.let { p -> on(local(p)) } == true } }
         if (on == null) { held = 0f; armed = true; return false }
         // It has to be taken away and laid there again for each.
@@ -240,7 +241,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
         return true
     }
 
-    override fun pinch(e: Entity): Boolean { if (e != touch || !shown) return false; pinched = true; return true }
+    override fun pinch(e: Entity): Boolean { if (e != touch || !shown) return false; pinched.set(); return true }
 
     private fun shatter() {
         if (burst >= 0f) return

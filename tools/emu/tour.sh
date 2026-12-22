@@ -3,7 +3,7 @@
 # Each line of the file: "<lesson> <beat>|<seconds after>|<right deg>|<up deg>|<name>"; a beat is its kind and what, as
 # "rite:light" or "do:ceiling", or "log:<text>". Lines of one lesson stand together; "#" starts a comment.
 # "9.say:x" is a beat of a later lesson that the game goes on to by itself. A lesson written "8+keep" runs with that flag
-# (keep, goodbye). RUN=2 to 5: in that playthrough, with its own script. <right> "rec" records <up> seconds straight ahead in place of a still.
+# (keep, goodbye, witch: every unseen thing is the one above). RUN=2 to 5: in that playthrough, with its own script. <right> "rec" records <up> seconds straight ahead in place of a still.
 # As soon as a lesson's last still is taken the next lesson starts.
 OUT="$1"; A="adb -s emulator-5554"; PKG=com.jamesashley.ouija; D=/sdcard/Android/data/$PKG/files
 for n in $(grep -v '^#' "$TOUR" | cut -d' ' -f1 | uniq); do

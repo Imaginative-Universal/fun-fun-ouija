@@ -25,8 +25,14 @@ object Haunt {
     val HERS = listOf("tall", "crawl")
     /** The figures that go on hands and knees: hers, and two that are not. */
     val LOW = listOf("crawl", "creep", "shroud")
+    /** She who hangs in the air over the player and leans down: above the line of sight, where nobody looks for anything. */
+    const val ABOVE = "witch"
+    /** The women of the Sight. None of them is the one with the wet hair. */
+    val WOMEN = listOf("widow", "bride", "hands", "sewn")
+    /** Who stands there when the Sight is given: three, two of them never met before, in any order. */
+    fun three(random: kotlin.random.Random): List<String> = WOMEN.shuffled(random).let { it.take(2) + (it.drop(2) + listOf("veil", "bent")).random(random) }.shuffled(random)
     /** Pictures made for one moment only: never met about the room. */
-    val STAGED = listOf("steps", "sit", "boy", "back", "sheet1", "sheet2", "sheet3")
+    val STAGED = listOf("steps", "sit", "boy", "back", "floats", "sheet1", "sheet2", "sheet3")
 
     /**
      * Whether she may be met in the room, in [lesson] (from 0). In the first playthrough she is outside: at the window, at the
@@ -38,7 +44,7 @@ object Haunt {
     fun voice(figure: String, n: Int): String = when (figure) {
         "tall", "steps" -> if (n % 2 == 0) "tick" else "wet"
         "bent" -> "tick"
-        "old" -> "wheeze"
+        "old", ABOVE -> "wheeze"
         "veil" -> "moan"
         "crawl", "creep", "shroud" -> "drag"
         else -> "rattle"

@@ -17,6 +17,7 @@ import com.jamesashley.ouija.room.Prop
 import com.jamesashley.ouija.room.prop
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.math.Quat
+import com.pico.spatial.core.ecs.SortAsUIElementComponent
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Vector2
 import com.pico.spatial.core.math.Vector3
@@ -59,16 +60,18 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
     /** He comes in the flashes, leaning another way in each, and the last time his face is all there is. Then he is back where he stood. */
     val flicker = Flicker(ctx) { n -> thud(n) }
     var thud: (Int) -> Unit = {}
+    private val eyes = ArrayList<Entity>()
+    private var over = false
     private val shroud = Shroud(ctx, "pazuzu", -34.5f, -31f)
 
     suspend fun load() {
         if (body != null) return
         val p = ctx.prop("pazuzu") ?: return
         root.addChild(p.root.place(Vector3(0f, 0f, 0f)))
-        for ((l, at) in lights.zip(EYES)) l?.let { root.addChild(meshEntity("pazuzu-eye", it.material) {
+        for ((l, at) in lights.zip(EYES)) l?.let { eyes += meshEntity("pazuzu-eye", it.material) {
             val w = 0.020f
             quadUv(Vector3(-w, -w, 0f), Vector3(w, -w, 0f), Vector3(w, w, 0f), Vector3(-w, w, 0f), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
-        }.place(at, yawQuat(-HEAD))) }
+        }.place(at, yawQuat(-HEAD)).also { e -> root.addChild(e) } }
         body = p
     }
 
@@ -112,7 +115,9 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
         val sink = if (leaving > 0f) leaving * leaving * 0.5f else 0f
         val big = size >= 2
         // The larger he is, the less light is on him.
-        val f = (if (flicker.on && !flicker.last) 0.9f else if (big) 0.50f else 0.85f) * (1f + 0.05f * sin(age * 4.7f))
+        val f = (if (flicker.on && !flicker.last) 0.9f else if (big) 0.50f else 0.85f) * (1f + 0.05f * sin(age * 4.7f)) *
+            // His raised arm may be nearer than the veil: he goes dark himself.
+            flicker.light
         shroud.draw(dt, ctx.eye, p, tall, if (!big || flicker.on && !flicker.last) 0f else 1f - (leaving / 1.5f).coerceIn(0f, 1f))
         b.skin.setBaseColor(Color4(f, f * 0.98f, f * 0.95f, 1f))
         val glow = if (awake < 0f) 0f else (if (flicker.on && flicker.step > 0) 1f else smooth(awake / 6f)) * (0.9f + 0.1f * sin(age * 2.1f)) * (1f - (leaving / 1.5f).coerceIn(0f, 1f))
@@ -120,6 +125,8 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
         for (l in lights) { l?.set("Gain", (if (gentle()) 0.6f else 1.1f) * glow); l?.set("Core", glow) }
         val d = hypot(ctx.eye.x - p.x, ctx.eye.z - p.z).coerceAtLeast(0.1f)
         mouth = if (awake < 0f) null else Vector3(p.x + (ctx.eye.x - p.x) / d * 0.25f, p.y + tall * 0.80f - sink, p.z + (ctx.eye.z - p.z) / d * 0.25f)
+        // In the dark between the flashes his eyes are all there is.
+        if (flicker.on != over) { over = flicker.on; for (e in eyes) if (over) e.components.set(SortAsUIElementComponent(Flicker.OVER)) else e.components.remove(SortAsUIElementComponent::class.java) }
         val n = flicker.step
         if (flicker.on && n in 1 until LEANS.size) {
             val (near, lean) = LEANS[n]; val u = n / (LEANS.size - 1f)

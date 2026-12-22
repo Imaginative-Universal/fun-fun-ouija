@@ -1,5 +1,6 @@
 package com.jamesashley.ouija.tarot
 
+import com.jamesashley.ouija.core.Poke
 import android.util.Log
 import com.jamesashley.ouija.board.BoardSet
 import com.jamesashley.ouija.core.Card
@@ -76,7 +77,10 @@ class CardTable(private val ctx: SceneContext, private val table: BoardSet, back
     private var waited = 0f
     private var turning = false
     private var armed = true
-    private var pinched = false
+    private val pinched = Poke()
+    /** Seconds no hand has been seen at all, and whether the deck was asked about this frame. */
+    private var unseen = 0f
+    private var asked = false
     /** A drawn card is still on its way. */
     val busy get() = sprites.any { it.card != null && it.leaving < 0f && it.age < DEAL_S }
     val changing get() = turning
@@ -151,21 +155,32 @@ class CardTable(private val ctx: SceneContext, private val table: BoardSet, back
 
     /** Whether the deck was touched this frame. A hand must leave it before it counts again. */
     fun touched(): Boolean {
-        if (pinched) { pinched = false; return out }
+        asked = true
+        val pinch = pinched.take()
         if (!out) return false
-        val top = table.world(DECK + Vector3(0f, THICK, 0f))
-        val near = (0..1).flatMap { k -> listOf(Joint.tip(0), Joint.tip(1)).mapNotNull { ctx.jointPos[k * Joint.N + it] } }.minOfOrNull { dist(it, top) } ?: 9f
-        if (near > 0.11f) armed = true
-        if (!armed || near > 0.055f) return false
+        if (!pinch && (!armed || (near() ?: 9f) > 0.055f)) return false
         armed = false
         return true
     }
 
-    fun pinch(e: Entity): Boolean { if (e != deck || !out) return false; pinched = true; return true }
+    /** Metres from the deck to the nearest fingertip, or null with no hand in sight. */
+    private fun near(): Float? { val top = table.world(DECK + Vector3(0f, THICK, 0f)); return (0..1).flatMap { k -> listOf(Joint.tip(0), Joint.tip(1)).mapNotNull { ctx.jointPos[k * Joint.N + it] } }.minOfOrNull { dist(it, top) } }
+
+    /** A hand counts once it has left the deck. One that lies there before a card is due, or is lost from sight for a moment, does not. */
+    private fun hands(dt: Float) {
+        val d = near()
+        unseen = if (d == null) unseen + dt else 0f
+        if (unseen > 0.5f || d != null && d > 0.11f) armed = true
+        else if (!asked && d != null && d < 0.055f) armed = false
+        asked = false
+    }
+
+    fun pinch(e: Entity): Boolean { if (e != deck || !out) return false; pinched.set(); return true }
     fun fakeTouch() = table.fakeHandAt(DECK + Vector3(0f, THICK + 0.01f, 0f))
 
     fun update(dt: Float) {
         waited += dt
+        hands(dt)
         if (wanted && !out && (unwatched(table.world(DECK)) || waited > 8f)) { out = true; Log.i(Kit.TAG, "cards: the deck is there after %.1f s".format(waited)) }
         deck.move(if (out) DECK else PARKED, yawQuat(0.12f))
         if (turning) {

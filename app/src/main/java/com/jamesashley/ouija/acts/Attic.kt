@@ -155,7 +155,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         if (sat < 0.01f) { f.hide(); shroud.draw(dt, ctx.eye, PARKED, 1f, 0f); return }
         val a = angle(Vector3(p.x, p.y + 0.8f, p.z))
         if (a < 20f) stared += dt
-        if (a > 45f && stared > 1.0f && poseOf < SITS.size - 1) { stared = 0f; poseOf++; f.wear(SITS[poseOf], TALL, false); Log.i(Kit.TAG, "attic: its head has turned, ${poseOf + 1} of ${SITS.size}") }
+        if (a > 45f && stared > 1.0f && poseOf < SITS.size - 1) { stared = 0f; poseOf++; f.wear(SITS[poseOf], TALL); Log.i(Kit.TAG, "attic: its head has turned, ${poseOf + 1} of ${SITS.size}") }
         f.soft = gentle(); f.gain = 0.62f; f.opacity = sat; f.update(dt)
         f.entity.move(p, ctx.facing(p))
         shroud.draw(dt, ctx.eye, p, TALL, 0.85f * sat)
@@ -183,7 +183,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
             "hatch" -> soon { hole?.open(); downGoal = 1f; sounds.play("creak", 0.9f, world(HATCH)) }
             "rise" -> { goal = b.num("to"); sounds.play("creak", 0.8f, world(HATCH)); wind.blow(0.3f) }
             "loft" -> {}
-            "sitter" -> { sits = true; poseOf = 0; stared = 0f; hush = 0f; soon { ctx.scope.launch { ghosts.fetch(SITS); sitter?.wear(SITS[poseOf], TALL, false); Log.i(Kit.TAG, "attic: it sits") } } }
+            "sitter" -> { sits = true; poseOf = 0; stared = 0f; hush = 0f; soon { ctx.scope.launch { ghosts.fetch(SITS); sitter?.wear(SITS[poseOf], TALL); Log.i(Kit.TAG, "attic: it sits") } } }
             "trunk" -> { trunkOut = true; soon { him.stand(PLACES.map(::world), 0) }; sounds.play("thump", 0.8f, world(TRUNK)) }
             "statue" -> soon { if (!him.here) him.stand(PLACES.map(::world), b.num("n", 1f).toInt()) }
             "grow" -> soon { him.grow(b.num("n", 1f).toInt()) }
@@ -279,9 +279,9 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     private companion object {
         val SITS = listOf("sitter1", "sitter2", "sitter3")
         /** Folded up, it is as high as somebody standing. */
-        const val TALL = 1.55f
-        /** Under the far rafters, to the left. */
-        val CORNER = Vector3(-1.25f, 0f, -2.05f)
+        const val TALL = 1.45f
+        /** Under the far rafters, between the window and the chimney: nothing stands before it there. */
+        val CORNER = Vector3(0.62f, 0f, -1.98f)
         val NEEDS = setOf("hatch", "loft", "statue", "trunk", "unlid")
         /** The middle of the hatch: ahead and to the left, as high as most ceilings. */
         val HATCH = Vector3(-1.05f, 2.32f, -0.95f)

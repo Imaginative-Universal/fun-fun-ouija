@@ -90,13 +90,25 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
     private val holes = ArrayList<Hole>()
     /** A place for the next holes, when the walls are not the player's own. */
     var fixed: Pair<Vector3, Float>? = null
+    /** Who is at the next window, if it is not her with the wet hair: [BOY]. */
+    var guest: String? = null
+    /** The boy's nails on the glass: played where the window is. */
+    var scratches: (Vector3) -> Unit = {}
+    private var scratch = 0f
+    /** Seconds since he was asked in, or turned away. Negative: he waits. */
+    private var asked = -1f
+    private var turned = -1f
+    /** The player said yes: he comes at the glass, and is not outside any more. */
+    fun letIn() { if (asked < 0f && turned < 0f) asked = 0f }
+    /** The player said no: he goes back into the fog, looking in all the while. */
+    fun turnAway() { if (asked < 0f && turned < 0f) turned = 0f }
 
     /** Where the hole [kind] is (any hole, if none is named), for its sounds. */
     fun at(kind: String = "") = holes.firstOrNull { kind.isEmpty() || it.kind == kind }?.at
 
     /** Makes the closed holes a lesson will open. */
     fun prepare(kinds: List<String>) {
-        clear()
+        clear(); asked = -1f; turned = -1f; scratch = 3f
         for (kind in kinds.distinct()) {
             // A hole far off is a bigger one: the eye has to be met, not looked for.
             val size = if (kind != "eye" || fixed != null) 1f else floatArrayOf(1.8f, 1.5f, 1.25f).firstOrNull { k -> wall(HOLE * k)?.let { (q, _) -> hypot(q.x - ctx.eye.x, q.z - ctx.eye.z) > 2.1f * k } == true } ?: 1f
@@ -247,7 +259,7 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
             val dx = ctx.eye.x - h.at.x; val dy = ctx.eye.y - h.at.y; val dz = ctx.eye.z - h.at.z
             val c = cos(h.yaw); val s = sin(h.yaw)
             val lx = dx * c - dz * s; val lz = (dx * s + dz * c).coerceAtLeast(0.2f)
-            when (h.kind) { "window" -> watcher(h, dt, lx, lz); "static" -> tuned(h, dt, lx, lz); else -> gaze(h, dt, lx, dy, lz) }
+            when (h.kind) { "window" -> if (guest == BOY) floater(h, dt, lx, dy, lz) else watcher(h, dt, lx, lz); "static" -> tuned(h, dt, lx, lz); else -> gaze(h, dt, lx, dy, lz) }
         }
     }
 
@@ -258,6 +270,26 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         val e = h.eye ?: return
         e.root.move(at); e.gentle = gentle
         e.update(dt, h.age, lx - at.x, dy - at.y, lz - at.z)
+    }
+
+    /**
+     * A boy who hangs in the air outside, with nothing under him: he drifts up out of the fog to the glass, scratches at it and
+     * waits to be asked in. After Salem's Lot (docs/LORE.md).
+     */
+    private fun floater(h: Hole, dt: Float, lx: Float, dy: Float, lz: Float) {
+        val f = h.film ?: return
+        if (f.name != BOY) { if (!ghosts.has(BOY)) return; f.wear(BOY, TALL); f.others = emptyList(); f.broken = false; f.near = false; f.gain = 0.9f }
+        if (asked >= 0f) asked += dt
+        if (turned >= 0f) turned += dt
+        val come = smooth((h.age - 1.5f) / 5f); val go = smooth(turned / 5f); val lunge = if (gentle) 0f else smooth(asked / 0.35f)
+        // Far off in the fog, then at the pane; asked in, all but through it, and then there is nobody.
+        val z = -1.9f + 1.62f * come - 1.7f * go + 0.10f * lunge
+        val x = (lx / lz * z).coerceIn(-0.45f, 0.45f) + 0.03f * sin(h.age * 0.6f)
+        val face = (dy / lz * z).coerceIn(-0.10f, 0.12f) + 0.035f * sin(h.age * 0.9f) - 0.35f * (1f - come) + 0.10f * go
+        f.opacity = come * (1f - go) * (if (asked < 0f) 1f else if (gentle) 1f - smooth(asked / 1.5f) else if (asked < 0.75f) 1f else 0f)
+        f.entity.move(if (f.opacity <= 0f && h.age > 2f) Vector3(0f, -9f, -0.7f) else Vector3(x, face - TALL * FACE_UP, z), yawQuat(atan2(lx - x, lz - z)))
+        f.update(dt)
+        if (come > 0.95f && asked < 0f && turned < 0f) { scratch -= dt; if (scratch < 0f) { scratch = 4.5f + 2f * sin(h.age); scratches(h.at) } }
     }
 
     /** It rises into the window, sways a little, and is thrown aside when driven off; after a while it is there again. */
@@ -294,6 +326,10 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         const val SHIFT = 1.7f
         private val FACES = listOf("tall", "old", "veil")
         private const val HER = "tall"
+        /** The boy at the window; metres his picture is high, and how far up it his face is. */
+        const val BOY = "floats"
+        private const val TALL = 0.80f
+        private const val FACE_UP = 0.72f
         /** Which of the pictures of her on the stairs is upright, with her face hidden. */
         private const val UPRIGHT = 4
         /** Metres to the side at which the wall hides her, from any chair. */

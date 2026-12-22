@@ -280,7 +280,7 @@ class Ouija : FuiScene() {
         around = Around(ctx); delay(FRAME)
         unseen = Unseen(ctx, ghosts, around) { if (koko.shown) table.world(koko.at) else null }.also { it.director.enabled = false; it.blind = ctx.flag("still") }
         unseen.stirs = { p -> if (unseen.rule != SightRule.SHY) around.play(listOf("rattle", "voices", "board").random(), p, if (gentle) 0.2f else 0.45f) }
-        breaches = Breaches(ctx, ghosts).also { it.flickers = { p -> around.play(Haunt.FLICKER, p, if (gentle) 0.3f else 0.7f) } }; delay(FRAME)
+        breaches = Breaches(ctx, ghosts).also { it.scratches = { p -> around.play("nails", p, if (gentle) 0.35f else 0.8f) }; it.flickers = { p -> around.play(Haunt.FLICKER, p, if (gentle) 0.3f else 0.7f) } }; delay(FRAME)
         wax.join()
         spells = SpellTable(ctx, table, sounds, candles); delay(FRAME)
         seal = Seal(ctx, table, around); delay(FRAME)
@@ -312,6 +312,7 @@ class Ouija : FuiScene() {
                 // To look at a hole closely on the emulator (tools/emu/tour_eye.txt): in front of the player, wherever the walls are.
                 else if (ctx.flag("nearhole")) Vector3(ctx.eye.x - sin(ctx.yaw) * 1.3f, ctx.eye.y + 0.05f, ctx.eye.z - cos(ctx.yaw) * 1.3f) to ctx.yaw else null
             cards.past = story.pact.facts["past"] ?: "a"
+            breaches.guest = l.beats.firstOrNull { it.what == "breach" && it.text("who").isNotEmpty() }?.text("who")
             breaches.prepare(l.beats.filter { it.what == "breach" && Runner.holds(it.text("if"), story.pact.facts) }.map { it.text("what", "eye") })
             spells.clear(); tracing = false; drawing = false; seal.clear(); ring.clear(); stairs.clear(); passDue = false
             mark.growth = if (p0() < 4) 0f else ((p0() - 4) * 0.2f + 0.12f).coerceAtMost(1f)
@@ -405,11 +406,13 @@ class Ouija : FuiScene() {
     /** Fetches, while nothing waits for it, what lesson [n] will need. */
     private fun ahead(n: Int) { coming = ctx.scope.launch { cast(story.pact.run); story.prefetch(n); if (n == 3) cards.prefetch(); for (a in acts) a.ahead(story.pact.run, n); if (n in 5..7 && story.pact.run == 1) basement.load()
         if (n <= 2) Eye.load()
-        if (n in 4..6) breaches.load() }
+        if (n in 4..6 || story.pact.run == 4 && n == 1) breaches.load() }
         // Their pictures are many and nothing before the title needs them, so they keep out of the way of the opening.
         ctx.scope.launch { while (onTitle && !titled) delay(100)
         // More of them know the way here with each lesson.
-        ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (n >= 4) listOf("near") else emptyList()) + (if (n >= 6) listOf("steps") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList())) } }
+        ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (story.pact.run == 4 && n == 1) listOf(Breaches.BOY) else emptyList()) + (if (n >= 4) listOf("near") else emptyList()) + (if (n >= 6) listOf("steps") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList()) +
+            // The three of the Sight; and in each later playthrough one of the others has found the way.
+            (if (story.pact.run == 1) (if (n in 2..3) unseen.three else emptyList()) else if (n >= 2) listOf(Haunt.WOMEN[story.pact.run % Haunt.WOMEN.size]) else emptyList())) } }
 
     /** Play was pressed. If anyone has played before, she asks whether this is one of them. */
     fun play() {
@@ -517,11 +520,25 @@ class Ouija : FuiScene() {
         if (b.what in ALONE) unseen.clear()
         if (acts.any { it.perform(b) }) return
         when (b.what) {
-            "unseen" -> unseen.bring(b.text("kind"), b.num("aside").takeIf { it != 0f })
+            "unseen" -> if (ctx.flag("witch")) { unseen.gaze = null; unseen.bring(Haunt.ABOVE) } else unseen.bring(b.text("kind"), b.num("aside").takeIf { it != 0f })
             // A sound of the room, at its place, as the script wants it now: loud enough to be heard over her.
             "haunt" -> around.haunt(b.text("what"), if (gentle) 0.5f else 0.9f)
             "breach" -> { val k = b.text("what", "eye"); breaches.open(k); if (breaches.staged) unseen.clear(); sounds.play("crack", if (gentle) 0.35f else if (k == "window") 0.5f else 0.8f, breaches.at(k)) }
             "breach_close" -> breaches.close()
+            // The boy at the window: what he says, and what comes of the answer.
+            "plead" -> breaches.at("window")?.let { around.play("letin${b.num("n", 1f).toInt()}", it, if (gentle) 0.6f else 1f) }
+            "let_in" -> {
+                val from = breaches.at("window")
+                breaches.letIn()
+                if (from != null) around.play("nails", from, if (gentle) 0.3f else 0.9f)
+                ctx.scope.launch {
+                    delay(2200)
+                    // He thanks them from right behind the chair.
+                    val h = ctx.yaw + PI.toFloat()
+                    around.play("thanks", Vector3(ctx.eye.x - sin(h) * 0.45f, ctx.eye.y - 0.1f, ctx.eye.z - cos(h) * 0.45f), if (gentle) 0.5f else 1f)
+                }
+            }
+            "turn_away" -> breaches.turnAway()
             "knock" -> sounds.play("knock", 0.8f, breaches.at())
             "whisper" -> sounds.play("whisper", 0.5f)
             "candle" -> spells.candleIn()
@@ -809,7 +826,7 @@ class Ouija : FuiScene() {
     private companion object {
         /** The filmed figures, in the order they are let in. */
         val ALONE = setOf("spiders", "tentacles", "corner", "sheet", "boy", "dims", "walker", "cling", "doll_sit", "gardener", "snips")
-        val FACES = listOf("veil", "old", "tall", "bent", "crawl", "creep", "shroud", "sit")
+        val FACES = listOf("veil", "old", Haunt.ABOVE, "tall", "bent", "crawl", "creep", "shroud", "sit")
         /** Milliseconds between the parts of [build]. */
         const val FRAME = 20L
         const val TITLE = "title"
