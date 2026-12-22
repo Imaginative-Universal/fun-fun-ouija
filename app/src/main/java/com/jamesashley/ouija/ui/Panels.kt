@@ -189,9 +189,11 @@ fun AnswerPanel(game: Ouija) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
     val a = game.answer
     if (a.isEmpty()) return
+    // A long answer is written smaller from its first letter, so that all of it fits on the one line.
+    val fit = (14f / game.answerLength).coerceAtMost(1f)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Plate(corner = 18.dp, opens = false) {
-            Text(a, fontSize = 40.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = 8.sp, maxLines = 1,
+            Text(a, fontSize = (40 * fit).sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = (8 * fit).sp, maxLines = 1, softWrap = false,
                 modifier = Modifier.padding(horizontal = 26.dp, vertical = 8.dp))
         }
     }

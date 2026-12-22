@@ -49,7 +49,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     var answer = ""
         private set
     /** What the board is spelling, with its spaces; empty when the player steers. */
-    private var spelling = ""
+    var spelling = ""; private set
     var card = false
         private set
     /**

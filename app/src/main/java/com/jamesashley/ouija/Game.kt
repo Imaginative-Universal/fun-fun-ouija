@@ -210,6 +210,8 @@ class Ouija : FuiScene() {
 
     val caption get() = speech.caption
     val answer get() = story.answer
+    /** How long the answer will be when it is all spelled. */
+    val answerLength get() = maxOf(story.spelling.length, story.answer.length)
     val card get() = story.card
     val stamps get() = story.stampsShown
     /** Seconds since the last stamp went down on the card; negative: none is going down. */
