@@ -8,6 +8,8 @@ import com.jamesashley.ouija.core.Beat
 import com.jamesashley.ouija.core.Lesson
 import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.kit.SceneContext
+import com.jamesashley.ouija.kit.platform.FakeHand
+import com.jamesashley.ouija.kit.platform.FakePose
 import com.jamesashley.ouija.kit.platform.Joint
 import com.jamesashley.ouija.kit.scene.DynLines
 import com.jamesashley.ouija.kit.scene.PARKED
@@ -80,6 +82,8 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
             table.root.addChild(e)
         }
         val head get() = tip + dir * LONG
+        /** Where it is seen: it comes to the fingers, and goes back to the table, quickly but not in a jump. */
+        var shown = rest
     }
     private val pins = listOf(Color4(0.42f, 0.01f, 0.01f, 1f), Color4(0.02f, 0.02f, 0.03f, 1f), Color4(0.70f, 0.66f, 0.55f, 1f)).mapIndexed { i, c -> Pin(i, c) }
 
@@ -89,6 +93,8 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
     private var flip = -1f
     private var twitch = 0f
     private var idle = 0f
+    /** How many pins she has asked for by now. One can be picked up before that, but does not go in. */
+    private var asked = 0
     private var busyHand = 0f
     private var fake = 0f
     private var clock = 0f
@@ -144,7 +150,7 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
         return true
     }
 
-    private fun reset(p: Pin) { p.stuck = false; p.hand = -1; p.flight = -1f; p.tip = p.rest; p.dir = p.lean }
+    private fun reset(p: Pin) { p.stuck = false; p.hand = -1; p.flight = -1f; p.tip = p.rest; p.dir = p.lean; p.shown = p.rest }
 
     /** Whoever it is, they are nearer each time: a house or two away; the other side of a wall; and then it is the player's own voice. */
     private fun cry(n: Int) {
@@ -183,11 +189,11 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
     override fun rite(b: Beat, dt: Float): Boolean? {
         if (b.what != "pin") return null
         val n = b.num("n", 1f).toInt()
+        asked = maxOf(asked, n)
         if (pins.count { it.stuck } >= n) { idle = 0f; return true }
         idle += dt
         if (busyHand > 0f || pins.any { it.flight >= 0f }) idle = minOf(idle, WAIT - 6f)
         if (idle > WAIT) { idle = 0f; Log.i(Kit.TAG, "doll: the pin was left alone"); return true }
-        for (p in pins) if (!p.stuck) hold(p)
         return false
     }
 
@@ -201,12 +207,12 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
             }
             if (p.hand != k) continue
             busyHand = 0.5f
-            if (gap > 0.048f) { p.hand = -1; p.from = p.tip; p.tip = p.rest; p.dir = p.lean; return }
+            if (gap > 0.048f) { p.hand = -1; p.tip = p.rest; p.dir = p.lean; return }
             val w = ctx.jointPos[k * Joint.N + Joint.WRIST]?.let { table.local(it) } ?: mid
             val back = Vector3(w.x - mid.x, 0f, w.z - mid.z).let { val l = it.len(); if (l < 0.02f) Vector3(0f, 0f, 0f) else it * (0.45f / l) }
             p.dir = (UP + back).normalized(); p.tip = mid - p.dir * (LONG * 0.92f)
             val m = model(p.tip)
-            if (m.z < front(m.x, m.y) && m.z > -0.05f && inside(m)) stick(p, m)
+            if (m.z < front(m.x, m.y) && m.z > -0.05f && inside(m) && pins.count { it.stuck } < asked) stick(p, m)
         }
         if (p.hand >= 0 && ctx.jointPos[p.hand * Joint.N + Joint.THUMB_TIP] == null) { p.hand = -1; p.tip = p.rest; p.dir = p.lean }
     }
@@ -222,24 +228,45 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
         Log.i(Kit.TAG, "doll: pin $n at (%.3f, %.3f)".format(m.x, m.y))
     }
 
-    /** A pin that is looked at and pinched goes in by itself. */
+    /**
+     * A pin that is looked at and pinched comes to the fingers, and is the player's to push in: that pinch is how they take
+     * hold of it. Only where no hand is seen (a controller) does it go in by itself.
+     */
     override fun pinch(e: Entity): Boolean {
         val p = pins.firstOrNull { it.e == e && !it.stuck } ?: return false
         if (!out || p.hand >= 0) return false
-        p.flight = 0f; p.from = p.tip; return true
+        val near = (0..1).mapNotNull { k ->
+            val t = ctx.jointPos[k * Joint.N + Joint.THUMB_TIP]; val i = ctx.jointPos[k * Joint.N + Joint.tip(0)]
+            if (t == null || i == null) null else k to (t - i).len()
+        }
+        if (near.isNotEmpty()) {
+            val (k, gap) = near.minBy { it.second }
+            if (gap < 0.045f && pins.none { it.hand == k }) { p.hand = k; p.flight = -1f; sounds.play("card", 0.25f); Log.i(Kit.TAG, "doll: a pin is taken up") }
+        } else if (pins.count { it.stuck } < asked && pins.none { it.flight >= 0f }) { p.flight = 0f; p.from = p.tip }
+        return true
     }
 
+    private val grip = arrayOfNulls<Vector3>(Joint.N * 2)
     override fun auto(b: Beat, dt: Float): Boolean {
         if (b.what != "pin") return false
         fake += dt
         val p = pins.firstOrNull { !it.stuck } ?: return true
-        if (fake > 1.2f && p.flight < 0f) { p.flight = 0f; p.from = p.tip }
-        table.fakeHandAt(p.head + Vector3(0f, 0.006f, 0f))
+        // As a player does it: closes on the pin, lifts it, brings it over the doll and pushes it down.
+        val take = p.rest + p.lean * (LONG * 0.92f)
+        val on = lies(Vector3(p.spot.x, p.spot.y, front(p.spot.x, p.spot.y))) + Vector3(0f, LONG * 0.80f, 0f)
+        val over = on + Vector3(0f, 0.05f, 0f)
+        fun way(a: Vector3, b: Vector3, t: Float) = a + (b - a) * smooth(t.coerceIn(0f, 1f))
+        val at = if (fake < 2.6f) way(take, over, (fake - 1.2f) / 1.4f) else way(over, on, (fake - 2.8f) / 0.8f)
+        val hand = FakePose.pinch(Vector3(0f, 0f, 0f)).also { it.yaw = table.yaw; it.pitch = -0.5f; if (fake < 1f) it.touchK = 0f }
+        FakeHand.write(hand, grip, Joint.N, false)
+        val mid = (grip[Joint.N + Joint.THUMB_TIP]!! + grip[Joint.N + Joint.tip(0)]!!) * 0.5f
+        hand.wrist = table.world(at) - mid
+        ctx.fake[1] = hand
         return true
     }
 
     override fun clear() {
-        out = false; size = 0f; sewn = -1f; flip = -1f; twitch = 0f; idle = 0f; busyHand = 0f; fake = 0f; pricks = -1f; seat = null; seen = 0f
+        out = false; asked = 0; size = 0f; sewn = -1f; flip = -1f; twitch = 0f; idle = 0f; busyHand = 0f; fake = 0f; pricks = -1f; seat = null; seen = 0f
         for (p in pins) { reset(p); p.e.move(PARKED) }
         doll.move(PARKED)
     }
@@ -273,6 +300,7 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
         val shake = twitch * twitch * sin(clock * 38f)
         val q = Quat(X_AXIS, (-PI / 2).toFloat() + RAISED + 0.10f * twitch * abs(sin(clock * 19f))) * yawQuat(PI.toFloat() * turned + 0.05f * shake)
         doll.move(if (size <= 0f) PARKED else Vector3(AT.x, AT.y + high, AT.z + TALL / 2), q, smooth(size).coerceAtLeast(0.001f))
+        if (out && sewn >= 0f && flip < 0f) for (p in pins) if (!p.stuck) hold(p)
         for (p in pins) {
             if (p.flight >= 0f) {
                 p.flight += dt / 1.1f
@@ -281,7 +309,7 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
                 if (p.flight >= 1f) stick(p, Vector3(p.spot.x, p.spot.y, front(p.spot.x, p.spot.y)))
             }
             // Turned over, it lies on their heads, and the points come out of its back.
-            val at = if (p.stuck) lies(p.tip - p.dir * (turned * (LONG - DEEP + 0.006f))) else p.tip; val d = if (p.stuck) lay(p.dir) else p.dir
+            val at = if (p.stuck) lies(p.tip - p.dir * (turned * (LONG - DEEP + 0.006f))) else { p.shown = p.shown + (p.tip - p.shown) * (1f - kotlin.math.exp(-dt * if (p.flight >= 0f) 60f else 16f)); p.shown }; val d = if (p.stuck) lay(p.dir) else p.dir
             p.e.move(if (size <= 0f || p.stuck && size < 1f) PARKED else at, upTo(d), smooth(size).coerceAtLeast(0.001f))
         }
         sew()
