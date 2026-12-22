@@ -175,11 +175,9 @@ fun HeightPanel(game: Ouija) {
 fun CaptionPanel(game: Ouija) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
     val line = game.caption ?: return
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Plate(corner = 22.dp, opens = false) {
-            Text(line, fontSize = 25.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium, color = Ink.Text, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 26.dp, vertical = 14.dp))
-        }
+    Plate(corner = 22.dp, opens = false) {
+        Text(line, fontSize = 25.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium, color = Ink.Text, textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 26.dp, vertical = 14.dp))
     }
 }
 
@@ -191,11 +189,9 @@ fun AnswerPanel(game: Ouija) {
     if (a.isEmpty()) return
     // A long answer is written smaller from its first letter, so that all of it fits on the one line.
     val fit = (14f / game.answerLength).coerceAtMost(1f)
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Plate(corner = 18.dp, opens = false) {
-            Text(a, fontSize = (40 * fit).sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = (8 * fit).sp, maxLines = 1, softWrap = false,
+    Plate(corner = 18.dp, opens = false) {
+        Text(a, fontSize = (40 * fit).sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = (8 * fit).sp, maxLines = 1, softWrap = false,
                 modifier = Modifier.padding(horizontal = 26.dp, vertical = 8.dp))
-        }
     }
 }
 

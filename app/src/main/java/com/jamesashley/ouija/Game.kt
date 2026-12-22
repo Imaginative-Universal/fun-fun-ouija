@@ -96,10 +96,10 @@ class Ouija : FuiScene() {
     override val palette = Toy
     override val panels = listOf(
         Panel(TITLE, 680, 720) { TitlePanel(this) },
-        Panel(CAPTION, 640, 190) { CaptionPanel(this) },
+        Panel(CAPTION, 640, null, foot = true) { CaptionPanel(this) },
         Panel(LOOK, 560, 300) { LookPanel(this) },
         Panel(HEIGHT, 560, 580) { HeightPanel(this) },
-        Panel(ANSWER, 620, 90) { AnswerPanel(this) },
+        Panel(ANSWER, 620, null) { AnswerPanel(this) },
         Panel(CARD, 380, 490) { CardPanel(this) },
         Panel(TALLY, 340, 400) { TallyPanel(this) },
         Panel(CREDITS, 600, 660) { CreditsPanel(this) },
@@ -682,7 +682,7 @@ class Ouija : FuiScene() {
         val line = caption.orEmpty()
         spoken?.let { if (it.first == line) return it.second }
         val h = table.yaw - 0.10f
-        return Vector3(ctx.eye.x - sin(h) * 0.60f, ctx.eye.y - 0.24f, ctx.eye.z - cos(h) * 0.60f).also { spoken = line to it }
+        return Vector3(ctx.eye.x - sin(h) * 0.60f, ctx.eye.y - 0.29f, ctx.eye.z - cos(h) * 0.60f).also { spoken = line to it }
     }
 
     private fun herIs() { around.dread = 0f; around.voice = { herself.mouth ?: atBack.voice }; herself.come(table.yaw, 0.30f, 1.95f) }
@@ -793,7 +793,7 @@ class Ouija : FuiScene() {
         val under = if (herself.here && caption != null && credits < 0f) before() else null
         if (under == null) spoken = null
         if (under != null) ctx.show(CAPTION, under, 0.65f)
-        else ctx.show(CAPTION, if (caption == null) null else if (credits >= 0f) ctx.ahead(1.05f, ctx.eyeHeight + 0.30f) else table.world(Vector3(0.15f, if (acts.any { it.tall }) 0.66f else 0.40f, -0.42f)))
+        else ctx.show(CAPTION, if (caption == null) null else if (credits >= 0f) ctx.ahead(1.05f, ctx.eyeHeight + 0.225f) else table.world(Vector3(0.15f, if (acts.any { it.tall }) 0.585f else 0.325f, -0.42f)))
         ctx.show(ANSWER, if (answer.isNotEmpty()) table.world(Vector3(0.10f, 0.12f, -0.30f)) else null)
         ctx.show(CREDITS, if (credits >= 0f) ctx.ahead(1.15f, ctx.eyeHeight) else null)
         ctx.show(TALLY, if (tally.isNotEmpty() && !onTitle && !over && !basement.trapOut) table.world(Vector3(-0.50f, 0.20f, -0.14f)) else null, 0.7f)

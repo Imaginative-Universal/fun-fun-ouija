@@ -59,7 +59,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     private val dark = Dimmer(ctx.root, 1.6f)
 
     private inner class Light(val k: Int, val taper: Candles.Taper) {
-        val at: Vector3 = (-1.15f + 2.3f * k / (LIGHTS - 1)).let { Vector3(0.40f * sin(it), 0f, -0.04f - 0.30f * cos(it)) }
+        val at: Vector3 = PLACES[k]
         var near = 0f
     }
     private val lights = List(LIGHTS) { k -> Light(k, tapers.taper("ivory", TALL, k * 1.3f)) }
@@ -291,6 +291,8 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
         const val SOULS = 6
         /** Nothing where it leaves the smoke, full soon after, and thinning to the end. */
         val STRAND = Ribbons.Along { k -> smooth(k / 0.22f) * kotlin.math.sqrt(1f - k) }
+        /** Two to the left of Koko and four to the right: where she stands, and sways, none of them does (she is up to 0.46 wide round x -0.17). */
+        val PLACES = listOf(Vector3(-0.42f, 0f, -0.19f), Vector3(-0.43f, 0f, -0.31f), Vector3(0.09f, 0f, -0.33f), Vector3(0.21f, 0f, -0.32f), Vector3(0.32f, 0f, -0.26f), Vector3(0.39f, 0f, -0.16f))
         const val LIGHTS = 6
         const val TRAIL = 16
         const val HEM = 11

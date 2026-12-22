@@ -5,12 +5,14 @@ import android.content.Context
 import android.os.Process
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +44,7 @@ import com.jamesashley.ouija.kit.ui.Display
 import com.jamesashley.ouija.kit.ui.Ink
 import com.jamesashley.ouija.kit.ui.KitTheme
 import com.jamesashley.ouija.kit.ui.Plate
+import com.pico.spatial.core.ecs.AttachmentPanelComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.math.Quat
@@ -66,8 +69,12 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** A flat SpatialUI panel the scene shows: [id], its size in dp (keep [hDp] at or under 700), and its content. */
-class Panel(val id: String, val wDp: Int, val hDp: Int?, val content: @Composable () -> Unit)
+/**
+ * A flat SpatialUI panel the scene shows: [id], its size in dp (keep [hDp] at or under 700), and its content. A panel hides
+ * what is behind the whole of it, the clear part too: with [hDp] null it is only as big as what it shows, at most [wDp]
+ * wide, and [foot] says it is placed by the middle of its lower edge.
+ */
+class Panel(val id: String, val wDp: Int, val hDp: Int?, val foot: Boolean = false, val content: @Composable () -> Unit)
 
 /** English or Chinese, by the menu's language setting. */
 fun t(en: String, zh: String) = if (Kit.chinese) zh else en
@@ -270,7 +277,10 @@ private fun Host(make: () -> FuiScene) {
             },
         attachments = {
             // A scene's panels draw only once its context exists (they may read ctx while composing).
-            for (p in scene.panels) AttachmentPanel(p.id, size = p.hDp?.let { px(p.wDp, it) }) { KitTheme { if (ready) p.content() } }
+            for (p in scene.panels) AttachmentPanel(p.id, size = p.hDp?.let { px(p.wDp, it) },
+                alignment = if (p.foot) AttachmentPanelComponent.Alignment.BOTTOM_CENTER else AttachmentPanelComponent.Alignment.UNSPECIFIED) {
+                KitTheme { if (ready) { if (p.hDp == null) Box(Modifier.widthIn(max = p.wDp.dp)) { p.content() } else p.content() } }
+            }
             AttachmentPanel(MENU_BTN, size = px(310, 198)) { KitTheme { if (!menuOpen && ready && scene.menuFolded) MenuTab { menuOpen = true } else if (!menuOpen) MenuButton({ menuOpen = true }, if (ready) scene.extraLabel else null, { scene.extra() }, if (ready) scene.quitLabel else t("Quit", "退出"), ::quit) } }
             AttachmentPanel(MENU, size = px(560, 420)) {
                 KitTheme {

@@ -68,6 +68,8 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 - The graphs Flow, FlowAdd, Puff, Mote, Spark, Wheel, Dissolve and Phosphor (`tools/shaders/magic.py`) and kit `Ribbons.kt`, `Embers.kt` and `BakeMesh.wheel` come from arcana-lab.
 - `BoundingBox` is a centre and half a size, not two corners: with corners a mesh vanishes from some views.
 - Restart calls `wiped()` before the save is emptied, so that the closing game does not write everybody back.
+- A panel hides what passes behind the whole of it, its clear part too: give one that floats before smoke or spirits no height
+  (`Panel(id, w, null)`), and it is only as big as what it shows.
 - An entity with no parent draws nothing and says nothing: a `Ghosts.film` needs `stand()` or a hole's world. Trust a still, not the log.
 - A mesh, material or texture is freed with the last entity that wore it. Call `toGlobal()` on anything used again later: without it the window lost its frame.
 - `tools/vo/vo.py`: her voice. Lines in `common.json` can come in any lesson, so each is built in all her later voices
