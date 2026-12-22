@@ -87,6 +87,25 @@ object Haunt {
     /** Of the sounds the room would make, what share is heard: a new player has half of them between the first stamp and the second. */
     fun share(run: Int, stamps: Int): Float = if (run <= 1 && stamps == 1) 0.5f else 1f
 
+    /**
+     * Until the Sight is given a new player should wonder whether there was anything at all. How many may come unbidden in the
+     * lesson with [stamps] stamps on the card (from 0), besides those the lesson itself brings; and how much longer the waits are.
+     */
+    fun few(stamps: Int): Int = if (stamps <= 1) 1 else 2
+    const val EARLY = 2.5f
+
+    /** Draws the room's sounds like cards: none comes again until every other that may be heard has been. */
+    class Deck(private val random: kotlin.random.Random) {
+        private val heard = LinkedHashSet<String>()
+        /** One of [may], where a name that stands there twice is twice as likely. */
+        fun draw(may: List<String>): String {
+            val fresh = may.filter { it !in heard }
+            // All of them have been heard: again from the start, but not with the one just heard.
+            val from = fresh.ifEmpty { val last = heard.lastOrNull(); heard.removeAll(may.toSet()); may.filter { it != last }.ifEmpty { may } }
+            return from.random(random).also { heard.remove(it); heard.add(it) }
+        }
+    }
+
     /** Which of the room's sounds are heard when only a share of them is: evenly spread, the first left out. */
     class Sparing {
         private var owed = 0f

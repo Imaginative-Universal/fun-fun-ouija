@@ -46,8 +46,9 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.yield
 
 /**
  * The book. It comes up through a pool of black on the table, opens under the player's palm, and turns its own leaves.
@@ -70,12 +71,17 @@ class Grimoire(private val ctx: SceneContext, private val table: BoardSet) {
     private val heat = List(2) { FloatArray((NX + 1) * (NZ + 1)) }
     private var warm = 0f
     private var told = false
+    private val once = Mutex()
+    private var whose: String? = null
 
     private var up = 0f
     private var shown = false
     private var open = 0f
     private var opening = false
     private var turning = -1f
+    /** Pictures reach the screen a frame or more after the pages move, so each change is made while the leaf covers it: seconds left. */
+    private var landing = 0f
+    private var uncovered = false
     /** The spread lying open, from 0. */
     var spread = 0
         private set
@@ -109,10 +115,10 @@ class Grimoire(private val ctx: SceneContext, private val table: BoardSet) {
         walk(model, "")
     }
 
-    /** A page's picture, swelling toward the spine as bound leaves do. */
+    /** A page's picture, swelling toward the spine as bound leaves do. [under]: the back of the leaf, which swells the other way, so that it lies over the left page and not through it. */
     private fun page(s: Float, m: UnlitMaterial, under: Boolean = false) = meshEntity("page", m) {
         val n = 10
-        fun p(i: Int, z: Float): Vector3 { val t = i / n.toFloat(); return Vector3(s * t * W * 0.985f, if (under) 0f else 0.004f * sin(t * PI.toFloat()), z * D * 0.49f) }
+        fun p(i: Int, z: Float): Vector3 { val t = i / n.toFloat(); return Vector3(s * t * W * 0.985f, (if (under) -0.004f else 0.004f) * sin(t * PI.toFloat()), z * D * 0.49f) }
         for (i in 0 until n) {
             val a = i / n.toFloat(); val b = (i + 1) / n.toFloat()
             // The picture reads away from the player; a page's inner edge is at the spine.
@@ -122,10 +128,11 @@ class Grimoire(private val ctx: SceneContext, private val table: BoardSet) {
         }
     }
 
-    /** Paints the pages, [name] on its own: off the main thread, then handed to the runtime on it. */
-    suspend fun load(name: String) {
-        if (pages.isNotEmpty()) return
-        bind()
+    /** Paints the pages, [name] on its own: all of it off the main thread, where each picture handed to the runtime stopped the game for a second. */
+    suspend fun load(name: String) = once.withLock {
+        if (pages.isNotEmpty() && name == whose) return@withLock
+        if (whose == null) bind()
+        whose = name
         val files = ctx.context.assets.list("grimoire")?.filter { it.endsWith(".jpg") }?.sorted().orEmpty()
         val maps = withContext(Dispatchers.Default) {
             files.mapIndexed { i, f ->
@@ -136,15 +143,15 @@ class Grimoire(private val ctx: SceneContext, private val table: BoardSet) {
         }
         val letters = withContext(Dispatchers.Default) { maps.mapIndexed { i, b -> ink(b, i) } }
         inks = letters.mapIndexed { i, b ->
-            yield()
-            TextureResource.create(b, TextureCreateOption().apply { this.name = "grimoire-ink-$i"; mipmapMode = TextureMipmapMode.GENERATE_ALL }).apply { toGlobal() }.also { b.recycle() }
+            withContext(Dispatchers.IO) {
+            TextureResource.create(b, TextureCreateOption().apply { this.name = "grimoire-ink-$i"; mipmapMode = TextureMipmapMode.GENERATE_ALL }).apply { toGlobal() }.also { b.recycle() } }
         }
         pages = maps.mapIndexed { i, b ->
-            yield()
-            TextureResource.create(b, TextureCreateOption().apply { this.name = "grimoire-$i"; mipmapMode = TextureMipmapMode.GENERATE_ALL }).apply { toGlobal() }.also { b.recycle() }
+            withContext(Dispatchers.IO) {
+            TextureResource.create(b, TextureCreateOption().apply { this.name = "grimoire-$i"; mipmapMode = TextureMipmapMode.GENERATE_ALL }).apply { toGlobal() }.also { b.recycle() } }
         }
         Log.i(Kit.TAG, "grimoire: ${pages.size} pages")
-        if (pages.size >= 2) lay()
+        if (pages.size >= 2) { lay(); ready() }
     }
 
     /** What is drawn on page [i] in thin strokes, darker than the paper just round it, with a little glow about it: the letters and signs. The pictures are held back. */
@@ -241,19 +248,21 @@ class Grimoire(private val ctx: SceneContext, private val table: BoardSet) {
     }
 
     private fun skin(i: Int, page: Int) { pages.getOrNull(page)?.let { skins[i].setBaseColorTexture(it) } }
+    /** Puts the next two pages on the leaf, while it is away. */
+    private fun ready() { skin(2, spread * 2 + 1); skin(3, spread * 2 + 2) }
     private fun lay() { skin(0, spread * 2); skin(1, spread * 2 + 1); for (k in 0..1) inks.getOrNull(spread * 2 + k)?.let { burns[k].setBaseColorTexture(it) } }
 
-    fun rise() { shown = true; up = 0f; open = 0f; opening = false; spread = 0; turning = -1f; held = 0f; lay() }
+    fun rise() { shown = true; up = 0f; open = 0f; opening = false; spread = 0; turning = -1f; held = 0f; landing = 0f; leaf.move(PARKED); lay(); ready() }
 
     /** Lies there as it did when the lesson was left: open or not yet, so many leaves turned. */
-    fun lie(opened: Boolean, leaves: Int) { rise(); up = 1f; if (opened) { opening = true; open = 1f }; spread = leaves.coerceIn(0, ((pages.size - 2) / 2).coerceAtLeast(0)); lay() }
+    fun lie(opened: Boolean, leaves: Int) { rise(); up = 1f; if (opened) { opening = true; open = 1f }; spread = leaves.coerceIn(0, ((pages.size - 2) / 2).coerceAtLeast(0)); lay(); ready() }
 
     /** Turns one leaf over. */
     fun turn() {
         if (busy || spread * 2 + 3 >= pages.size) return
         // The leaf takes the old right page with it and uncovers the next.
-        skin(2, spread * 2 + 1); skin(3, spread * 2 + 2); skin(1, spread * 2 + 3)
-        turning = 0f
+        // Its own two pictures were put on it while it was out of sight; the page under it changes once it lies there.
+        turning = 0f; uncovered = false; landing = 0f
     }
 
     /** True once a palm has lain on the closed book for a moment, and the book has opened for it. */
@@ -293,9 +302,16 @@ class Grimoire(private val ctx: SceneContext, private val table: BoardSet) {
         val a = PI.toFloat() * (1f - o)
         left.move(Vector3(0f, 2f * THICK * (1f - o), 0f), Quat(Z_AXIS, -a))
         if (turning >= 0f) {
-            turning += dt / 1.5f
-            if (turning >= 1f) { turning = -1f; spread++; lay(); leaf.move(PARKED) }
-            else leaf.move(Vector3(0f, THICK + 0.002f, 0f), Quat(Z_AXIS, PI.toFloat() * smooth(turning)))
+            if (landing > 0f) {
+                // It lies on the left page, which has the same picture by now.
+                landing -= dt
+                if (landing <= 0f) { turning = -1f; leaf.move(PARKED); ready() }
+            } else {
+                turning = (turning + dt / 1.5f).coerceAtMost(1f)
+                if (!uncovered && turning > 0.10f) { uncovered = true; skin(1, spread * 2 + 3) }
+                if (turning >= 1f) { spread++; lay(); landing = SETTLE }
+            }
+            if (turning >= 0f) leaf.move(Vector3(0f, THICK + 0.002f + 0.0015f * smooth(turning), 0f), Quat(Z_AXIS, PI.toFloat() * smooth(turning)))
         }
         read(dt)
     }
@@ -304,6 +320,7 @@ class Grimoire(private val ctx: SceneContext, private val table: BoardSet) {
         private const val W = 0.200f
         private const val D = 0.280f
         private const val THICK = 0.026f
+        private const val SETTLE = 0.3f
         /** The burning letters' grid on each page, how far round the eye they burn (metres), and how far off the page still counts. */
         private const val NX = 6
         private const val NZ = 8

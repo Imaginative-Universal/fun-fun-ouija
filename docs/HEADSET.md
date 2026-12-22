@@ -41,7 +41,7 @@ headset. To go straight there: files `run1` and `lesson8` (see the next section)
 3. **Her fingers** beside your shoulders: at the very edge, only just there? `Nape.reach`, `Nape.SEEN`.
 4. **Turn right round** during the bill. You should hear her go round behind you, and see nothing.
 5. **The dark**: is it really black, with no strip of your room? Can you still see and press Quit?
-6. **The face**: too near, too long, too loud? `Nape.away`, `LUNGE`, `GONE`; the sound is `scream` in `AtBack.strike`. Then the
+6. **The face**: a shape in the dark, 1.7 m off, then it rushes up and screams. Seen at all before it moves? Too fast, too near, too loud? `Nape.lit`, `RUSH`, `Nape.away`, `LUNGE`, `GONE`; the sound is `scream` in `AtBack.strike`. Then the
    same in the gentle setting: no lunge, no scream, dim and further off.
 7. **After the thanks** (lesson 9): steps up to the chair, a pause, and her last words from behind.
 8. **Stairs** (lesson 7): see the next section.

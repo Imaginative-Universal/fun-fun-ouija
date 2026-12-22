@@ -129,6 +129,9 @@ class CoreTest {
         assertTrue(Nape.DIM < Nape.LUNGE && Nape.LUNGE < Nape.GONE && Nape.GONE < Nape.OVER)
         assertTrue("about a second", Nape.GONE - Nape.LUNGE in 0.6f..1.5f)
         assertTrue(Nape.away(false, 1f) >= 0.4f)
+        assertTrue("it starts well off, inside the dark, and unlit", Nape.away(false, 0f) in 1.4f..1.8f && Nape.lit(0f) < 0.1f)
+        assertTrue("halfway there it is still in shadow", Nape.lit(0.5f) < 0.4f)
+        assertEquals(1f, Nape.lit(Nape.rush(Nape.RUSH)), 0.001f); assertTrue(Nape.rush(Nape.RUSH / 2) < 0.5f)
         assertEquals(Nape.away(true, 0f), Nape.away(true, 1f), 0f)
         for (g in 0..9) { assertTrue(Nape.metres(g + 1) <= Nape.metres(g)); assertTrue(Nape.reach(g) < 0.3f) }
         // Never shown before the dark, and the light back on after her.
@@ -238,6 +241,28 @@ class CoreTest {
         }
         assertTrue(count(1f, false) > count(0f, false) * 2)
         assertTrue(count(1f, true) < count(1f, false))
+    }
+
+    @Test fun fewComeBeforeTheSight() {
+        for (stamps in 1..3) {
+            val d = UnseenDirector(Random(5), 0.5f).also { it.left = Haunt.few(stamps); it.slow = Haunt.EARLY }
+            var n = 0
+            repeat(60 * 600) { if (d.due(dt, 0)) n++ }
+            assertEquals("with $stamps stamps", Haunt.few(stamps), n)
+            d.left = null; d.slow = 1f
+            repeat(60 * 600) { if (d.due(dt, 0)) n++ }
+            assertTrue("and then they come", n > 20)
+        }
+    }
+
+    @Test fun noSoundComesAgainBeforeTheOthers() {
+        val may = Haunt.sounds(1).flatMap { s -> List(s.shares) { s.name } }; val all = may.toSet().size
+        for (seed in 0..20) {
+            val deck = Haunt.Deck(Random(seed)); val heard = List(all * 3) { deck.draw(may) }
+            for (k in 0..2) assertEquals("$heard", all, heard.subList(k * all, (k + 1) * all).toSet().size)
+            heard.zipWithNext { a, b -> assertTrue("$a twice running", a != b) }
+        }
+        assertEquals("board", Haunt.Deck(Random(1)).let { it.draw(listOf("board")); it.draw(listOf("board")) })
     }
 
     @Test fun sigilsStrikeVowelsAndRepeats() {

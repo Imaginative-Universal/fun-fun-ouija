@@ -38,7 +38,7 @@
     {"wait": 4},
     {"say": "r4_l2_ask", "text": "He can't come in unless you say so. Those are the rules. What do you say?", "face": "stern"},
     {"do": "plead", "n": 2},
-    {"wait": 3},
+    {"wait": 9.5},
     {"steer": "let", "answers": "YES|NO", "lure": "YES", "influence": 0.6},
     {"do": "let_in", "if": "let=YES"},
     {"wait": 6, "if": "let=YES"},

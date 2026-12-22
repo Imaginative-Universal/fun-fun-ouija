@@ -75,6 +75,9 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   files. Run both after changing a "say" line.
   A line with `"who": "fox"` is the nine-tailed fox's (cast.json: a man's voice, not Koko's). "Ouija" in a line needs a `spoken`
   text with "Wee-jee", or she says it wrong.
+- Before the Sight (playthrough 1, lesson 4) little happens: one or two figures a lesson (`Haunt.few`), longer waits between noises
+  (`Haunt.EARLY`), and no noise twice before the others have been heard (`Haunt.Deck`). Nobody is in the room while things are fetched
+  (`Unseen.still`). Hand every texture over off the main thread, or the game stands still; the log says `stood still for N ms`.
 - In playthrough 1 the woman with the wet hair, and the two like her, are never in the room before lesson 7's stairs (core
   `Haunt.indoors`); the window and the mirror may show her.
 - The Sight (lesson 4, `Unseen.sight`) brings three women (`Haunt.three`), standing in front of the player for about 8 seconds, to be

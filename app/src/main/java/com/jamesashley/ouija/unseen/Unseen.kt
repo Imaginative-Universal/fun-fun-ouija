@@ -64,6 +64,12 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     var hushed = false
     /** Something else is to be watched just now ([com.jamesashley.ouija.room.Door]): nothing comes by itself to stand in front of it. */
     var upstaged = false
+    /**
+     * Something big is being fetched and the picture stands still for moments at a time: a figure caught in that could be looked
+     * at as long as one likes. Nobody is there until it is over.
+     */
+    var still = false
+        set(v) { if (v && !field) { clear(); Log.i(Kit.TAG, "unseen: nobody, while things are fetched") }; field = v }
     /** For stills on the emulator only (the "still" flag): what runs from being seen stays put, so it can be shot. */
     var blind = false
     private val skitter = Skitter(ctx, around) { p -> if (blind) 180f else angle(p) }
@@ -71,7 +77,9 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     private var since = 0
     /** What came through in this player's earlier playthroughs: only these of the demons are ever met out here. */
     var followers: List<String> = emptyList()
-    private val common get() = ghosts.names.filter { it !in Haunt.STAGED && it != Haunt.ABOVE && it !in Pact.DEMONS && (indoors || it !in Haunt.HERS) }
+    /** In the first playthrough until the Sight: few come, and none of the women it will show. */
+    val early get() = run == 1 && rule == SightRule.SHY
+    private val common get() = ghosts.names.filter { it !in Haunt.STAGED && !(early && it in Haunt.WOMEN) && it != Haunt.ABOVE && it !in Pact.DEMONS && (indoors || it !in Haunt.HERS) }
     /** She with the wet hair is in the house ([Haunt.indoors]): till then another comes when she is called. */
     var indoors = true
 
@@ -114,7 +122,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     }
 
     fun bring(name: String? = null, aside: Float? = null, pose: Pose? = null, seat: com.jamesashley.ouija.kit.platform.Walls.Seat? = null, away: Float? = null, stays: Float? = null) {
-        if (upstaged && name == null && aside == null) return
+        if (still || upstaged && name == null && aside == null) return
         // Now and then, one sits down in the room, if there is anywhere to sit.
         if (name == null && run == 1 && ghosts.has(SIT) && rnd.nextFloat() < 0.2f) seats().firstOrNull()?.let { sit(it); return }
         // And now and then one is not beside the player but above: up there nobody expects anything.
@@ -222,7 +230,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     }
 
     fun update(dt: Float) {
-        if (director.due(dt, figures.count { it.life != null } + (if (shade.busy) 1 else 0) + (if (skitter.busy) 1 else 0) + (if (reach.busy) 1 else 0))) bring()
+        if (!still && director.due(dt, figures.count { it.life != null } + (if (shade.busy) 1 else 0) + (if (skitter.busy) 1 else 0) + (if (reach.busy) 1 else 0))) bring()
         skitter.update(dt); reach.update(dt)
         if (shade.update(dt, angle(shade.middle))) looked(shade.middle)
         for (f in figures) {

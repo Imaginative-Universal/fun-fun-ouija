@@ -126,6 +126,9 @@ class Ouija : FuiScene() {
     private lateinit var book: Grimoire
     /** Waits for the basement's models before the lesson that needs them goes on. */
     private var loading = false
+    /** The cellar is being fetched ahead of its lesson. */
+    private var fetching = false
+    private var beat = 0L
     private lateinit var ritual: Ritual
     private lateinit var herself: Herself
     private lateinit var atBack: AtBack
@@ -305,6 +308,7 @@ class Ouija : FuiScene() {
             unseen.followers = story.pact.followers; unseen.rule = l.rule
             // Each playthrough after the first comes on harder, with its own sounds and things (core's Haunt).
             val run = story.pact.run; unseen.run = run; around.run = run
+            unseen.director.left = if (unseen.early) Haunt.few(story.pact.stamps) else null; unseen.director.slow = if (unseen.early) Haunt.EARLY else 1f
             unseen.director.dread = Haunt.dread(run, l.dread); unseen.director.enabled = l.dread > 0f; around.dread = Haunt.dread(run, l.dread)
             val below = l.beats.any { it.what == "cellar" }
             // Down there the walls are not the player's: the window goes in the far one, left of the door.
@@ -404,7 +408,7 @@ class Ouija : FuiScene() {
     }
 
     /** Fetches, while nothing waits for it, what lesson [n] will need. */
-    private fun ahead(n: Int) { coming = ctx.scope.launch { cast(story.pact.run); story.prefetch(n); if (n == 3) cards.prefetch(); for (a in acts) a.ahead(story.pact.run, n); if (n in 5..7 && story.pact.run == 1) basement.load()
+    private fun ahead(n: Int) { coming = ctx.scope.launch { cast(story.pact.run); story.prefetch(n); if (n == 3) cards.prefetch(); for (a in acts) a.ahead(story.pact.run, n); if (n in 5..7 && story.pact.run == 1 && !basement.ready) { fetching = true; try { delay(150); basement.load(breathes = true); book.load(story.pact.name) } finally { fetching = false } }
         if (n <= 2) Eye.load()
         if (n in 4..6 || story.pact.run == 4 && n == 1) breaches.load() }
         // Their pictures are many and nothing before the title needs them, so they keep out of the way of the opening.
@@ -597,7 +601,7 @@ class Ouija : FuiScene() {
             "gather" -> cards.gather()
             "sight" -> {
                 story.pact.facts["sight"] = "1"
-                unseen.clear(); unseen.rule = SightRule.SEEN; unseen.gaze = null
+                unseen.clear(); unseen.rule = SightRule.SEEN; unseen.gaze = null; unseen.director.left = null; unseen.director.slow = 1f
                 sounds.play("whisper", 0.6f)
                 unseen.sight()
             }
@@ -626,7 +630,7 @@ class Ouija : FuiScene() {
     private fun redo(b: Beat) {
         when (b.what) {
             "deck_in", "spread", "draw", "turn" -> cards.redo(b.what, b.text("what", b.text("spread")).ifEmpty { "three" })
-            "sight" -> { unseen.rule = SightRule.SEEN; unseen.gaze = null }
+            "sight" -> { unseen.rule = SightRule.SEEN; unseen.gaze = null; unseen.director.left = null; unseen.director.slow = 1f }
             "candle", "light", "coin", "pull" -> spells.redo(b.what, story.pact.name)
             "trace" -> when (b.text("shape")) { "salt" -> ring.recall(); "seal" -> spells.redo("seal", story.pact.name) }
             "circle" -> ring.recall()
@@ -668,6 +672,16 @@ class Ouija : FuiScene() {
     }
 
     /** What was wearing the paper stands before the player, in the dark of its own making, and is all that is heard. */
+    /** The line being said while the fox stands there, and where it is written. */
+    private var spoken: Pair<String, Vector3>? = null
+    /** Nearer than she ever comes (her snout is 0.75 m off when she has taken everything), under her face and to its right; it keeps its place while a line lasts. */
+    private fun before(): Vector3 {
+        val line = caption.orEmpty()
+        spoken?.let { if (it.first == line) return it.second }
+        val h = table.yaw - 0.10f
+        return Vector3(ctx.eye.x - sin(h) * 0.60f, ctx.eye.y - 0.24f, ctx.eye.z - cos(h) * 0.60f).also { spoken = line to it }
+    }
+
     private fun herIs() { around.dread = 0f; around.voice = { herself.mouth ?: atBack.voice }; herself.come(table.yaw, 0.30f, 1.95f) }
     private fun standBehind() { around.dread = 0f; around.voice = { atBack.voice }; atBack.begin() }
     private fun quitBack() { around.voice = null; atBack.clear(); basement.light = 1f; table.light = 1f }
@@ -705,7 +719,10 @@ class Ouija : FuiScene() {
     override fun paused(on: Boolean) { speech.hold(on); music.hide(on && com.jamesashley.ouija.kit.Kit.hidden) }
 
     override fun update(dt: Float) {
+        // How long the picture stood still, for the log.
+        val now = System.nanoTime(); if (beat != 0L && now - beat > 250_000_000L) Log.i(Kit.TAG, "stood still for ${(now - beat) / 1_000_000} ms"); beat = now
         if (setting(dt)) return
+        unseen.still = loading || fetching || basement.coming || acts.any { it.fetching }
         if (onTable) wantMenu(dt)
         music.update(dt, (tune ?: story.lesson?.music)?.takeIf { it in tracks }, speech.speaking, false)
         val eye = table.local(ctx.eye)
@@ -739,7 +756,7 @@ class Ouija : FuiScene() {
         ring.update(dt)
         stairs.update(dt)
         survey.update(dt)
-        around.share = Haunt.share(story.pact.run, story.pact.stamps); around.update(dt, speech.speaking)
+        around.early = unseen.early; around.share = Haunt.share(story.pact.run, story.pact.stamps); around.update(dt, speech.speaking)
         release(dt); fox.update(dt); forget(dt); (herself.mouth ?: acts.firstNotNullOfOrNull { it.mouth }).let { m -> if (m == null && atBack.here) siphon.update(dt, atBack.mouth(-1f), atBack.mouth(1f)) else siphon.update(dt, m) }; wall.update(dt)
         for (a in acts) a.update(dt)
         if (signedAge >= 0f) signedAge += dt
@@ -770,7 +787,10 @@ class Ouija : FuiScene() {
         }
         ctx.show(TITLE, if (onTitle && titled) ctx.ahead(1.0f, ctx.eyeHeight + 0.02f) else null)
         ctx.show(LOOK, lead(dt))
-        ctx.show(CAPTION, if (caption == null) null else if (credits >= 0f) ctx.ahead(1.05f, ctx.eyeHeight + 0.30f) else table.world(Vector3(0.15f, if (acts.any { it.tall }) 0.66f else 0.40f, -0.42f)))
+        val under = if (herself.here && caption != null && credits < 0f) before() else null
+        if (under == null) spoken = null
+        if (under != null) ctx.show(CAPTION, under, 0.65f)
+        else ctx.show(CAPTION, if (caption == null) null else if (credits >= 0f) ctx.ahead(1.05f, ctx.eyeHeight + 0.30f) else table.world(Vector3(0.15f, if (acts.any { it.tall }) 0.66f else 0.40f, -0.42f)))
         ctx.show(ANSWER, if (answer.isNotEmpty()) table.world(Vector3(0.10f, 0.12f, -0.30f)) else null)
         ctx.show(CREDITS, if (credits >= 0f) ctx.ahead(1.15f, ctx.eyeHeight) else null)
         ctx.show(TALLY, if (tally.isNotEmpty() && !onTitle && !over && !basement.trapOut) table.world(Vector3(-0.50f, 0.20f, -0.14f)) else null, 0.7f)
