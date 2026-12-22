@@ -303,7 +303,8 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
         }
         if (turned > 0.5f) {
             val who = name().uppercase().ifEmpty { "YOU" }
-            val h = minOf(0.017f, 0.066f / SegFont.width(who, 1f))
+            // No wider than its back, or the first and the last letter hang in the air.
+            val h = minOf(0.017f, 0.046f / SegFont.width(who, 1f))
             thread.color(0.105f, 0.008f, 0.008f)
             SegFont.draw(thread, who, Vector3(0f, NAMED - h / 2, -BACK), Vector3(-1f, 0f, 0f), Vector3(0f, 1f, 0f), h, minOf(0.0022f, h * 0.17f), 0.5f)
         }

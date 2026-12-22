@@ -384,9 +384,11 @@ class Ouija : FuiScene() {
         if (ctx.flag("autoplay")) {
             val at = (0..8).firstOrNull { ctx.flag("lesson${it + 1}") }; val run = (1..Pact.RUNS).firstOrNull { ctx.flag("run$it") }
             if (run != null || at != null && at > 0) {
-                story.book.strike("MAY"); story.choose(null)
+                // "jq": somebody whose name has the two letters the poppet once left out.
+                val who = if (ctx.flag("jq")) "JACQUES" else "MAY"
+                story.book.strike("MAY"); story.book.strike(who); story.choose(null)
                 val p = story.pact
-                story.book.enter(p, "MAY")
+                story.book.enter(p, who)
                 repeat((run ?: 1) - 1) { p.facts["promise"] = "M"; p.again() }
                 // Taken up part way: "beat38" is that beat of it.
                 p.lesson = at ?: 0; p.beat = (1..99).firstOrNull { ctx.flag("beat$it") } ?: 0; story.save()
