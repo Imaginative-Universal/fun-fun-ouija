@@ -9,9 +9,12 @@ import com.jamesashley.ouija.kit.scene.Z_AXIS
 import com.jamesashley.ouija.kit.scene.PARKED
 import com.jamesashley.ouija.kit.scene.Shaders
 import com.jamesashley.ouija.kit.scene.meshEntity
+import com.jamesashley.ouija.kit.scene.minus
 import com.jamesashley.ouija.kit.scene.move
 import com.jamesashley.ouija.kit.scene.place
+import com.jamesashley.ouija.kit.scene.plus
 import com.jamesashley.ouija.kit.scene.smooth
+import com.jamesashley.ouija.kit.scene.times
 import com.jamesashley.ouija.kit.scene.yawQuat
 import com.jamesashley.ouija.room.Prop
 import com.jamesashley.ouija.room.prop
@@ -28,7 +31,8 @@ import kotlin.math.sin
 
 /**
  * The bronze from the trunk (tools/models/herself.py with the name pazuzu; one metre tall as made, feet at the origin).
- * He never moves. He is only larger, or nearer, when he is looked at again. [angle]: degrees of a point from the line of
+ * He is never seen to move. He is larger, or nearer, when he is looked at again; and if he is looked at all the while, the wind
+ * takes the light first ([Dark]). [angle]: degrees of a point from the line of
  * sight. Places are in the root's frame.
  */
 class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, private val angle: (Vector3) -> Float) {
@@ -62,6 +66,18 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
     var thud: (Int) -> Unit = {}
     private val eyes = ArrayList<Entity>()
     private var over = false
+    /** What he does while nobody can see it: [next] is the size he will be, and [eyes] says whether his eyes are seen to rise. */
+    private val dark = Dark(ctx, gentle)
+    private var next = -1
+    private var rising = false
+    private var span = 0f
+    private var landed = true
+    private var turning = false
+    /** He is on his way: the story waits for the light. */
+    val changing get() = dark.on
+    /** The wind that takes the light, and what is heard in the dark: a sound, where, and how loud. */
+    var blow: () -> Unit = {}
+    var heard: (String, Vector3, Float) -> Unit = { _, _, _ -> }
     private val shroud = Shroud(ctx, "pazuzu", -34.5f, -31f)
 
     suspend fun load() {
@@ -81,8 +97,26 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
     /** He will be [n] sizes up once nobody is looking. */
     fun grow(n: Int) { if (here && n > want) { want = n.coerceAtMost(SIZES.size - 1); waited = 0f } }
 
+    /** He is [n] sizes up at once, without the show. */
+    fun be(n: Int) { if (here) { size = n.coerceAtMost(SIZES.size - 1); want = size; waited = 0f } }
+
+    /** The light goes, and when it is back he is [n] sizes up. If he has grown already, behind the player's back, it is only wind. */
+    fun gutter(n: Int) {
+        if (!here) return
+        blow()
+        val to = n.coerceAtMost(SIZES.size - 1)
+        if (to <= size) return
+        want = to
+        hide(to, when (to) { 1 -> 1.7f; 2 -> 1.6f; else -> 3.4f }, to == SIZES.size - 1)
+        when (to) { 1 -> heard("drag", places[0], 0.9f); else -> heard("bend", middle(), if (to == 2) 0.6f else 0.9f) }
+        Log.i(Kit.TAG, "pazuzu: the light goes, and he is to be size $to")
+    }
+
+    private fun hide(to: Int, seconds: Float, eyes: Boolean) { next = to; rising = eyes; span = seconds; landed = false; dark.start(seconds) }
+
     fun wake() {
         if (!here) return
+        if (dark.on) { dark.clear(); if (!landed) land() }
         awake = 0f; seat = ctx.eye; from = places[size]
         away = hypot(from.x - seat.x, from.z - seat.z); goal = away
         if (!gentle()) flicker.start(LEANS.size, 9)
@@ -91,42 +125,52 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
     fun haul() { if (awake >= 0f) { taken++; goal = minOf(goal, Approach.metres(taken, gentle()) + 0.35f); waited = 0f } }
     fun nearer() { if (awake >= 0f) { goal = (goal * 0.75f).coerceAtLeast(NEAREST); waited = 0f } }
     fun banish() { if (here) leaving = 0f }
-    fun clear() { size = -1; want = -1; awake = -1f; leaving = -1f; mouth = null; flicker.clear(); root.move(PARKED) }
+    fun clear() { size = -1; want = -1; awake = -1f; leaving = -1f; mouth = null; flicker.clear(); dark.clear(); landed = true; rising = false; root.move(PARKED) }
 
     fun update(dt: Float) {
-        flicker.update(dt)
+        flicker.update(dt); dark.update(dt)
         val b = body ?: return
         if (!here) { shroud.draw(dt, ctx.eye, PARKED, 1f, 0f); return }
         age += dt
         if (leaving >= 0f) { leaving += dt; if (leaving > 2.5f) { clear(); return } }
         val unseen = angle(middle()) > Periphery.BLIND
-        if (want > size || awake >= 0f && away > goal) {
+        if (dark.on || flicker.on) waited = 0f
+        else if (want > size || awake >= 0f && away > goal) {
             waited += dt
-            // Never while he is watched, unless it is all the player does.
-            if (unseen && waited > 0.4f || waited > PATIENCE) {
-                waited = 0f
-                if (want > size) { size++; if (awake < 0f) from = places[size] } else away = goal
-                Log.i(Kit.TAG, "pazuzu: size $size, %.1f m away".format(hypot(at().x - ctx.eye.x, at().z - ctx.eye.z)))
-            }
+            // Never while he is watched: if it is all the player does, the light goes first.
+            if (unseen && waited > 0.4f) { next = if (want > size) size + 1 else size; land() }
+            else if (waited > PATIENCE) { blow(); hide(if (want > size) size + 1 else size, 0.8f, false) }
         }
         // He is never seen to turn either.
-        if (awake >= 0f && !faced && (unseen || awake > 5f)) faced = true
-        val p = at(); val tall = SIZES[size]
+        if (awake >= 0f && !faced) {
+            if (unseen || flicker.on && flicker.step > 0) faced = true
+            else if (awake > 5f && !dark.on) { blow(); hide(size, 0.8f, false) }
+        }
+        // How far he has come in the dark. His eyes open first, low down, and are shut again before the light is back.
+        val s = dark.since
+        val k = if (landed) 0f else if (rising) smooth(((s - 0.7f) / (span - 1.4f)).coerceIn(0f, 1f)) else if (s > 0.1f) 1f else 0f
+        val lid = if (dark.on && rising) smooth(((s - 0.1f) / 0.4f).coerceIn(0f, 1f)) * (1f - smooth(((s - span + 0.55f) / 0.4f).coerceIn(0f, 1f))) else 0f
+        if (!landed && k >= 1f) land()
+        val u0 = if (landed) 0f else k
+        val p = if (u0 > 0f && next != size) at() + (places[next] - at()) * u0 else at()
+        val tall = if (u0 > 0f) SIZES[size] + (SIZES[next] - SIZES[size]) * u0 else SIZES[size]
+        turning = lid > 0f
         val sink = if (leaving > 0f) leaving * leaving * 0.5f else 0f
         val big = size >= 2
         // The larger he is, the less light is on him.
         val f = (if (flicker.on && !flicker.last) 0.9f else if (big) 0.50f else 0.85f) * (1f + 0.05f * sin(age * 4.7f)) *
             // His raised arm may be nearer than the veil: he goes dark himself.
-            flicker.light
+            flicker.light * dark.light
         shroud.draw(dt, ctx.eye, p, tall, if (!big || flicker.on && !flicker.last) 0f else 1f - (leaving / 1.5f).coerceIn(0f, 1f))
         b.skin.setBaseColor(Color4(f, f * 0.98f, f * 0.95f, 1f))
-        val glow = if (awake < 0f) 0f else (if (flicker.on && flicker.step > 0) 1f else smooth(awake / 6f)) * (0.9f + 0.1f * sin(age * 2.1f)) * (1f - (leaving / 1.5f).coerceIn(0f, 1f))
+        val glow = if (awake < 0f) 0.75f * lid else (if (flicker.on && flicker.step > 0) 1f else smooth(awake / 6f)) * (0.9f + 0.1f * sin(age * 2.1f)) * (1f - (leaving / 1.5f).coerceIn(0f, 1f))
         if (awake >= 0f) awake += dt
         for (l in lights) { l?.set("Gain", (if (gentle()) 0.6f else 1.1f) * glow); l?.set("Core", glow) }
         val d = hypot(ctx.eye.x - p.x, ctx.eye.z - p.z).coerceAtLeast(0.1f)
         mouth = if (awake < 0f) null else Vector3(p.x + (ctx.eye.x - p.x) / d * 0.25f, p.y + tall * 0.80f - sink, p.z + (ctx.eye.z - p.z) / d * 0.25f)
         // In the dark between the flashes his eyes are all there is.
-        if (flicker.on != over) { over = flicker.on; for (e in eyes) if (over) e.components.set(SortAsUIElementComponent(Flicker.OVER)) else e.components.remove(SortAsUIElementComponent::class.java) }
+        val lone = flicker.on || turning
+        if (lone != over) { over = lone; for (e in eyes) if (over) e.components.set(SortAsUIElementComponent(Flicker.OVER)) else e.components.remove(SortAsUIElementComponent::class.java) }
         val n = flicker.step
         if (flicker.on && n in 1 until LEANS.size) {
             val (near, lean) = LEANS[n]; val u = n / (LEANS.size - 1f)
@@ -138,7 +182,16 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
             root.move(Vector3(hx + sin(lean) * cos(yaw) * l, hy - cos(lean) * l, hz - sin(lean) * sin(yaw) * l), yawQuat(yaw) * Quat(Z_AXIS, lean), tall)
             return
         }
-        root.move(Vector3(p.x, p.y - sink, p.z), yawQuat(atan2(ctx.eye.x - p.x, ctx.eye.z - p.z) + if (faced) HEAD else 0f), tall)
+        root.move(Vector3(p.x, p.y - sink, p.z), yawQuat(atan2(ctx.eye.x - p.x, ctx.eye.z - p.z) + if (faced || turning) HEAD else 0f), tall)
+    }
+
+    /** What was to change has changed. */
+    private fun land() {
+        val grew = next > size
+        size = next; landed = true; waited = 0f
+        if (awake >= 0f) { faced = true; away = goal } else from = places[size]
+        if (dark.on) heard("pound", at(), if (!grew) 0.35f else if (size >= 3) 0.9f else if (size == 2) 0.6f else 0.3f)
+        Log.i(Kit.TAG, "pazuzu: size $size, %.1f m away, ${if (dark.on) "in the dark" else "unseen"}".format(hypot(at().x - ctx.eye.x, at().z - ctx.eye.z)))
     }
 
     private fun at(): Vector3 {
@@ -150,11 +203,11 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
 
     companion object {
         /** How tall he is in the trunk, beside it, as tall as a person sitting, and at the last. */
-        val SIZES = floatArrayOf(0.24f, 0.62f, 1.35f, 2.35f)
+        val SIZES = floatArrayOf(0.24f, 0.82f, 1.35f, 2.35f)
         private const val NEAREST = 0.95f
         /** In each flash: how much of the way off he still is, and how far he leans. The first is as he stood. */
         private val LEANS = listOf(1f to 0f, 0.80f to 0.32f, 0.95f to -0.45f, 0.62f to 0.55f, 0.40f to -0.38f)
-        /** Seconds he will wait for the player to look away. */
+        /** Seconds he will wait for the player to look away, before the light has to go. */
         private const val PATIENCE = 12f
         /** His head is turned this far from his body (radians): he looks past the player, until he is awake. */
         private const val HEAD = 0.785f

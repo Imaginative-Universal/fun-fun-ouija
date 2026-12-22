@@ -66,6 +66,39 @@ class Flicker(private val ctx: SceneContext, private val onFlash: (Int) -> Unit 
 }
 
 /**
+ * The light goes once, and comes back slowly: for whatever must not be seen to change. The same veil as [Flicker]'s, and
+ * not a flash. In the gentle setting it falls slower, and the room can still be made out.
+ */
+class Dark(private val ctx: SceneContext, private val gentle: () -> Boolean) {
+    private val skin = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(Color4(0f, 0f, 0f, 1f)); setOpacity(0f); setDepthWrite(false); setCullingMode(MaterialCullingMode.NONE); setApplyToneMapping(false) }
+    private val veil: Entity = ModelEntity(MeshResource.createSphere(0.42f), skin).place(PARKED).also { it.components.set(SortAsUIElementComponent(Flicker.LAST)); ctx.root.addChild(it) }
+    private var fall = 0.45f
+    private var hold = 0f
+    private var t = -1f
+
+    val on get() = t >= 0f
+    /** Seconds since it was quite dark; negative: not yet. */
+    val since get() = t - fall
+    /** How much of what must not be seen may be: none of it, for as long as the dark holds. */
+    val light get() = if (!on) 1f else 1f - level()
+
+    private fun level() = if (t < fall + hold) smooth((t / fall).coerceIn(0f, 1f)) else 1f - smooth(((t - fall - hold) / BACK).coerceIn(0f, 1f))
+
+    /** Dark for [seconds]. */
+    fun start(seconds: Float) { fall = if (gentle()) 0.9f else 0.45f; hold = seconds; t = 0f }
+    fun clear() { if (!on) return; t = -1f; skin.setOpacity(0f); veil.move(PARKED) }
+
+    fun update(dt: Float) {
+        if (!on) return
+        t += dt
+        if (t >= fall + hold + BACK) { clear(); return }
+        veil.move(ctx.eye); skin.setOpacity((if (gentle()) 0.88f else 0.985f) * level())
+    }
+
+    private companion object { const val BACK = 1.4f }
+}
+
+/**
  * What stands about anything that is shown straight on and stays: a darkness at its back, mist about its feet, and shreds of
  * the dark drawn across it, so that it is never quite seen. [parent]: whose frame it is drawn in, a mirror's own, or the root's.
  */

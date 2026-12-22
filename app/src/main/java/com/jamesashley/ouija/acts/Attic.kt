@@ -113,6 +113,8 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         lid = keep(ctx.prop("trunklid"))?.also { pickable(it, Vector3(0.66f, 0.30f, 0.80f)); root.addChild(it.place(PARKED)) }
         him.load()
         him.thud = { n -> around.play("pound", him.mouth ?: world(PLACES.last()), 0.35f + 0.12f * n) }
+        him.heard = { s, p, k -> around.play(s, p, if (gentle()) 0.6f * k else k) }
+        him.blow = { val k = if (gentle()) 0.5f else 0.9f; wind.blow(k); around.play("blow", world(Vector3(0f, 1.9f, -2.1f)), k) }
         loaded = pieces.isNotEmpty()
         Log.i(Kit.TAG, "attic: ${pieces.size} pieces")
     }
@@ -169,12 +171,13 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         when (b.what) {
             "rise" -> { goal = b.num("to"); taken = goal }
             "unlid" -> { opened = true; lift = 1f }
+            "grow", "gutter" -> soon { him.be(b.num("n", 1f).toInt()) }
             else -> return super.redo(b)
         }
         return true
     }
 
-    override fun busy(b: Beat) = loading && b.what in NEEDS
+    override fun busy(b: Beat) = loading && b.what in NEEDS || b.what == "gutter" && him.changing
 
     override fun perform(b: Beat): Boolean {
         when (b.what) {
@@ -187,6 +190,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
             "trunk" -> { trunkOut = true; soon { him.stand(PLACES.map(::world), 0) }; sounds.play("thump", 0.8f, world(TRUNK)) }
             "statue" -> soon { if (!him.here) him.stand(PLACES.map(::world), b.num("n", 1f).toInt()) }
             "grow" -> soon { him.grow(b.num("n", 1f).toInt()) }
+            "gutter" -> soon { him.gutter(b.num("n", 1f).toInt()) }
             "gust" -> { val k = b.num("k", 0.5f) * if (gentle()) 0.6f else 1f; wind.blow(k); around.play("blow", world(Vector3(0f, 1.9f, -2.1f)), k) }
             "wake_him" -> { him.wake(); alone(); sounds.play("breath", if (gentle()) 0.5f else 1f, him.mouth ?: world(PLACES.last())) }
             // The game does its own part of these as well.
@@ -282,7 +286,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         const val TALL = 1.45f
         /** Under the far rafters, between the window and the chimney: nothing stands before it there. */
         val CORNER = Vector3(0.62f, 0f, -1.98f)
-        val NEEDS = setOf("hatch", "loft", "statue", "trunk", "unlid")
+        val NEEDS = setOf("hatch", "loft", "statue", "trunk", "unlid", "gutter")
         /** The middle of the hatch: ahead and to the left, as high as most ceilings. */
         val HATCH = Vector3(-1.05f, 2.32f, -0.95f)
         /** On the open floor to the right: any nearer the middle and the table hides it. */
@@ -291,7 +295,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         const val TURN = -0.84f
         val HINGE = Vector3(0f, 0.30f, -0.18f)
         /** In the trunk, beside it, behind it, and under the ridge, where the roof is high enough for him. */
-        val PLACES = listOf(Vector3(1.35f, 0.05f, -0.35f), Vector3(0.28f, 0f, -1.30f), Vector3(0.22f, 0f, -1.45f), Vector3(0.12f, 0f, -1.60f))
+        val PLACES = listOf(Vector3(1.35f, 0.05f, -0.35f), Vector3(1.22f, 0f, -1.05f), Vector3(0.22f, 0f, -1.45f), Vector3(0.12f, 0f, -1.60f))
         const val NONE = 1e6f
         /** Metres a hand must rise to lift the lid. */
         const val RISE = 0.16f

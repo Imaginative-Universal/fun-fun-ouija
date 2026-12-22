@@ -81,6 +81,9 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     private val pts = FloatArray(TRAIL * 3)
 
     private var out = false
+    /** Those the wind has blown out, that will light again, and the seconds since. */
+    private var blown: List<Light> = emptyList()
+    private var back = 0f
     private var dim = 0f
     private var lift = 0f
     private var lifting = false
@@ -127,7 +130,9 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
             "souls_near" -> { nearer = 1f; around.play("weep", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.2f), 0.5f) }
             // Every one of them goes the same way.
             "souls_up" -> { for (s in souls) if (s.here && s.leaving < 0f) s.leaving = -0.001f - 0.25f * s.i + 0.25f * SOULS; sounds.play("breath", 0.9f) }
-            "puff_out" -> { sitters.leave(true); for (l in lights) l.taper.light(false); sounds.play("breath", 0.8f, table.at) }
+            // Attic's: the wind takes the flames as well, and they creep back.
+            "gutter" -> { if (out) { blown = lights.filter { it.taper.lit }; for (l in blown) l.taper.light(false); back = 0f }; return false }
+            "puff_out" -> { blown = emptyList(); sitters.leave(true); for (l in lights) l.taper.light(false); sounds.play("breath", 0.8f, table.at) }
             "seance_out" -> { out = false; sitters.leave(); lifting = false; for (s in souls) s.here = false; for (l in lights) l.taper.light(false) }
             else -> return false
         }
@@ -190,13 +195,14 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     }
 
     override fun clear() {
-        sitters.leave(true); out = false; lifting = false; lift = 0f; dim = 0f; dark.level = 0f; held = 0f; near = 0f; nearer = 0f; faked = 0f
+        sitters.leave(true); out = false; blown = emptyList(); lifting = false; lift = 0f; dim = 0f; dark.level = 0f; held = 0f; near = 0f; nearer = 0f; faked = 0f
         for (s in souls) { s.here = false; s.seen = 0f }
         for (l in lights) { l.taper.out(); l.taper.root.move(PARKED) }
     }
 
     override fun update(dt: Float) {
         clock += dt; working -= dt
+        if (blown.isNotEmpty()) { back += dt; blown.firstOrNull()?.let { if (back > 2.3f) { it.taper.light(true); blown = blown.drop(1); back -= 0.18f } } }
         if (both > 0f) { both -= dt; if (both <= 0f) ctx.fake[0] = null }
         dim = ease(dim, if (out) 0.62f else 0f, dt, 1.6f)
         dark.level = if (dim < 0.01f) 0f else dim

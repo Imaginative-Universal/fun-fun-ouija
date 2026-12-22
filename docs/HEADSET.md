@@ -111,6 +111,8 @@ To go straight to one: an empty file `run2` to `run5`, and `lesson1` to `lesson9
 9. **Buer** (4, lessons 7 and 8) climbs round you, a foot at a time. Does following him make you dizzy? Is he still comic?
    **The slow flashes** (4, lesson 3, third time the light goes; 4, lesson 8, when he comes; 2, lesson 8, when Pazuzu wakes):
    does the veil cover everything, hands too? Is it comfortable? Can Quit still be pressed? Gentle must have none.
+   **Pazuzu grows in the dark** (2, end of lesson 6; twice in lesson 7): the wind takes the light, and he is out of the trunk, or
+   taller. Look at him all the while: is he ever seen to change? Is the dark too long? The last time, do his eyes rise well?
    **What sits under the rafters** (2, lesson 6): is it only just seen? Is the hum felt more than heard? Look away and back.
 10. **Ward** (5, lesson 4): one flat palm held out. Too strict? `Arms.hands`: 0.62 for the way it faces, 0.24 m from the head.
 11. **Bolt**: palms facing each other for a second, then push. Does it go off by itself, or not at all? (0.45 m/s, 5 cm)
@@ -214,6 +216,8 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 
 - **Menu tab** (everywhere): one small tab on the table, left. Look at it, or bring a finger near, and it unfolds. Does it open when you want it
   and stay shut when you do not? Quit is inside. `Game.wantMenu`: 13 degrees, 17 cm, 2.5 s.
+- **Your hand hides the coin** (2, lesson 2): we now ask the system for the real hands (`hands: the real ones` in the log) instead of leaving
+  it to the headset's own setting. Does the coin vanish under the palm, and do hands look right everywhere else?
 - **Hide and clap** (2, lesson 2): the coin lies on the board, on the little gate at the top edge; the planchette goes out of its way. A hand flat over it for 2.5 s; after 45 s it goes on alone. Two claps answer from a real wall behind you.
 - **Arms out of the ceiling** (2, lesson 3): over the table, glowing green, dripping, out of a hole full of green mist. One comes to 46 cm from your face (`Tentacles.NEAR`) and stops.
   Too near, too long? Is the hole on your real ceiling? Gentle: three arms, none near.

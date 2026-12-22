@@ -50,6 +50,8 @@
     {"say": "r2_l6_press", "text": "Press the wax. Finders, keepers.", "face": "stern"},
     {"rite": "press"},
     {"do": "stamp", "n": 6},
+    {"wait": 1.5},
+    {"do": "gutter", "n": 1},
     {"say": "r2_l6_end", "text": "Six stamps. Was he always that tall?", "face": "happy"}
   ]
 }

@@ -19,6 +19,7 @@
     {"do": "souls_near"},
     {"wait": 5},
     {"do": "owe", "what": "a quiet night"},
+    {"say": "r2_l5_list", "text": "I've started your list again. You do remember the list? No. Well, it remembers you.", "face": "happy"},
     {"say": "r2_l5_one", "text": "That one says, don't sign the card. How funny. You already did.", "face": "laugh"},
     {"wait": 3},
     {"do": "owe", "what": "the dark behind your eyes"},

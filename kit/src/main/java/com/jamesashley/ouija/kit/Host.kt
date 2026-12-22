@@ -235,7 +235,7 @@ private fun Host(make: () -> FuiScene) {
     val hands = remember { Hands(context) }
     val stageYaw = remember { floatArrayOf(0f) }
     val limbs = LocalStageUpperLimbRenderModelManager.current
-    val limbsOwn = remember { booleanArrayOf(false) }
+    val limbsOwn = remember { arrayOf<Boolean?>(null) }
     val dragging = remember { booleanArrayOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var ready by remember { mutableStateOf(false) }
@@ -353,8 +353,8 @@ private fun Host(make: () -> FuiScene) {
                     if (real.any { it != null }) ctx.handsLive = true
                     if (ctx.ownHands != limbsOwn[0]) {
                         limbsOwn[0] = ctx.ownHands
-                        val r = runCatching { limbs.setUpperLimbRenderMode(if (ctx.ownHands) UpperLimbRenderMode.Hidden else UpperLimbRenderMode.Default).toString() }.getOrElse { "failed: $it" }
-                        Log.i(Kit.TAG, "hands: ${if (ctx.ownHands) "ours to cover" else "as the system shows them"} ($r)")
+                        val r = runCatching { limbs.setUpperLimbRenderMode(if (ctx.ownHands) UpperLimbRenderMode.Hidden else UpperLimbRenderMode.Visible).toString() }.getOrElse { "failed: $it" }
+                        Log.i(Kit.TAG, "hands: ${if (ctx.ownHands) "ours to cover" else "the real ones, over what is behind them"} ($r)")
                     }
                     val pinches = real.toMutableList()
                     ctx.faking = ctx.fake[0] != null || ctx.fake[1] != null
