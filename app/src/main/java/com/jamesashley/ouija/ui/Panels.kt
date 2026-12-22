@@ -65,6 +65,7 @@ private fun Press(label: String, strong: Boolean, modifier: Modifier = Modifier,
 fun TitlePanel(game: Ouija) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
     if (game.asking) { WhoPanel(game); return }
+    if (game.overAsked) { OverPanel(game); return }
     Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
             Text("Fun Fun Ouija!", fontSize = 52.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
@@ -85,12 +86,33 @@ fun TitlePanel(game: Ouija) {
                 "Koko's tip: sit down at a table or desk, with a clear space in front of you about the size of a big book. Then press Play, and look down at it!",
                 fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.Medium, color = Ink.Cyan, textAlign = TextAlign.Center,
             )
-            if (next == null) Press("Play", true, Modifier.width(320.dp)) { game.play() }
+            val mid = game.midway
+            if (mid != null) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Press("Play", true, Modifier.width(260.dp)) { game.play() }
+                Press("Start card ${mid.run} over", false, Modifier.width(290.dp)) { game.askOver(true) }
+            }
+            else if (next == null) Press("Play", true, Modifier.width(320.dp)) { game.play() }
             // Straight on, so that nobody starts the first card over by answering that they are new.
             else Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Press("Play card ${next.run}", true, Modifier.width(290.dp)) { game.pick(next.name) }
                 Press("Somebody else", false, Modifier.width(260.dp)) { game.play() }
             }
+        }
+    }
+}
+
+/** Before a card is started over: whose, and what is lost and what is not. */
+@Composable
+private fun OverPanel(game: Ouija) {
+    val p = game.midway ?: return
+    Plate(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)) {
+            Text("Start card ${p.run} over?", fontSize = 40.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
+            Text("${p.name} is on lesson ${p.lesson + 1} of card ${p.run}. It will begin again from lesson 1." +
+                (if (p.plays > 0) " The cards already filled stay filled." else "") + " Nobody else's place changes.",
+                fontSize = 22.sp, lineHeight = 30.sp, color = Ink.Text, textAlign = TextAlign.Center)
+            Press("Yes, start it over", false, Modifier.width(320.dp)) { game.startOver() }
+            Press("No, keep my place", true, Modifier.width(320.dp)) { game.askOver(false) }
         }
     }
 }

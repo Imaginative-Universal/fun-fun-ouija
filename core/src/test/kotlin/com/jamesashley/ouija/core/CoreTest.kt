@@ -320,7 +320,7 @@ class CoreTest {
         assertEquals(Greeting.FIRST, p.greeting(now))
         p.lastSeen = now - 600
         assertEquals("nobody new is welcomed back, however long the game has been saving them", Greeting.FIRST, p.greeting(now))
-        p.name = "MAY"
+        p.name = "MAY"; p.beat = 37 // Where the board has asked for it.
         assertEquals(Greeting.WELCOME, p.greeting(now))
         p.open = true
         assertEquals(Greeting.LEFT_OPEN, p.greeting(now))
@@ -750,6 +750,26 @@ class CoreTest {
         assertTrue("$was ${p.pos}", was.dist(Board.HOME) > 0.05f && p.pos.dist(Board.HOME) < 0.005f)
         p.spell("GOODBYE"); val at = p.pos; repeat(120) { p.update(1f / 60, null, 1f) }
         assertTrue("it moved with no hand", p.pos.dist(at) < 0.005f)
+    }
+
+    /** A card started over begins at its first lesson; the cards before it, the name and everybody else stay. */
+    @Test fun aCardIsStartedOver() {
+        val b = Book(); val kim = b.fresh(); kim.lastSeen = 50; b.enter(kim, "KIM"); kim.lesson = 3; kim.stamp(3)
+        val p = b.fresh(); p.lastSeen = 100; b.enter(p, "MAY"); p.facts["promise"] = "K"; p.ended = Pact.PROMISED; p.again()
+        assertTrue("nothing to start over", !p.midway)
+        val dealt = Deal.SLOTS.keys.associateWith { p.facts[it] }
+        p.lesson = 4; p.beat = 12; p.stamp(4); p.open = true; p.owe("a"); p.facts["choice"] = "NO"
+        assertTrue(p.midway); p.over()
+        assertEquals(listOf(2, 0, 0, 0), listOf(p.run, p.lesson, p.beat, p.stamps))
+        assertEquals("MAY", p.name); assertEquals("K", p.facts["promise"]); assertEquals("1", p.facts["known"])
+        assertEquals(dealt, Deal.SLOTS.keys.associateWith { p.facts[it] })
+        assertTrue(!p.midway && !p.open && p.tally.isEmpty() && "choice" !in p.facts)
+        assertEquals(Greeting.FIRST, p.greeting(200))
+        val back = Book.read(b.write())
+        assertEquals(listOf(2, 0), back["MAY"]!!.let { listOf(it.run, it.lesson) }); assertEquals(listOf(1, 3, 3), back["KIM"]!!.let { listOf(it.run, it.lesson, it.stamps) })
+        // The first card too: she has not met them, and asks their name again, which may be another.
+        kim.over(); assertEquals(Greeting.FIRST, kim.greeting(200)); assertEquals("KIM", kim.name)
+        b.enter(kim, "TOM"); assertEquals(setOf("MAY", "TOM"), b.names.toSet())
     }
 
     /** There is one way out of a playthrough: whatever is answered, it comes to a name; and no line of it is heard twice. */

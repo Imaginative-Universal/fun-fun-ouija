@@ -34,7 +34,7 @@ done
 $A install -r -g "$(cygpath -w "$APK")" | tail -1
 $A shell mkdir -p /sdcard/Android/data/$PKG/files
 $A logcat -G 16M   # a long run overran the default buffer and lost the start
-$A shell "cd /sdcard/Android/data/$PKG/files && rm -f lesson* beat* run* goodbye keep new height nearhole still slow witch; touch /sdcard/Android/data/$PKG/files/autoplay ${LESSON:+/sdcard/Android/data/$PKG/files/lesson$LESSON} ${RUN:+/sdcard/Android/data/$PKG/files/run$RUN} ${FLAG:+/sdcard/Android/data/$PKG/files/$FLAG}"
+$A shell "cd /sdcard/Android/data/$PKG/files && rm -f lesson* beat* run* goodbye keep new height nearhole still slow witch over; touch /sdcard/Android/data/$PKG/files/autoplay ${LESSON:+/sdcard/Android/data/$PKG/files/lesson$LESSON} ${RUN:+/sdcard/Android/data/$PKG/files/run$RUN} ${FLAG:+/sdcard/Android/data/$PKG/files/$FLAG}"
 # Launch, then wait for the app's own "built" line. The home screen can still be arriving and push the Stage into the
 # background (it did on 19 December): then start the app again.
 up=0

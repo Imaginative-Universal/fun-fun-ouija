@@ -174,6 +174,21 @@ class Ouija : FuiScene() {
     val names: List<String> get() = story.book.names
     /** Whoever played last, if they have filled a card and not begun the next. */
     val next get() = story.book.latest?.takeIf { it.nextWaits }
+    /** Whoever played last, if they are part way through a card. */
+    val midway get() = story.book.latest?.takeIf { it.midway }
+    /** The title is asking whether [midway]'s card is really to be started over. */
+    var overAsked = false
+        private set
+    fun askOver(on: Boolean) { if (onTitle && titled) overAsked = on && midway != null }
+    /** The card of whoever played last, from its first lesson. Everybody else's, and the ones already filled, stay as they are. */
+    fun startOver() {
+        val p = midway ?: return
+        if (!onTitle || !titled) return
+        overAsked = false
+        Log.i(Kit.TAG, "story: card ${p.run} is started over from lesson ${p.lesson + 1}")
+        p.over(); story.save(); ahead(0)
+        pick(p.name)
+    }
     /** Which card [name] is on. */
     fun cardOf(name: String) = story.book[name]?.run ?: 1
     val player get() = story.pact.name
@@ -382,7 +397,7 @@ class Ouija : FuiScene() {
 
     /** The opening, before the title: whole for a new game, its last few seconds for one taken up again. */
     private fun open(brief: Boolean, fire: String) {
-        onTitle = true; titled = false; asking = false; tune = "lullaby"
+        onTitle = true; titled = false; asking = false; overAsked = false; tune = "lullaby"
         fox.begin("Fun Fun Ouija!", fire, brief)
     }
     /** The title may be shown: the opening is over. */
@@ -830,6 +845,11 @@ class Ouija : FuiScene() {
         if (tryHeight(dt)) return
         if (onTitle && titled) wait += dt else wait = 0f
         // Long enough on the title after an ending for a picture of it.
+        // "over": the card is started over, slowly enough for a picture of each step.
+        if (ctx.flag("over") && midway != null && onTitle && titled) {
+            if (wait > 9f) { wait = 0f; if (overAsked) startOver() else askOver(true); Log.i(Kit.TAG, "autoplay: start over, ${if (overAsked) "asked" else "done"}") }
+            return
+        }
         if (wait > if (next != null) 10f else 4f) { Log.i(Kit.TAG, "autoplay: step 0"); wait = 0f; if (asking) pick(if (ctx.flag("new")) null else names.first()) else play() }
         // Looks well aside for part of the time, so that what hides from the eyes comes into the picture.
         unseen.gaze = if (unseen.rule == SightRule.SHY && t % 20f < 13f) ctx.look.let { l -> Vector3(l.x * 0.26f - l.z * 0.97f, l.y, l.x * 0.97f + l.z * 0.26f) } else null

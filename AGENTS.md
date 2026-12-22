@@ -67,6 +67,8 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 - `tools/models/`: `basement.py`, `props.py` (candles, window, book) and `herself.py` (Blender, light baked in, shown unlit). `media/`: sources, not in git.
 - The graphs Flow, FlowAdd, Puff, Mote, Spark, Wheel, Dissolve and Phosphor (`tools/shaders/magic.py`) and kit `Ribbons.kt`, `Embers.kt` and `BakeMesh.wheel` come from arcana-lab.
 - `BoundingBox` is a centre and half a size, not two corners: with corners a mesh vanishes from some views.
+- "Start card N over" on the title (`Pact.over`) is for whoever played last, part way through a card: that card from lesson 1, all else kept.
+  Restart in the menu is another thing: it wipes everybody.
 - Restart calls `wiped()` before the save is emptied, so that the closing game does not write everybody back.
 - A panel hides what passes behind the whole of it, its clear part too: give one that floats before smoke or spirits no height
   (`Panel(id, w, null)`), and it is only as big as what it shows.
