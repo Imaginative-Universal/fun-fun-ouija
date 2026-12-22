@@ -35,6 +35,7 @@ import com.jamesashley.ouija.kit.FuiScene
 import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.core.P2
 import com.jamesashley.ouija.kit.platform.Joint
+import com.jamesashley.ouija.kit.scene.ease
 import com.jamesashley.ouija.kit.scene.times
 import com.jamesashley.ouija.kit.scene.plus
 import com.jamesashley.ouija.kit.scene.len
@@ -376,7 +377,7 @@ class Ouija : FuiScene() {
         } }
         story.stage = ::perform
         story.cued = { what -> when (what) { "seek" -> survey.seek(); "flare" -> survey.flare(); "chains" -> around.haunt("chains", if (gentle) 0.4f else 0.85f); else -> Log.w(Kit.TAG, "story: no cue $what") } }
-        story.stamped = { n -> stampAge = 0f; sounds.play("thump", 0.55f, table.world(Vector3(0.48f, 0.20f, -0.16f))); Log.i(Kit.TAG, "story: stamp $n goes down") }
+        story.stamped = { n -> stampAge = 0f; sounds.play("thump", 0.55f, table.world(Vector3(0.48f + apart, 0.20f, -0.16f))); Log.i(Kit.TAG, "story: stamp $n goes down") }
         story.atWork = { ritual.holding || seal.working || ring.working || acts.any { it.atWork } }
         story.ended = { Log.i(Kit.TAG, "story: lesson over"); unseen.director.enabled = false; around.dread = 0f; rest = if (story.has(story.pact.lesson + 1)) 3f else 0.8f }
         // A run with no player may start at any lesson (tools/emu/check_app.sh).
@@ -608,7 +609,7 @@ class Ouija : FuiScene() {
             "forget" -> { forgetting = 0f; undone = 0; siphon.undo(); sounds.play("rewind", 1f) }
             "signed" -> { signedAge = 0f; sounds.play("page", 0.7f) }
             "names" -> { wall.show(story.pact.name, story.pact.signatures); sounds.play("flame", 0.8f); around.play("scratch", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.5f), if (gentle) 0.3f else 0.7f) }
-            "strike_name" -> { struckAge = 0f; around.play("scratch", table.world(Vector3(0.48f, 0.20f, -0.16f)), 0.8f); sounds.play("page", 0.6f) }
+            "strike_name" -> { struckAge = 0f; around.play("scratch", table.world(Vector3(0.48f + apart, 0.20f, -0.16f)), 0.8f); sounds.play("page", 0.6f) }
             "signed_out" -> { signedAge = -1f; wall.out() }
             "end" -> { over = true; around.dread = 0f; ring.clear(); stairs.clear(); story.pact.ended = if (b.flag("free")) Pact.FREE else Pact.PROMISED; herself.clear(); ritual.clear(); unseen.clear(); story.save() }
             "credits" -> credits = 0f
@@ -813,8 +814,9 @@ class Ouija : FuiScene() {
         else ctx.show(CAPTION, if (caption == null) null else if (credits >= 0f) ctx.ahead(1.05f, ctx.eyeHeight + 0.225f) else table.world(Vector3(0.15f, if (acts.any { it.tall }) 0.585f else 0.325f, -0.42f)))
         ctx.show(ANSWER, if (answer.isNotEmpty()) table.world(Vector3(0.10f, 0.12f, -0.30f)) else null)
         ctx.show(CREDITS, if (credits >= 0f) ctx.ahead(1.15f, ctx.eyeHeight) else null)
-        ctx.show(TALLY, if (tally.isNotEmpty() && !onTitle && !over && !basement.trapOut) table.world(Vector3(-0.50f, 0.20f, -0.14f)) else null, 0.7f)
-        ctx.show(CARD, if ((card && !over || signedAge >= 0f || struckAge >= 0f && !over) && !onTitle) table.world(Vector3(0.48f, 0.20f, -0.16f)) else null, 0.7f)
+        apart = ease(apart, if (acts.any { it.lined }) 0.12f else 0f, dt, 0.4f)
+        ctx.show(TALLY, if (tally.isNotEmpty() && !onTitle && !over && !basement.trapOut) table.world(Vector3(-0.50f - apart, 0.20f, -0.14f)) else null, 0.7f)
+        ctx.show(CARD, if ((card && !over || signedAge >= 0f || struckAge >= 0f && !over) && !onTitle) table.world(Vector3(0.48f + apart, 0.20f, -0.16f)) else null, 0.7f)
     }
 
     override fun dragStart(e: Entity) = !adjusting && !refinding && (seal.pinch(e) || acts.any { it.pinch(e) } || cards.pinch(e) || spells.pinch(e) || ritual.pinch(e) || book.pinch(e) || table.dragStart(e))
@@ -822,6 +824,8 @@ class Ouija : FuiScene() {
     override fun dragEnd() { spells.dragEnd(); table.dragEnd() }
 
     private var wait = 0f
+    /** How much further out the list and the card hang, for the candles. */
+    private var apart = 0f
     /** The emulator sets the table's height once, every way there is (tools/emu/height.sh). */
     private var tried = -1f
     private var aim = Vector3(0f, 0f, 0f)

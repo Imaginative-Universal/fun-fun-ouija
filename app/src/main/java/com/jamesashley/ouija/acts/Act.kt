@@ -41,6 +41,8 @@ abstract class Act {
     open suspend fun ahead(run: Int, lesson: Int) {}
     /** Something of this act's lies where Menu and Quit are: they move aside. */
     open val crowded: Boolean get() = false
+    /** Something of this act's stands along the table's sides, where the list and the stamp card hang: they hang further out. */
+    open val lined: Boolean get() = false
     open fun update(dt: Float) {}
     open fun pinch(e: Entity): Boolean = false
     open fun clear() {}

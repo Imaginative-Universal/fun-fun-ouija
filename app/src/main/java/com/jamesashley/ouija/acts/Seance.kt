@@ -105,6 +105,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     }
 
     override val crowded get() = sitters.seated
+    override val lined get() = out
     override val atWork get() = working > 0f
 
     override fun began(l: Lesson) {
