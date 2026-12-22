@@ -21,6 +21,8 @@
     {"say": "r4_l3_rolls", "text": "He rolls? Who rolls? Nobody rolls. People have feet.", "face": "laugh"},
     {"spell": "FIVE FEET"},
     {"say": "r4_l3_feet", "text": "That's too many.", "face": "stern"},
+    {"do": "dims"},
+    {"wait": 1},
     {"do": "breach", "what": "eye"},
     {"wait": 5},
     {"say": "r4_l3_hole", "text": "Somebody's had a look in. They're only checking the address.", "face": "happy"},

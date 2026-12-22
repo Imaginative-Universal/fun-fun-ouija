@@ -142,8 +142,13 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     fun say(b: Beat) {
         koko.face = b.text("face", "happy")
         val stage = voiceOf(pact.lesson)
-        speech.say(if (b in common.beats && stage >= 3) "${b.what}_s$stage" else b.what, runner?.fill(b.text("text")) ?: b.text("text"))
+        // Something else in her voice, under hers and from behind: it is written out too, for whoever cannot hear it.
+        val under = b.text("under")
+        speech.say(if (b in common.beats && stage >= 3) "${b.what}_s$stage" else b.what, (runner?.fill(b.text("text")) ?: b.text("text")) + if (under.isEmpty()) "" else "\n[from behind you] " + b.text("undertext"))
+        if (under.isNotEmpty()) beneath(under)
     }
+    /** Says the line with this id from behind the player while she is speaking. */
+    var beneath: (String) -> Unit = {}
     /** She calls out the common line [id], whatever else is going on, unless she is already speaking. */
     /** Has her say the common line [id] as soon as she has done speaking, before anything else is said; the script waits for it. */
     fun interject(id: String) { aside = id; asideAge = 0f }
@@ -227,6 +232,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
                 "koko_enter" -> { if (!koko.shown) sounds.play("bell", 0.5f); koko.shown = true }
                 "eight" -> { answer = ""; table.planchette.clear(); table.planchette.eight() }
                 "countdown" -> { answer = ""; stale = false; table.planchette.clear(); table.planchette.countdown() }
+                "farewell" -> { answer = ""; table.planchette.farewell() }
                 "koko_leave" -> koko.shown = false
                 "board_in" -> { table.planchette.clear(); table.shown = true }
                 "board_out" -> { table.planchette.clear(); table.shown = false }
@@ -282,7 +288,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
                 }
                 else -> { nag(atWork(), dt, true); rite(b, dt) }
             }
-            "do" -> if (b.what == "stamp") true else if (b.what == "eight" || b.what == "countdown") { if (glyph != null) answer += glyph; nag(p.touching, dt); !p.busy } else age > 0.9f && !staging(b)
+            "do" -> if (b.what == "stamp") true else if (b.what == "farewell") !p.busy else if (b.what == "eight" || b.what == "countdown") { if (glyph != null) answer += glyph; nag(p.touching, dt); !p.busy } else age > 0.9f && !staging(b)
             else -> true
         }
     }

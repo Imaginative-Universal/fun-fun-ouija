@@ -11,11 +11,14 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[2]
 SRC, OUT = ROOT / "media/ghost", ROOT / "app/src/main/assets/ghost"
 OUT.mkdir(parents=True, exist_ok=True)
-SHEETS = {"tall": (6, 4), "near": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6), "creep": (4, 6), "sit": (6, 4)}
+SHEETS = {"tall": (6, 4), "near": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6), "creep": (4, 6), "shroud": (4, 6), "boy": (4, 6), "sit": (6, 4)}
+# Pictures that hold still: one cell, made straight from media/ghost/<name>.png. The chair under a dust sheet, three times
+# (sheet1 and sheet3 are edits of sheet2: "cover the head", "the sheet has slipped into the lap"), and a man seen from behind.
+STILLS = ("back", "sheet1", "sheet2", "sheet3")
 SIZE = 2048
 
 
-GREY = ("tall", "walk", "near", "creep", "sit")
+GREY = ("tall", "walk", "near", "creep", "shroud", "sit")
 
 
 def linen(c):
@@ -35,7 +38,7 @@ def matte(im):
     return np.asarray(remove(im, session=cutter(), only_mask=True).convert("L")).astype(np.float32) / 255
 
 
-def key(im):
+def key(im, wide=False):
     a = np.asarray(im).astype(np.float32) / 255
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     other = np.maximum(r, b)
@@ -46,6 +49,11 @@ def key(im):
     g2 = np.minimum(g, other * 1.0)
     rgb = np.stack([r, g2, b], -1)
     m = matte(im)
+    if wide:
+        # The mask only says where to look (it ate the back of a brown chair); what is green there is the ground all the same.
+        sure = np.clip((m - 0.75) / 0.2, 0, 1)
+        m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((im.width // 4, im.height // 4)).filter(ImageFilter.MaxFilter(41)).resize(im.size)).astype(np.float32) / 255
+        alpha = np.maximum(1 - np.clip((k - 0.06) / 0.09, 0, 1), sure)
     alpha = np.minimum(alpha, np.clip((m - 0.08) / 0.5, 0, 1))
     return rgb, alpha
 
@@ -69,15 +77,18 @@ def other_foot(keyed):
 
 if __name__ == "__main__":
     info = json.loads((OUT / "atlas.json").read_text()) if (OUT / "atlas.json").exists() else {}
-    for name in sys.argv[1:] or list(SHEETS):
-        cols, rows = SHEETS[name]
+    for name in sys.argv[1:] or [*SHEETS, *STILLS]:
+        cols, rows = SHEETS.get(name, (1, 1))
         n = cols * rows
-        with tempfile.TemporaryDirectory() as t:
-            subprocess.run(["ffmpeg", "-v", "error", "-i", str(SRC / f"{name}.mp4"), f"{t}/%03d.png"], check=True)
-            files = sorted(Path(t).glob("*.png"))
-            # The last frame is the first again.
-            frames = [Image.open(files[round(i * (len(files) - 1) / n)]).convert("RGB") for i in range(n)]
-        keyed = [key(f) for f in frames]
+        if name in STILLS:
+            frames = [Image.open(SRC / f"{name}.png").convert("RGB")]
+        else:
+          with tempfile.TemporaryDirectory() as t:
+              subprocess.run(["ffmpeg", "-v", "error", "-i", str(SRC / f"{name}.mp4"), f"{t}/%03d.png"], check=True)
+              files = sorted(Path(t).glob("*.png"))
+              # The last frame is the first again.
+              frames = [Image.open(files[round(i * (len(files) - 1) / n)]).convert("RGB") for i in range(n)]
+        keyed = [key(f, name == "sheet3") for f in frames]
         if name in GREY:
             # The gown took the ground's colour: grave linen, not turquoise.
             keyed = [(linen(c), a) for c, a in keyed]
@@ -89,9 +100,10 @@ if __name__ == "__main__":
         ys, xs = np.where(solid.any(1))[0], np.where(solid.any(0))[0]
         m = 10
         x0, x1, y0, y1 = max(xs[0] - m, 0), min(xs[-1] + m, solid.shape[1]), max(ys[0] - m, 0), min(ys[-1] + 3, solid.shape[0])
-        cw, ch = SIZE // cols, round(SIZE / cols * (y1 - y0) / (x1 - x0))
-        if ch * rows > 3072:
-            ch = 3072 // rows
+        cw, ch = (SIZE // 2 if name in STILLS else SIZE) // cols, round((SIZE / 2 if name in STILLS else SIZE) / cols * (y1 - y0) / (x1 - x0))
+        most = 1280 if name in STILLS else 3072
+        if ch * rows > most:
+            ch = most // rows
             cw = round(ch * (x1 - x0) / (y1 - y0))
         sheet = Image.new("RGBA", (cw * cols, ch * rows))
         for i, (rgb, a) in enumerate(keyed):

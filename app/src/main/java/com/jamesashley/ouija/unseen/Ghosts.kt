@@ -1,6 +1,7 @@
 package com.jamesashley.ouija.unseen
 
 import android.util.Log
+import com.jamesashley.ouija.core.Haunt
 import com.jamesashley.ouija.core.Json
 import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.kit.SceneContext
@@ -119,7 +120,7 @@ class Ghosts(private val ctx: SceneContext) {
             this.name = name; sheet = s
             runCatching { skin.material.setParameter("Tex", s.texture) }.onFailure { Log.w(Kit.TAG, "ghosts: no picture on $name ($it)") }
             skin.set("Cols", s.cols.toFloat()); skin.set("Rows", s.rows.toFloat())
-            val h = tall ?: when (name) { "crawl", "creep" -> height * LOW; "steps" -> STEPS; else -> height }
+            val h = tall ?: when (name) { in Haunt.LOW -> height * LOW; "steps" -> STEPS; else -> height }
             wide = h * s.aspect; high = h
             val zero = Vector3(0f, 0f, 0f)
             card.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(if (cut) zero else Vector3(h * s.aspect, h, 1f))
@@ -170,7 +171,7 @@ class Ghosts(private val ctx: SceneContext) {
         /** Metres a cell of her on the stairs is high (tools/art/steps.py): bent over she takes up less of it. */
         private const val STEPS = 1.90f
         private val HAIR = listOf("tall")
-        /** Of a figure's height, how much of it crawls ("crawl", "creep") above the floor. */
+        /** Of a figure's height, how much of it, if it crawls ([Haunt.LOW]), is above the floor. */
         private const val LOW = 0.42f
         /** Seconds between one break of the picture and the next, at the least: quick changes, never a strobe. */
         private const val LEAST = 1.3f

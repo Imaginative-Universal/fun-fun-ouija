@@ -21,6 +21,7 @@
     {"do": "through", "to": 1},
     {"wait": 7},
     {"say": "r3_l6_side", "text": "There. Your room's in the mirror, and you aren't in your room. Wave to the chair.", "face": "joy"},
+    {"do": "sheet"},
     {"say": "r3_l6_wrong", "text": "It's all still here. It's only the wrong way round. Your left's on your right, and your front door opens in.", "face": "happy"},
     {"do": "knock"},
     {"wait": 2},

@@ -17,6 +17,7 @@
     {"do": "openings", "n": 2},
     {"wait": 4},
     {"say": "r5_l6_roof", "text": "And the hatch. I shut that. I shut all of these, every time, after you'd gone to sleep.", "face": "stern"},
+    {"do": "cling"},
     {"do": "openings", "n": 3},
     {"wait": 3},
     {"do": "openings", "n": 4},

@@ -475,7 +475,7 @@ class CoreTest {
     @Test fun whatTheHandsNeedIsPutBack() {
         val needs = mapOf("draw" to listOf("deck_in", "spread"), "light" to listOf("candle"), "pull" to listOf("coin"), "flick" to listOf("breach"), "open" to listOf("book"),
             "wake" to listOf("points"), "kindle" to listOf("seance"), "glass" to listOf("glass_in"), "lay" to listOf("leaves"), "turn_sky" to listOf("chart_in"),
-            "star" to listOf("chart_in"), "unlid" to listOf("trunk"), "fight" to listOf("foe"), "parry" to listOf("arms", "practice"))
+            "star" to listOf("chart_in"), "unlid" to listOf("trunk"), "fight" to listOf("foe"), "parry" to listOf("arms", "practice"), "button" to listOf("box_in"), "cover" to listOf("coin"), "pin" to listOf("doll_in", "doll_face"))
         var seen = 0
         for (f in File("../app/src/main/assets/script").walk().filter { it.name.startsWith("lesson_") }) {
             val l = Lesson.parse(f.readText())
@@ -587,6 +587,15 @@ class CoreTest {
         val dir = java.io.File("../app/src/main/assets/script")
         for (n in 1..7) for (b in Lesson.parse(dir.resolve("lesson_$n.json").readText()).beats)
             assertTrue("lesson $n calls ${b.text("kind")}", b.what != "unseen" || b.text("kind") !in Haunt.HERS)
+    }
+
+    @Test fun itSaysGoodbyeWithNobodyTouchingIt() {
+        val p = Planchette(); var said: String? = null; var t = 0f
+        p.farewell()
+        while (p.busy && t < 30f) { p.update(0.02f, null, 0f)?.let { said = it }; t += 0.02f; assertFalse(p.touching) }
+        assertEquals(Board.GOODBYE, said); assertTrue("slowly: $t s", t in 2f..12f); assertFalse(p.alone)
+        // And never again by itself.
+        val at = p.pos; p.spell("A"); repeat(50) { p.update(0.02f, null, 0f) }; assertEquals(at, p.pos)
     }
 
     @Test fun aMovingHandIsNotHurried() {

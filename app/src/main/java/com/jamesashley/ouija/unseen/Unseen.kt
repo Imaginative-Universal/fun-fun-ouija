@@ -67,7 +67,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     private var since = 0
     /** What came through in this player's earlier playthroughs: only these of the demons are ever met out here. */
     var followers: List<String> = emptyList()
-    private val common get() = ghosts.names.filter { it != "steps" && it != SIT && it !in Pact.DEMONS && (indoors || it !in Haunt.HERS) }
+    private val common get() = ghosts.names.filter { it !in Haunt.STAGED && it !in Pact.DEMONS && (indoors || it !in Haunt.HERS) }
     /** The ceiling over the player, above the floor: the scan's, or a usual one. */
     private var ceiling = 2.4f
     /** She with the wet hair is in the house ([Haunt.indoors]): till then another comes when she is called. */
@@ -91,7 +91,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         val seat = seats().firstOrNull()?.takeIf { ghosts.has(SIT) }
         val high = if (gentle) Pose.STAND else Pose.HIGH
         bring("old", 0.35f, if (seat != null) high else Pose.STAND)
-        bring(if (ghosts.has("creep") && rnd.nextBoolean()) "creep" else "crawl", -0.5f, Pose.LOW)
+        bring(listOf("shroud", "creep").filter { ghosts.has(it) }.randomOrNull(rnd) ?: "shroud", -0.5f, Pose.LOW)
         if (seat != null) sit(seat) else bring("veil", 0.1f, high)
     }
 
@@ -146,7 +146,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         val side = aside ?: side().let { if (drifts) (if (it < 0f) -1f else 1f) * Drift.FIRST * PI.toFloat() / 180f else it }
         f.pose = when {
             n == SIT -> if (seat == null) return else Pose.SIT
-            n == "crawl" || n == "creep" -> Pose.LOW
+            n in Haunt.LOW -> Pose.LOW
             pose == Pose.HIGH || pose == null && !gentle && n !in Pact.DEMONS && rnd.nextFloat() < 0.2f -> Pose.HIGH
             else -> Pose.STAND
         }
@@ -164,7 +164,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         f.film.soft = gentle
         // Out of the corner of the eye it only moves; as the lessons go on the picture itself begins to break.
         f.film.broken = rule != SightRule.SHY && n !in Pact.DEMONS
-        f.film.others = if (rule == SightRule.SHY || f.pose == Pose.LOW || f.pose == Pose.SIT) emptyList() else common.filter { it != "crawl" && it != "creep" }
+        f.film.others = if (rule == SightRule.SHY || f.pose == Pose.LOW || f.pose == Pose.SIT) emptyList() else common.filter { it !in Haunt.LOW }
         val p = place(f); f.at = Vector3(p.x, middle(f), p.z)
         Log.i(Kit.TAG, "unseen: $n ${f.pose.name.lowercase()} %.0f deg aside, %.1f m".format(side * 180f / PI.toFloat(), f.life!!.distance))
         if (!drifts) stirs(p)

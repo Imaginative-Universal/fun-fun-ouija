@@ -39,6 +39,13 @@ class Planchette {
 
     val busy get() = path.isNotEmpty()
 
+    /** It is moving with nobody's hand on it: only once in the whole game, at the very end. */
+    var alone = false
+        private set
+
+    /** Goes to GOODBYE by itself, slowly, and stops there. */
+    fun farewell() { clear(); alone = true; path += Stop(Board.glyphs.getValue(Board.GOODBYE), Board.GOODBYE, 1.2f) }
+
     /** Goes to each letter of [text] in turn. A doubled letter is left and touched again. */
     fun spell(text: String, hold: Float = 0.55f) {
         steering = false
@@ -70,7 +77,7 @@ class Planchette {
     /** Gives the planchette to the player. A glyph it already stands on is not an answer until it is left. */
     fun steer() { path.clear(); dwell = 0f; steering = true; restGlyph = Board.at(pos); restTime = 0f; armed = restGlyph == null }
 
-    fun clear() { path.clear(); steering = false; dwell = 0f }
+    fun clear() { path.clear(); steering = false; dwell = 0f; alone = false }
 
     /**
      * One frame. [hand]: the resting point of the hand over the board, or null; [height]: metres above the planchette.
@@ -78,6 +85,7 @@ class Planchette {
      */
     fun update(dt: Float, hand: P2?, height: Float): String? {
         contact(dt, hand, height)
+        if (alone) return guided(dt * SLOWLY).also { if (path.isEmpty()) alone = false }
         if (!touching) return null
         return if (steering) steered(dt, hand ?: pos) else guided(dt)
     }
@@ -152,5 +160,7 @@ class Planchette {
         const val PICK_S = 0.9f
         /** The most a hand can move it against a lure, metres a second. */
         const val PULL = 0.12f
+        /** Alone it goes at this share of its usual speed. */
+        private const val SLOWLY = 0.55f
     }
 }

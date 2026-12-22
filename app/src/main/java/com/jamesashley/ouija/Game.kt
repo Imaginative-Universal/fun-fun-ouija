@@ -6,9 +6,13 @@ import com.jamesashley.ouija.acts.Attic
 import com.jamesashley.ouija.acts.Battle
 import com.jamesashley.ouija.acts.Behind
 import com.jamesashley.ouija.acts.Beyond
+import com.jamesashley.ouija.acts.Button
 import com.jamesashley.ouija.acts.Chart
+import com.jamesashley.ouija.acts.Doll
+import com.jamesashley.ouija.acts.Frights
 import com.jamesashley.ouija.acts.Glass
 import com.jamesashley.ouija.acts.Seance
+import com.jamesashley.ouija.acts.Spiders
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.audio.Speech
@@ -140,17 +144,22 @@ class Ouija : FuiScene() {
     private suspend fun cast(run: Int) = casting.withLock {
         fun act(kind: KClass<out Act>, make: () -> Act) = kind to make
         val wanted = when (run) {
-            2 -> listOf(act(Seance::class, ::seance), act(Attic::class) { Attic(ctx, table, sounds, around, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } })
+            2 -> listOf(act(Seance::class, ::seance), act(Attic::class) { Attic(ctx, table, sounds, around, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
+                act(Doll::class, ::doll))
             3 -> listOf(act(Seance::class, ::seance), act(Glass::class) { Glass(ctx, table, sounds, around, ghosts, { gentle }) { p -> unseen.angle(p) } },
-                act(Behind::class) { Behind(ctx, table, sounds, around, ghosts, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } })
-            4 -> listOf(act(Seance::class, ::seance), act(Chart::class) { Chart(ctx, table, sounds, around, { gentle }) { story.pact.name } }, act(Beyond::class) { Beyond(ctx, table, sounds, around, { gentle }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } })
-            5 -> listOf(act(Battle::class) { Battle(ctx, table, sounds, around, ghosts, koko, { gentle }, { story.pact.run }, { p -> unseen.angle(p) }, { id -> story.cry(id) }) { unseen.clear(); unseen.director.enabled = false } })
+                act(Behind::class) { Behind(ctx, table, sounds, around, ghosts, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
+                act(Button::class, ::button))
+            4 -> listOf(act(Seance::class, ::seance), act(Chart::class) { Chart(ctx, table, sounds, around, { gentle }) { story.pact.name } }, act(Beyond::class) { Beyond(ctx, table, sounds, around, { gentle }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
+                act(Button::class, ::button), act(Doll::class, ::doll))
+            5 -> listOf(act(Battle::class) { Battle(ctx, table, sounds, around, ghosts, koko, { gentle }, { story.pact.run }, { p -> unseen.angle(p) }, { id -> story.cry(id) }) { unseen.clear(); unseen.director.enabled = false } }, act(Spiders::class) { Spiders(ctx, around) { gentle } })
             else -> emptyList()
         }
-        for ((kind, make) in wanted) if (acts.none { kind.isInstance(it) }) { val a = make(); delay(FRAME); a.make(); acts += a; delay(FRAME) }
+        for ((kind, make) in if (run > 1) wanted + act(Frights::class) { Frights(ctx, table, sounds, around, ghosts, { gentle }) { p -> unseen.angle(p) } } else wanted) if (acts.none { kind.isInstance(it) }) { val a = make(); delay(FRAME); a.make(); if (a is Frights) acts.add(0, a) else acts += a; delay(FRAME) }
         cast = run
         Log.i(Kit.TAG, "acts: playthrough $run has ${wanted.size}, ${acts.size} made")
     }
+    private fun doll(): Act = Doll(ctx, table, sounds, around, { gentle }, { p -> unseen.angle(p) }, { story.pact.name }) { story.pact.facts }
+    private fun button(): Act = Button(ctx, table, sounds, around, { gentle }) { k, v -> story.pact.facts[k] = v }
     private fun seance(): Act = Seance(ctx, table, sounds, around, candles) { id -> story.interject(id) }
     /** The title is asking who is playing. */
     var asking = false
@@ -319,6 +328,7 @@ class Ouija : FuiScene() {
             ahead(story.pact.lesson + 1)
             ritual.clear(); herself.clear(); throat?.clear(); credits = -1f
         }
+        story.beneath = around::beneath
         story.staging = { b -> when (b.what) { "deck_in" -> !cards.out; "turn" -> cards.changing; "trapdoor", "cellar" -> loading; "small_turn" -> ritual.changing; "pass" -> passDue || breaches.passing; "book", "leaf" -> book.busy; "collect" -> siphon.busy; "forget" -> forgetting >= 0f; "dark" -> atBack.darkening; "strike" -> atBack.striking; else -> acts.any { it.busy(b) } } }
         story.rite = ::rite
         story.autoRite = { b -> when {
@@ -492,6 +502,8 @@ class Ouija : FuiScene() {
 
     /** The beats that change the room. */
     private fun perform(b: Beat) {
+        // Each of these has the room to itself.
+        if (b.what in ALONE) unseen.clear()
         if (acts.any { it.perform(b) }) return
         when (b.what) {
             "unseen" -> unseen.bring(b.text("kind"))
@@ -674,7 +686,7 @@ class Ouija : FuiScene() {
         // A hand on its way to do something is not hurried.
         for (k in 0..1) ctx.jointPos[k * Joint.N + Joint.tip(1)]?.let { story.patience.stir(k, it.x, it.y, it.z) }
         if (!restoring) story.update(dt)
-        unseen.indoors = Haunt.indoors(story.pact.run, story.pact.lesson); unseen.drifting = basement.taken > 0.5f; unseen.hushed = speech.speaking; unseen.upstaged = door?.busy == true || breaches.staged
+        unseen.indoors = Haunt.indoors(story.pact.run, story.pact.lesson); unseen.drifting = basement.taken > 0.5f; unseen.hushed = speech.speaking; unseen.upstaged = (door?.busy == true || breaches.staged) || acts.any { it is Spiders && it.on || it is Frights && it.showing }
         unseen.within = acts.firstNotNullOfOrNull { it.within } ?: if (basement.taken > 0.5f) 2.1f else 4f
         unseen.update(dt)
         if (passDue && door?.quiet != false) {
@@ -784,7 +796,8 @@ class Ouija : FuiScene() {
 
     private companion object {
         /** The filmed figures, in the order they are let in. */
-        val FACES = listOf("veil", "old", "tall", "bent", "crawl", "creep", "sit")
+        val ALONE = setOf("spiders", "corner", "sheet", "boy", "dims", "walker", "cling", "doll_sit")
+        val FACES = listOf("veil", "old", "tall", "bent", "crawl", "creep", "shroud", "sit")
         /** Milliseconds between the parts of [build]. */
         const val FRAME = 20L
         const val TITLE = "title"
