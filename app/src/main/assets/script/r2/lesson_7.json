@@ -45,6 +45,6 @@
     {"say": "r2_l7_press", "text": "Last one. Press it. Hold it down, or it'll blow away.", "face": "stern"},
     {"rite": "press"},
     {"do": "stamp", "n": 7},
-    {"say": "r2_l7_end", "text": "Seven stamps! That's all of them. That's everybody's favourite part.", "face": "joy"}
+    {"say": "r2_l7_end", "text": "Seven stamps! That's all of them. That's everybody's favorite part.", "face": "joy"}
   ]
 }

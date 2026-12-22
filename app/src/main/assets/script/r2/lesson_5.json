@@ -74,7 +74,7 @@
     {"say": "r2_l5_press", "text": "Press it. Then we'll go and see. It's only polite.", "face": "happy"},
     {"rite": "press"},
     {"do": "stamp", "n": 5},
-    {"say": "r2_l5_end", "text": "Five stamps. Do you have a torch? No? It doesn't matter. It has wings. You'll hear it.", "face": "happy"},
-    {"say": "r2_l5_attic", "text": "What do you mean, you live in a flat?", "face": "stern"}
+    {"say": "r2_l5_end", "text": "Five stamps. Do you have a flashlight? No? It doesn't matter. It has wings. You'll hear it.", "face": "happy"},
+    {"say": "r2_l5_attic", "text": "What do you mean, you don't have an attic?", "face": "stern"}
   ]
 }

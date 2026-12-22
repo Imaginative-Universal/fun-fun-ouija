@@ -106,7 +106,10 @@ To go straight to one: an empty file `run2` to `run5`, and `lesson1` to `lesson9
 6. **Behind the glass** (3, lessons 6 to 8): look away from the tall mirror, then back at it.
 7. **Birth chart** (4, lessons 4 and 5): turn the wheel with a hand; touch a star. Is the far side in reach?
 8. **Paper door** (4, lesson 6): touch each heap of leaves. When the walls go, is the plain comfortable?
-9. **Buer** (4, lessons 7 and 8) rolls round you. Does following him make you dizzy?
+9. **Buer** (4, lessons 7 and 8) climbs round you, a foot at a time. Does following him make you dizzy? Is he still comic?
+   **The slow flashes** (4, lesson 3, third time the light goes; 4, lesson 8, when he comes; 2, lesson 8, when Pazuzu wakes):
+   does the veil cover everything, hands too? Is it comfortable? Can Quit still be pressed? Gentle must have none.
+   **What sits under the rafters** (2, lesson 6): is it only just seen? Is the hum felt more than heard? Look away and back.
 10. **Ward** (5, lesson 4): one flat palm held out. Too strict? `Arms.hands`: 0.62 for the way it faces, 0.24 m from the head.
 11. **Bolt**: palms facing each other for a second, then push. Does it go off by itself, or not at all? (0.45 m/s, 5 cm)
 12. **Sign** (5, lesson 5): trace it in the air with a fingertip. `SIZE`, and 4.5 cm of slack.
@@ -203,11 +206,17 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **Menu tab** (everywhere): one small tab on the table, left. Look at it, or bring a finger near, and it unfolds. Does it open when you want it
   and stay shut when you do not? Quit is inside. `Game.wantMenu`: 13 degrees, 17 cm, 2.5 s.
 - **Hide and clap** (2, lesson 2): a hand flat over the coin for 2.5 s. Two claps answer from a real wall behind you.
-- **Arms out of the ceiling** (2, lesson 3): over the table, wet, with suckers. One comes to 46 cm from your face (`Tentacles.NEAR`) and stops.
+- **Arms out of the ceiling** (2, lesson 3): over the table, glowing green, dripping, out of a hole full of green mist. One comes to 46 cm from your face (`Tentacles.NEAR`) and stops.
   Too near, too long? Is the hole on your real ceiling? Gentle: three arms, none near.
 - **The poppet** (2, lesson 5): pinch a pin, push it into the doll. Does a pin come to the fingers at once, and go in where you put it? Can you
   leave the last one (25 s)? Then lesson 6: a red mark on the back of your hand for each pin. On the skin?
 - **The corner** (2, lesson 7): somebody with their back to you, to the right behind Koko. Gone with the candles.
+- **The gardener** (3, lesson 2): after LOOK BEHIND HER she stands behind Koko with a pair of shears, six snips, and is gone with the last. Does
+  the snip land as the blades meet, and come from her? Then lesson 5, after "There's nobody behind you": the same shears, close behind your head,
+  three snips, and three more nearer. Loud enough? Behind you, and not in front? `Frights.snipBehind`.
+- **A hand in the mirror** (3, lesson 4, and the black mirror in 1): held in front of the glass, the system cuts your hand out, so its edge should be
+  clean; from 2.5 cm off it is our own cut-out, now in the shape of a hand. Is there still a rim of the room round the fingers? Then `Water.FLESH` is too
+  thick. Do fingertips vanish early? Then it is too thin. Does the change-over show? `Water.REACH`.
 - **The button** (3, lesson 5): press it with a finger. Does it go down under the finger, and click when it should? Then the piece of mirror: your
   own hands in it, a little late. Leave it alone for 25 s in another game.
 - **The sheet** (3, lesson 6): to the left. It is lower each time you look away and back.

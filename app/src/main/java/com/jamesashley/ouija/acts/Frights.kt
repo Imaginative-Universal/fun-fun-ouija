@@ -30,7 +30,8 @@ import kotlinx.coroutines.launch
 /**
  * The later playthroughs' single moments, each used once in the whole game: hide and clap, the man in the corner of the
  * attic, the chair under a dust sheet, the boy under the table, the knock that is answered from nearer, the room that goes
- * dim, the one who walks through, and what holds on to the ceiling. All go by the same rule: what is shown straight on is
+ * dim, the one who walks through, what holds on to the ceiling, and the gardener with her shears, who is seen once and heard
+ * once more, from close behind, with nobody there. All go by the same rule: what is shown straight on is
  * short; what stands still is gone, or has changed, when it is looked at again.
  *
  * It is asked before the other acts, since some of it ends with a beat that is theirs. [angle]: degrees of a point from
@@ -43,6 +44,8 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     private val dark = Dimmer(ctx.root, 1.6f, Color4(0f, 0f, 0f, 1f))
 
     private var on = ""
+    private var chase = -1
+    private val flicker = Flicker(ctx) { n -> around.play(if (n == CHASE.size - 1) "gasp" else "pound", Vector3(at.x, ctx.eye.y - 0.2f, at.z), if (n == CHASE.size - 1) 1f else 0.3f + 0.12f * n) }
     private var t = 0f
     private var stage = 0
     private var at = PARKED
@@ -57,6 +60,8 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     private val high = FloatArray(2) { 1f }
     private var answers = -1f
     private var nth = 0
+    private var snips = 0
+    private var since = 0f
 
     override suspend fun ahead(run: Int, lesson: Int) { WANTED[run to lesson]?.let { ghosts.fetch(it) } }
     override fun began(l: Lesson) {
@@ -73,7 +78,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         on = what; t = 0f; stage = 0; seen = 0f
         film?.let { f -> f.hide(); f.broken = false; f.others = emptyList(); f.soft = gentle(); f.gain = 0.85f; if (figure != null) { if (!ghosts.has(figure)) Log.w(Kit.TAG, "frights: no $figure"); f.wear(figure, tall, false) } }
     }
-    private fun end() { Log.i(Kit.TAG, "frights: $on over"); on = ""; film?.hide(); dark.level = 0f }
+    private fun end() { Log.i(Kit.TAG, "frights: $on over"); on = ""; film?.hide(); dark.level = 0f; flicker.clear() }
 
     /** A place [aside] radians from the way the chair faces, [away] metres off. */
     private fun off(aside: Float, away: Float, up: Float = 0f) = (table.yaw + aside).let { h -> Vector3(ctx.eye.x - sin(h) * away, ctx.floor + up, ctx.eye.z - cos(h) * away) }
@@ -84,9 +89,12 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
             "corner" -> { begin("corner", "back", 1.62f); at = table.world(Vector3(0.62f, 0f, -1.80f)).let { Vector3(it.x, ctx.floor, it.z) } }
             "sheet" -> { begin("sheet", "sheet1", 1.28f); at = off(-1.15f, 2.1f); around.play("creak", Vector3(at.x, at.y + 0.5f, at.z), 0.6f) }
             "boy" -> { begin("boy", "boy", 0.40f); around.play("bell", under(), 0.7f) }
-            "dims" -> { begin("dims", "veil", 1.72f); way = 0.42f }
+            "dims" -> { begin("dims", "veil", 1.72f); way = 0.42f; chase = -1 }
             "walker" -> { begin("walker", if (ghosts.has("pace")) "pace" else "steps", 1.7f) }
             "cling" -> { begin("cling", "shroud", 0.72f); overhead() }
+            "gardener" -> { begin("gardener", "shears", 1.78f); film?.seek(0f); at = off(-0.10f, if (gentle()) 3.6f else 2.7f) }
+            // Much later: only the sound, and close.
+            "snips" -> { snips = 0; since = 0f; snipBehind() }
             // Theirs, but each puts an end to one of these.
             "puff_out" -> { if (on == "corner") end(); return false }
             "house", "chart_out" -> { if (on == "walker") end(); return false }
@@ -102,6 +110,18 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
             val dx = w.base.x - ctx.eye.x; val dz = w.base.z - ctx.eye.z; val d = hypot(dx, dz).coerceAtLeast(0.1f); (dx * bx + dz * bz) / d - 0.12f * d
         }
         return w?.let { Vector3(it.base.x, ctx.floor + 1.0f, it.base.z) } ?: off(PI.toFloat(), 2.2f, 1.0f)
+    }
+
+    /**
+     * Three snips from behind the player's head, and three more, nearer. It stays where it was heard: whoever turns
+     * round to it finds nobody, and the next is behind them again.
+     */
+    private fun snipBehind() {
+        val near = if (gentle()) 1.3f else if (snips == 0) 0.85f else 0.36f
+        val up = ctx.eye.y - ctx.floor - 0.04f; val way = PI.toFloat() * 0.94f
+        around.circle("shears", if (gentle()) 0.45f else if (snips == 0) 0.8f else 1f, way, way, { near }, { up })
+        Log.i(Kit.TAG, "frights: the shears behind, ${snips + 1}")
+        snips++
     }
 
     private fun under() = Vector3(ctx.eye.x - sin(table.yaw) * 0.34f, ctx.floor + 0.30f, ctx.eye.z - cos(table.yaw) * 0.34f)
@@ -167,7 +187,8 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     }
 
     override fun clear() {
-        on = ""; film?.hide(); dark.level = 0f; held = 0f; asked = 0f; fake = 0f; answers = -1f; working = 0f; high.fill(0f)
+        flicker.clear()
+        on = ""; film?.hide(); dark.level = 0f; held = 0f; asked = 0f; fake = 0f; answers = -1f; snips = 0; working = 0f; high.fill(0f)
     }
 
     override fun update(dt: Float) {
@@ -180,6 +201,8 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
                 Log.i(Kit.TAG, "frights: answered from ${listOf("the far wall", "behind", "under the table")[(nth - 1).coerceIn(0, 2)]}")
             }
         }
+        if (snips in 1 until (if (gentle()) 1 else 2)) { since += dt; if (since > 3 * CYCLE + 0.9f) snipBehind() }
+        flicker.update(dt)
         if (on.isEmpty()) return
         val f = film ?: return
         t += dt; f.update(dt)
@@ -191,6 +214,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
             "dims" -> dims()
             "walker" -> walk()
             "cling" -> cling(dt)
+            "gardener" -> gardener(dt)
         }
     }
 
@@ -237,12 +261,12 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         if (t > 2.5f) end()
     }
 
-    /** The room goes dim, slowly, and is light again; each time somebody stands in the dim part of it, a step nearer. Never quick: it is not a flicker. */
+    /** The room goes dim, slowly, and is light again; each time somebody stands in the dim part of it, a step nearer. Then it goes out, and comes back only in flashes. */
     private fun dims() {
         val f = film ?: return
-        val turns = if (gentle()) 2 else 3
+        if (chase >= 0) { chased(); return }
         val n = (t / DIM).toInt()
-        if (n >= turns) { end(); return }
+        if (n >= 2) { if (gentle()) end() else { chase = 0; dark.level = 0f; f.opacity = 0f; at = off(way, CHASE[0].first); flicker.start(CHASE.size, 3); Log.i(Kit.TAG, "frights: the light goes") }; return }
         val u = t - n * DIM
         val k = smooth(u / 1.3f) * (1f - smooth((u - 2.3f) / 1.2f))
         dark.follow(ctx.eye); dark.level = (if (gentle()) 0.6f else 0.86f) * k
@@ -250,6 +274,21 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         if (n != stage) { stage = n; Log.i(Kit.TAG, "frights: dim ${n + 1}") }
         val p = off(way, if (gentle()) 3.2f - 0.6f * n else 3.3f - 1.0f * n)
         stand(p)
+    }
+
+    /** Nearer in each flash, and never the same way up; in the last it is at the player's face. */
+    private fun chased() {
+        val f = film ?: return
+        if (!flicker.on) { end(); return }
+        val n = flicker.step
+        if (n >= CHASE.size) { f.opacity = 0f; return }
+        val (away, lean) = CHASE[n]
+        at = off(way * (1f - n / (CHASE.size - 1f)) + 0.10f * sin(n * 2.4f) * away / 3f, away)
+        val yaw = facing(at); val l = 1.72f * 0.92f
+        // The head goes from where it stood to the height of their own.
+        val y = at.y + l + (ctx.eye.y - at.y - l) * n / (CHASE.size - 1f)
+        f.opacity = 1f; f.gain = 0.75f
+        f.entity.move(Vector3(at.x + sin(lean) * cos(yaw) * l, y - cos(lean) * l, at.z - sin(lean) * sin(yaw) * l), yawQuat(yaw) * Quat(Vector3(0f, 0f, 1f), lean))
     }
 
     /** From one side of the room to the other while the hands are busy overhead. Half way there is one step that is wrong. */
@@ -264,6 +303,21 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         val o = off(0f, 3.0f); val c = cos(table.yaw); val s = sin(table.yaw)
         val p = Vector3(o.x + c * x, o.y, o.z - s * x)
         f.entity.move(p, yawQuat(facing(p)))
+    }
+
+    /** Behind Koko, who says there is nobody. The shears go open and shut, open and shut, and the sixth time they shut she is gone. */
+    private fun gardener(dt: Float) {
+        val f = film ?: return
+        val n = (t / CYCLE).toInt(); val u = t - n * CYCLE
+        if (n < TURNS && n % 3 == 0 && (t - dt <= n * CYCLE || t == dt)) around.play("shears", Vector3(at.x, at.y + 1.15f, at.z), if (gentle()) 0.5f else 1f)
+        // The frames of tools/art/shears.py on the times of tools/art/shears_sound.py.
+        f.seek(when { u < 0.12f -> 0f; u < 0.85f -> 1f + 15.9f * (u - 0.12f) / 0.73f; u < MEET - 0.13f -> 18f; u < MEET -> 20.5f + 3.4f * (u - MEET + 0.13f) / 0.13f; else -> 0f } / 24f)
+        val last = (TURNS - 1) * CYCLE + MEET
+        val gone = if (gentle()) smooth((t - last) / 1.2f) else if (t > last + 0.10f) 1f else 0f
+        f.opacity = smooth(t / 1.4f) * (1f - gone); f.gain = 0.8f
+        dark.follow(ctx.eye); dark.level = (if (gentle()) 0.25f else 0.45f) * smooth(t / 1.6f) * (1f - smooth((t - last - 0.4f) / 1.5f))
+        stand(at)
+        if (t > last + 2f) end()
     }
 
     /** One tongue click from the top of the wall behind; and if the eyes go there, it is there, and then it is not. */
@@ -283,10 +337,16 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         val COIN = Vector3(0f, 0f, -0.17f)
         const val WAIT = 22f
         const val DIM = 4.4f
+        /** In each flash: metres off, and how far it leans. */
+        val CHASE = listOf(2.9f to 0f, 2.35f to 0.25f, 1.8f to -0.40f, 1.35f to 0.15f, 0.95f to -0.55f, 0.62f to 0.30f)
+        /** Seconds of one turn of the shears, when in it the blades meet, and how many she is seen for: the sound has three in it. */
+        const val CYCLE = 1.5f
+        const val MEET = 1.2f
+        const val TURNS = 6
         /** Metres walked in one turn of the walking picture. */
         const val STRIDE = 1.1f
-        val PICTURES = mapOf("corner" to listOf("back"), "sheet" to listOf("sheet1", "sheet2", "sheet3"), "boy" to listOf("boy"), "dims" to listOf("veil"), "walker" to listOf("pace", "steps"), "cling" to listOf("shroud"))
+        val PICTURES = mapOf("corner" to listOf("back"), "sheet" to listOf("sheet1", "sheet2", "sheet3"), "boy" to listOf("boy"), "dims" to listOf("veil"), "walker" to listOf("pace", "steps"), "cling" to listOf("shroud"), "gardener" to listOf("shears"))
         /** What to have ready, by playthrough and lesson (from 0). */
-        val WANTED = mapOf((2 to 6) to listOf("back"), (3 to 5) to listOf("sheet1", "sheet2", "sheet3"), (3 to 6) to listOf("boy"), (4 to 2) to listOf("veil"), (4 to 4) to listOf("pace", "steps"), (5 to 5) to listOf("shroud"))
+        val WANTED = mapOf((3 to 1) to listOf("shears"), (2 to 6) to listOf("back"), (3 to 5) to listOf("sheet1", "sheet2", "sheet3"), (3 to 6) to listOf("boy"), (4 to 2) to listOf("veil"), (4 to 4) to listOf("pace", "steps"), (5 to 5) to listOf("shroud"))
     }
 }

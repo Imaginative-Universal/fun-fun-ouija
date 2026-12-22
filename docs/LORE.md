@@ -22,6 +22,8 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
   follows the ancient bronzes (dog's face, wings, raised hand), not any film.
 - **Lilith** (playthrough 3): a night figure of Jewish folklore, said in some tales to live in mirrors. Joined here to the
   children's game of saying a name to a mirror. Robed, with an owl's feet; never sexualised.
+- **What sits in the attic** (playthrough 2): ours, and unnamed. The idea of something ancient, folded up, barely lit and
+  humming owes a debt to *The Empty Man* (2020); the figure, the place and what it does are not from it.
 - **Buer** (playthrough 4): from the Lesser Key of Solomon, a healer who appears when the Sun is in Sagittarius. The
   wheel of legs round a lion's face is from the 19th-century engraving in the *Dictionnaire Infernal*.
 - **The Inugami** (playthrough 5): a dog spirit of western Japan, made by burying a dog to the neck with food out of reach.
@@ -35,11 +37,12 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
 - **The poppet** (playthrough 2): the old English word for a small figure made to stand for somebody. Koko calls it that and nothing else, so
   that no living religion is made the villain. It has no likeness, nobody is named, and nothing is asked for or kept but how many pins went in.
 - **The box with a button** (playthroughs 3 and 4): the idea is Richard Matheson's "Button, Button". What it does is never said.
-- **The arms out of the ceiling** (playthrough 2) are nobody's in particular. The board says only where they are: above you.
+- **The glowing arms out of the ceiling** (playthrough 2) are nobody's in particular. The board says only where they are: above you.
 - **The later nights' scares** (`acts/Frights.kt`), the idea of each and nothing more: somebody standing in the corner (*The Blair Witch
   Project*); a pale boy with a cat's voice (*Ju-On*); a sheet with somebody under it (*The Orphanage*, *A Tale of Two Sisters*); a knock that is
   answered (*The Changeling*); someone nearer each time the light goes (*Lights Out*); one wrong step (*Pulse*); a voice from the wrong place
   (*The Exorcist*); something holding on under the ceiling (*Hereditary*). The boy, his picture and his sounds are ours.
+- **The gardener** (playthrough 3) is ours: an old woman in a straw hat with garden shears. Who she is, and whose garden it was, is never said.
 
 ## Ours
 

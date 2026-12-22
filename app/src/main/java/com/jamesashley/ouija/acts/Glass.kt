@@ -69,6 +69,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     private val glass = Breach(table.root, PARKED, Quat.identity(), 1f, 0, edge)
     private val touch = Entity().also { pickable(it, Vector3(2 * HALF_W, 2 * HALF_H, 0.03f)); glass.root.addChild(it.place(Vector3(0f, 0f, 0f))) }
     private val her = ghosts.film(TALL, -28f, wet = true)
+    private var shroud: Shroud? = null
     /** The glass gives like water wherever a hand goes into it. */
     private val water = Water(ctx, glass.root, "glass", HALF_W, HALF_H, -26f, { x, y -> kotlin.math.hypot(x, y) < outline(atan2(y, x)) }, ::local, ::room)
     private var dips = 0
@@ -115,6 +116,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     init {
         dress(glass.world, 1.4f)
         her?.let { glass.world.addChild(it.entity) }
+        shroud = Shroud(ctx, "glass", -28.5f, -27.5f, glass.world)
         glass.root.addChild(meshEntity("glass-frame", PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
             setBaseColor(Color4(0.13f, 0.085f, 0.05f, 1f)); setRoughness(0.45f); setMetallic(0.5f); setCullingMode(MaterialCullingMode.NONE)
         }) {
@@ -184,7 +186,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
                 front = if (b.flag("cracked")) 1.2f else -1f
                 want = if (b.flag("cracked")) 5 else 0; step = want
                 for (m in marks) m.age = 99f
-                her?.let { it.gain = 0.7f; it.soft = gentle() }
+                her?.let { it.gain = 0.52f; it.soft = gentle() }
                 glass.open(); sounds.play("creak", 0.5f, table.world(AT))
             }
             "glass_crack" -> { front = 0f; sounds.play("crack", if (gentle()) 0.4f else 0.9f, table.world(AT)); want = 6 }
@@ -278,7 +280,8 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
         // She comes nearer behind a hand, or behind the player's back; never in front of their eyes.
         if (step < want && (covered > 0f || angle(room(Vector3(0f, 0f, 0f))) > 25f)) step = want
         // Her pictures may come after the lesson has begun; until then the glass is empty.
-        her?.let { h -> if (h.name != HER && ghosts.has(HER)) h.wear(HER); h.opacity = if (h.name == HER) 1f else 0f; val p = Vector3(0.10f * (1f - step / 6f) + 0.01f * sin(clock * 0.4f), HEADS[step] - EYES, FAR[step]); h.entity.move(p); water.bend(h, p); h.update(dt) }
+        her?.let { h -> if (h.name != HER && ghosts.has(HER)) h.wear(HER); h.opacity = if (h.name == HER) 1f else 0f; val p = Vector3(0.10f * (1f - step / 6f) + 0.01f * sin(clock * 0.4f), HEADS[step] - EYES, FAR[step]); h.entity.move(p); water.bend(h, p); h.update(dt)
+            shroud?.draw(dt, Vector3(0f, 0.1f, 0.7f), p, TALL, h.opacity) }
         if (front in 0f..1.3f) front += dt * 1.6f
         if (burst >= 0f) { burst += dt; hang(dt) }
         draw(dt)

@@ -79,7 +79,7 @@ not forced on them. In the gentle setting there is the bell and no face.
 4. **Run 5 has no aftermath.** After the credits the table is empty and it is the player's own room. The planchette moves once, to GOODBYE.
    The title then has no name in the book.
 5. **"Just a game" is overused.** Kept once per playthrough, at the worst moment in each. The rest are cut or reworded.
-6. **Two lines I flagged as risky**: Lilith's "He said, lie down" stays, as the oldest part of her story, but is said by the board and not by Koko.
+6. **Two lines I flagged as risky**: Lilith's "He said, lie down" is gone: the board spells HE SAID STAY, SHE SAID A WORD.
    The Inugami's burial is cut to one sentence that does not describe it.
 
 **Visuals**
@@ -95,6 +95,20 @@ not forced on them. In the gentle setting there is the bell and no face.
 16. Menu and Quit shrink to one small tab that opens when looked at or touched. **Quit still always works.**
 
 The ceiling mouth was the seventeenth and is done.
+
+**The gardener** (asked for on 21 December; built). An old woman in a straw hat, no face under the brim, with garden shears that go snip, snip,
+snip. Playthrough 3, lesson 2: LOOK BEHIND HER, and she is there, while Koko says there isn't a behind. Lesson 5: "There's nobody behind you", and
+the shears close behind the player's head, with nobody there. Under the brim only a grin; old blood down the apron.
+
+**Shadow, mist and slow flashes** (asked for on 21 December; built, `acts/Flicker.kt`). A demon that stays in plain sight stands in mist and is
+half lit (Pazuzu, Lilith, Buer; the dog had smoke already). In a few places the light goes and comes back for an instant at a time, never twice
+within half a second and never in the gentle setting: the third dimming of playthrough 4, lesson 3 comes at the player in six flashes; Pazuzu
+leans another way in each when he wakes; Buer arrives in them.
+
+**Buer again** (built). The lion's head on a pinwheel was comic. Now a dead face, starved legs, and he climbs over himself a foot at a time.
+
+**What sits under the rafters** (built). Playthrough 2, lesson 6. Nobody mentions it. It hums, louder when looked at, and its head is further
+over each time the player looks away.
 
 ## 5. Order
 

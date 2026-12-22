@@ -146,7 +146,7 @@ class Ouija : FuiScene() {
     private suspend fun cast(run: Int) = casting.withLock {
         fun act(kind: KClass<out Act>, make: () -> Act) = kind to make
         val wanted = when (run) {
-            2 -> listOf(act(Seance::class, ::seance), act(Attic::class) { Attic(ctx, table, sounds, around, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
+            2 -> listOf(act(Seance::class, ::seance), act(Attic::class) { Attic(ctx, table, sounds, around, ghosts, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
                 act(Doll::class, ::doll), act(Tentacles::class) { Tentacles(ctx, table, around) { gentle } })
             3 -> listOf(act(Seance::class, ::seance), act(Glass::class) { Glass(ctx, table, sounds, around, ghosts, { gentle }) { p -> unseen.angle(p) } },
                 act(Behind::class) { Behind(ctx, table, sounds, around, ghosts, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
@@ -808,7 +808,7 @@ class Ouija : FuiScene() {
 
     private companion object {
         /** The filmed figures, in the order they are let in. */
-        val ALONE = setOf("spiders", "tentacles", "corner", "sheet", "boy", "dims", "walker", "cling", "doll_sit")
+        val ALONE = setOf("spiders", "tentacles", "corner", "sheet", "boy", "dims", "walker", "cling", "doll_sit", "gardener", "snips")
         val FACES = listOf("veil", "old", "tall", "bent", "crawl", "creep", "shroud", "sit")
         /** Milliseconds between the parts of [build]. */
         const val FRAME = 20L

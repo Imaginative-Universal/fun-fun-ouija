@@ -58,6 +58,7 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
     private val grey = Entity().also { mirror.world.addChild(it.place(Vector3(0f, 0f, 0f))) }
     private val warm = Entity().also { mirror.world.addChild(it.place(PARKED)) }
     private val her = ghosts.film(TALL, -28f)?.also { mirror.world.addChild(it.entity) }
+    private val shroud = Shroud(ctx, "behind", -28.5f, -27.5f, mirror.world)
     private val dark = Dimmer(ctx.root, 1.6f, Color4(0.030f, 0.036f, 0.042f, 1f))
     private val c = Vector3(0f, 1.4f, 0f)
     private val half = Vector3(6f, 4f, 6f)
@@ -129,7 +130,7 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
     private fun stand() {
         ctx.scope.launch { hang() }
         out = true; away = FAR; awayGoal = FAR; near = 0f; nearGoal = 0f
-        her?.let { it.gain = 0.7f; it.soft = gentle() }
+        her?.let { it.gain = 0.52f; it.soft = gentle() }
         mirror.open()
     }
 
@@ -209,6 +210,8 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
             h.opacity = if (h.name == HER && !over) 1f else 0f
             val z = -3.0f + 2.72f * near
             h.entity.move(Vector3(0.45f * (1f - near) + 0.008f * sin(clock * 0.5f), -MID + (ctx.eye.y - ctx.floor - TALL * 0.92f).coerceIn(-0.6f, 0f) * near, z)); h.update(dt)
+            val at = Vector3(0.45f * (1f - near), -MID + (ctx.eye.y - ctx.floor - TALL * 0.92f).coerceIn(-0.6f, 0f) * near, z)
+            shroud.draw(dt, Vector3(0f, 0.4f, 1.6f), at, TALL, h.opacity)
         }
         draw()
     }

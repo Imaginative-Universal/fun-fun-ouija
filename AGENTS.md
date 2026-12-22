@@ -8,13 +8,17 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 
 - Quitting always works, at once. The words on the button may change; what it does may not. Nothing touches the
   system's own exit. Restart really wipes everything she knows (`Save.reset`).
-- A plain content note comes before the first lesson, outside the fiction. No strobing in any mode. The gentle
-  setting means fewer and softer sudden scares.
+- A plain content note comes before the first lesson, outside the fiction. No true strobing in any mode: the
+  light may go out and come back in single flashes, but only through core `Flashes` (never two within half a second, which a
+  test checks), never in the gentle setting, and the content note says so. The gentle setting means fewer and softer sudden
+  scares.
 - Koko is a mascot-style child who turns into a monster. Never sexualised, at any stage.
 - No notifications.
 - **What is not seen is what frightens** (testers' discussion, December 2026). Things at the edge of sight are never got a
   look at, in any lesson: they are gone by `Periphery.GLANCE`, and from lesson 5 the next is nearer, on the other side, with
   its sound behind (`Closing`). Anything that is shown straight on must be horrifying, short, and shown once (core `Nape`).
+  A demon that has to stay in plain sight stands in shadow and mist (`Shroud`), never fully lit; what comes nearer moves in
+  the dark between flashes (`Flicker`). It may lean; the player's view never does.
 - The ghosts' tape breaks come at least 1.3 s apart (`Ghosts.LEAST`), and are fades in the gentle setting: that is how
   the no-strobing rule is kept.
 

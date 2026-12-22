@@ -155,9 +155,10 @@
   "heard": "Hand on the heart, you remember?"
  },
  "l2_q1": {
-  "text": "An easy one first. Do you like sweets? Slide to yes or no.",
+  "text": "An easy one first. Do you like candy? Slide to yes or no.",
   "score": 1.0,
-  "heard": "An easy one first. Do you like sweets? Slide to yes or no."
+  "heard": "An easy one first. Do you like candy? Slide to yes or no.",
+  "item": "t2SvsP3Wd594vz5kvB7j"
  },
  "l2_a1": {
   "text": "I knew you'd say that!",
@@ -826,9 +827,10 @@
   "heard": "Last one. Press it. Then nobody can say you weren't asked."
  },
  "l1_q1b": {
-  "text": "Let's ask something silly! Board, board, what's a ghost's favourite pudding?",
-  "score": 0.909,
-  "heard": "Let's ask something silly. Board Board, what's a ghost's favorite pudding?"
+  "text": "Let's ask something silly! Board, board, what's a ghost's favorite dessert?",
+  "score": 0.818,
+  "heard": "Let's ask something silly. Bored, bored, what's a ghost's favorite dessert?",
+  "item": "i4vL4tmXqj8K3UijmNmm"
  },
  "l1_a1b": {
   "text": "I scream! Ice cream! Do you get it? Tee-hee-hee!",
@@ -836,9 +838,10 @@
   "heard": "I scream, ice cream. Do you get it? Tee-hee-hee."
  },
  "l1_q1c": {
-  "text": "Let's ask something silly! Board, board, where do ghosts go on holiday?",
+  "text": "Let's ask something silly! Board, board, where do ghosts go on vacation?",
   "score": 0.833,
-  "heard": "Let's ask something silly. Bort, Bort, where do ghosts go on holiday?"
+  "heard": "Let's ask something silly. Bored, bored. Where do ghosts go on vacation?",
+  "item": "tTQbPnr9J7tCHWkeu7zH"
  },
  "l1_a1c": {
   "text": "The Dead Sea! Tee-hee-hee! It never gets old. Neither do they.",
@@ -1136,15 +1139,16 @@
   "item": "Y7PmdW3RFdbQ1ZSi8B5a"
  },
  "r2_l1_silly": {
-  "text": "Let's ask something silly. Board, board, what do ghosts have for tea?",
-  "score": 1.0,
-  "heard": "Let's ask something silly. Board, board, what do ghosts have for tea?"
+  "text": "Let's ask something silly. Board, board, what do ghosts have for dinner?",
+  "score": 0.833,
+  "heard": "Let's ask something silly. Bored, bored, what do ghosts have for dinner?",
+  "item": "W926Fg0OSX7OBzps8kFS"
  },
  "r2_l1_last": {
-  "text": "That isn't even funny. We didn't have tea last time. Did we? Stop it, board.",
+  "text": "That isn't even funny. We didn't have dinner last time. Did we? Stop it, board.",
   "score": 1.0,
-  "heard": "That isn't even funny. We didn't have tea last time, did we? Stop it, Board.",
-  "item": "UMxLbYKXpR3Vttk4DJ39"
+  "heard": "That isn't even funny. We didn't have dinner last time, did we? Stop it, board.",
+  "item": "K79pXTkUBKUV2RQkr1ar"
  },
  "r2_l1_bye": {
   "text": "Let's say goodbye, and you can have the first stamp on your new card.",
@@ -1308,9 +1312,10 @@
   "heard": "Six candles. They can't see us very well, so we make a light. Touch each one and want it lit."
  },
  "r2_l4_lit": {
-  "text": "Pretty. Now you can see them, and they can see you. I should have said that the other way round.",
+  "text": "Pretty. Now you can see them, and they can see you. I should have said that the other way around.",
   "score": 1.0,
-  "heard": "Pretty. Now you can see them and they can see you. I should have said that the other way round."
+  "heard": "Pretty. Now you can see them, and they can see you. I should have said that the other way around.",
+  "item": "x5hOFtZqWuvZsTkvZ4Fg"
  },
  "r2_l4_join": {
   "text": "Put both hands flat on the table, in front of you. If we were a proper party our fingers would be touching.",
@@ -1413,14 +1418,16 @@
   "heard": "Press it, then we'll go and see. It's only polite."
  },
  "r2_l5_end": {
-  "text": "Five stamps. Do you have a torch? No? It doesn't matter. It has wings. You'll hear it.",
+  "text": "Five stamps. Do you have a flashlight? No? It doesn't matter. It has wings. You'll hear it.",
   "score": 1.0,
-  "heard": "Five stamps. Do you have a torch? No? It doesn't matter. It has wings. You'll hear it."
+  "heard": "Five stamps. Do you have a flashlight? No? It doesn't matter. It has wings. You'll hear it.",
+  "item": "FPqCfmzCutN8qg8CifUU"
  },
  "r2_l5_attic": {
-  "text": "What do you mean, you live in a flat?",
+  "text": "What do you mean, you don't have an attic?",
   "score": 1.0,
-  "heard": "What do you mean you live in a flat?"
+  "heard": "What do you mean you don't have an attic?",
+  "item": "qyKYH4FqJDixjM2Vwy5R"
  },
  "r2_l6_hello": {
   "text": "Shh. Listen. Over your head.",
@@ -1479,7 +1486,7 @@
   "heard": "Very old people hung him over the door. He's horrible, so horrible things were scared of him. Isn't that clever?"
  },
  "r2_l6_wind": {
-  "text": "That's only a draught. All attics have one. Yes, even with the windows shut.",
+  "text": "That's only a draft. All attics have one. Yes, even with the windows shut.",
   "score": 0.929,
   "heard": "That's only a draft. All attics have one. Yes, even with the windows shut."
  },
@@ -1559,7 +1566,7 @@
   "heard": "Last one. Press it, hold it down, or it'll blow away."
  },
  "r2_l7_end": {
-  "text": "Seven stamps! That's all of them. That's everybody's favourite part.",
+  "text": "Seven stamps! That's all of them. That's everybody's favorite part.",
   "score": 0.9,
   "heard": "Seven stamps. That's all of them. That's everybody's favorite part."
  },
@@ -1718,7 +1725,7 @@
   "item": "cS6DNmUYYJUjl0wqLSY2"
  },
  "r3_l1_name": {
-  "text": "Board, board, who's my favourite friend?",
+  "text": "Board, board, who's my favorite friend?",
   "score": 0.5,
   "heard": "Bored, bored. Who's my favorite friend?",
   "item": "MKiKgswiGttSNVE8VmCy"
@@ -1760,10 +1767,10 @@
   "item": "5L80lSDXEWxLJLuqOoOt"
  },
  "r3_l1_bye": {
-  "text": "Let's say goodbye before it gets cross.",
+  "text": "Let's say goodbye before it gets mad.",
   "score": 1.0,
-  "heard": "Let's say goodbye before it gets cross.",
-  "item": "AKnSK4HcfP06RU3JZS6K"
+  "heard": "Let's say goodbye before it gets mad.",
+  "item": "tHvYMvkWn96d0sqA3fJ0"
  },
  "r3_l1_press": {
   "text": "Now press the wax until the ring is full. Like that. Yes. Exactly like that.",
@@ -2054,10 +2061,10 @@
   "item": "zeDHdXD7HkR00DEQXi9W"
  },
  "r3_l5_only": {
-  "text": "She's only in the glass. Turn round, if you want to. There's nobody behind you. There's only somebody behind you in there.",
+  "text": "She's only in the glass. Turn around, if you want to. There's nobody behind you. There's only somebody behind you in there.",
   "score": 1.0,
-  "heard": "She's only in the glass. Turn round if you want to. There's nobody behind you. There's only somebody behind you in there.",
-  "item": "UlQPXXQM6HacAt145x9T"
+  "heard": "She's only in the glass. Turn around if you want to. There's nobody behind you. There's only somebody behind you in there.",
+  "item": "5I9l9yPKwPSf2CxLljfL"
  },
  "r3_l5_hand": {
   "text": "She'd like to see your hand again. She's got hers up already. Go on, it's rude not to.",
@@ -2078,10 +2085,10 @@
   "item": "cchn9jKFowHpRElqVEhJ"
  },
  "r3_l5_count": {
-  "text": "So now she isn't in one mirror. She's in forty. That's just sums.",
+  "text": "So now she isn't in one mirror. She's in forty. That's just math.",
   "score": 0.923,
-  "heard": "So now she isn't in one mirror, she's in 40. That's just sums.",
-  "item": "pq1NMCzQHzJKSun7Kgr9"
+  "heard": "So now she isn't in one mirror? She's in 40? That's just math.",
+  "item": "Rc9xg2fOAulp6Rb59nUN"
  },
  "r3_l5_gone": {
   "text": "And there's a hole where the glass was. I wonder what your room looks like, from in there?",
@@ -2126,7 +2133,7 @@
   "item": "ER47tdSbfrZdUfBKtOKx"
  },
  "r3_l6_grey": {
-  "text": "It's only the colour going. You won't need it. She hasn't got any.",
+  "text": "It's only the color going. You won't need it. She hasn't got any.",
   "score": 0.923,
   "heard": "It's only the collar going. You won't need it. She hasn't got any.",
   "item": "KMCLIJ8kh4vQaTbHT20H"
@@ -2138,10 +2145,10 @@
   "item": "OcScH0B2oyChgCpzWQbo"
  },
  "r3_l6_wrong": {
-  "text": "It's all still here. It's only the wrong way round. Your left's on your right, and your front door opens in.",
+  "text": "It's all still here. It's only the wrong way around. Your left's on your right, and your front door opens in.",
   "score": 1.0,
-  "heard": "It's all still here. It's only the wrong way round. Your left's on your right, and your front door opens in.",
-  "item": "9tlzIxzPVJ9NvSRX9yUZ"
+  "heard": "It's all still here. It's only the wrong way around. Your left's on your right, and your front door opens in.",
+  "item": "Z1iCKtyk9PPdMCvgayyC"
  },
  "r3_l6_hers": {
   "text": "This is where she lives. It's always somebody's house. She never had one that was hers.",
@@ -2210,10 +2217,10 @@
   "item": "PAz24op8qaCgAurOBm67"
  },
  "r3_l7_call1": {
-  "text": "You who wouldn't lie down. You who wouldn't come back. Here's somebody who left their door open.",
+  "text": "You who wouldn't stay. You who wouldn't come back. Here's somebody who left their door open.",
   "score": 1.0,
-  "heard": "You who wouldn't lie down, you who wouldn't come back, here's somebody who left their door open.",
-  "item": "fKp99bLGJWqWPamtqIzd"
+  "heard": "You who wouldn't stay, you who wouldn't come back, here's somebody who left their door open.",
+  "item": "oU7EpuhwBD3xRvpd6jkz"
  },
  "r3_l7_away1": {
   "text": "Look away. Over your shoulder. Let her land.",
@@ -2240,7 +2247,7 @@
   "item": "rt5fa8CsGbvnv7cAakcz"
  },
  "r3_l7_dark": {
-  "text": "That was her wings. It's the draught. It's quite a lot of wing.",
+  "text": "That was her wings. It's the draft. It's quite a lot of wing.",
   "score": 0.923,
   "heard": "That was her wings. It's the draft. It's quite a lot of wing.",
   "item": "C0CtT6XKApdFZ4ADt4AZ"
@@ -2288,10 +2295,10 @@
   "item": "yJKtoV7ehyYPJPtgNruq"
  },
  "r5_l8_other": {
-  "text": "No. The long one. At the bottom. Go on. I shan't pull.",
+  "text": "No. The long one. At the bottom. Go on. I won't pull.",
   "score": 1.0,
-  "heard": "No, the long one, at the bottom. Go on. I shan't pull.",
-  "item": "nnySONmGKrX1mSRfq8g0"
+  "heard": "No, the long one at the bottom. Go on, I won't pull.",
+  "item": "9qWWPaA8HHxQvpxxPtLB"
  },
  "r5_l8_struck": {
   "text": "There. I've crossed you out. I've never crossed anybody out. It looks so tidy.",
@@ -2300,7 +2307,7 @@
   "item": "lCHk8tNqTyoN8klq2Dk0"
  },
  "r5_l8_bye": {
-  "text": "Goodbye. It was only a game. It was my favourite one.",
+  "text": "Goodbye. It was only a game. It was my favorite one.",
   "score": 0.909,
   "heard": "Goodbye. It was only a game. It was my favorite one.",
   "item": "pMvcaf3UzMBM48zLhIpD"
@@ -2420,10 +2427,10 @@
   "item": "eKK1oHVLlY9UswOEiThj"
  },
  "r3_l9_safe": {
-  "text": "See? Your room's the right way round. Your left's on your left. I checked. It was only a game.",
+  "text": "See? Your room's the right way around. Your left's on your left. I checked. It was only a game.",
   "score": 1.0,
-  "heard": "See? Your room's the right way round. Your left's on your left. I checked. It was only a game.",
-  "item": "obq9FXgCVTORDG5j0Cs2"
+  "heard": "See? Your room's the right way around. Your left's on your left. I checked. It was only a game.",
+  "item": "TNp2DUGG4sD8HSoVdByJ"
  },
  "r3_l9_hi": {
   "text": "Hi! It's me again! You were so good at that one.",
@@ -2444,10 +2451,10 @@
   "item": "9wfrQ1JW8MCF4ex7MhhG"
  },
  "r3_l9_ask": {
-  "text": "When you take this off, there'll be a dark screen. Don't look in it straight away.",
+  "text": "When you take this off, there'll be a dark screen. Don't look in it right away.",
   "score": 1.0,
-  "heard": "When you take this off, there'll be a dark screen. Don't look in it straight away.",
-  "item": "elhCYZ9HHTBp7323aqPy"
+  "heard": "When you take this off, there'll be a dark screen. Don't look in it right away.",
+  "item": "Lg23HbRIifiYQT26tPHy"
  },
  "r4_l1_hello": {
   "text": "You came back! That's four times. And you're exactly on time. You always are.",
@@ -2894,10 +2901,10 @@
   "item": "hJVg6DIVvctm6iI0rMNQ"
  },
  "r4_l6_dust": {
-  "text": "See the dust, right along the edge? That's him. He's going round. He isn't cross. He's only looking.",
+  "text": "See the dust, right along the edge? That's him. He's going around. He isn't mad. He's only looking.",
   "score": 1.0,
-  "heard": "See the dust right along the edge? That's him. He's going round. He isn't cross. He's only looking.",
-  "item": "UXI8v7z3Z5PVnZ6PVieN"
+  "heard": "See the dust right along the edge? That's him. He's going around. He isn't mad. He's only looking.",
+  "item": "YlP8w0QXFNbnYciYHCly"
  },
  "r4_l6_press": {
   "text": "Press it. The wax doesn't mind where we are.",
@@ -3164,7 +3171,7 @@
   "item": "0KSpXBUXYw3wvjNYEhhD"
  },
  "r5_l1_silly": {
-  "text": "Let's have a silly one. Board, what's a fox's favourite food?",
+  "text": "Let's have a silly one. Board, what's a fox's favorite food?",
   "score": 0.818,
   "heard": "Let's have a silly one. Bored, what's a fox's favorite food?",
   "item": "MppcbnnYOQFrrinl74w6"
@@ -3614,10 +3621,10 @@
   "item": "QUD5pz8C4POzsuuJ1IIT"
  },
  "r5_l8_stay": {
-  "text": "You'll stay here, and remember all five, and play with me. And I shan't need anybody else. Isn't that nice?",
+  "text": "You'll stay here, and remember all five, and play with me. And I won't need anybody else. Isn't that nice?",
   "score": 1.0,
-  "heard": "You'll stay here and remember all five and play with me, and I shan't need anybody else. Isn't that nice?",
-  "item": "INrnK610tyfrikZv46Og"
+  "heard": "You'll stay here and remember all five and play with me, and I won't need anybody else. Isn't that nice?",
+  "item": "JQE5zYYynAE4IP85C3XM"
  },
  "r5_l8_board": {
   "text": "That wasn't me.",

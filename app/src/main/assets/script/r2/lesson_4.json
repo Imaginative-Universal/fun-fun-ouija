@@ -13,7 +13,7 @@
     {"do": "seance"},
     {"say": "r2_l4_candles", "text": "Six candles. They can't see us very well, so we make a light. Touch each one and want it lit.", "face": "happy"},
     {"rite": "kindle"},
-    {"say": "r2_l4_lit", "text": "Pretty. Now you can see them, and they can see you. I should have said that the other way round.", "face": "joy"},
+    {"say": "r2_l4_lit", "text": "Pretty. Now you can see them, and they can see you. I should have said that the other way around.", "face": "joy"},
     {"say": "r2_l4_join", "text": "Put both hands flat on the table, in front of you. If we were a proper party our fingers would be touching.", "face": "happy"},
     {"rite": "join", "seconds": 6},
     {"say": "r2_l4_touch", "text": "Keep still. Did you feel that? On your little finger? Good. That means the circle's closed.", "face": "stern"},

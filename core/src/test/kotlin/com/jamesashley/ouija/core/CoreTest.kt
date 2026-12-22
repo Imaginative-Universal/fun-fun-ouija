@@ -687,4 +687,21 @@ class CoreTest {
         }
         assertTrue(walk(9, hashMapOf()).map { it.what }.let { "signed" in it && "l9_ask" in it })
     }
+
+    /** No more than two flashes in any second, and nothing changes its place while it can be seen. */
+    @Test fun theFlashesAreSlowAndHideTheMoves() {
+        for (seed in 0 until 200) {
+            val f = Flashes(3 + seed % 5, seed)
+            var was = 0f; var step = 0; val lit = ArrayList<Float>(); var t = 0f
+            while (t < f.length + 0.1f) {
+                val d = f.darkness(t)
+                if (was > 0.99f && d < 0.5f && t < f.at.last() + 0.1f) lit += t
+                if (f.step(t) != step) { step = f.step(t); assertTrue("moved in the light at $t", d > 0.9f) }
+                was = d; t += 0.005f
+            }
+            assertEquals(f.count, lit.size); assertEquals(f.count, step)
+            assertTrue("$lit", lit.zipWithNext().all { (a, b) -> b - a >= 0.5f })
+            assertEquals(0f, f.darkness(f.length), 0.001f)
+        }
+    }
 }

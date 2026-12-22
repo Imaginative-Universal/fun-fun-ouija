@@ -11,7 +11,7 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[2]
 SRC, OUT = ROOT / "media/ghost", ROOT / "app/src/main/assets/ghost"
 OUT.mkdir(parents=True, exist_ok=True)
-SHEETS = {"tall": (6, 4), "near": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6), "creep": (4, 6), "shroud": (4, 6), "boy": (4, 6), "pace": (6, 4), "sit": (6, 4)}
+SHEETS = {"tall": (6, 4), "near": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6), "creep": (4, 6), "shroud": (4, 6), "boy": (4, 6), "pace": (6, 4), "sit": (6, 4), "shears": (6, 4)}
 # Pictures that hold still: one cell, made straight from media/ghost/<name>.png. The chair under a dust sheet, three times
 # (sheet1 and sheet3 are edits of sheet2: "cover the head", "the sheet has slipped into the lap"), and a man seen from behind.
 STILLS = ("back", "sheet1", "sheet2", "sheet3")
@@ -19,6 +19,23 @@ SIZE = 2048
 
 
 GREY = ("pace", "tall", "walk", "near", "creep", "shroud", "sit")
+
+
+def mended(a, c):
+    """Her apron is as green as the ground in its folds: holes inside the skirt are filled, and what is left of the floor goes."""
+    import cv2
+    h, w = a.shape; a = a.copy()
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a < 0.6).astype(np.uint8), connectivity=4)
+    for i in range(1, n):
+        x, y, ww, hh, area = st[i]
+        if y > 0.45 * h and x > 0 and y + hh < 0.90 * h and x + ww < w: a[cv2.dilate((lab == i).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = 1
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a > 0.05).astype(np.uint8), connectivity=8)
+    a[lab != 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))] = 0
+    y = np.arange(h)[:, None] / h
+    a[(y > 0.945) & (cv2.GaussianBlur(c, (0, 0), 3).max(-1) < 0.12)] = 0
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a > 0.05).astype(np.uint8), connectivity=8)
+    a[lab != 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))] = 0
+    return a
 
 
 def linen(c):
@@ -95,11 +112,18 @@ if __name__ == "__main__":
         if name in GREY:
             # The gown took the ground's colour: grave linen, not turquoise.
             keyed = [(linen(c), a) for c, a in keyed]
+        if name == "shears":
+            # Cold light on dead skin and dull straw; the rust keeps some of its red.
+            keyed = [(c, mended(a, c)) for c, a in keyed]
+            # Her feet do not move: the cut round them is the same in every frame.
+            f = round(keyed[0][1].shape[0] * 0.88)
+            for c, a in keyed: a[f:] = keyed[18][1][f:]
+            keyed = [((c * 0.5 + (c @ np.array([0.4, 0.4, 0.2], np.float32))[..., None] * 0.5) * np.array([0.95, 0.97, 0.95], np.float32), a) for c, a in keyed]
         if name == "boy":
             # Drowned, not blue: most of the lamp's colour goes, and he goes off into the dark from the chest down.
             h = keyed[0][1].shape[0]; y = np.arange(h)[:, None] / h
             keyed = [((c * 0.35 + (c @ np.array([0.4, 0.4, 0.2], np.float32))[..., None] * 0.65) * np.array([0.92, 0.95, 0.88], np.float32) * np.clip(1.1 - 0.9 * np.clip((y - 0.62) / 0.3, 0, 1), 0.2, 1)[..., None],
-                      a * np.clip((0.97 - y) / 0.22, 0, 1)) for c, a in keyed]
+                      a * np.clip((0.88 - y) / 0.26, 0, 1) ** 1.3) for c, a in keyed]
         if name == "walk":
             keyed = other_foot(keyed)
         solid = np.max([a for _, a in keyed], 0) > 0.5

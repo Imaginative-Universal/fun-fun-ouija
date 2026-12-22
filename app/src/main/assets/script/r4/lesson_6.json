@@ -34,7 +34,7 @@
     {"do": "owe", "what": "your four walls"},
     {"do": "wheel", "to": 0},
     {"wait": 4},
-    {"say": "r4_l6_dust", "text": "See the dust, right along the edge? That's him. He's going round. He isn't cross. He's only looking.", "face": "stern"},
+    {"say": "r4_l6_dust", "text": "See the dust, right along the edge? That's him. He's going around. He isn't mad. He's only looking.", "face": "stern"},
     {"say": "r4_l6_press", "text": "Press it. The wax doesn't mind where we are.", "face": "happy"},
     {"rite": "press"},
     {"do": "stamp", "n": 6},

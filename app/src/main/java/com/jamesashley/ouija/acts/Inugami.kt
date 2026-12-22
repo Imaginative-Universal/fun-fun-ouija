@@ -89,7 +89,8 @@ class Inugami(private val ctx: SceneContext) {
         val shake = 0.012f * rage * sin(clock * 31f) + 0.02f * hurt * sin(clock * 47f)
         val p = at + Vector3(shake, 0.5f * shake, 0f)
         head.move(p, ctx.facing(p) * Quat(Z_AXIS, 0.55f * reel * sin(clock * 2.3f) + 0.05f * sin(clock * 0.8f)), big)
-        val lit = 0.75f + 0.25f * rage
+        // Hardly to be made out in his own smoke, until he gathers himself.
+        val lit = 0.42f + 0.50f * rage
         skin?.setBaseColor(Color4(lit + 0.5f * hurt, lit, lit, 1f)); skin?.setOpacity(v)
         for (e in eyes) e?.set("Gain", v * (0.35f + 0.75f * rage) * (1f - 0.8f * reel), 0.01f)
 

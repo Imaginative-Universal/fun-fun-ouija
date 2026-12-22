@@ -1,56 +1,38 @@
-"""Buer's two pictures out of ghosts.py's stills: media/ghost/buer_face.png, buer_leg.png -> app/src/main/assets/buer/.
-The face is put in the middle of a square; the leg keeps only the thigh and down, fading out at the hip, under the mane.
+"""Buer's two pictures, out of media/gen/buer_face_b0.png (on black) and buer_leg_b0.png (on green).
 
-    python tools/art/buer.py
+    python tools/art/buer.py      -> app/src/main/assets/buer/face.png, leg.png
+
+Prompts (ComfyUI image_from_text): a long-dead starved lion's face that is partly an old man's, seed 51; one extremely long
+starved leg, seed 61. The leg's width over its height is LEG_ASPECT in acts/Buer.kt.
 """
-import sys
 from pathlib import Path
-import numpy as np
-from PIL import Image, ImageFilter
-sys.path.insert(0, str(Path(__file__).parent))
-from atlas import key
-from ghosts import OUT, ROOT
-DST = ROOT / "app/src/main/assets/buer"
-DST.mkdir(parents=True, exist_ok=True)
-step = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1)
+import cv2, numpy as np
+from PIL import Image
+ROOT = Path(__file__).resolve().parents[2]
+SRC, OUT = ROOT / "media/gen", ROOT / "app/src/main/assets/buer"
+load = lambda n: np.asarray(Image.open(SRC / n).convert("RGB")).astype(np.float32) / 255
+save = lambda c, a, box, size, n: Image.fromarray((np.dstack([c, a]).clip(0, 1) * 255 + .5).astype(np.uint8)).crop(box).resize(size, Image.LANCZOS).save(OUT / n)
+LUMA = np.array([.3, .55, .15], np.float32)
 
+a = load("buer_face_b0.png"); h, w = a.shape[:2]; s = w / 768
+y, x = np.mgrid[0:h, 0:w] / s; cx, cy = 392, 345
+# No candle and no shoulders: the head and its hair, and black round it that thins out.
+r = np.hypot((x - cx) / 300, (y - cy) / np.where(y > cy, 320, 330)); body = np.clip((1 - r) / .22, 0, 1); body = body * body * (3 - 2 * body)
+shoulders = np.clip((y - 430) / 90, 0, 1) * np.clip((np.abs(x - cx) - 150) / 70, 0, 1); candle = np.clip((y - 600) / 40, 0, 1)
+c = a * (1 - np.maximum(shoulders, candle))[..., None]
+c = (c * .45 + (c @ LUMA)[..., None] * .55) * np.array([1, .97, .92])
+# The brow is lost: what light there is comes from below.
+c = c * (np.clip((y - 90) / 330, 0, 1) * .85 + .15)[..., None] * .95
+save(c, body, [int(v * s) for v in (cx - 330, cy - 330, cx + 330, cy + 330)], (768, 768), "face.png")
 
-def cut(name):
-    rgb, a = key(Image.open(OUT / f"{name}.png").convert("RGB"))
-    ys, xs = np.where(a > .3)
-    s = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    rgb, a = rgb[s], a[s]
-    # Open sores and green light in the fur: neither is ours.
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    grey = rgb.mean(-1, keepdims=True)
-    sore = step(r - 1.9 * np.maximum(g, b), 0, .06)[..., None]
-    rgb = rgb * (1 - sore) + grey * np.array([.75, .62, .5]) * sore
-    cold = step(np.minimum(g, b) - r, .01, .06)[..., None]
-    rgb = rgb * (1 - cold) + grey * np.array([.8, .7, .6]) * cold
-    v, u = np.mgrid[0:a.shape[0], 0:a.shape[1]] / np.array([a.shape[0], a.shape[1]])[:, None, None]
-    return rgb, a, u, v
-
-
-def save(name, rgb, a, size):
-    solid = (a > .9).astype(np.float32)
-    blur = lambda q: np.asarray(Image.fromarray((np.clip(q, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(8))).astype(np.float32) / 255
-    fill = blur(rgb * solid[..., None]) / np.maximum(blur(solid), .02)[..., None]
-    c = np.where(a[..., None] > .9, rgb, np.clip(fill, 0, 1))
-    im = Image.fromarray((np.dstack([c, a]) * 255).clip(0, 255).astype(np.uint8)).resize(size, Image.LANCZOS)
-    im.save(DST / f"{name}.png")
-    print(name, im.size, f"aspect {im.width / im.height:.3f}")
-
-
-rgb, a, u, v = cut("buer_face")
-a = a * (1 - step(np.hypot((u - .48) / .50, (v - .47) / .48), .93, 1.0))
-n = max(a.shape)
-pad = [((n - k) // 2, n - k - (n - k) // 2) for k in a.shape]
-save("face", np.pad(rgb, pad + [(0, 0)]), np.pad(a, pad), (768, 768))
-
-rgb, a, u, v = cut("buer_leg")
-# The thigh alone: the rump to the left of it and the tail to the right are let go.
-left = .22 + .16 * step(v, .30, .50)
-a = a * step(u, left, left + .10) * (1 - step(u, .78, .84) * (v < .30)) * step(v, .02, .20)
-x = slice(int(.20 * a.shape[1]), int(.92 * a.shape[1]))
-h = 1024
-save("leg", rgb[:, x], a[:, x], (round(h * (x.stop - x.start) / a.shape[0]), h))
+a = load("buer_leg_b0.png"); h, w = a.shape[:2]
+al = 1 - np.clip(((a[..., 1] - np.maximum(a[..., 0], a[..., 2])) / np.maximum(a[..., 1], .05) - .16) / .20, 0, 1)
+m = cv2.morphologyEx((al > .4).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+al *= cv2.dilate((lab == 1 + np.argmax(st[1:, 4])).astype(np.uint8), np.ones((5, 5), np.uint8))
+c = a.copy(); c[..., 1] = np.minimum(c[..., 1], (c[..., 0] + c[..., 2]) / 2 * 1.02)
+c = (c * .55 + (c @ LUMA)[..., None] * .45) * np.array([1, .96, .92]); c = np.clip(c ** 1.25 * .85, 0, 1)
+ys, xs = np.where(al > .3)
+c = c * (.15 + .85 * np.clip((np.arange(h) - ys.min()) / (h * .12), 0, 1))[:, None, None]
+box = (xs.min() - 4, ys.min() - 4, xs.max() + 4, ys.max() + 4)
+save(c, al, box, (round((box[2] - box[0]) * 1024 / (box[3] - box[1])), 1024), "leg.png")
