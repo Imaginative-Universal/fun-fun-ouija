@@ -54,7 +54,7 @@
     {"goto": "ask"},
     {"label": "promise"},
     {"say": "l8_who", "who": "fox", "text": "Good. Who? Only the first letter. I can find the rest.", "face": "joy", "stage": 7},
-    {"steer": "promise", "letters": 1},
+    {"steer": "promise", "letters": 1, "refuse": true},
     {"say": "l8_press", "who": "fox", "text": "Now press it, the same as always. You know how this goes.", "face": "stern", "stage": 7},
     {"rite": "press"},
     {"say": "l8_hush", "who": "fox", "text": "Promised. Now hush. It only hurts forwards, so we'll take it backwards.", "face": "stern", "stage": 7},
@@ -66,6 +66,12 @@
     {"do": "forget"},
     {"do": "close_board"},
     {"do": "end"},
-    {"wait": 2.5}
+    {"wait": 2.5},
+    {"say": "l8_lean", "who": "fox", "text": "You already thought of someone. I saw them.", "face": "stern", "stage": 7, "if": "never"},
+    {"say": "l8_pull", "who": "fox", "text": "Don't tell me, then. Hold still. I'll find it.", "face": "stern", "stage": 7, "if": "never"},
+    {"say": "l8_taken", "who": "fox", "text": "There. That one will do.", "face": "stern", "stage": 7, "if": "never"},
+    {"say": "l8_nag_1", "who": "fox", "text": "Your hand. Give it to me.", "face": "stern", "stage": 7, "if": "never"},
+    {"say": "l8_nag_2", "who": "fox", "text": "Go on. I'm in no hurry. I live here now.", "face": "stern", "stage": 7, "if": "never"},
+    {"say": "l8_nag_rite", "who": "fox", "text": "Press it. You've already promised.", "face": "stern", "stage": 7, "if": "never"}
   ]
 }

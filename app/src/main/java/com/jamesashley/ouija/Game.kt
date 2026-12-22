@@ -345,6 +345,7 @@ class Ouija : FuiScene() {
             ritual.clear(); herself.clear(); throat?.clear(); credits = -1f
         }
         story.beneath = around::beneath
+        story.lean = { herself.lean(gentle); atBack.closer(); sounds.play("breath", 1f) }
         story.staging = { b -> when (b.what) { "deck_in" -> !cards.out; "turn" -> cards.changing; "trapdoor", "cellar" -> loading; "small_turn" -> ritual.changing; "pass" -> passDue || breaches.passing; "book", "leaf" -> book.busy; "collect" -> siphon.busy; "forget" -> forgetting >= 0f; "dark" -> atBack.darkening; "strike" -> atBack.striking; else -> acts.any { it.busy(b) } } }
         story.rite = ::rite
         story.autoRite = { b -> when {

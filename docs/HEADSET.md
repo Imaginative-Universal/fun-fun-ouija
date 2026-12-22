@@ -43,6 +43,7 @@ headset. To go straight there: files `run1` and `lesson8` (see the next section)
 5. **The dark**: is it really black, with no strip of your room? Can you still see and press Quit?
 6. **The face**: a shape in the dark, 1.7 m off, then it rushes up and screams. Seen at all before it moves? Too fast, too near, too loud? `Nape.lit`, `RUSH`, `Nape.away`, `LUNGE`, `GONE`; the sound is `scream` in `AtBack.strike`. Then the
    same in the gentle setting: no lunge, no scream, dim and further off.
+   **Refuse the name** (lesson 8, "Who?"): go to NO, or wait 15 seconds. Leans in; then it pulls. Can you fight it, and feel it? `Refusal`, `Planchette.tug`.
 7. **After the thanks** (lesson 9): steps up to the chair, a pause, and her last words from behind.
 8. **Stairs** (lesson 7): see the next section.
 9. **The next card**: after the ending, do players understand that there is another game waiting? Koko says it when the

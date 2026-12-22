@@ -3974,5 +3974,41 @@
   "score": 1.0,
   "heard": "Good. He'll try the next window. There's always one open somewhere.",
   "item": "XPTzbEMgDrlEETsk6CvF"
+ },
+ "l8_lean": {
+  "text": "You already thought of someone. I saw them.",
+  "score": 1.0,
+  "heard": "You already thought of someone. I saw them.",
+  "item": "Pe4z7yNy1Y3sOI85VmKp"
+ },
+ "l8_pull": {
+  "text": "Don't tell me, then. Hold still. I'll find it.",
+  "score": 1.0,
+  "heard": "Don't tell me then. Hold still. I'll find it.",
+  "item": "2Ja7UoLMo704omwmuJhb"
+ },
+ "l8_taken": {
+  "text": "There. That one will do.",
+  "score": 1.0,
+  "heard": "There, that one will do.",
+  "item": "aaHgARX18gyyrDVuXdhY"
+ },
+ "l8_nag_1": {
+  "text": "Your hand. Give it to me.",
+  "score": 1.0,
+  "heard": "Your hand, give it to me.",
+  "item": "YiQlJrcbUNqT9ZsBq4Dv"
+ },
+ "l8_nag_2": {
+  "text": "Go on. I'm in no hurry. I live here now.",
+  "score": 1.0,
+  "heard": "Go on. I'm in no hurry. I live here now.",
+  "item": "8F9j3qtw8MuDHD02fwuE"
+ },
+ "l8_nag_rite": {
+  "text": "Press it. You've already promised.",
+  "score": 1.0,
+  "heard": "Press it. You've already promised.",
+  "item": "xj08GTZz3p1Bdlo1HfdC"
  }
 }

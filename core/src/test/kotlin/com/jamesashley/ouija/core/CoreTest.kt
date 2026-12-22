@@ -476,6 +476,34 @@ class CoreTest {
         assertEquals(emptyList<String>(), heard(mutableMapOf("table" to "1"), tip))
     }
 
+    /** A name refused is a name taken: she always ends with a letter, whatever the player does. */
+    @Test fun aNameRefusedIsTaken() {
+        for (own in listOf("MAY", "JO", "")) repeat(40) { assertTrue(own.isEmpty() || Refusal.forPlayer(own, kotlin.random.Random(it)).letter != own.take(1)) }
+        val order = listOf(Refusal.Step.LEAN, Refusal.Step.PULL, Refusal.Step.TAKE)
+        for (moving in listOf(false, true)) {
+            val r = Refusal("S"); val got = ArrayList<Refusal.Step>()
+            repeat(60 * 90) { r.update(1f / 60, null, false, moving)?.let { got += it } }
+            assertEquals(order, got)
+        }
+        val quick = Refusal("S")
+        assertEquals(Refusal.Step.LEAN, quick.update(0.1f, Board.NO, false, true))
+        assertEquals(Refusal.Step.PULL, quick.update(0.1f, Board.GOODBYE, false, true))
+        assertEquals("the pull is not over at a word", null, quick.update(0.1f, Board.NO, false, true))
+        val waits = Refusal("S"); repeat(6000) { assertEquals(null, waits.update(0.1f, null, true, false)) }
+
+        fun run(p: Planchette, seconds: Int, hand: () -> P2?): String? { repeat(seconds * 60) { p.update(1f / 60, hand(), 0.01f)?.let { return it } }; return null }
+        // Let go of, it gets there by itself; held on to at the other end, it does not.
+        val left = Planchette(); left.steer(); left.tug("S"); assertEquals("S", run(left, 20) { null })
+        val away = Board.glyphs.getValue(Board.NO)
+        val held = Planchette(); held.steer(); var at = held.pos
+        run(held, 6) { at += (away - at) * 0.02f; at }
+        held.tug("S"); var far = 0f
+        repeat(600) { assertEquals("it can be fought", null, held.update(1f / 60, away, 0.01f)?.takeIf { it != Board.NO }); far = maxOf(far, held.pos.dist(away)) }
+        assertTrue("and is seen to pull, but not out of the hand: $far", far in 0.012f..0.06f && held.touching)
+        // But then it is taken, though the hand stays where it was.
+        held.take("S"); assertEquals("S", run(held, 15) { away })
+    }
+
     /** The shipped script: every lesson parses, and line ids are unique across the game. */
     @Test fun shippedScriptIsSound() {
         val files = File("../app/src/main/assets/script").walk().filter { it.extension == "json" }.toList()

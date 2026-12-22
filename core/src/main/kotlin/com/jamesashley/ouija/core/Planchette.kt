@@ -39,12 +39,22 @@ class Planchette {
 
     val busy get() = path.isNotEmpty()
 
-    /** It is moving with nobody's hand on it: only once in the whole game, at the very end. */
+    /** It is moving with nobody's hand on it: at the very end of the game, and when a name is refused (see [Refusal]). */
     var alone = false
         private set
 
     /** Goes to GOODBYE by itself, slowly, and stops there. */
     fun farewell() { clear(); alone = true; path += Stop(Board.glyphs.getValue(Board.GOODBYE), Board.GOODBYE, 1.2f) }
+
+    /** Metres a second it creeps toward its [lure] when no hand is on it; with one, it drags against the hand. */
+    private var creep = 0f
+    private var strain = 0f
+
+    /** Steered still, but it wants to be at [glyph]: it can be fought, and does not stop when it is let go of. */
+    fun tug(glyph: String) { lure = Board.glyphs.getValue(glyph); influence = 0.62f; if (!steering) steer(); creep = CREEP; strain = 0f }
+
+    /** Goes to [glyph], hand or no hand, and names it. */
+    fun take(glyph: String) { clear(); lure = null; influence = 1f; alone = true; path += Stop(Board.glyphs.getValue(glyph), glyph, 0.9f) }
 
     /** Goes to each letter of [text] in turn. A doubled letter is left and touched again. */
     fun spell(text: String, hold: Float = 0.55f) {
@@ -77,7 +87,7 @@ class Planchette {
     /** Gives the planchette to the player. A glyph it already stands on is not an answer until it is left. */
     fun steer() { path.clear(); dwell = 0f; steering = true; restGlyph = Board.at(pos); restTime = 0f; armed = restGlyph == null }
 
-    fun clear() { path.clear(); steering = false; dwell = 0f; alone = false }
+    fun clear() { path.clear(); steering = false; dwell = 0f; alone = false; creep = 0f }
 
     /**
      * One frame. [hand]: the resting point of the hand over the board, or null; [height]: metres above the planchette.
@@ -86,7 +96,13 @@ class Planchette {
     fun update(dt: Float, hand: P2?, height: Float): String? {
         contact(dt, hand, height)
         if (alone) return guided(dt * SLOWLY).also { if (path.isEmpty()) alone = false }
-        if (!touching) return null
+        if (!touching) {
+            val to = lure
+            if (!steering || creep <= 0f || to == null) return null
+            val d = to.dist(pos)
+            if (d > 0.0015f) pos += (to - pos) * (min(d, creep * dt) / d)
+            return rest(dt)
+        }
         return if (steering) steered(dt, hand ?: pos) else guided(dt)
     }
 
@@ -123,8 +139,11 @@ class Planchette {
             // A pull that can be beaten: it follows the hand, and the lure drags at it all the way at a steady speed.
             // (Blending the two places instead holds it near the lure however hard the hand pulls.)
             val lead = hand - pos; val back = to - pos
-            val go = lead * min(10f, if (lead.len > 0f) PULL / lead.len else 0f)
-            val drag = if (back.len > 0.004f) back * ((1f - influence) * PULL / back.len) else P2(0f, 0f)
+            // Tugged, it strains at the hand and lurches: it gives a few centimeters and is won back again.
+            val pulls = creep > 0f
+            if (pulls) strain += dt
+            val go = lead * min(if (pulls) 2.4f else 10f, if (lead.len > 0f) PULL / lead.len else 0f)
+            val drag = if (back.len > 0.004f) back * ((1f - influence) * PULL / back.len * if (pulls) 1f + 0.9f * sin(strain * 4.4f) else 1f) else P2(0f, 0f)
             pos += (go + drag) * dt
             return rest(dt)
         }
@@ -162,5 +181,6 @@ class Planchette {
         const val PULL = 0.12f
         /** Alone it goes at this share of its usual speed. */
         private const val SLOWLY = 0.55f
+        private const val CREEP = 0.035f
     }
 }
