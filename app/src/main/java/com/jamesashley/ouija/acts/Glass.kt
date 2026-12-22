@@ -1,6 +1,13 @@
 package com.jamesashley.ouija.acts
 
 import android.util.Log
+import com.jamesashley.ouija.kit.scene.card
+import com.jamesashley.ouija.kit.scene.flat
+import com.pico.spatial.core.ecs.LoadType
+import com.pico.spatial.core.ecs.resource.TextureResource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.pico.spatial.core.math.Vector2
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.board.BoardSet
@@ -139,12 +146,30 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     override val atWork get() = working > 0f
     override val tall get() = shown && burst < 0f
 
+    private suspend fun picture(name: String): TextureResource? = withContext(Dispatchers.IO) { runCatching { TextureResource.load("breach/$name.jpg", LoadType.FROM_ASSETS).also { it.toGlobal() } } }
+        .onFailure { Log.w(Kit.TAG, "glass: no $name ($it)") }.getOrNull()
+
     override suspend fun make() {
         pieces += Piece(5, 0.95f, 0.02f, 1.05f); delay(20)
         pieces += Piece(9, -1.10f, 0.12f, 1.15f); delay(20)
+        val room = picture("parlour")
+        picture("parlour_grey")?.let { t -> for (p in pieces) p.hole.world.addChild(meshEntity("glass-grey", flat().apply { setBaseColorTexture(t) }) { card(6.6f, 4.8f, 0f, 0.1f, -3.15f) }) }
         val chrome = PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color4(0.80f, 0.86f, 0.92f, 1f)); setMetallic(1f); setRoughness(0.06f) }
         for ((i, s) in broken.shards.sortedByDescending { it.area }.take(BITS).withIndex()) {
             val e = meshEntity("glass-bit$i", chrome, s.solid(false)); e.components.set(EnvironmentLightingSettingsComponent(0.6f))
+            // Each still has its own part of a room in it: the player's, and not as it is.
+            room?.let { t ->
+                val u = 0.22f + 0.56f * ((i * 0.618f) % 1f); val v = 0.30f + 0.40f * ((i * 0.377f) % 1f)
+                e.addChild(meshEntity("glass-bit-face$i", flat().apply { setBaseColorTexture(t); setBaseColor(Color4(0.62f, 0.72f, 0.80f, 1f)) }) {
+                    val q = 1f - s.bevel; val h = s.thick / 2 + 0.0004f
+                    fun at(k: Int, z: Float) = Vector3(s.px[k] * q, s.py[k] * q, z)
+                    fun uv(k: Int, way: Float) = Vector2(u + way * s.px[k] * 1.5f, v + s.py[k] * 2f)
+                    for (k in 1 until s.n - 1) {
+                        quadUv(at(0, h), at(k, h), at(k + 1, h), at(0, h), uv(0, 1f), uv(k, 1f), uv(k + 1, 1f), uv(0, 1f))
+                        quadUv(at(0, -h), at(k + 1, -h), at(k, -h), at(0, -h), uv(0, -1f), uv(k + 1, -1f), uv(k, -1f), uv(0, -1f))
+                    }
+                })
+            }
             ctx.root.addChild(e.place(PARKED)); bits += Bit(s, e)
             delay(12)
         }

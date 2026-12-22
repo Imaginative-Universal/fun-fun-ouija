@@ -1,6 +1,7 @@
 # Plan: the doll, the button, new scares, and the review's fixes
 
-Playthrough 1 keeps its story and pace. Only the fixes marked *(run 1)* touch it. Nothing here is built yet.
+Playthrough 1 keeps its story and pace. Only the fixes marked *(run 1)* touch it. All of it is built (21 December 2026);
+what to try on the headset is in `docs/HEADSET.md`, last section. Added since: spiders (section 3).
 
 The thread through the new parts: **every harm the player agrees to is written down, and later it is done to them.** Koko
 never says so. She only remembers.
@@ -51,12 +52,14 @@ Each happens once per playthrough and is not repeated. Only the idea of a scene 
 | Where | What happens | The idea is from |
 |---|---|---|
 | Run 2, lesson 2 | The player hides the coin under a hand and two small claps answer from inside a real wall | *The Conjuring* |
+| Run 2, lesson 3 | The board has spelled ABOVE YOU. The ceiling breaks open over the table and wet arms with suckers feel their way down. One pats the table; one comes to the player's face and stops. Then all are gone at once | the owner's own |
 | Run 2, lesson 7 | A figure stands in a real corner of the room, back turned, and never moves or turns. It is gone when the candles go out | *The Blair Witch Project* |
 | **Run 3, lesson 7** | **The boy.** A cat's bell under the table. A mew, too low. If the player looks down, a pale boy's face looks up from between their knees, mouth open, and the mew comes out of it | Toshio, *Ju-On: The Grudge* |
 | Run 3, lesson 6 | In the grey room behind the glass a sheet-covered chair has someone's shape in it. Each look away, the sheet is lower | *The Orphanage*, *A Tale of Two Sisters* |
 | Run 4, lesson 2 | One knock asks one knock: the player raps the table and it is answered, each time from nearer | *The Changeling* |
 | Run 4, lesson 5 | A far, small figure walks toward the player across the room, slowly, with one wrong step in it, and does not stop at the furniture | *Pulse*, *It Follows* |
 | Run 4, lesson 3 | The light in the room dims and returns, slowly. Each time, someone is a step closer. Never quick, so it is no strobe | *Lights Out* |
+| Run 5, lesson 2 | A crack runs up a real wall, small spiders pour out of it, spread over the walls and come across the floor. The light goes; when it is back there are none, and Koko asks what the player is looking at | the owner's own |
 | Run 5, lesson 3 | Koko talks from in front while her voice, saying something else, comes from behind | *Hereditary*, *The Exorcist* |
 | Run 5, lesson 6 | Something clings where the real wall meets the ceiling, above and behind. No sound but one tongue click | *Hereditary* |
 

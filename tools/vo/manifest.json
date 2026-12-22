@@ -2186,10 +2186,10 @@
   "item": "0fsLpnpSekYhVf75Ac3v"
  },
  "r3_l7_story": {
-  "text": "Do you want to know her name? She had a husband, and a garden. He said, lie down. She said a word, and flew away.",
+  "text": "Do you want to know her name? She had a husband, and a garden. The board tells it better than I do.",
   "score": 1.0,
-  "heard": "Do you want to know her name? She had a husband and a garden. He said, \"Lie down.\" She said a word and flew away.",
-  "item": "WEAlgqOkusTGPa50feJG"
+  "heard": "Do you want to know her name? She had a husband and a garden. The board tells it better than I do.",
+  "item": "tY12vdnHMjVgEoJv6xKK"
  },
  "r3_l7_word": {
   "text": "Nobody knows what the word was. They only wrote down that she went.",
@@ -3302,10 +3302,10 @@
   "item": "JpV5PucgjKm2It659rkp"
  },
  "r5_l3_buried": {
-  "text": "Somebody did. Up to the neck, with his dinner just where he couldn't reach. That's how you make one. It wasn't my idea. I only held the spade.",
+  "text": "Somebody did. It wasn't my idea. I only held the spade.",
   "score": 1.0,
-  "heard": "Somebody did, up to the neck, with his dinner just where he couldn't reach. That's how you make one. It wasn't my idea. I only held the spade.",
-  "item": "4Vxqi5AepXie24M2iLk7"
+  "heard": "Somebody did. It wasn't my idea. I only held the spade.",
+  "item": "PpY2ZmpX0faqUszZwUZH"
  },
  "r5_l3_holes": {
   "text": "And then I needed a name with a bit of bite in it. So I kept his. He's never stopped looking for it.",
@@ -3774,5 +3774,173 @@
   "score": 1.0,
   "heard": "I said don't look. They haven't finished putting their faces on.",
   "item": "PFDU6WZlx4gDfYXvXFfV"
+ },
+ "l8_last": {
+  "text": "You've met the last one who sat there. On the stairs, with the wet hair. She promised me you.",
+  "score": 1.0,
+  "heard": "You've met the last one who sat there on the stairs with the wet hair. She promised me you.",
+  "item": "E5oVvlXqzsw79766De1u"
+ },
+ "r2_l2_hide": {
+  "text": "Let's play hide and clap! Put your hand flat over the coin, so nobody can see it. Whoever's hiding has to clap.",
+  "score": 1.0,
+  "heard": "Let's play hide and clap. Put your hand flat over the coin so nobody can see it. Whoever's hiding has to clap.",
+  "item": "VzgS1NyrLXERPYEKCe9B"
+ },
+ "r2_l2_clap": {
+  "text": "I haven't got my hands out. Have you?",
+  "score": 1.0,
+  "heard": "I haven't got my hands out, have you?",
+  "item": "1LWOKWHAXXJUZ0CaNBFk"
+ },
+ "r2_l5_pins": {
+  "text": "There are three pins. Take one, and push it in. Anywhere you like.",
+  "score": 1.0,
+  "heard": "There are three pins. Take one and push it in anywhere you like.",
+  "item": "wJmK5IjBWcCzTxo7revx"
+ },
+ "r2_l5_more": {
+  "text": "There's two left. They don't like being left over.",
+  "score": 1.0,
+  "heard": "There's two left. They don't like being left over.",
+  "item": "AeYdE4Ohp5QjcWY2tFCl"
+ },
+ "r2_l5_stop": {
+  "text": "You can stop now, if you want. Nobody has to know you thought about it.",
+  "score": 1.0,
+  "heard": "You can stop now if you want. Nobody has to know you thought about it.",
+  "item": "JexlaAlO2kipu9O2yD8t"
+ },
+ "r2_l5_name": {
+  "text": "Oh. It was the wrong way up.",
+  "score": 1.0,
+  "heard": "Oh, it was the wrong way up.",
+  "item": "YqHH9oGceSOPL5m4HsVS"
+ },
+ "r2_l5_spared": {
+  "text": "You're no fun. I'll keep it for you.",
+  "score": 1.0,
+  "heard": "You're no fun. I'll keep it for you.",
+  "item": "SGg0gNKvJWbA1Um2ILP7"
+ },
+ "r2_l8_p0": {
+  "text": "One kind thought. I can't do anything with that. What a waste.",
+  "score": 1.0,
+  "heard": "One kind thought? I can't do anything with that. What a waste.",
+  "item": "5H5c9IP100fl21wwJIIF"
+ },
+ "r4_l2_rap": {
+  "text": "Knock on the table. Just once. It likes to be asked nicely.",
+  "score": 1.0,
+  "heard": "Knock on the table just once. It likes to be asked nicely.",
+  "item": "jnThIRjdP66C5acQh1zh"
+ },
+ "r4_l2_again": {
+  "text": "It only knocks back. Once more.",
+  "score": 1.0,
+  "heard": "It only knocks back once more.",
+  "item": "aMWGNIS1f5e2wrB1cYET"
+ },
+ "r4_l5_board": {
+  "text": "Now who put that out? I packed it away. Hand on the heart, quickly, before it says it on its own.",
+  "score": 1.0,
+  "heard": "Now, who put that out? I packed it away. Hand on the heart, quickly, before it says it on its own.",
+  "item": "Xp5Lw3YmsmXTLkyjcBz7"
+ },
+ "r2_l5_doll": {
+  "text": "Oh, look what they left you. It's a poppet. Think of somebody you don't like. Don't tell me who. It knows.",
+  "score": 0.93,
+  "heard": "Oh, look what they left you. It's a Pop It. Think of somebody you don't like. Don't tell me who. It knows.",
+  "item": "F1PYnVMa0Zbivw0lArGO"
+ },
+ "r2_l5_pin1": {
+  "text": "There. That's all it is. Did it feel like anything?",
+  "score": 1.0,
+  "heard": "There, that's all it is. Did it feel like anything?",
+  "item": "PvXosr9zEKpEXeTr8a2M"
+ },
+ "r2_l5_pin2": {
+  "text": "Ooh! That one was only next door.",
+  "score": 1.0,
+  "heard": "Ooh, that one was only next door.",
+  "item": "sCXIzufSmwSX8zqkDdPm"
+ },
+ "r2_l8_p1": {
+  "text": "One pin. It went in somebody. You did ask it to.",
+  "score": 1.0,
+  "heard": "One pin, it went in somebody you did ask it to.",
+  "item": "hlXjybeUjTRwo9So0BMx"
+ },
+ "r2_l8_p2": {
+  "text": "Two pins. The first one was only to see. What was the second one for?",
+  "score": 1.0,
+  "heard": "Two pins. The first one was only to see. What was the second one for?",
+  "item": "4XcsTyqF7iPFjc4lxvUb"
+ },
+ "r2_l8_p3": {
+  "text": "Three pins. I said you could stop. I always say it, and nobody ever does.",
+  "score": 1.0,
+  "heard": "Three pins. I said you could stop. I always say it, and nobody ever does.",
+  "item": "ohkl4Bil5w3Oxu0vUbGB"
+ },
+ "r3_l5_box": {
+  "text": "You can have it back, if you like. Your reflection. You only have to press that.",
+  "score": 1.0,
+  "heard": "You can have it back if you like, your reflection. You only have to press that.",
+  "item": "6xQVHZvyOZYITDQgy5sT"
+ },
+ "r3_l5_know": {
+  "text": "I don't know what it does. I know what it does for you.",
+  "score": 1.0,
+  "heard": "I don't know what it does. I know what it does for you.",
+  "item": "4VKp2vty1lzs0y36VvUR"
+ },
+ "r3_l5_better": {
+  "text": "All better!",
+  "score": 1.0,
+  "heard": "All better.",
+  "item": "sjSKtvKHpfczI7Gc0Dfz"
+ },
+ "r3_l5_else": {
+  "text": "Somebody else will.",
+  "score": 1.0,
+  "heard": "Somebody else will.",
+  "item": "GlThdIjcTkQURcGwk0Rv"
+ },
+ "r4_l5_theirs": {
+  "text": "Oh, that's only somebody getting theirs back.",
+  "score": 1.0,
+  "heard": "Oh, that's only somebody getting theirs back.",
+  "item": "UXLuhHAC325GE3df9j8S"
+ },
+ "r4_l5_two": {
+  "text": "Two. It didn't even wait to be asked.",
+  "score": 1.0,
+  "heard": "Two, it didn't even wait to be asked.",
+  "item": "sL6jabamyH0wVcZpLIWP"
+ },
+ "r4_l7_one": {
+  "text": "One. There isn't a little number after that. I've looked.",
+  "score": 1.0,
+  "heard": "One. There isn't a little number after that. I've looked.",
+  "item": "WkPvww5rsD3xa7Q1kw3c"
+ },
+ "r5_l2_what": {
+  "text": "What? What are you looking at? There's nothing on the wall. I'd have said.",
+  "score": 1.0,
+  "heard": "What? What are you looking at? There's nothing on the wall. I'd have said.",
+  "item": "Z6zMPDy47HvWxwzDExVG"
+ },
+ "r5_l3_say": {
+  "text": "Say he's got the wrong house. Go on. Out loud. He's listening.",
+  "score": 1.0,
+  "heard": "Say he's got the wrong house. Go on, out loud. He's listening.",
+  "item": "Bm3sJ1xNm3mA2ei7SkFS"
+ },
+ "r5_l3_under": {
+  "text": "That isn't her. I'm behind you. Let me out.",
+  "score": 1.0,
+  "heard": "That isn't her. I'm behind you. Let me out.",
+  "item": "gdALdaBtY5pmJOZIosbz"
  }
 }

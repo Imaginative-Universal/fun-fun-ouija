@@ -81,7 +81,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     override fun perform(b: Beat): Boolean {
         when (b.what) {
             "clap" -> { around.play("claps", wall(), if (gentle()) 0.6f else 1f); Log.i(Kit.TAG, "frights: two claps") }
-            "corner" -> { begin("corner", "back", 1.62f); at = table.world(Vector3(-0.62f, 0f, -1.75f)).let { Vector3(it.x, ctx.floor, it.z) } }
+            "corner" -> { begin("corner", "back", 1.62f); at = table.world(Vector3(0.62f, 0f, -1.80f)).let { Vector3(it.x, ctx.floor, it.z) } }
             "sheet" -> { begin("sheet", "sheet1", 1.28f); at = off(-1.15f, 2.1f); around.play("creak", Vector3(at.x, at.y + 0.5f, at.z), 0.6f) }
             "boy" -> { begin("boy", "boy", 0.40f); around.play("bell", under(), 0.7f) }
             "dims" -> { begin("dims", "veil", 1.72f); way = 0.42f }
@@ -217,9 +217,10 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     /** Between the knees, looking up: only for somebody who looks down. For anybody else there is the bell, and fingers under the table. */
     private fun boy(dt: Float) {
         val f = film ?: return
-        // Never nearer the eyes than an arm's length.
-        val p = under().let { Vector3(it.x, minOf(it.y, ctx.eye.y - 0.62f), it.z) }
-        val a = angle(Vector3(p.x, p.y + 0.2f, p.z))
+        // On the player's side of the table's edge, or that hides him; never nearer the eyes than an arm's length.
+        val ahead = ((table.local(ctx.eye).z - 0.30f) * 0.6f).coerceIn(0.07f, 0.17f)
+        val p = Vector3(ctx.eye.x - sin(table.yaw) * ahead, minOf(ctx.floor + 0.62f, ctx.eye.y - 0.56f), ctx.eye.z - cos(table.yaw) * ahead)
+        val a = angle(p)
         if (stage == 0) {
             if (!gentle() && t > 1.2f && a < 32f) { stage = 1; t = 0f; around.play("mew", p, 0.9f); Log.i(Kit.TAG, "frights: the boy looks up") }
             else if (t > 7f && t - dt <= 7f || t > 13f && t - dt <= 13f) around.play(if (gentle()) "bell" else "taps", p, 0.7f)
@@ -228,10 +229,11 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         }
         val up = smooth(t / 0.45f) * (1f - smooth((t - 1.9f) / 0.5f))
         f.opacity = up
-        val q = Vector3(p.x, p.y - 0.16f * (1f - up), p.z)
-        val d = hypot(ctx.eye.x - q.x, ctx.eye.z - q.z)
-        // Its face is turned up to theirs.
-        f.entity.move(q, yawQuat(facing(q)) * Quat(X_AXIS, -atan2(ctx.eye.y - q.y - 0.2f, d) * 0.85f))
+        // [p] is the middle of his face, and that is turned up to theirs: he all but lies on his back.
+        val lean = atan2(ctx.eye.y - p.y, ahead) * 0.90f
+        val low = 0.26f + 0.14f * (1f - up)
+        f.gain = 0.70f
+        f.entity.move(Vector3(p.x + sin(table.yaw) * sin(lean) * low, p.y - cos(lean) * low - 0.10f * (1f - up), p.z + cos(table.yaw) * sin(lean) * low), yawQuat(facing(p)) * Quat(X_AXIS, -lean))
         if (t > 2.5f) end()
     }
 

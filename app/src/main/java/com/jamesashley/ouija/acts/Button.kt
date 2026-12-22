@@ -14,6 +14,7 @@ import com.jamesashley.ouija.kit.scene.PARKED
 import com.jamesashley.ouija.kit.scene.Ribbons
 import com.jamesashley.ouija.kit.scene.Shaders
 import com.jamesashley.ouija.kit.scene.X_AXIS
+import com.jamesashley.ouija.kit.scene.card
 import com.jamesashley.ouija.kit.scene.ease
 import com.jamesashley.ouija.kit.scene.flat
 import com.jamesashley.ouija.kit.scene.meshEntity
@@ -24,15 +25,19 @@ import com.jamesashley.ouija.kit.scene.smooth
 import com.jamesashley.ouija.kit.scene.yawQuat
 import com.jamesashley.ouija.room.prop
 import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.LoadType
 import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.TransformComponent
+import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -75,9 +80,8 @@ class Button(private val ctx: SceneContext, private val table: BoardSet, private
     private var clock = 0f
 
     init {
-        shard.world.addChild(meshEntity("shard-room", flat().apply { setBaseColor(Color4(0.030f, 0.036f, 0.044f, 1f)) }) {
-            quad(Vector3(-2f, -1.5f, -1.8f), Vector3(2f, -1.5f, -1.8f), Vector3(2f, 1.5f, -1.8f), Vector3(-2f, 1.5f, -1.8f))
-        })
+        // Its cut edge, which catches the light and opens with it.
+        shard.fringe(flat().apply { setBaseColor(Color4(0.62f, 0.72f, 0.76f, 1f)) }, 0.045f)
         Shaders.params("Flow") { set("Speed", 0f); set("Scale", 3f); set("Warp", 0.04f); set("Core", 0f); set("Gain", 1.6f) }?.material?.let { shard.world.addChild(ModelEntity(hands.mesh, it).place(Vector3(0f, 0f, 0f))) }
     }
 
@@ -92,6 +96,10 @@ class Button(private val ctx: SceneContext, private val table: BoardSet, private
             if (e.getName().startsWith("knob")) { knob = e; up = at }
         }
         root.addChild(p.root.place(Vector3(0f, 0f, 0f)))
+        // The room that every piece of the mirror has in it, by less light, so that the hands are what shows.
+        val room = withContext(Dispatchers.IO) { runCatching { TextureResource.load("breach/parlour.jpg", LoadType.FROM_ASSETS).also { it.toGlobal() } } }
+            .onFailure { Log.w(Kit.TAG, "button: no parlour ($it)") }.getOrNull()
+        shard.world.addChild(meshEntity("shard-room", flat().apply { if (room != null) { setBaseColorTexture(room); setBaseColor(Color4(0.30f, 0.36f, 0.42f, 1f)) } else setBaseColor(Color4(0.030f, 0.036f, 0.044f, 1f)) }) { card(4.4f, 3.2f, 0f, 0f, -1.8f) })
         touch.move(Vector3(0f, up.y + 0.01f, 0f))
         loaded = true
         Log.i(Kit.TAG, "button: lid ${lid != null}, knob ${knob != null}")

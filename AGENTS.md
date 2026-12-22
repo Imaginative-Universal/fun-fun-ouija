@@ -23,8 +23,8 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 - The title asks who is playing, from the names in Koko's book (core `Book`), or a new game. Each name has its own
   progress. Every playthrough has nine lessons and starts again as "only a game"; `Pact.run` says which it is.
 - After an ending the player is told that the next game is another one: Koko (`*_next` in lesson 9), the card ("card 1 of
-  5") and the title, which goes straight on to it (`Pact.nextWaits`). "You know this is just a game, right?" is said twice
-  in each of playthroughs 2 to 5, just after something has gone wrong; keep it that rare.
+  5") and the title, which goes straight on to it (`Pact.nextWaits`). "You know this is just a game, right?" is said once
+  in each of playthroughs 2 to 5, at its worst moment; keep it that rare.
 - Playthroughs 1 to 4 end one way: the player promises the first letter of somebody else's name and forgets (`ended` =
   `Pact.PROMISED`). NO and GOODBYE are answered and asked again. `Pact.again` then keeps the name, the count and who came through.
 
@@ -77,6 +77,13 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   and one sits on a real chair or sofa if the scan has one that faces the player (kit `Walls.seats`), else stands.
 - The fox's lines also have two layers each in `assets/vo_deep/` (made by `vo.py build`), which `Around.surround` plays behind the
   player and round their head.
+- The later nights (`docs/PLAN-LATER-NIGHTS.md`): `acts/Doll.kt` (the poppet and its pins, runs 2 and 4), `acts/Button.kt` (the box, runs 3
+  and 4), `acts/Spiders.kt` (run 5, lesson 2) and `acts/Frights.kt` (one-time scares). While one of them is on, nothing else comes to the
+  edge of sight (`Unseen.upstaged`, and `ALONE` in `Game.kt`). What the player does with the pins and the button is a fact (`pins`, `pressed`).
+- Koko has one true form: `guide/Herself.kt`, the nine-tailed fox. The back of her paper (`koko/back.png`) is made from that model by
+  `tools/models/paperback.py`, and in run 5 she stands up behind the paper.
+- A beat with `"under"` and `"undertext"` has a second line that comes from behind the player while Koko speaks; `vo.py` records it too.
+- Menu and Quit are one tab on the table that unfolds when it is looked at or a finger comes near (`Host.menuFolded`, `Game.wantMenu`).
 - `breach/Throat.kt`: the mouth in the ceiling; it leans along the player's line of sight. Its pictures: `tools/models/throat_tex.py`.
 - `docs/SPIKES.md`: what was proven, and what was not. `docs/LORE.md`: what the script borrows, and what is ours.
 

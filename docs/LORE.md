@@ -32,6 +32,14 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
   a nail on the window (*Salem's Lot*); clicking in a throat (*A Quiet Place*, the figures of the first playthrough's
   basement). Only the idea of each moment is taken; every sound is newly made.
 - **The mirror that gives like water**: Cocteau's *Orphée* and Carpenter's *Prince of Darkness*. Only the idea is taken.
+- **The poppet** (playthrough 2): the old English word for a small figure made to stand for somebody. Koko calls it that and nothing else, so
+  that no living religion is made the villain. It has no likeness, nobody is named, and nothing is asked for or kept but how many pins went in.
+- **The box with a button** (playthroughs 3 and 4): the idea is Richard Matheson's "Button, Button". What it does is never said.
+- **The arms out of the ceiling** (playthrough 2) are nobody's in particular. The board says only where they are: above you.
+- **The later nights' scares** (`acts/Frights.kt`), the idea of each and nothing more: somebody standing in the corner (*The Blair Witch
+  Project*); a pale boy with a cat's voice (*Ju-On*); a sheet with somebody under it (*The Orphanage*, *A Tale of Two Sisters*); a knock that is
+  answered (*The Changeling*); someone nearer each time the light goes (*Lights Out*); one wrong step (*Pulse*); a voice from the wrong place
+  (*The Exorcist*); something holding on under the ceiling (*Hereditary*). The boy, his picture and his sounds are ours.
 
 ## Ours
 
@@ -48,6 +56,9 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
 - Her book holds the name of everyone who has played. To be crossed out of it is to be free of her.
 - She left the dog out of her own name, and taught the player to fight him because paper has no hands. The spells work on
   anything that has a name, and she has one.
+- Every harm the player agrees to is written down, and later it is done to them. The pins open on the player's own hand and stand on the bill;
+  the button they pressed goes down by itself a playthrough later, and something of theirs is gone. Koko never explains it.
+- The woman with the wet hair was the last one who sat at this table. She promised somebody too (lesson 8).
 - The Tally: each power costs something that cannot be checked (a memory, a shadow, a reflection, a name).
 - All signs, seals and spoken words are invented. No real conjuration is quoted.
   The one exception is the light that looks the room over at the start: its signs are the alchemists' and astrologers'

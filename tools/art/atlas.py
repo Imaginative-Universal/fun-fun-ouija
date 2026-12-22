@@ -11,14 +11,14 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[2]
 SRC, OUT = ROOT / "media/ghost", ROOT / "app/src/main/assets/ghost"
 OUT.mkdir(parents=True, exist_ok=True)
-SHEETS = {"tall": (6, 4), "near": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6), "creep": (4, 6), "shroud": (4, 6), "boy": (4, 6), "sit": (6, 4)}
+SHEETS = {"tall": (6, 4), "near": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6), "creep": (4, 6), "shroud": (4, 6), "boy": (4, 6), "pace": (6, 4), "sit": (6, 4)}
 # Pictures that hold still: one cell, made straight from media/ghost/<name>.png. The chair under a dust sheet, three times
 # (sheet1 and sheet3 are edits of sheet2: "cover the head", "the sheet has slipped into the lap"), and a man seen from behind.
 STILLS = ("back", "sheet1", "sheet2", "sheet3")
 SIZE = 2048
 
 
-GREY = ("tall", "walk", "near", "creep", "shroud", "sit")
+GREY = ("pace", "tall", "walk", "near", "creep", "shroud", "sit")
 
 
 def linen(c):
@@ -38,14 +38,17 @@ def matte(im):
     return np.asarray(remove(im, session=cutter(), only_mask=True).convert("L")).astype(np.float32) / 255
 
 
-def key(im, wide=False):
+def key(im, wide=False, dark=False):
     a = np.asarray(im).astype(np.float32) / 255
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     other = np.maximum(r, b)
     spill = np.clip(g - other, 0, 1)
     # How green for how bright: the ground is darker at the bottom and round the edges.
-    k = spill / np.maximum(g, 0.06)
+    k = spill / np.maximum(g, 0.16 if dark else 0.06)
     alpha = 1 - np.clip((k - 0.50) / 0.28, 0, 1)
+    if dark:
+        # A black robe with the ground's light in it is barely green at all; the ground between the feet, in shadow, is.
+        alpha = np.minimum(alpha, 1 - np.clip((spill - 0.10) / 0.06, 0, 1))
     g2 = np.minimum(g, other * 1.0)
     rgb = np.stack([r, g2, b], -1)
     m = matte(im)
@@ -88,10 +91,15 @@ if __name__ == "__main__":
               files = sorted(Path(t).glob("*.png"))
               # The last frame is the first again.
               frames = [Image.open(files[round(i * (len(files) - 1) / n)]).convert("RGB") for i in range(n)]
-        keyed = [key(f, name == "sheet3") for f in frames]
+        keyed = [key(f, name == "sheet3", name == "pace") for f in frames]
         if name in GREY:
             # The gown took the ground's colour: grave linen, not turquoise.
             keyed = [(linen(c), a) for c, a in keyed]
+        if name == "boy":
+            # Drowned, not blue: most of the lamp's colour goes, and he goes off into the dark from the chest down.
+            h = keyed[0][1].shape[0]; y = np.arange(h)[:, None] / h
+            keyed = [((c * 0.35 + (c @ np.array([0.4, 0.4, 0.2], np.float32))[..., None] * 0.65) * np.array([0.92, 0.95, 0.88], np.float32) * np.clip(1.1 - 0.9 * np.clip((y - 0.62) / 0.3, 0, 1), 0.2, 1)[..., None],
+                      a * np.clip((0.97 - y) / 0.22, 0, 1)) for c, a in keyed]
         if name == "walk":
             keyed = other_foot(keyed)
         solid = np.max([a for _, a in keyed], 0) > 0.5

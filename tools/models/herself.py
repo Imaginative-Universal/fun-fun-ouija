@@ -17,7 +17,10 @@ OUT = ROOT / "app/src/main/assets/props"
 args = sys.argv[sys.argv.index("--") + 1:]
 # A third and fourth argument make another figure the same way: its name, and how tall ("pazuzu" 1.0).
 NAME = args[2] if len(args) > 2 else "herself"
-SIZE, TALL = 2048, float(args[3]) if len(args) > 3 else 2.25
+TALL = float(args[3]) if len(args) > 3 else 2.25
+# A thing for the hand is lit from as near, for its size, as a figure is; and needs a smaller picture and fewer samples.
+SMALL = TALL < 0.5
+SIZE, NEAR = (1024, TALL / 2.25) if SMALL else (2048, 1.0)
 # A fifth: how far the middle tones are raised after baking (bronze wants less than bone).
 LIFT = float(args[4]) if len(args) > 4 else 1.6
 
@@ -47,7 +50,7 @@ if o.data.has_custom_normals:
     bpy.ops.mesh.customdata_custom_splitnormals_clear()
 bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
-bpy.ops.mesh.remove_doubles(threshold=0.0004)
+bpy.ops.mesh.remove_doubles(threshold=0.0004 * NEAR)
 bpy.ops.mesh.normals_make_consistent(inside=False)
 bpy.ops.object.mode_set(mode="OBJECT")
 for p in o.data.polygons:
@@ -61,11 +64,16 @@ s.world = w
 bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
 bg.inputs[0].default_value = (0.35, 0.5, 0.8, 1)
 bg.inputs[1].default_value = 0.10
-for x, y, z, e, c in ((-0.9, -1.3, 0.25, 90, (1, 0.45, 0.16)), (1.0, -1.1, 0.35, 60, (1, 0.5, 0.2)), (0.4, 1.6, 2.4, 50, (0.4, 0.55, 1))):
+if SMALL:  # It is picked up and turned over: candlelight on every side of it.
+    bg.inputs[0].default_value, bg.inputs[1].default_value = (1, 0.75, 0.5, 1), 0.22
+LAMPS = ((-0.9, -1.3, 0.25, 90, (1, 0.45, 0.16)), (1.0, -1.1, 0.35, 60, (1, 0.5, 0.2)), (0.4, 1.6, 2.4, 50, (0.4, 0.55, 1)) if not SMALL else (0.5, 1.5, 1.3, 95, (1, 0.55, 0.27)))
+if NAME.startswith("pazuzu"):  # Lit only from the floor he was a brown shape: his face, the raised hand and the edges of his wings.
+    LAMPS += ((-0.75, -1.05, 1.05, 85, (1, 0.66, 0.36)), (0.9, -0.5, 1.2, 40, (1, 0.6, 0.3)), (-1.0, 0.75, 1.1, 90, (0.45, 0.62, 1)), (1.0, 0.75, 1.0, 90, (0.45, 0.62, 1)))
+for x, y, z, e, c in LAMPS:
     d = bpy.data.lights.new("lamp", "POINT")
-    d.energy, d.color, d.shadow_soft_size = e * (TALL / 2.25) ** 1.4, c, 0.08
+    d.energy, d.color, d.shadow_soft_size = e * (TALL / 2.25) ** (2 if SMALL else 1.4), c, 0.08 * NEAR
     l = bpy.data.objects.new("lamp", d)
-    l.location = (x, y, z)
+    l.location = (x * NEAR, y * NEAR, z * NEAR)
     bpy.context.collection.objects.link(l)
 s.render.engine = "CYCLES"
 s.view_settings.view_transform = "Standard"
@@ -75,7 +83,7 @@ p.get_devices()
 for d in p.devices:
     d.use = d.type == "OPTIX"
 s.cycles.device = "GPU"
-s.cycles.samples = 256
+s.cycles.samples = 64 if SMALL else 256
 s.cycles.use_denoising = True
 
 img = bpy.data.images.new("baked", SIZE, SIZE)

@@ -110,11 +110,15 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
             for (k in 0 until STEPS) for (j in 0 until BANDS) {
                 val a0 = TAU * (i + k / STEPS.toFloat()) / SECTORS; val a1 = TAU * (i + (k + 1f) / STEPS) / SECTORS
                 val e0 = FOOT + (HIGHEST - FOOT) * j / BANDS; val e1 = FOOT + (HIGHEST - FOOT) * (j + 1) / BANDS
+                // Each part of the sky ends in a torn edge, and the next begins in the same one: while only some of it has
+                // come, it meets the room as a tear does and not along a ruler.
+                fun torn(n: Int, row: Int): Float { val s = n % (SECTORS * STEPS); val h = sin(s * 12.9898f + row * 78.233f) * 43758.547f; return (0.5f * sin(row * 0.55f + s * 2.1f) + (h - kotlin.math.floor(h) - 0.5f)) * 0.75f * TAU / (SECTORS * STEPS) }
                 fun q(a: Float, e: Float) = Vector3(R * cos(e) * cos(a), R * sin(e), R * cos(e) * sin(a))
                 // The picture goes half way round and then back again, so that it meets itself.
                 fun u(a: Float) = (1f - abs(a / PI.toFloat() - 1f)).coerceIn(0.004f, 0.996f)
                 fun v(e: Float) = ((e - LOW) / (HIGHEST - LOW)).coerceIn(0.004f, 0.996f)
-                quadUv(q(a0, e0), q(a1, e0), q(a1, e1), q(a0, e1), Vector2(u(a0), v(e0)), Vector2(u(a1), v(e0)), Vector2(u(a1), v(e1)), Vector2(u(a0), v(e1)))
+                val n = i * STEPS + k; val a = a0 + torn(n, j); val b = a1 + torn(n + 1, j); val c = a1 + torn(n + 1, j + 1); val f = a0 + torn(n, j + 1)
+                quadUv(q(a, e0), q(b, e0), q(c, e1), q(f, e1), Vector2(u(a), v(e0)), Vector2(u(b), v(e0)), Vector2(u(c), v(e1)), Vector2(u(f), v(e1)))
             }
         }.also { it.components.set(SortAsUIElementComponent(-70f)) }); delay(12) }
     }
@@ -215,7 +219,7 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
         val d = middle() - ctx.eye; val to = kotlin.math.atan2(d.z, d.x)
         for ((i, m) in skins.withIndex()) {
             var t = abs(TAU * (i + 0.5f) / SECTORS - to) % TAU; if (t > PI) t = TAU - t
-            m.setOpacity(smooth((taken * 1.2f - 0.86f * t / PI.toFloat()) / 0.30f))
+            m.setOpacity(smooth((taken * 1.2f - 0.86f * t / PI.toFloat()) / 0.12f))
         }
         if (taken == goal) Log.i(Kit.TAG, "beyond: plain %.2f".format(taken))
     }
@@ -298,7 +302,7 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
         private const val FOOT = -1.55f
         /** The top of the picture, in radians up: nearly overhead. */
         private const val HIGHEST = 1.5707f
-        private const val BANDS = 24
+        private const val BANDS = 60
         private const val SECTORS = 24
         private const val STEPS = 2
         /** How far up the picture the horizon is. */

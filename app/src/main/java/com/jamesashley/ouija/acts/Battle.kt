@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
  * [cry]: she calls out a line of common.json by its id. [alone]: nobody else should be about.
  */
 class Battle(private val ctx: SceneContext, private val table: BoardSet, private val sounds: Sounds, private val around: Around, ghosts: Ghosts, private val koko: Koko,
-             private val gentle: () -> Boolean, private val run: () -> Int, angle: (Vector3) -> Float, private val cry: (String) -> Unit, private val alone: () -> Unit) : Act() {
+             private val gentle: () -> Boolean, private val run: () -> Int, angle: (Vector3) -> Float, private val cry: (String) -> Unit, private val herself: (Boolean) -> Unit, private val alone: () -> Unit) : Act() {
     private val openings = Openings(ctx, table, sounds, around, ghosts, gentle, angle)
     private val arms = Arms(ctx, table, sounds, around, ::target, ::landed)
     private val beast = Inugami(ctx)
@@ -111,7 +111,7 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
             "foe" -> come(b.text("who"))
             "foe_out" -> { gone = true; sounds.play("breath", 0.8f, at) }
             "give_back" -> { giving = 0f; sounds.play("rewind", 0.6f, at) }
-            "koko_burn" -> { koko.alight = true; foe = ""; sounds.play("flame", 0.9f, table.world(koko.at)) }
+            "koko_burn" -> { herself(false); koko.alight = true; foe = ""; sounds.play("flame", 0.9f, table.world(koko.at)) }
             else -> return false
         }
         return true
@@ -122,6 +122,8 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
         foe = who; duel = null; gone = false; given = false; seen = 0f; hurt = 0f; warned = 0; called = null
         at = if (who == "dog") openings.below else centre()
         alone()
+        // What wore the paper girl every other time stands up behind her.
+        if (who == "koko") herself(true)
         sounds.play("thump", 1f, at); around.play("rattle", at, if (gentle()) 0.4f else 0.8f)
         Log.i(Kit.TAG, "battle: $who comes")
     }
@@ -211,8 +213,8 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
         // Before the marks that fly to it are drawn, it has to be where it is.
         body(dt)
         arms.update(dt)
-        dim = ease(dim, if (foe.isNotEmpty()) 0.50f else if (arms.on) 0.35f else 0f, dt, 1.2f)
-        dark.level = if (dim < 0.01f) 0f else (dim + 0.35f * smooth(stung)).coerceAtMost(0.88f)
+        dim = ease(dim, if (foe.isNotEmpty()) 0.78f else if (arms.on) 0.58f else 0f, dt, 1.2f)
+        dark.level = if (dim < 0.01f) 0f else (dim + 0.14f * smooth(stung)).coerceAtMost(0.92f)
         dark.follow(ctx.eye)
         little(dt)
     }
@@ -251,7 +253,7 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
     /** The practice soot and what it throws, what is given back, and the sparks off burning paper. */
     private fun little(dt: Float) {
         dummySeen = ease(dummySeen, if (dummy) 1f else 0f, dt, 0.6f)
-        if (giving >= 0f) { giving += dt; if (giving > 7f) { giving = -1f; given = true } }
+        if (giving >= 0f) { giving += dt; if (giving > 7f) { giving = -1f; given = true; herself(false) } }
         val burning = koko.alight && koko.ash in 0.01f..0.99f
         if (thrown > -1f || returned >= 0f) throwing(dt)
         val any = dummySeen > 0.01f || giving >= 0f || burning || thrown > 0f

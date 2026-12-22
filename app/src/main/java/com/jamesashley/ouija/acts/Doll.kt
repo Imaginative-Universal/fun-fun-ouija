@@ -68,7 +68,7 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
     /** [tip] and [dir] (toward its head) are in the table's frame until it is [stuck], and then in the doll's. */
     private inner class Pin(val n: Int, bead: Color4) {
         val e = Entity().place(PARKED)
-        val rest = Vector3(0.155f + 0.012f * (n % 2), 0f, 0.035f - 0.045f * n)
+        val rest = Vector3(0.150f + 0.012f * (n % 2), 0f, 0.130f - 0.045f * n)
         var tip = rest; var dir = Vector3(0.10f - 0.12f * n, 1f, 0.12f * n - 0.05f).normalized(); val lean = dir
         var stuck = false; var hand = -1; var flight = -1f; var from = rest; var spot = SPOTS[n]
         init {
@@ -138,7 +138,7 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
             "doll_in" -> { perform(b); size = 1f }
             "doll_face" -> sewn = 99f
             "doll_turn" -> flip = FLIP + 0.1f
-            "pin" -> facts()["pin${b.num("n").toInt()}"]?.split(",")?.let { q -> pins[b.num("n").toInt() - 1].let { p -> p.stuck = true; p.tip = Vector3(q[0].toFloat(), q[1].toFloat(), FRONT - DEEP); p.dir = IN } }
+            "pin" -> facts()["pin${b.num("n").toInt()}"]?.split(",")?.let { q -> pins[b.num("n").toInt() - 1].let { p -> p.stuck = true; p.tip = Vector3(q[0].toFloat(), q[1].toFloat(), front(q[0].toFloat(), q[1].toFloat()) - DEEP); p.dir = IN } }
             else -> return super.redo(b)
         }
         return true
@@ -160,18 +160,20 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
 
     // ---------------------------------------------------------------- where things are
     private val turned get() = if (flip < 0f) 0f else smooth(flip / FLIP)
-    /** A point of the doll in the table's frame: it lies on its back with its head away from the player, and turns over about its length. */
+    /** A point of the doll in the table's frame: it lies on its back with its head away from the player and a little raised, and turns over about its length. */
     private fun lies(p: Vector3): Vector3 {
         val a = PI.toFloat() * turned; val c = cos(a); val s = sin(a)
         val x = p.x * c + p.z * s; val z = -p.x * s + p.z * c
-        return Vector3(AT.x + x, AT.y + high + z, AT.z + TALL / 2 - p.y)
+        return Vector3(AT.x + x, AT.y + high + p.y * UP_S + z * UP_C, AT.z + TALL / 2 - p.y * UP_C + z * UP_S)
     }
     private val high get() = THICK + 0.055f * sin(PI.toFloat() * turned) + 0.012f * turned
     private fun lay(d: Vector3): Vector3 { val o = lies(Vector3(0f, 0f, 0f)); return lies(d) - o }
     /** And back, while it lies on its back. */
-    private fun model(q: Vector3) = Vector3(q.x - AT.x, AT.z + TALL / 2 - q.z, q.y - AT.y - THICK)
+    private fun model(q: Vector3): Vector3 { val y = q.y - AT.y - THICK; val z = q.z - AT.z - TALL / 2; return Vector3(q.x - AT.x, y * UP_S - z * UP_C, y * UP_C + z * UP_S) }
+    /** How far out its front is there: head, legs, the one arm and the other, body. */
+    private fun front(x: Float, y: Float) = when { y > 0.147f -> 0.021f; y < 0.065f -> 0.014f; x < -0.041f -> 0.012f; x > 0.041f -> 0.005f; else -> 0.028f }
     private fun inside(p: Vector3): Boolean = p.y in 0.004f..TALL && when {
-        p.y > TALL * 0.70f -> hypot(p.x, p.y - HEAD) < 0.036f
+        p.y > TALL * 0.70f -> hypot(p.x, p.y - HEAD) < 0.034f
         p.y > TALL * 0.48f -> abs(p.x) < 0.085f
         p.y > TALL * 0.30f -> abs(p.x) < 0.042f
         else -> abs(p.x) < 0.055f
@@ -204,15 +206,15 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
             val back = Vector3(w.x - mid.x, 0f, w.z - mid.z).let { val l = it.len(); if (l < 0.02f) Vector3(0f, 0f, 0f) else it * (0.45f / l) }
             p.dir = (UP + back).normalized(); p.tip = mid - p.dir * (LONG * 0.92f)
             val m = model(p.tip)
-            if (m.z < FRONT && m.z > -0.05f && inside(m)) stick(p, m)
+            if (m.z < front(m.x, m.y) && m.z > -0.05f && inside(m)) stick(p, m)
         }
         if (p.hand >= 0 && ctx.jointPos[p.hand * Joint.N + Joint.THUMB_TIP] == null) { p.hand = -1; p.tip = p.rest; p.dir = p.lean }
     }
 
     private fun stick(p: Pin, m: Vector3) {
-        // The table's up is the doll's front.
-        val d = p.dir; p.dir = Vector3(d.x, -d.z, d.y).normalized()
-        p.tip = Vector3(m.x, m.y, FRONT - DEEP); p.stuck = true; p.hand = -1; p.flight = -1f
+        // The table's up is, nearly, the doll's front.
+        val d = p.dir; p.dir = Vector3(d.x, d.y * UP_S - d.z * UP_C, d.y * UP_C + d.z * UP_S).normalized()
+        p.tip = Vector3(m.x, m.y, front(m.x, m.y) - DEEP); p.stuck = true; p.hand = -1; p.flight = -1f
         val n = pins.count { it.stuck }
         facts()["pins"] = "$n"; facts()["pin$n"] = "%.3f,%.3f".format(java.util.Locale.ROOT, m.x, m.y)
         twitch = 1f; ctx.fake[1] = null; fake = 0f
@@ -269,27 +271,31 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
         if (sewn >= 0f) sewn += dt
         if (flip >= 0f) flip += dt
         val shake = twitch * twitch * sin(clock * 38f)
-        val q = Quat(X_AXIS, (-PI / 2).toFloat() + 0.10f * twitch * abs(sin(clock * 19f))) * yawQuat(PI.toFloat() * turned + 0.05f * shake)
+        val q = Quat(X_AXIS, (-PI / 2).toFloat() + RAISED + 0.10f * twitch * abs(sin(clock * 19f))) * yawQuat(PI.toFloat() * turned + 0.05f * shake)
         doll.move(if (size <= 0f) PARKED else Vector3(AT.x, AT.y + high, AT.z + TALL / 2), q, smooth(size).coerceAtLeast(0.001f))
         for (p in pins) {
             if (p.flight >= 0f) {
                 p.flight += dt / 1.1f
-                val to = lies(Vector3(p.spot.x, p.spot.y, FRONT)); val k = smooth(p.flight)
+                val to = lies(Vector3(p.spot.x, p.spot.y, front(p.spot.x, p.spot.y))); val k = smooth(p.flight)
                 p.dir = UP; p.tip = Vector3(p.from.x + (to.x - p.from.x) * k, p.from.y + (to.y - p.from.y) * k + 0.07f * sin(PI.toFloat() * k), p.from.z + (to.z - p.from.z) * k)
-                if (p.flight >= 1f) stick(p, Vector3(p.spot.x, p.spot.y, FRONT))
+                if (p.flight >= 1f) stick(p, Vector3(p.spot.x, p.spot.y, front(p.spot.x, p.spot.y)))
             }
-            val at = if (p.stuck) lies(p.tip) else p.tip; val d = if (p.stuck) lay(p.dir) else p.dir
+            // Turned over, it lies on their heads, and the points come out of its back.
+            val at = if (p.stuck) lies(p.tip - p.dir * (turned * (LONG - DEEP + 0.006f))) else p.tip; val d = if (p.stuck) lay(p.dir) else p.dir
             p.e.move(if (size <= 0f || p.stuck && size < 1f) PARKED else at, upTo(d), smooth(size).coerceAtLeast(0.001f))
         }
         sew()
     }
+
+    /** How far out the cloth of its face is there. */
+    private fun cloth(x: Float, y: Float) = FACE - 8f * (y - 0.165f).coerceAtLeast(0f).let { it * it } - 9f * x * x
 
     /** The face it sews itself, a stitch at a time; and, once it is over, the name on its back. */
     private fun sew() {
         blank = false
         thread.begin(); thread.color(0.012f, 0.008f, 0.008f)
         var n = (sewn / 0.24f).toInt()
-        fun stitch(x0: Float, y0: Float, x1: Float, y1: Float) { if (n-- > 0) thread.rod(x0, HEAD + y0, FACE, x1, HEAD + y1, FACE, 0.0022f) }
+        fun stitch(x0: Float, y0: Float, x1: Float, y1: Float) { if (n-- > 0) thread.rod(x0, EYES + y0, cloth(x0, EYES + y0), x1, EYES + y1, cloth(x1, EYES + y1), 0.0024f) }
         for (s in floatArrayOf(-1f, 1f)) { val x = 0.0125f * s; stitch(x - 0.006f, 0.001f, x + 0.006f, 0.013f); stitch(x - 0.006f, 0.013f, x + 0.006f, 0.001f) }
         for (i in 0 until 6) {
             val a = -0.015f + 0.005f * i; val y = -0.013f - 0.0022f * (1f - (a / 0.015f) * (a / 0.015f)); val b = a + 0.005f; val z = -0.013f - 0.0022f * (1f - (b / 0.015f) * (b / 0.015f))
@@ -298,8 +304,8 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
         if (turned > 0.5f) {
             val who = name().uppercase().ifEmpty { "YOU" }
             val h = minOf(0.017f, 0.066f / SegFont.width(who, 1f))
-            thread.color(0.20f, 0.006f, 0.006f)
-            SegFont.draw(thread, who, Vector3(0f, TALL * 0.46f - h / 2, -BACK), Vector3(-1f, 0f, 0f), Vector3(0f, 1f, 0f), h, minOf(0.0022f, h * 0.17f), 0.5f)
+            thread.color(0.105f, 0.008f, 0.008f)
+            SegFont.draw(thread, who, Vector3(0f, NAMED - h / 2, -BACK), Vector3(-1f, 0f, 0f), Vector3(0f, 1f, 0f), h, minOf(0.0022f, h * 0.17f), 0.5f)
         }
         thread.end()
     }
@@ -332,20 +338,27 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
     }
 
     private companion object {
-        /** The model's measures, in metres: its height, the middle of its head, how far its belly, back and face are from its middle. */
+        /** The model's measures, in metres: its height, the middle of its head, how far the belt's knot, its back and its face are from its middle. */
         const val TALL = 0.21f
-        const val HEAD = 0.172f
-        const val THICK = 0.026f
-        const val FRONT = 0.024f
-        const val BACK = 0.027f
-        const val FACE = 0.027f
-        const val LONG = 0.052f
+        const val HEAD = 0.180f
+        const val THICK = 0.037f
+        const val BACK = 0.0275f
+        const val FACE = 0.0222f
+        /** Where on its head the face is: low, or somebody sitting over it could not see it. */
+        const val EYES = 0.171f
+        /** How far its head is raised, and the cosine and sine of that. */
+        const val RAISED = 0.24f
+        val UP_C = cos(RAISED)
+        val UP_S = sin(RAISED)
+        /** The middle of its back, above the belt. */
+        const val NAMED = 0.122f
+        const val LONG = 0.060f
         /** How far a pin goes in. */
         const val DEEP = 0.022f
         const val WAIT = 25f
         const val FLIP = 1.5f
-        val AT = Vector3(-0.005f, 0.001f, -0.01f)
+        val AT = Vector3(-0.005f, 0.001f, 0.085f)
         val IN = Vector3(0f, 0f, 1f)
-        val SPOTS = listOf(Vector3(0.012f, 0.112f, 0f), Vector3(-0.055f, 0.128f, 0f), Vector3(0.004f, 0.178f, 0f))
+        val SPOTS = listOf(Vector3(0.012f, 0.112f, 0f), Vector3(-0.055f, 0.116f, 0f), Vector3(0.004f, 0.178f, 0f))
     }
 }

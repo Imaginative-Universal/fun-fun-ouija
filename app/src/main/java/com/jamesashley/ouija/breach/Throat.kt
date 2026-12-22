@@ -69,8 +69,8 @@ class Throat(private val ctx: SceneContext, table: BoardSet, private val around:
             val rnd = kotlin.random.Random(31)
             hole.world.addChild(meshEntity("throat-flesh", flesh) { gullet(this) }.place(Vector3(0f, 0f, 0f)))
             val splinters = com.jamesashley.ouija.kit.scene.MeshBuilder()
-            hole.world.addChild(meshEntity("throat-boards", wood) { boards(this, splinters, rnd, -0.10f, 0.045f, 0.15f, false) }.place(Vector3(0f, 0f, 0f)))
-            hole.world.addChild(meshEntity("throat-joists", beam) { boards(this, splinters, rnd, -0.17f, 0.13f, 0.40f, true) }.place(Vector3(0f, 0f, 0f)))
+            hole.world.addChild(meshEntity("throat-boards", wood) { tornBoards(this, splinters, rnd, -0.10f, 0.045f, 0.15f, false) }.place(Vector3(0f, 0f, 0f)))
+            hole.world.addChild(meshEntity("throat-joists", beam) { tornBoards(this, splinters, rnd, -0.17f, 0.13f, 0.40f, true) }.place(Vector3(0f, 0f, 0f)))
             hole.world.addChild(com.jamesashley.ouija.kit.scene.meshEntity("throat-splinters", fresh, splinters).place(Vector3(0f, 0f, 0f)))
             for (k in 0 until RINGS) {
                 val s = ringAt(k)
@@ -158,46 +158,6 @@ class Throat(private val ctx: SceneContext, table: BoardSet, private val around:
         }
     }
 
-    /**
-     * The house's own wood round the hole, [z] up and [thick] deep: boards [pitch] apart (or joists, running the other
-     * way, when [across]), each snapped off where the hole begins, with splinters ([splinters]) hanging off the break.
-     */
-    private fun boards(m: com.jamesashley.ouija.kit.scene.MeshBuilder, splinters: com.jamesashley.ouija.kit.scene.MeshBuilder, rnd: kotlin.random.Random, z: Float, thick: Float, pitch: Float, across: Boolean) {
-        val wide = if (across) 0.075f else pitch - 0.008f; val far = 1.7f
-        fun at(along: Float, off: Float, h: Float) = if (across) Vector3(off, along, h) else Vector3(along, off, h)
-        var off = -far + pitch * 0.5f + (if (across) 0.13f else 0f)
-        while (off < far) {
-            val y0 = off - wide / 2; val y1 = off + wide / 2
-            val r = 0.70f + 0.22f * rnd.nextFloat()
-            val open = kotlin.math.abs(off) < r
-            val cut = if (open) kotlin.math.sqrt(r * r - off * off) else 0f
-            for (sgn in if (open) listOf(-1f, 1f) else listOf(1f)) {
-                val inner = if (open) sgn * cut else -far; val outer = sgn * far
-                val lo = minOf(inner, outer); val hi = maxOf(inner, outer); val len = (hi - lo) / (2 * far)
-                val bottom = z + thick * 0.0f; val top = z - thick
-                // Underside (what is seen from the room), and the two long sides.
-                m.quadUv(at(lo, y0, bottom), at(hi, y0, bottom), at(hi, y1, bottom), at(lo, y1, bottom), Vector2(0f, 0f), Vector2(len, 0f), Vector2(len, 1f), Vector2(0f, 1f))
-                m.quadUv(at(lo, y0, bottom), at(hi, y0, bottom), at(hi, y0, top), at(lo, y0, top), Vector2(0f, 0f), Vector2(len, 0f), Vector2(len, 0.2f), Vector2(0f, 0.2f))
-                m.quadUv(at(lo, y1, bottom), at(hi, y1, bottom), at(hi, y1, top), at(lo, y1, top), Vector2(0f, 0.8f), Vector2(len, 0.8f), Vector2(len, 1f), Vector2(0f, 1f))
-                if (!open) continue
-                // The raw end, and the splinters torn out of it, hanging down into the hole.
-                splinters.quadUv(at(inner, y0, bottom), at(inner, y1, bottom), at(inner, y1, top), at(inner, y0, top), Vector2(0.1f, 0f), Vector2(0.1f, 1f), Vector2(0.15f, 1f), Vector2(0.15f, 0f))
-                val n = if (across) 2 else 3 + rnd.nextInt(2)
-                for (q in 0 until n) {
-                    val a = y0 + wide * q / n; val b = y0 + wide * (q + 1) / n
-                    val reach = (0.04f + 0.20f * rnd.nextFloat() * rnd.nextFloat()) * -sgn
-                    val droop = (-z - 0.012f) * (0.2f + 0.8f * rnd.nextFloat())
-                    val tip = at(inner + reach, (a + b) / 2 + (rnd.nextFloat() - 0.5f) * 0.03f, bottom + droop)
-                    val mid = at(inner, (a + b) / 2, top + thick * 0.4f)
-                    splinters.quadUv(at(inner, a, bottom), at(inner, b, bottom), tip, tip, Vector2(0.1f, 0.3f), Vector2(0.1f, 0.6f), Vector2(0.4f, 0.5f), Vector2(0.4f, 0.5f))
-                    splinters.quadUv(at(inner, a, bottom), mid, tip, tip, Vector2(0.1f, 0.3f), Vector2(0.15f, 0.5f), Vector2(0.4f, 0.5f), Vector2(0.4f, 0.5f))
-                    splinters.quadUv(mid, at(inner, b, bottom), tip, tip, Vector2(0.15f, 0.5f), Vector2(0.1f, 0.6f), Vector2(0.4f, 0.5f), Vector2(0.4f, 0.5f))
-                }
-            }
-            off += pitch
-        }
-    }
-
     private var moan = 0f
     private var moans = 0
     var gentle = false
@@ -260,5 +220,45 @@ class Throat(private val ctx: SceneContext, table: BoardSet, private val around:
         const val RIBS = 13
         const val BOTTOM = -0.22f
         const val TOP = -3.0f
+    }
+}
+
+/**
+ * The house's own wood round the hole, [z] up and [thick] deep: boards [pitch] apart (or joists, running the other
+ * way, when [across]), each snapped off where the hole begins, with splinters ([splinters]) hanging off the break.
+ */
+internal fun tornBoards(m: com.jamesashley.ouija.kit.scene.MeshBuilder, splinters: com.jamesashley.ouija.kit.scene.MeshBuilder, rnd: kotlin.random.Random, z: Float, thick: Float, pitch: Float, across: Boolean) {
+    val wide = if (across) 0.075f else pitch - 0.008f; val far = 1.7f
+    fun at(along: Float, off: Float, h: Float) = if (across) Vector3(off, along, h) else Vector3(along, off, h)
+    var off = -far + pitch * 0.5f + (if (across) 0.13f else 0f)
+    while (off < far) {
+        val y0 = off - wide / 2; val y1 = off + wide / 2
+        val r = 0.70f + 0.22f * rnd.nextFloat()
+        val open = kotlin.math.abs(off) < r
+        val cut = if (open) kotlin.math.sqrt(r * r - off * off) else 0f
+        for (sgn in if (open) listOf(-1f, 1f) else listOf(1f)) {
+            val inner = if (open) sgn * cut else -far; val outer = sgn * far
+            val lo = minOf(inner, outer); val hi = maxOf(inner, outer); val len = (hi - lo) / (2 * far)
+            val bottom = z + thick * 0.0f; val top = z - thick
+            // Underside (what is seen from the room), and the two long sides.
+            m.quadUv(at(lo, y0, bottom), at(hi, y0, bottom), at(hi, y1, bottom), at(lo, y1, bottom), Vector2(0f, 0f), Vector2(len, 0f), Vector2(len, 1f), Vector2(0f, 1f))
+            m.quadUv(at(lo, y0, bottom), at(hi, y0, bottom), at(hi, y0, top), at(lo, y0, top), Vector2(0f, 0f), Vector2(len, 0f), Vector2(len, 0.2f), Vector2(0f, 0.2f))
+            m.quadUv(at(lo, y1, bottom), at(hi, y1, bottom), at(hi, y1, top), at(lo, y1, top), Vector2(0f, 0.8f), Vector2(len, 0.8f), Vector2(len, 1f), Vector2(0f, 1f))
+            if (!open) continue
+            // The raw end, and the splinters torn out of it, hanging down into the hole.
+            splinters.quadUv(at(inner, y0, bottom), at(inner, y1, bottom), at(inner, y1, top), at(inner, y0, top), Vector2(0.1f, 0f), Vector2(0.1f, 1f), Vector2(0.15f, 1f), Vector2(0.15f, 0f))
+            val n = if (across) 2 else 3 + rnd.nextInt(2)
+            for (q in 0 until n) {
+                val a = y0 + wide * q / n; val b = y0 + wide * (q + 1) / n
+                val reach = (0.04f + 0.20f * rnd.nextFloat() * rnd.nextFloat()) * -sgn
+                val droop = (-z - 0.012f) * (0.2f + 0.8f * rnd.nextFloat())
+                val tip = at(inner + reach, (a + b) / 2 + (rnd.nextFloat() - 0.5f) * 0.03f, bottom + droop)
+                val mid = at(inner, (a + b) / 2, top + thick * 0.4f)
+                splinters.quadUv(at(inner, a, bottom), at(inner, b, bottom), tip, tip, Vector2(0.1f, 0.3f), Vector2(0.1f, 0.6f), Vector2(0.4f, 0.5f), Vector2(0.4f, 0.5f))
+                splinters.quadUv(at(inner, a, bottom), mid, tip, tip, Vector2(0.1f, 0.3f), Vector2(0.15f, 0.5f), Vector2(0.4f, 0.5f), Vector2(0.4f, 0.5f))
+                splinters.quadUv(mid, at(inner, b, bottom), tip, tip, Vector2(0.15f, 0.5f), Vector2(0.1f, 0.6f), Vector2(0.4f, 0.5f), Vector2(0.4f, 0.5f))
+            }
+        }
+        off += pitch
     }
 }

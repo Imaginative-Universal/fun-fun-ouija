@@ -89,6 +89,8 @@ abstract class FuiScene {
     /** How they are turned there (say, flat on a table), if not upright and facing the player; and their scale. */
     open val menuTurn: Quat? get() = null
     open val menuScale: Float get() = 1f
+    /** Whether they are folded into one small tab just now, out of the picture. Pressed, the tab opens the menu, which has Quit in it. */
+    open val menuFolded: Boolean get() = false
     /** One more button between Menu and Quit, if the scene has a use for it now, and what it does. */
     open val extraLabel: String? get() = null
     open fun extra() {}
@@ -269,7 +271,7 @@ private fun Host(make: () -> FuiScene) {
         attachments = {
             // A scene's panels draw only once its context exists (they may read ctx while composing).
             for (p in scene.panels) AttachmentPanel(p.id, size = p.hDp?.let { px(p.wDp, it) }) { KitTheme { if (ready) p.content() } }
-            AttachmentPanel(MENU_BTN, size = px(310, 198)) { KitTheme { if (!menuOpen) MenuButton({ menuOpen = true }, if (ready) scene.extraLabel else null, { scene.extra() }, if (ready) scene.quitLabel else t("Quit", "退出"), ::quit) } }
+            AttachmentPanel(MENU_BTN, size = px(310, 198)) { KitTheme { if (!menuOpen && ready && scene.menuFolded) MenuTab { menuOpen = true } else if (!menuOpen) MenuButton({ menuOpen = true }, if (ready) scene.extraLabel else null, { scene.extra() }, if (ready) scene.quitLabel else t("Quit", "退出"), ::quit) } }
             AttachmentPanel(MENU, size = px(560, 420)) {
                 KitTheme {
                     if (menuOpen) MenuPanel(scene, close = { menuOpen = false }, restart = ::restart, quit = ::quit)
@@ -390,6 +392,17 @@ private fun Host(make: () -> FuiScene) {
             }
         },
     )
+}
+
+/** What is left of the two while nobody wants them. */
+@Composable
+private fun MenuTab(open: () -> Unit) {
+    @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Button(onClick = open, modifier = Modifier.width(112.dp).height(56.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Ink.TintLow, contentColor = Ink.Cyan),
+        ) { Text("≡", fontSize = 28.sp, fontWeight = FontWeight.Bold) }
+    }
 }
 
 /** Always there: the menu and, under it, Quit, one press each. Restart wipes the save, so it is inside the menu. */

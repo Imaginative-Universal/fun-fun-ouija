@@ -65,15 +65,23 @@ def cloud(size, seed):
     return (n - n.mean()) / n.std()
 
 
-inside = nd.distance_transform_edt(alpha > 0.5)
+# The sticker's pale border goes first: burnt in places it was only crumbs of white round her.
+TRIM = 15
+body = nd.binary_fill_holes(alpha > 0.5)
+inside = nd.distance_transform_edt(body) - TRIM
 rough = inside + 9 * cloud(26, 1)
 # Burnt away at the rim in places, brown further in; never across the face.
 yy, xx = np.mgrid[0:H, 0:W]
 ex, ey, ew, eh = lay["eyes"]
 fx, fy = W / 2 + ex * H, H / 2 - (ey - 0.04) * H
 face = np.clip(np.hypot((xx - fx) / (ew * H * 0.95), (yy - fy) / (H * 0.135)) - 0.75, 0, 1)
-burnt = np.clip((7 - rough) / 5, 0, 1) * (cloud(60, 2) > -0.15)
-hole = np.clip(burnt, 0, 1) * face
+bites = inside + 7 * cloud(34, 2) - 3
+left = nd.gaussian_filter((((bites > 0) | (face < 0.5)) & (inside > 0)).astype(np.float32), 1.6) > 0.5
+n, count = nd.label(left)
+left = n == 1 + np.argmax(nd.sum(left, n, range(1, count + 1)))
+keep = np.clip(nd.gaussian_filter(left.astype(np.float32), 0.8) * 1.6 - 0.3, 0, 1)
+# Black where it burnt, all the way round.
+charred = np.clip(1 - (nd.distance_transform_edt(left) - 1.5) / (5 + 3 * np.clip(cloud(20, 5), -1, 1)), 0, 1)
 brown = np.clip((46 - rough) / 42, 0, 1) * (0.55 + 0.45 * np.clip(cloud(70, 3), -1, 1)) * face
 # Ink that has run: stains pulled downward from the hair and the sash.
 # A few runs of it, each from a point downward, thinning as it goes.
@@ -84,7 +92,7 @@ for _ in range(46):
     wide_at = r * (1 - 0.6 * t) + 2.2 * r * np.exp(-((yy - y - l) / (2.2 * r)) ** 2)
     drip = np.maximum(drip, (np.abs(xx - x - 2.5 * np.sin(yy / 23 + x)) < wide_at) * (yy >= y) * (yy <= y + l + 2 * r))
 drip = nd.gaussian_filter(drip, 0.9) * face
-stain = np.clip(1 - 0.75 * brown - 0.62 * drip, 0.06, 1)
+stain = np.clip(1 - 0.75 * brown - 0.62 * drip - 0.9 * charred, 0.06, 1)
 
 
 def treat(rgb, sl):
@@ -99,7 +107,7 @@ def treat(rgb, sl):
 
 full = (slice(None), slice(None))
 im = np.asarray(whole)
-out = np.dstack([treat(im[..., :3], full), (np.asarray(whole)[..., 3] * (1 - hole)).astype(np.uint8)])
+out = np.dstack([treat(im[..., :3], full), (np.where(body, 255, np.asarray(whole)[..., 3]) * keep).astype(np.uint8)])
 Image.fromarray(out).save(OUT / "body.png")
 
 for part in ("eyes", "mouth"):

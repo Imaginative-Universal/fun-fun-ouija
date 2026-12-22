@@ -30,6 +30,7 @@ import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
 import kotlin.math.cos
+import kotlin.math.PI
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,8 +43,8 @@ import kotlinx.coroutines.withContext
 class Inugami(private val ctx: SceneContext) {
     private val c = Vector3(0f, 1.2f, 0f)
     private val half = Vector3(4f, 3f, 4f)
-    private val body = Puffs(PUFFS, c, half, "dog-body")
-    private val rags = Ribbons(RAGS * (LONG - 1), c, half, "dog-rags")
+    private val body = Puffs(PUFFS + TAILS * FUR, c, half, "dog-body")
+    private val rags = Ribbons(maxOf(RAGS * (LONG - 1), TAILS * (2 * (LONG - 1) + TIP)), c, half, "dog-rags")
     private val head = Entity().also { ctx.root.addChild(it.place(PARKED)) }
     private var skin: UnlitMaterial? = null
     private val eyes = List(2) { Shaders.params("Soft") { set("Color", Color4(1f, 0.35f, 0.05f, 1f)); set("Gain", 0f) } }
@@ -51,6 +52,7 @@ class Inugami(private val ctx: SceneContext) {
     private val trail = Array(TRAIL) { PARKED }
     private var kept = 0f
     private val pts = FloatArray(LONG * 3)
+    private val end = FloatArray((TIP + 1) * 3)
     private var clock = 0f
     private var blank = true
 
@@ -127,8 +129,20 @@ class Inugami(private val ctx: SceneContext) {
             val long = tall * (1.15f + 0.22f * rage - 0.05f * kotlin.math.abs(n)) * there * v
             val to = root + side * (long * sin(a)) + Vector3(0f, long * cos(a), 0f) - back * (0.25f * rage)
             Ribbons.tendril(pts, LONG, root, to, side * (0.14f * sin(clock * 0.9f + i)) + back * 0.12f, 0.05f, 0.7f, clock * 1.4f + i * 2.1f)
-            rags.color(0.05f + 0.35f * hurt + 0.12f * rage, 0.008f, 0.010f, 0.95f * v * there)
-            rags.ribbon(pts, LONG, 0.20f * tall, i * 0.23f, taper = TAIL, eaten = { x -> 0.05f + 0.45f * x * x * x })
+            // Fur, as those of the thing behind her: soft all along, dark, lit along one side, and pale at the end.
+            for (k in 0 until FUR) {
+                val j = ((k + 1f) / (FUR + 1f) * (LONG - 1)).toInt(); val w = tall * (0.15f + 0.10f * sin(PI.toFloat() * (k + 1f) / (FUR + 1f)))
+                body.color(0.016f + 0.20f * hurt, 0.010f, 0.011f, 0.85f * v * there)
+                body.puff(pts[j * 3] + back.x * 0.02f, pts[j * 3 + 1], pts[j * 3 + 2] + back.z * 0.02f, w, i * 0.17f + k * 0.3f, 0.12f, i + k * 1.3f)
+            }
+            rags.color(0.022f + 0.30f * hurt + 0.05f * rage, 0.013f, 0.013f, 0.96f * v * there)
+            rags.ribbon(pts, LONG, 0.22f * tall, i * 0.23f, taper = TAIL, eaten = { x -> 0.04f + 0.10f * x })
+            for (k in 0 until TIP + 1) for (q in 0..2) end[k * 3 + q] = pts[(LONG - 1 - TIP + k) * 3 + q] - (if (q == 0) back.x else if (q == 2) back.z else 0f) * 0.006f
+            rags.color(0.30f + 0.3f * hurt, 0.25f, 0.19f, 0.95f * v * there)
+            rags.ribbon(end, TIP + 1, 0.17f * tall, i * 0.31f, taper = BRUSH, eaten = { x -> 0.45f * (1f - x) * (1f - x) })
+            for (k in 0 until LONG) { pts[k * 3] -= side.x * 0.018f + back.x * 0.004f; pts[k * 3 + 1] += 0.008f; pts[k * 3 + 2] -= side.z * 0.018f + back.z * 0.004f }
+            rags.color(0.13f + 0.35f * hurt + 0.16f * rage, 0.035f, 0.022f, 0.55f * v * there)
+            rags.ribbon(pts, LONG, 0.07f * tall, i * 0.41f, taper = TAIL, eaten = { x -> 0.25f + 0.3f * x })
         }
         for (i in 0 until PUFFS / 2) {
             val t = (clock * 0.2f + i * 0.618f) % 1f; val q = root + side * (0.35f * tall * sin(i * 2.4f)) + Vector3(0f, tall * (0.9f * t - 0.2f), 0f) + back * 0.05f
@@ -142,6 +156,10 @@ class Inugami(private val ctx: SceneContext) {
         const val PUFFS = 22
         const val RAGS = 9
         const val TAILS = 9
+        /** Soft pieces to each tail, and how many lengths of it its pale end is. */
+        const val FUR = 4
+        const val TIP = 5
+        val BRUSH = Ribbons.Along { k -> (0.75f + 0.35f * smooth(k / 0.4f)) * kotlin.math.sqrt((1f - k).coerceAtLeast(0f)) }
         const val LONG = 16
         const val TRAIL = 14
         /** The height of his head, in metres, and the shape of its picture. */

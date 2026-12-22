@@ -13,6 +13,7 @@ import com.jamesashley.ouija.acts.Frights
 import com.jamesashley.ouija.acts.Glass
 import com.jamesashley.ouija.acts.Seance
 import com.jamesashley.ouija.acts.Spiders
+import com.jamesashley.ouija.acts.Tentacles
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.audio.Speech
@@ -36,6 +37,7 @@ import com.jamesashley.ouija.core.P2
 import com.jamesashley.ouija.kit.platform.Joint
 import com.jamesashley.ouija.kit.scene.times
 import com.jamesashley.ouija.kit.scene.plus
+import com.jamesashley.ouija.kit.scene.len
 import com.jamesashley.ouija.kit.scene.minus
 import com.jamesashley.ouija.kit.scene.smooth
 import com.jamesashley.ouija.kit.Panel
@@ -145,13 +147,14 @@ class Ouija : FuiScene() {
         fun act(kind: KClass<out Act>, make: () -> Act) = kind to make
         val wanted = when (run) {
             2 -> listOf(act(Seance::class, ::seance), act(Attic::class) { Attic(ctx, table, sounds, around, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
-                act(Doll::class, ::doll))
+                act(Doll::class, ::doll), act(Tentacles::class) { Tentacles(ctx, table, around) { gentle } })
             3 -> listOf(act(Seance::class, ::seance), act(Glass::class) { Glass(ctx, table, sounds, around, ghosts, { gentle }) { p -> unseen.angle(p) } },
                 act(Behind::class) { Behind(ctx, table, sounds, around, ghosts, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
                 act(Button::class, ::button))
             4 -> listOf(act(Seance::class, ::seance), act(Chart::class) { Chart(ctx, table, sounds, around, { gentle }) { story.pact.name } }, act(Beyond::class) { Beyond(ctx, table, sounds, around, { gentle }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
                 act(Button::class, ::button), act(Doll::class, ::doll))
-            5 -> listOf(act(Battle::class) { Battle(ctx, table, sounds, around, ghosts, koko, { gentle }, { story.pact.run }, { p -> unseen.angle(p) }, { id -> story.cry(id) }) { unseen.clear(); unseen.director.enabled = false } }, act(Spiders::class) { Spiders(ctx, around) { gentle } })
+            5 -> listOf(act(Battle::class) { Battle(ctx, table, sounds, around, ghosts, koko, { gentle }, { story.pact.run }, { p -> unseen.angle(p) }, { id -> story.cry(id) },
+                { on -> if (on) { ctx.scope.launch { herself.load() }; herself.come(table.yaw, 0.10f, 2.15f, if (gentle) 0.18f else 0.34f) } else herself.banish() }) { unseen.clear(); unseen.director.enabled = false } }, act(Spiders::class) { Spiders(ctx, around) { gentle } })
             else -> emptyList()
         }
         for ((kind, make) in if (run > 1) wanted + act(Frights::class) { Frights(ctx, table, sounds, around, ghosts, { gentle }) { p -> unseen.angle(p) } } else wanted) if (acts.none { kind.isInstance(it) }) { val a = make(); delay(FRAME); a.make(); if (a is Frights) acts.add(0, a) else acts += a; delay(FRAME) }
@@ -219,6 +222,14 @@ class Ouija : FuiScene() {
     override val menuAt get() = if (onTable) table.world(Vector3(table.side * if (acts.any { it.crowded }) 0.49f else 0.39f, 0.004f, if (acts.any { it.crowded }) -0.11f else -0.06f)) else ctx.ahead(0.98f, ctx.eyeHeight - 0.36f)
     override val menuTurn get() = if (onTable) yawQuat(table.yaw) * Quat(X_AXIS, (-PI / 2).toFloat()) else null
     override val menuScale get() = 0.75f
+    /** Beside the board they are one small tab, till a head turns to it or a hand comes near; they stay open a while after. */
+    private var menuWanted = 0f
+    override val menuFolded get() = onTable && menuWanted <= 0f
+    private fun wantMenu(dt: Float) {
+        val m = menuAt
+        val near = unseen.angle(m) < 13f || (0..1).any { k -> ctx.jointPos[k * Joint.N + Joint.tip(0)]?.let { (it - m).len() < 0.17f } == true }
+        menuWanted = if (near) 2.5f else menuWanted - dt
+    }
     override val quitLabel get() = Pact.quitLabel(story.pact.lesson)
     var gentle = false
         set(v) { field = v; Save.put("set.gentle", v); if (::atBack.isInitialized) soften() }
@@ -313,7 +324,7 @@ class Ouija : FuiScene() {
                 loading = true
                 if (throat == null && l.beats.any { it.what == "ceiling" }) throat = Throat(ctx, table, around).also { it.gentle = gentle }
                 ctx.scope.launch {
-                    ritual.prepare(); basement.load(); if (l.beats.any { it.what == "herself" }) herself.load(); if (l.beats.any { it.what == "strike" }) atBack.load()
+                    ritual.prepare(); basement.load(); if (l.beats.any { it.what == "herself" || it.text("who") == "koko" }) herself.load(); if (l.beats.any { it.what == "strike" }) atBack.load()
                     if (basement.taken < 0.9f) { basement.settle(table.at, table.yaw); basement.jump() }
                     loading = false
                 }
@@ -506,7 +517,7 @@ class Ouija : FuiScene() {
         if (b.what in ALONE) unseen.clear()
         if (acts.any { it.perform(b) }) return
         when (b.what) {
-            "unseen" -> unseen.bring(b.text("kind"))
+            "unseen" -> unseen.bring(b.text("kind"), b.num("aside").takeIf { it != 0f })
             // A sound of the room, at its place, as the script wants it now: loud enough to be heard over her.
             "haunt" -> around.haunt(b.text("what"), if (gentle) 0.5f else 0.9f)
             "breach" -> { val k = b.text("what", "eye"); breaches.open(k); if (breaches.staged) unseen.clear(); sounds.play("crack", if (gentle) 0.35f else if (k == "window") 0.5f else 0.8f, breaches.at(k)) }
@@ -678,6 +689,7 @@ class Ouija : FuiScene() {
 
     override fun update(dt: Float) {
         if (setting(dt)) return
+        if (onTable) wantMenu(dt)
         music.update(dt, (tune ?: story.lesson?.music)?.takeIf { it in tracks }, speech.speaking, false)
         val eye = table.local(ctx.eye)
         koko.flame = ritual.flame(koko.at) ?: if (spells.burn > 0f) spells.flame else null
@@ -686,7 +698,7 @@ class Ouija : FuiScene() {
         // A hand on its way to do something is not hurried.
         for (k in 0..1) ctx.jointPos[k * Joint.N + Joint.tip(1)]?.let { story.patience.stir(k, it.x, it.y, it.z) }
         if (!restoring) story.update(dt)
-        unseen.indoors = Haunt.indoors(story.pact.run, story.pact.lesson); unseen.drifting = basement.taken > 0.5f; unseen.hushed = speech.speaking; unseen.upstaged = (door?.busy == true || breaches.staged) || acts.any { it is Spiders && it.on || it is Frights && it.showing }
+        unseen.indoors = Haunt.indoors(story.pact.run, story.pact.lesson); unseen.drifting = basement.taken > 0.5f; unseen.hushed = speech.speaking; unseen.upstaged = (door?.busy == true || breaches.staged) || acts.any { it is Spiders && it.on || it is Tentacles && it.on || it is Frights && it.showing }
         unseen.within = acts.firstNotNullOfOrNull { it.within } ?: if (basement.taken > 0.5f) 2.1f else 4f
         unseen.update(dt)
         if (passDue && door?.quiet != false) {
@@ -796,7 +808,7 @@ class Ouija : FuiScene() {
 
     private companion object {
         /** The filmed figures, in the order they are let in. */
-        val ALONE = setOf("spiders", "corner", "sheet", "boy", "dims", "walker", "cling", "doll_sit")
+        val ALONE = setOf("spiders", "tentacles", "corner", "sheet", "boy", "dims", "walker", "cling", "doll_sit")
         val FACES = listOf("veil", "old", "tall", "bent", "crawl", "creep", "shroud", "sit")
         /** Milliseconds between the parts of [build]. */
         const val FRAME = 20L

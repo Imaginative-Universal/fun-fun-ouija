@@ -195,3 +195,30 @@ From the first version, still worth a look:
   one on the right, a green one on the left. Do they lie on the table beside your own hands, and stay out of them? Turn to
   look: "Don't look! You'll break the seance." Does she say it only when you mean to look, and not when you look at your
   own hands? `Sitters.update`: 9 degrees for a hand, 17 for an elbow, 22 for a shoulder.
+
+## The later nights (new, 21 December; seen on the emulator only, its sounds and voices heard by nobody)
+
+To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as above.
+
+- **Menu tab** (everywhere): one small tab on the table, left. Look at it, or bring a finger near, and it unfolds. Does it open when you want it
+  and stay shut when you do not? Quit is inside. `Game.wantMenu`: 13 degrees, 17 cm, 2.5 s.
+- **Hide and clap** (2, lesson 2): a hand flat over the coin for 2.5 s. Two claps answer from a real wall behind you.
+- **Arms out of the ceiling** (2, lesson 3): over the table, wet, with suckers. One comes to 46 cm from your face (`Tentacles.NEAR`) and stops.
+  Too near, too long? Is the hole on your real ceiling? Gentle: three arms, none near.
+- **The poppet** (2, lesson 5): pinch a pin, push it into the doll. Does a pin come to the fingers at once, and go in where you put it? Can you
+  leave the last one (25 s)? Then lesson 6: a red mark on the back of your hand for each pin. On the skin?
+- **The corner** (2, lesson 7): somebody with their back to you, to the right behind Koko. Gone with the candles.
+- **The button** (3, lesson 5): press it with a finger. Does it go down under the finger, and click when it should? Then the piece of mirror: your
+  own hands in it, a little late. Leave it alone for 25 s in another game.
+- **The sheet** (3, lesson 6): to the left. It is lower each time you look away and back.
+- **The boy** (3, lesson 7): a bell under the table. LOOK DOWN between your knees. Too near, too loud? Gentle has the bell only.
+- **Knocking** (4, lesson 2): knock on the real table, three times. Heard at the first knock? Does a hand that only lies down set it off?
+  `Frights.rap`.
+- **The light going** (4, lesson 3): slow, three times, somebody nearer each time. Comfortable?
+- **The box again, and the walker** (4, lesson 5); **the poppet on a chair** (4): on your real chair or sofa, facing you?
+- **Spiders** (5, lesson 2): out of a crack in a real wall, over it and down to the floor. On the wall, not in front of it? Do they reach you?
+  Smooth enough?
+- **Her other voice** (5, lesson 3): something is said from behind you while Koko speaks. Can you make out both?
+- **Under the ceiling** (5, lesson 6): one click, behind and above. Look up.
+- **Koko's last fight** (5, lesson 8): the fox stands up behind her. Can you see her, and still see the fight? `Battle` dims the room more now.
+- **After it all** (5, lesson 9): an empty table, and the planchette goes to GOODBYE with nobody touching it.

@@ -109,8 +109,11 @@ class Herself(private val ctx: SceneContext, private val around: Around, private
         Log.i(Kit.TAG, "herself: ready")
     }
 
-    /** She stands [away] metres off, [aside] radians from the table's heading [yaw]. */
-    fun come(yaw: Float, aside: Float, away: Float) {
+    /** 0 a shape and no more; 1 as she is, for the last playthrough. */
+    private var plainly = 0f
+    /** She stands [away] metres off, [aside] radians from the table's heading [yaw]; the more of her can be seen the higher [plainly]. */
+    fun come(yaw: Float, aside: Float, away: Float, plainly: Float = 0f) {
+        this.plainly = plainly
         first = yaw; heading = yaw + aside; leaving = -1f; taken = 0; stoop = 0f; refused = false; pull = -1f; seat = ctx.eye; looming = -1f; fed = 0f; breath = 6f; drool = 5f; jaw.shut()
         life = Apparition("herself", SightRule.STALK, away).also { it.nearest = Approach.metres(0, false) }
     }
@@ -163,7 +166,7 @@ class Herself(private val ctx: SceneContext, private val around: Around, private
         val sink = stoop + if (leaving > 0f) leaving * leaving * 0.35f else 0f
         val b = 0.96f + 0.04f * sin(a.age * 5.1f)
         // A shape against the wall behind, and no more; in the dark not even that.
-        val lit = b * (SHADOW + 0.02f * fed) * if (looming >= 0f) 1f - smooth(looming / 1.2f) else 1f
+        val lit = b * (SHADOW + 0.02f * fed + plainly * smooth((a.age - 1.5f) / 4f)) * if (looming >= 0f) 1f - smooth(looming / 1.2f) else 1f
         skin?.set("Gain", lit); plain?.setBaseColor(Color4(lit, lit, lit, 1f))
         // The mist first, then her eyes open in it; brighter the nearer she is, and as she feeds.
         val near = 1f - ((a.distance - Apparition.NEAREST) / 1.3f).coerceIn(0f, 1f)

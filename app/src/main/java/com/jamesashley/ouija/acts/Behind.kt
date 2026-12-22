@@ -95,7 +95,7 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
                 quad(p(i, 0.075f, 0.004f), p(i, 0.070f, -0.04f), p(i + 1, 0.070f, -0.04f), p(i + 1, 0.075f, 0.004f))
             }
         })
-        ctx.wear(lines.mesh, Shaders.params("Flow") { set("Speed", 0.06f); set("Scale", 4f); set("Warp", 0.5f); set("Core", 0.25f) }?.material, -60f)
+        ctx.wear(lines.mesh, Shaders.params("Flow") { set("Speed", 0.06f); set("Scale", 4f); set("Warp", 0.12f); set("Core", 0.25f) }?.material, -60f)
         ctx.wear(ash.mesh, Shaders.params("Mote")?.material, -39f)
     }
 
@@ -225,9 +225,9 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
                 val (bx, bz) = turned(w.base.x + w.along.x * w.width / 2, w.base.z + w.along.z * w.width / 2)
                 val lo = ctx.floor + 0.02f; val hi = ctx.floor + 2.45f
                 fun run(x0: Float, y0: Float, z0: Float, x1: Float, y1: Float, z1: Float, wide: Float, a: Float, n: Int) {
-                    for (q in 0 until SEG) { val u = q / (SEG - 1f); pts[q * 3] = x0 + (x1 - x0) * u; pts[q * 3 + 1] = y0 + (y1 - y0) * u + 0.010f * sin(clock * 0.5f + u * 9f + i + n); pts[q * 3 + 2] = z0 + (z1 - z0) * u }
+                    for (q in 0 until SEG) { val u = q / (SEG - 1f); pts[q * 3] = x0 + (x1 - x0) * u; pts[q * 3 + 1] = y0 + (y1 - y0) * u + 0.006f * sin(clock * 0.4f + u * 1.7f + i + n); pts[q * 3 + 2] = z0 + (z1 - z0) * u }
                     // Smudged, like a drawing half rubbed out: thin bright lines looked like a wire model.
-                    lines.color(0.13f, 0.15f, 0.165f, a * k); lines.ribbon(pts, SEG, wide * 2.6f, i * 0.21f + n * 0.37f, taper = Ribbons.ONE, eaten = { u -> 0.42f + 0.12f * sin(u * 11f + i) })
+                    lines.color(0.13f, 0.15f, 0.165f, a * k); lines.ribbon(pts, SEG, wide * 2.6f, i * 0.21f + n * 0.37f, taper = Ribbons.ONE, eaten = { u -> 0.42f + 0.10f * sin(u * 3.1f + i) })
                 }
                 run(ax, lo, az, bx, lo, bz, 0.05f, 0.65f, 0); run(ax, hi, az, bx, hi, bz, 0.05f, 0.55f, 1)
                 run(ax, lo, az, ax, hi, az, 0.04f, 0.55f, 2); run(bx, lo, bz, bx, hi, bz, 0.04f, 0.55f, 3)
