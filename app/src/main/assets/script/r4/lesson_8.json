@@ -30,7 +30,6 @@
     {"say": "r4_l8_stay", "text": "He goes home with you, round the bottom of the walls. If you drop something and it doesn't stop rolling, that's him.", "face": "stern"},
     {"say": "r4_l8_trade", "text": "Or I wind it all back to nine, and you never counted. Somebody else can sit here at one.", "face": "happy"},
     {"do": "board_in"},
-    {"label": "ask"},
     {"say": "r4_l8_choose", "text": "Yes, and I'll wind it. No, and it strikes.", "face": "stern"},
     {"steer": "choice", "answers": "YES|NO|GOODBYE", "lure": "YES", "influence": 0.55},
     {"goto": "promise", "if": "choice=YES"},
@@ -38,10 +37,16 @@
     {"say": "r4_l8_keep", "text": "No? He's lifting his feet. One, two, three, four. I'll ask you before he gets to five.", "face": "stern", "if": "choice=NO"},
     {"do": "nearer"},
     {"wait": 2},
-    {"goto": "ask"},
+    {"say": "r4_l8_ask2", "text": "Yes, or no? You've got until he puts his foot down.", "face": "stern"},
+    {"steer": "choice2", "answers": "YES|NO|GOODBYE", "lure": "YES", "influence": 0.55},
+    {"goto": "promise", "if": "choice2=YES"},
+    {"say": "r4_l8_keep2", "text": "Too slow. He's stopped counting, and now he's only waiting. I'll put you down for a yes.", "face": "stern"},
+    {"say": "r4_l8_who2", "text": "So, who sits here next? The first letter.", "face": "joy"},
+    {"goto": "name"},
     {"label": "promise"},
     {"say": "r4_l8_who", "text": "Good. The first letter. I've nearly got the whole alphabet.", "face": "joy"},
-    {"steer": "promise", "letters": 1},
+    {"label": "name"},
+    {"steer": "promise", "letters": 1, "refuse": true},
     {"say": "r4_l8_press", "text": "Press. There. That's the clock wound.", "face": "stern"},
     {"rite": "press"},
     {"say": "r4_l8_hush", "text": "Promised. Nine. Ten. Eleven. Keep going, until it was only a game.", "face": "stern"},
@@ -49,6 +54,9 @@
     {"do": "forget"},
     {"do": "close_board"},
     {"do": "end"},
-    {"wait": 6}
+    {"wait": 6},
+    {"say": "r4_l8_lean", "text": "You thought of them at four, and again at three. I was counting.", "face": "stern", "if": "never"},
+    {"say": "r4_l8_pull", "text": "Time's up. I'll do it.", "face": "stern", "if": "never"},
+    {"say": "r4_l8_taken", "text": "There. Right on the hour.", "face": "stern", "if": "never"}
   ]
 }

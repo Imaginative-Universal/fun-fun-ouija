@@ -75,6 +75,10 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   files. Run both after changing a "say" line.
   A line with `"who": "fox"` is the nine-tailed fox's (cast.json: a man's voice, not Koko's). "Ouija" in a line needs a `spoken`
   text with "Wee-jee", or she says it wrong.
+- NO or GOODBYE to the offer in lesson 8 (playthroughs 1 to 4) is asked once more, in other words, then taken for a yes: no line is heard twice
+  (`theOnlyWayOutIsThePromise`). A name refused after that (`"refuse": true` on the steer, core `Refusal`): she leans in, then the planchette pulls to a
+  letter, then takes it. Lines with `"if": "never"` (`l8_lean`, `l8_nag_1` ...) are said only when the code calls for them. While the fox
+  stands there it is the fox who hurries the player, not Koko.
 - Before the Sight (playthrough 1, lesson 4) little happens: one or two figures a lesson (`Haunt.few`), longer waits between noises
   (`Haunt.EARLY`), and no noise twice before the others have been heard (`Haunt.Deck`). Nobody is in the room while things are fetched
   (`Unseen.still`). Hand every texture over off the main thread, or the game stands still; the log says `stood still for N ms`.

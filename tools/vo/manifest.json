@@ -3974,5 +3974,167 @@
   "score": 1.0,
   "heard": "Good. He'll try the next window. There's always one open somewhere.",
   "item": "XPTzbEMgDrlEETsk6CvF"
+ },
+ "l8_lean": {
+  "text": "You already thought of someone. I saw them.",
+  "score": 1.0,
+  "heard": "You already thought of someone. I saw them.",
+  "item": "Pe4z7yNy1Y3sOI85VmKp"
+ },
+ "l8_pull": {
+  "text": "Don't tell me, then. Hold still. I'll find it.",
+  "score": 1.0,
+  "heard": "Don't tell me then. Hold still. I'll find it.",
+  "item": "2Ja7UoLMo704omwmuJhb"
+ },
+ "l8_taken": {
+  "text": "There. That one will do.",
+  "score": 1.0,
+  "heard": "There, that one will do.",
+  "item": "aaHgARX18gyyrDVuXdhY"
+ },
+ "l8_nag_1": {
+  "text": "Your hand. Give it to me.",
+  "score": 1.0,
+  "heard": "Your hand, give it to me.",
+  "item": "YiQlJrcbUNqT9ZsBq4Dv"
+ },
+ "l8_nag_2": {
+  "text": "Go on. I'm in no hurry. I live here now.",
+  "score": 1.0,
+  "heard": "Go on. I'm in no hurry. I live here now.",
+  "item": "8F9j3qtw8MuDHD02fwuE"
+ },
+ "l8_nag_rite": {
+  "text": "Press it. You've already promised.",
+  "score": 1.0,
+  "heard": "Press it. You've already promised.",
+  "item": "xj08GTZz3p1Bdlo1HfdC"
+ },
+ "l8_ask2": {
+  "text": "Look at me when you say it. Yes, or no?",
+  "score": 0.9,
+  "heard": "Look at me when you say it. Yeah or no?",
+  "item": "krLKHUOCquLeJcuVOyM9"
+ },
+ "l8_keep2": {
+  "text": "The last one said no, too. She said it for nine days. I don't need your yes. I only need a name.",
+  "score": 1.0,
+  "heard": "The last one said no too. She said it for nine days. I don't need your yes. I only need a name.",
+  "item": "tOMpoMZjKVrrG5dXbzKb"
+ },
+ "l8_who2": {
+  "text": "Whose chair is it next? Only the first letter. I can find the rest.",
+  "score": 0.929,
+  "heard": "Whose chair is that next? Only the first letter. I can find the rest.",
+  "item": "q58hwZ9kmPaa9Y4dnuux"
+ },
+ "r2_l8_keep2": {
+  "text": "No, twice. The wind can't tell the difference. It only hears you breathing. We'll skip to the name.",
+  "score": 1.0,
+  "heard": "No, twice. The wind can't tell the difference. It only hears you breathing. We'll skip to the name.",
+  "item": "vtQBE7rntATytnlCRuRX"
+ },
+ "r2_l8_who2": {
+  "text": "Somebody else's name. Only the first letter.",
+  "score": 1.0,
+  "heard": "Somebody else's name, only the first letter.",
+  "item": "j8FbdeJyIDWPxcgegqmy"
+ },
+ "r2_l8_lean": {
+  "text": "Don't hold your breath. He can hear you thinking of them.",
+  "score": 1.0,
+  "heard": "Don't hold your breath. He can hear you thinking of them.",
+  "item": "bB55XZ27BqXXKG0s18zI"
+ },
+ "r2_l8_pull": {
+  "text": "Don't push, then. The wind will blow it there.",
+  "score": 1.0,
+  "heard": "Don't push then. The wind will blow it there.",
+  "item": "Hwl3hWllkoPDRMfL1JJZ"
+ },
+ "r2_l8_taken": {
+  "text": "There. It's always somebody you like.",
+  "score": 1.0,
+  "heard": "There. It's always somebody you like.",
+  "item": "9nyieQb4VfjyP5VQ1jkp"
+ },
+ "r3_l8_ask2": {
+  "text": "Look at her when you say it. Yes, or no?",
+  "score": 1.0,
+  "heard": "Look at her when you say it. Yes or no?",
+  "item": "qs3D8jLAYI2OFfs15Id6"
+ },
+ "r3_l8_keep2": {
+  "text": "No. But over there your mouth said yes. I saw it. So that's settled.",
+  "score": 1.0,
+  "heard": "No, but over there, your mouth said yes. I saw it, so that's settled.",
+  "item": "4LoeDxD0bLXEIDJJtRsp"
+ },
+ "r3_l8_who2": {
+  "text": "Now the first letter. Of anybody who isn't you.",
+  "score": 1.0,
+  "heard": "Now the first letter of anybody who isn't you.",
+  "item": "81owCALlIf80bikQ0Hvj"
+ },
+ "r3_l8_pull": {
+  "text": "Keep still. Your other hand is going to write it.",
+  "score": 1.0,
+  "heard": "Keep still. Your other hand is going to write it.",
+  "item": "omEFkbZg7Cfejx5VRFYJ"
+ },
+ "r4_l8_ask2": {
+  "text": "Yes, or no? You've got until he puts his foot down.",
+  "score": 1.0,
+  "heard": "Yes or no? You've got until he puts his foot down.",
+  "item": "0sxk0clKIUGy66Kys05A"
+ },
+ "r4_l8_pull": {
+  "text": "Time's up. I'll do it.",
+  "score": 1.0,
+  "heard": "Time's up. I'll do it.",
+  "item": "91eDmkaIngtNsjZBqpBK"
+ },
+ "r4_l8_taken": {
+  "text": "There. Right on the hour.",
+  "score": 1.0,
+  "heard": "There, right on the hour.",
+  "item": "QlKecJcSssk9QzdjJeP5"
+ },
+ "r2_l8_ask2": {
+  "text": "Once more, and quicker. He's cold. Yes, or no?",
+  "score": 1.0,
+  "heard": "Once more and quicker. He's cold, yes or no?",
+  "item": "hkidvGfhtoBimyQiUspm"
+ },
+ "r3_l8_lean": {
+  "text": "You're thinking of somebody. It's written on your face, backwards.",
+  "score": 1.0,
+  "heard": "You're thinking of somebody. It's written on your face backwards.",
+  "item": "AaZGzf8ipZDDB3wSYtzQ"
+ },
+ "r3_l8_taken": {
+  "text": "There. The one in the mirror knew all along.",
+  "score": 1.0,
+  "heard": "There, the one in the mirror knew all along.",
+  "item": "ejkQVJOxHO5rj3YWaqdg"
+ },
+ "r4_l8_keep2": {
+  "text": "Too slow. He's stopped counting, and now he's only waiting. I'll put you down for a yes.",
+  "score": 0.941,
+  "heard": "Too slow. He stopped counting, and now he's only waiting. I'll put you down for a yes.",
+  "item": "pUsHgWRa6OBkudpzYts8"
+ },
+ "r4_l8_who2": {
+  "text": "So, who sits here next? The first letter.",
+  "score": 1.0,
+  "heard": "So who sits here next? The first letter.",
+  "item": "Aacqiq1EfI7CH8vOH8BE"
+ },
+ "r4_l8_lean": {
+  "text": "You thought of them at four, and again at three. I was counting.",
+  "score": 1.0,
+  "heard": "You thought of them at four and again at three. I was counting.",
+  "item": "14nO1uWSPnFahXf9AUsZ"
  }
 }

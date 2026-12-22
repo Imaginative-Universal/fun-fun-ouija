@@ -11,6 +11,7 @@ import com.jamesashley.ouija.core.Greeting
 import com.jamesashley.ouija.core.Lesson
 import com.jamesashley.ouija.core.Pact
 import com.jamesashley.ouija.core.Patience
+import com.jamesashley.ouija.core.Refusal
 import com.jamesashley.ouija.core.Runner
 import com.jamesashley.ouija.core.SetOut
 import com.jamesashley.ouija.guide.Koko
@@ -48,7 +49,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     var answer = ""
         private set
     /** What the board is spelling, with its spaces; empty when the player steers. */
-    private var spelling = ""
+    var spelling = ""; private set
     var card = false
         private set
     /**
@@ -220,6 +221,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
             "spell" -> { answer = ""; stale = false; runner!!.fill(b.what).let { spelling = it.uppercase(); table.planchette.spell(it) }; pact.open = true }
             "steer" -> {
                 answer = ""; spelling = ""; stale = false; pact.open = true
+                refusal = if (b.flag("refuse")) Refusal.forPlayer(pact.name) else null; taken = false
                 val p = table.planchette
                 p.influence = b.num("influence", 1f); p.lure = Board.glyphs[b.text("lure")]
                 // A choice starts from the middle, so the last answer cannot answer it.
@@ -259,6 +261,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
                 !p.busy && !speech.speaking && age > 1f && rest(dt)
             }
             "steer" -> {
+                if (b.flag("refuse")) return refusing(b, glyph, dt)
                 nag(p.touching, dt)
                 val answers = b.text("answers")
                 if (answers.isNotEmpty()) {
@@ -296,6 +299,42 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         }
     }
 
+    /** A name is asked for, and may be refused: what she does about it. */
+    private var refusal: Refusal? = null
+    private var taken = false
+    private var told = false
+    /** She leans in over the player. */
+    var lean: () -> Unit = {}
+
+    private fun refusing(b: Beat, glyph: String?, dt: Float): Boolean {
+        val r = refusal ?: return true; val p = table.planchette
+        if (taken) {
+            if (speech.speaking) return false
+            // Found by her, and not given: she says so, when she has done with what she was saying, and only then goes on.
+            if (told) return true
+            told = true; lines("taken").firstOrNull()?.let { say(it) }
+            return false
+        }
+        if (glyph != null && glyph.length == 1 && glyph[0].isLetter()) {
+            answer = glyph; pact.facts[b.what] = glyph; p.clear(); p.lure = null; p.influence = 1f; save()
+            Log.i(Kit.TAG, "story: a name begins with $glyph, ${if (r.stage >= 2 && glyph == r.letter) "taken" else "given"}")
+            if (r.stage < 2 || glyph != r.letter) return true
+            taken = true; told = false
+            return false
+        }
+        if (r.stage == 0) nag(p.touching, dt)
+        when (r.update(dt, glyph, speech.speaking, p.touching && table.speed > 0.02f)) {
+            Refusal.Step.LEAN -> { Log.i(Kit.TAG, "story: no name; she leans in"); lean(); lines("lean").firstOrNull()?.let { say(it) } }
+            Refusal.Step.PULL -> { Log.i(Kit.TAG, "story: no name; it goes to look for ${r.letter}"); p.tug(r.letter); lines("pull").firstOrNull()?.let { say(it) } }
+            Refusal.Step.TAKE -> { Log.i(Kit.TAG, "story: no name; it goes to ${r.letter}"); p.take(r.letter) }
+            null -> {}
+        }
+        return false
+    }
+
+    /** The lesson's own lines that are said only when they are called for: `l8_<what>` (`r2_l8_<what>` in the second playthrough), never reached in order. */
+    private fun lines(what: String): List<Beat> = runner?.lesson?.let { l -> l.lines.filter { it.text("if") == "never" && "${l.id}_$what" in it.what } }.orEmpty()
+
     private var held = 0f
     private var rested = 0f
     /** A moment to read the finished answer. */
@@ -305,6 +344,9 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         if (!speech.speaking) nagging = false
         if (!patience.due(dt, touching || speech.speaking, rite)) return
         nagging = true; Log.i(Kit.TAG, "story: she hurries them after %.0f s".format(age))
+        // Once the fox stands there it is the fox who hurries them: she is not anywhere.
+        val his = if (before()) (if (rite) lines("nag_rite") else lines("nag_").filter { it !in lines("nag_rite") }) else emptyList()
+        if (his.isNotEmpty()) { say(his[nags++ % his.size]); return }
         val late = voiceOf(pact.lesson) >= 4
         say(common.lines.first { it.what == if (rite) (if (late && nags % 2 == 0) "nag_rite_late" else "nag_rite") else if (late) "nag_late_${nags % 3 + 1}" else "nag_${nags % 3 + 1}" })
         nags++
@@ -338,6 +380,9 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         val answers = b.text("answers")
         if ("GOODBYE" in answers && ctx.flag("goodbye")) { table.fakeHand(Board.glyphs.getValue(Board.GOODBYE)); return }
         if ("GOODBYE" in answers && ctx.flag("keep")) { table.fakeHand(Board.glyphs.getValue(Board.NO)); return }
+        // "refuse": holds on to NO; "limp": takes the hand away.
+        if (b.flag("refuse") && ctx.flag("refuse")) { table.fakeHand(Board.glyphs.getValue(Board.NO)); return }
+        if (b.flag("refuse") && ctx.flag("limp")) { ctx.fake[1] = null; return }
         if (b.num("letters") > 0f) { table.fakeHand(Board.glyphs.getValue("K")); return }
         if (answers.isNotEmpty()) { table.fakeHand(Board.glyphs.getValue(b.text("lure").ifEmpty { answers.substringBefore('|') })); return }
         val want = AUTO_NAME.getOrNull(answer.length)?.toString() ?: Board.YES

@@ -114,14 +114,17 @@ class Herself(private val ctx: SceneContext, private val around: Around, private
     /** She stands [away] metres off, [aside] radians from the table's heading [yaw]; the more of her can be seen the higher [plainly]. */
     fun come(yaw: Float, aside: Float, away: Float, plainly: Float = 0f) {
         this.plainly = plainly
-        first = yaw; heading = yaw + aside; leaving = -1f; taken = 0; stoop = 0f; refused = false; pull = -1f; seat = ctx.eye; looming = -1f; fed = 0f; breath = 6f; drool = 5f; jaw.shut()
+        first = yaw; heading = yaw + aside; leaving = -1f; taken = 0; stoop = 0f; refused = false; pull = -1f; seat = ctx.eye; looming = -1f; fed = 0f; leaning = -1f; breath = 6f; drool = 5f; jaw.shut()
         life = Apparition("herself", SightRule.STALK, away).also { it.nearest = Approach.metres(0, false) }
     }
 
     /** One step nearer at once, whether looked at or not. */
     fun nearer() { pull = -1f; refused = true; life?.let { it.nearest = Apparition.NEAREST; it.distance = (it.distance * 0.6f).coerceAtLeast(Apparition.NEAREST) } }
+    /** She has been refused a name: she bends down over the board to the player's face. Gentle, she only bends. */
+    fun lean(gentle: Boolean) { val a = life ?: return; this.gentle = gentle; pull = -1f; refused = true; leaning = 0f; pullFrom = a.distance }
+    private var leaning = -1f
     /** All light has gone: her eyes stay, and come up to the player's own. Gentle, they stay where they are. */
-    fun loom(gentle: Boolean) { val a = life ?: return; this.gentle = gentle; pull = -1f; refused = true; looming = 0f; pullFrom = a.distance }
+    fun loom(gentle: Boolean) { val a = life ?: return; this.gentle = gentle; pull = -1f; refused = true; leaning = -1f; looming = 0f; pullFrom = a.distance }
     /** She has taken one thing more: as it runs out she is drawn in along it, looked at or not. */
     fun haul(gentle: Boolean) {
         val a = life ?: return
@@ -151,7 +154,11 @@ class Herself(private val ctx: SceneContext, private val around: Around, private
             looming += dt
             if (!gentle) { a.distance = pullFrom + (minOf(LOOM, pullFrom) - pullFrom) * smooth((looming - 1.2f) / 5f); a.nearest = a.distance }
         }
-        a.distance = maxOf(a.distance, if (looming >= 0f) LOOM else CLOSE)
+        if (leaning >= 0f) {
+            leaning += dt
+            if (!gentle) { a.distance = pullFrom + (minOf(LEAN, pullFrom) - pullFrom) * smooth(leaning / 1.8f); a.nearest = a.distance }
+        }
+        a.distance = maxOf(a.distance, if (looming >= 0f) LOOM else if (leaning >= 0f) LEAN else CLOSE)
         fed += ((if (pull in 0.4f..2.8f) 1f else 0f) - fed) * (dt * 2.2f).coerceAtMost(1f)
         // She goes after a player who has moved, but only unseen.
         if (angle(Vector3(seat.x - sin(heading) * a.distance, ctx.floor + 1.5f, seat.z - cos(heading) * a.distance)) > Periphery.BLIND) seat = ctx.eye
@@ -229,6 +236,7 @@ class Herself(private val ctx: SceneContext, private val around: Around, private
         /** Metres to her at the nearest; and in the dark. Her face is half a metre before her. */
         const val CLOSE = 1.25f
         const val LOOM = 1.05f
+        const val LEAN = 1.14f
         /** The hollows of her eyes, just in front of the bone. */
         val EYES = listOf(Vector3(-0.0646f, 1.735f, 0.470f), Vector3(0.0417f, 1.733f, 0.470f))
     }

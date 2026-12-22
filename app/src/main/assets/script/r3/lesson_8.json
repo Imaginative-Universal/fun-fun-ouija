@@ -31,7 +31,6 @@
     {"say": "r3_l8_stay", "text": "She goes home with you. Any dark window will do. She'll stand where you'd be.", "face": "stern"},
     {"say": "r3_l8_trade", "text": "Or I turn the mirror round, and you forget there was ever another side. You know what I want for it. Somebody else, in that chair.", "face": "happy"},
     {"do": "board_in"},
-    {"label": "ask"},
     {"say": "r3_l8_choose", "text": "Yes, and you go back. No, and you stay here and be looked at.", "face": "stern"},
     {"steer": "choice", "answers": "YES|NO|GOODBYE", "lure": "YES", "influence": 0.55},
     {"goto": "promise", "if": "choice=YES"},
@@ -39,10 +38,16 @@
     {"say": "r3_l8_keep", "text": "You'd rather stay with her? She'd be kinder than me. That's why I can't allow it. Again.", "face": "stern", "if": "choice=NO"},
     {"do": "nearer"},
     {"wait": 2},
-    {"goto": "ask"},
+    {"say": "r3_l8_ask2", "text": "Look at her when you say it. Yes, or no?", "face": "stern"},
+    {"steer": "choice2", "answers": "YES|NO|GOODBYE", "lure": "YES", "influence": 0.55},
+    {"goto": "promise", "if": "choice2=YES"},
+    {"say": "r3_l8_keep2", "text": "No. But over there your mouth said yes. I saw it. So that's settled.", "face": "stern"},
+    {"say": "r3_l8_who2", "text": "Now the first letter. Of anybody who isn't you.", "face": "joy"},
+    {"goto": "name"},
     {"label": "promise"},
     {"say": "r3_l8_who", "text": "Good. The first letter, please. You must be running out of friends.", "face": "joy"},
-    {"steer": "promise", "letters": 1},
+    {"label": "name"},
+    {"steer": "promise", "letters": 1, "refuse": true},
     {"say": "r3_l8_press", "text": "And press. There.", "face": "stern"},
     {"rite": "press"},
     {"say": "r3_l8_hush", "text": "Promised. Shut your eyes. When you open them, it was only a game. It's always only a game.", "face": "stern"},
@@ -50,6 +55,9 @@
     {"do": "forget"},
     {"do": "close_board"},
     {"do": "end"},
-    {"wait": 6}
+    {"wait": 6},
+    {"say": "r3_l8_lean", "text": "You're thinking of somebody. It's written on your face, backwards.", "face": "stern", "if": "never"},
+    {"say": "r3_l8_pull", "text": "Keep still. Your other hand is going to write it.", "face": "stern", "if": "never"},
+    {"say": "r3_l8_taken", "text": "There. The one in the mirror knew all along.", "face": "stern", "if": "never"}
   ]
 }

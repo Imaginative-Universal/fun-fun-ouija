@@ -39,7 +39,6 @@
     {"say": "r2_l8_stay", "text": "He'll stay with you. They do, once they've been asked. You might see a wing, now and then, where a corner should be.", "face": "stern"},
     {"say": "r2_l8_trade", "text": "I can make you forget it. All of it, the wind and the wings. I only want somebody else to sit in your chair.", "face": "happy"},
     {"do": "board_in"},
-    {"label": "ask"},
     {"say": "r2_l8_choose", "text": "Yes, and you forget. You said yes so nicely last time. No, you don't remember that part. That's what the yes was for.", "face": "stern"},
     {"steer": "choice", "answers": "YES|NO|GOODBYE", "lure": "YES", "influence": 0.55},
     {"goto": "promise", "if": "choice=YES"},
@@ -47,10 +46,16 @@
     {"say": "r2_l8_keep", "text": "You want to keep him? Listen to him breathe. No, you don't. I'll ask again.", "face": "stern", "if": "choice=NO"},
     {"do": "nearer"},
     {"wait": 2},
-    {"goto": "ask"},
+    {"say": "r2_l8_ask2", "text": "Once more, and quicker. He's cold. Yes, or no?", "face": "stern"},
+    {"steer": "choice2", "answers": "YES|NO|GOODBYE", "lure": "YES", "influence": 0.55},
+    {"goto": "promise", "if": "choice2=YES"},
+    {"say": "r2_l8_keep2", "text": "No, twice. The wind can't tell the difference. It only hears you breathing. We'll skip to the name.", "face": "stern"},
+    {"say": "r2_l8_who2", "text": "Somebody else's name. Only the first letter.", "face": "joy"},
+    {"goto": "name"},
     {"label": "promise"},
     {"say": "r2_l8_who", "text": "Good. Who is it this time? Only the first letter.", "face": "joy"},
-    {"steer": "promise", "letters": 1},
+    {"label": "name"},
+    {"steer": "promise", "letters": 1, "refuse": true},
     {"say": "r2_l8_press", "text": "Press it. That's it. You hardly needed telling.", "face": "stern"},
     {"rite": "press"},
     {"say": "r2_l8_hush", "text": "Promised. Breathe in. Now hold it, and we'll go backwards until you don't need to.", "face": "stern"},
@@ -58,6 +63,9 @@
     {"do": "forget"},
     {"do": "close_board"},
     {"do": "end"},
-    {"wait": 6}
+    {"wait": 6},
+    {"say": "r2_l8_lean", "text": "Don't hold your breath. He can hear you thinking of them.", "face": "stern", "if": "never"},
+    {"say": "r2_l8_pull", "text": "Don't push, then. The wind will blow it there.", "face": "stern", "if": "never"},
+    {"say": "r2_l8_taken", "text": "There. It's always somebody you like.", "face": "stern", "if": "never"}
   ]
 }

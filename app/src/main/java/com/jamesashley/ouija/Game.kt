@@ -210,6 +210,8 @@ class Ouija : FuiScene() {
 
     val caption get() = speech.caption
     val answer get() = story.answer
+    /** How long the answer will be when it is all spelled. */
+    val answerLength get() = maxOf(story.spelling.length, story.answer.length)
     val card get() = story.card
     val stamps get() = story.stampsShown
     /** Seconds since the last stamp went down on the card; negative: none is going down. */
@@ -345,6 +347,7 @@ class Ouija : FuiScene() {
             ritual.clear(); herself.clear(); throat?.clear(); credits = -1f
         }
         story.beneath = around::beneath
+        story.lean = { herself.lean(gentle); atBack.closer(); sounds.play("breath", 1f) }
         story.staging = { b -> when (b.what) { "deck_in" -> !cards.out; "turn" -> cards.changing; "trapdoor", "cellar" -> loading; "small_turn" -> ritual.changing; "pass" -> passDue || breaches.passing; "book", "leaf" -> book.busy; "collect" -> siphon.busy; "forget" -> forgetting >= 0f; "dark" -> atBack.darkening; "strike" -> atBack.striking; else -> acts.any { it.busy(b) } } }
         story.rite = ::rite
         story.autoRite = { b -> when {
@@ -546,7 +549,7 @@ class Ouija : FuiScene() {
             "knock" -> sounds.play("knock", 0.8f, breaches.at())
             "whisper" -> sounds.play("whisper", 0.5f)
             "candle" -> spells.candleIn()
-            "coin" -> spells.coinIn()
+            "coin" -> { if (table.shown) table.planchette.aside(); spells.coinIn() }
             "mirror" -> mirror?.show()
             "mirror_dip" -> mirror?.ask()
             "mirror_out" -> mirror?.hide()
