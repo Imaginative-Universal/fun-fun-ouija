@@ -34,7 +34,7 @@ import kotlin.random.Random
 class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private val around: Around, private val guide: () -> Vector3?) {
     /** How a figure is put in the room: standing; low, crawling on the floor; sitting on a real seat; or hanging in the air above the player, leaning down. */
     enum class Pose { STAND, LOW, SIT, ABOVE }
-    private class Figure(val film: Ghosts.Film) { var life: Apparition? = null; var heading = 0f; var from = 0f; var said = 0; var speaks = 0f; var at = Vector3(0f, 1f, 0f); var close = false
+    private class Figure(val film: Ghosts.Film) { var life: Apparition? = null; var heading = 0f; var from = 0f; var said = 0; var speaks = 0f; var at = Vector3(0f, 1f, 0f); var close = false; var shown = false; var stays = false
         var pose = Pose.STAND; var seat: com.jamesashley.ouija.kit.platform.Walls.Seat? = null }
 
     private val rnd = Random(System.nanoTime())
@@ -75,6 +75,10 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     private val skitter = Skitter(ctx, around) { p -> if (blind) 180f else angle(p) }
     private val reach = Reach(ctx, around) { p -> if (blind) 180f else angle(p) }
     private var since = 0
+    /** What came last, how many since she who hangs above, and who has been met: none of them comes again until all have. */
+    private var last: String? = null
+    private var apart = 0
+    private val met = Haunt.Deck(rnd)
     /** What came through in this player's earlier playthroughs: only these of the demons are ever met out here. */
     var followers: List<String> = emptyList()
     /** In the first playthrough until the Sight: few come, and none of the women it will show. */
@@ -124,11 +128,11 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     fun bring(name: String? = null, aside: Float? = null, pose: Pose? = null, seat: com.jamesashley.ouija.kit.platform.Walls.Seat? = null, away: Float? = null, stays: Float? = null) {
         if (still || upstaged && name == null && aside == null) return
         // Now and then, one sits down in the room, if there is anywhere to sit.
-        if (name == null && run == 1 && ghosts.has(SIT) && rnd.nextFloat() < 0.2f) seats().firstOrNull()?.let { sit(it); return }
+        if (name == null && aside == null && ghosts.has(SIT) && rnd.nextFloat() < (if (run == 1) 0.2f else 0.1f)) seats().firstOrNull()?.let { sit(it); return }
         // And now and then one is not beside the player but above: up there nobody expects anything.
-        if (name == null && aside == null && !drifting && !blind && ghosts.has(Haunt.ABOVE) && figures.none { it.life != null && it.pose == Pose.ABOVE } && rnd.nextFloat() < 0.2f) { bring(Haunt.ABOVE); return }
+        if (name == null && aside == null && !drifting && !blind && apart >= Haunt.APART && ghosts.has(Haunt.ABOVE) && figures.none { it.life != null && it.pose == Pose.ABOVE } && rnd.nextFloat() < 0.35f) { apart = 0; bring(Haunt.ABOVE); return }
         // Later playthroughs: their own things, or a demon that followed the player here.
-        val pick = name ?: if (run > 1) (Haunt.creatures(run) + followers.filter { ghosts.has(it) }).randomOrNull(rnd) else null
+        val pick = name ?: if (run > 1) Haunt.next(run, last, followers.filter { ghosts.has(it) }, rnd).also { last = it; apart++ }.takeIf { it != Haunt.FIGURE } else { apart++; null }
         if (pick == Haunt.SKITTER || pick == Haunt.REACH) {
             val by = pick == Haunt.SKITTER
             if (if (by) skitter.busy else reach.busy) return
@@ -139,7 +143,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         }
         if (name == null && pick != null) { bring(pick, aside, pose, seat); return }
         // Soot is what it is called while it is still small.
-        val black = name == "soot" || name == "shade" || name == null && aside == null && (since >= 2 || rnd.nextFloat() < 0.35f)
+        val black = name == "soot" || name == "shade" || name == null && aside == null && run == 1 && (since >= 2 || rnd.nextFloat() < 0.35f)
         if (black && !shade.busy) {
             since = 0
             val s = aside ?: side()
@@ -153,7 +157,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         val f = figures.firstOrNull { it.life == null } ?: return
         val about = figures.mapNotNull { if (it.life != null) it.film.name else null }
         val n = name?.takeIf { ghosts.has(it) && (indoors || it !in Haunt.HERS) } ?: followers.filter { ghosts.has(it) && it !in about }.randomOrNull(rnd)?.takeIf { rnd.nextFloat() < 0.3f }
-            ?: common.filter { it !in about }.randomOrNull(rnd) ?: return
+            ?: common.filter { it !in about }.takeIf { it.isNotEmpty() }?.let { met.draw(it) } ?: return
         val drifts = drifting && aside == null
         val side = aside ?: if (n == Haunt.ABOVE) (if (side() < 0f) -1f else 1f) * OVER else side().let { if (drifts) (if (it < 0f) -1f else 1f) * Drift.FIRST * PI.toFloat() / 180f else it }
         f.pose = when {
@@ -171,7 +175,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         val sits = f.pose == Pose.SIT
         val far = f.seat?.let { sqrt((it.at.x - ctx.eye.x) * (it.at.x - ctx.eye.x) + (it.at.z - ctx.eye.z) * (it.at.z - ctx.eye.z)) }
         f.life = Apparition(n, if (shown || sits || blind) SightRule.SEEN else SightRule.SHY, far ?: (if (f.pose == Pose.ABOVE) room(f.heading, 1.45f) else null) ?: away?.let { room(f.heading, it) } ?: closing.metres(room(f.heading, 2.2f + rnd.nextFloat() * 1.2f)), stays ?: if (blind) 60f else if (sits) SITS else if (shown) SHOWN else 14f)
-        f.from = if (drifts && !sits) f.life!!.distance else 0f; f.said = rnd.nextInt(2); f.speaks = 0.8f; f.close = false
+        f.from = if (drifts && !sits) f.life!!.distance else 0f; f.said = rnd.nextInt(2); f.speaks = 0.8f; f.close = false; f.shown = shown; f.stays = stays != null
         f.film.near = false; f.film.wear(n, if (f.pose == Pose.ABOVE) HANGS else f.seat?.let { (it.height / SEATED).coerceIn(1.15f, 1.38f) })
         f.film.soft = gentle
         // Out of the corner of the eye it only moves; as the lessons go on the picture itself begins to break.
@@ -232,7 +236,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     fun update(dt: Float) {
         if (!still && director.due(dt, figures.count { it.life != null } + (if (shade.busy) 1 else 0) + (if (skitter.busy) 1 else 0) + (if (reach.busy) 1 else 0))) bring()
         skitter.update(dt); reach.update(dt)
-        if (shade.update(dt, angle(shade.middle))) looked(shade.middle)
+        if (shade.update(dt, angle(shade.middle), ctx.slow)) looked(shade.middle)
         for (f in figures) {
             val a = f.life ?: continue
             // The table moves and so does the player: it keeps clear of her all the while.
@@ -241,7 +245,9 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
                 f.heading = open(f.heading, 1f)
             }
             val p = place(f); f.at = Vector3(p.x, middle(f), p.z)
-            a.update(dt, angle(f.at))
+            a.update(dt, angle(f.at), ctx.slow)
+            // Whoever is looked at straight is heard, from where they are.
+            if (f.from <= 0f && a.opacity > 0.3f && !hushed && (f.pose == Pose.SIT || f.shown || f.stays)) { f.speaks -= dt; if (f.speaks <= 0f) { f.speaks = 3.6f + 1.6f * rnd.nextFloat(); around.follow(Haunt.voice(f.film.name, f.said++), if (gentle) 0.35f else 0.75f) { f.at } } }
             if (a.gone) {
                 Log.i(Kit.TAG, "unseen: ${a.kind} gone after %.1f s%s".format(a.age, if (a.caught) ", looked at" else ""))
                 f.life = null; f.film.hide(); f.film.update(0f); if (a.caught) looked(p); continue

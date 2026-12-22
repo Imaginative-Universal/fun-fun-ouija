@@ -115,11 +115,11 @@ class Shade(private val ctx: SceneContext, private val reach: (Float) -> Float, 
     private fun turn(from: Float, to: Float): Float { val d = to - from; return d - TAU * floor(d / TAU + 0.5f) }
 
     /** One frame; [deg]: its angle from the line of sight. True when it has just been looked at, and is gone. */
-    fun update(dt: Float, deg: Float): Boolean {
+    fun update(dt: Float, deg: Float, slow: Boolean = false): Boolean {
         var caught = false
         val l = life
         if (l != null) {
-            l.update(dt, deg)
+            l.update(dt, deg, slow)
             if (l.gone || l.caught) { life = null; leaving = mass > 0.02f; caught = l.caught; quick = l.caught }
         }
         if (life == null && !leaving) { if (!blank) draw(); blank = true; return false }

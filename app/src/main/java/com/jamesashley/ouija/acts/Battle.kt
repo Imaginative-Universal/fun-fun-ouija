@@ -210,6 +210,7 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
             }
         }
         openings.update(dt)
+        if (foe == "dog" && seen > 0.4f && !gone && duel?.won != true) around.presence("dog", dt, listOf("growl", "pant"), 5f, 0.8f) { at }
         // Before the marks that fly to it are drawn, it has to be where it is.
         body(dt)
         arms.update(dt)

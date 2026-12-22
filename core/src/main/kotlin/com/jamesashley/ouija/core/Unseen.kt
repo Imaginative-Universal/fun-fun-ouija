@@ -42,6 +42,7 @@ class Apparition(val kind: String, private val rule: SightRule, var distance: Fl
     var steps = 0
         private set
     private var wasSeen = false
+    private val linger = Linger()
     /** How near it may come by itself. */
     var nearest = NEAREST
 
@@ -51,12 +52,13 @@ class Apparition(val kind: String, private val rule: SightRule, var distance: Fl
         SightRule.STALK -> false
     }
 
-    fun update(dt: Float, deg: Float) {
+    /** One frame: [deg] from the line of sight, and whether the head is turning by [slow] stealth ([Stealth]): then a shy one has not noticed yet. */
+    fun update(dt: Float, deg: Float, slow: Boolean = false) {
         age += dt
         val seen = deg < Periphery.BLIND
-        if (deg < if (rule == SightRule.SHY) Periphery.GLANCE else Periphery.LOOKED) caught = true
+        if (rule == SightRule.SHY) { if (linger.goes(dt, deg < Periphery.GLANCE, slow)) caught = true } else if (deg < Periphery.LOOKED) caught = true
         val want = when (rule) {
-            SightRule.SHY -> if (caught || age > life) 0f else Periphery.shyOpacity(deg)
+            SightRule.SHY -> if (caught || age > life) 0f else if (slow && opacity > 0.05f) maxOf(opacity, Periphery.shyOpacity(deg)) else Periphery.shyOpacity(deg)
             SightRule.SEEN -> if (age > life) 0f else 1f
             SightRule.STALK -> 1f
         }

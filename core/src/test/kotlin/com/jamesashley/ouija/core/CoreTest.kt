@@ -624,7 +624,7 @@ class CoreTest {
         assertEquals(listOf("board", "steps", "voices", "scratch", "steps", "weep", "voices", "rattle", "scratch"), Haunt.sounds(1).map { it.name } - Haunt.BEHIND)
         for (r in 1..Pact.RUNS) assertTrue("run $r has somebody go by behind", Haunt.sounds(r).map { it.name }.containsAll(Haunt.BEHIND))
         for (r in 2..Pact.RUNS) {
-            assertTrue("run $r sees nothing of the first", Haunt.creatures(r).none { it in Haunt.FIRST })
+            assertTrue("run $r sees nothing of the first", Haunt.creatures(r).none { it == "shade" } && Haunt.creatures(r).contains(Haunt.FIGURE))
             val first = Haunt.sounds(1).map { it.name }.toSet() - Haunt.BEHIND
             assertTrue("run $r sounds mostly of its own", Haunt.sounds(r).count { it.name !in first } >= Haunt.sounds(r).size - 2)
             assertTrue("run $r harder than the one before", Haunt.pace(r) < Haunt.pace(r - 1) && Haunt.loud(r) > Haunt.loud(r - 1) && Haunt.dread(r, 0.3f) > Haunt.dread(r - 1, 0.3f))
@@ -632,6 +632,66 @@ class CoreTest {
         assertEquals("a quiet lesson stays quiet", 0f, Haunt.dread(5, 0f))
         val files = java.io.File("../app/src/main/assets/sfx3d").list()!!.map { it.removeSuffix(".ogg") }.toSet()
         assertTrue("every sound has its file: ${Haunt.ALL - files}", files.containsAll(Haunt.ALL))
+    }
+
+    @Test fun whatIsBesideThePlayerVaries() {
+        for (r in 2..Pact.RUNS) {
+            val random = kotlin.random.Random(r); var last: String? = null; val seen = HashMap<String, Int>()
+            repeat(300) {
+                val k = Haunt.next(r, last, emptyList(), random)
+                assertTrue("run $r: $k twice running", k != last || k == Haunt.FIGURE)
+                seen[k] = (seen[k] ?: 0) + 1; last = k
+            }
+            assertTrue("run $r: figures too few in $seen", seen.getValue(Haunt.FIGURE) > 60)
+        }
+    }
+
+    @Test fun aSlowTurnIsNotNoticedForASecond() {
+        fun turn(degrees: Float): Stealth { val s = Stealth(); var a = 0f; repeat(80) { a += degrees / 60f; val r = Math.toRadians(a.toDouble()); s.update(1f / 60, kotlin.math.sin(r).toFloat(), 0f, kotlin.math.cos(r).toFloat()) }; return s }
+        assertTrue("ten degrees a second is stealth", turn(10f).slow)
+        assertTrue("sixty is not", !turn(60f).slow)
+        fun lasts(slow: Boolean): Int {
+            val a = Apparition("figure", SightRule.SHY)
+            repeat(180) { a.update(1f / 60, 50f, slow) }
+            assertTrue("it was there", a.opacity > 0.3f)
+            var n = 0; while (!a.caught && n < 600) { a.update(1f / 60, 5f, slow); n++ }
+            return n
+        }
+        assertEquals("a quick look ends it at once", 1, lasts(false))
+        assertEquals("a slow one a second later", 60f, lasts(true).toFloat(), 2f)
+        assertTrue("and then it goes", Linger().run { repeat(70) { goes(1f / 60, true, true) }; goes(1f / 60, true, true) })
+    }
+
+    @Test fun onceIsNoAndTwiceIsYes() {
+        val dt = 1f / 60
+        // The height of a hand that comes down at each of [at] and is up again a moment after; [stay] leaves it down at the end.
+        fun knock(vararg at: Float, stay: Boolean = false, both: Boolean = false): String? {
+            val k = Knocks(); var t = 0f
+            while (t < 6f && k.answer == null) {
+                val down = at.any { t >= it && t < it + 0.12f } || stay && t > at.last(); val h = if (down) 0.01f else 0.12f
+                k.update(dt, if (both) h else null, h); t += dt
+            }
+            return k.answer
+        }
+        assertEquals("NO", knock(1f)); assertEquals("YES", knock(1f, 1.5f)); assertEquals("YES", knock(1f, 1.4f, 1.8f))
+        assertEquals("a hand put down to rest is no answer", null, knock(1f, stay = true))
+        assertEquals("the second one may stay", "YES", knock(1f, 1.5f, stay = true))
+        assertEquals("nobody knocked", null, knock(99f))
+        val c = Knocks(); c.click(); repeat(120) { c.update(dt, null, null) }; assertEquals("NO", c.answer)
+    }
+
+    @Test fun theWeatherTurnsAndNeverFlickers() {
+        val w = Weather(); var was = w.now; val bolts = ArrayList<Float>(); var t = 0f
+        w.toward(Weather.DUST)
+        while (t < 120f) { w.update(0.02f, false); t += 0.02f; assertTrue("it jumped at $t", abs(w.now - was) < 0.01f); was = w.now; if (w.struck) bolts += t }
+        assertEquals(Weather.DUST, w.now, 0.001f)
+        assertTrue("dust and no rain: ${w.dust} ${w.rain}", w.dust > 0.99f && w.rain < 0.01f && w.moon < 0.01f)
+        assertTrue("lightning: $bolts", bolts.size >= 3 && bolts.zipWithNext().all { (a, b) -> b - a >= Flashes.LEAST })
+        val g = Weather(); g.set(Weather.STORM); repeat(5000) { g.update(0.02f, true); assertTrue("no flash in the gentle setting", g.flash == 0f) }
+        // A lesson taken up again has the sky it had, and only the last.
+        val l = Lesson.parse(java.io.File("../app/src/main/assets/script/r2/lesson_7.json").readText())
+        val skies = SetOut.before(l, l.beats.size, emptyMap()).filter { it.what == "sky" }
+        assertEquals(1, skies.size); assertEquals(2f, skies[0].num("to"), 0f)
     }
 
     @Test fun sheIsNotInTheHouseBeforeTheStairs() {

@@ -212,6 +212,8 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
             h.entity.move(Vector3(0.45f * (1f - near) + 0.008f * sin(clock * 0.5f), -MID + (ctx.eye.y - ctx.floor - TALL * 0.92f).coerceIn(-0.6f, 0f) * near, z)); h.update(dt)
             val at = Vector3(0.45f * (1f - near), -MID + (ctx.eye.y - ctx.floor - TALL * 0.92f).coerceIn(-0.6f, 0f) * near, z)
             shroud.draw(dt, Vector3(0f, 0.4f, 1.6f), at, TALL, h.opacity)
+            // She hums and clicks her tongue in there; the nearer, the louder.
+            if (h.opacity > 0f && rise > 0.6f) around.presence("lilith", dt, listOf("hum", "click"), 6.5f, 0.45f + 0.5f * near) { mid() }
         }
         draw()
     }

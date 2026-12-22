@@ -14,7 +14,9 @@ object Haunt {
     data class Sound(val name: String, val from: Float, val shares: Int = 1)
 
     /** The figures, the crawling shade and the soot of the first playthrough. */
-    val FIRST = listOf("ghost", "shade")
+    val FIRST = listOf(FIGURE, "shade")
+    /** Any of the filmed figures. */
+    const val FIGURE = "ghost"
     /** What crawls about the floor at the player's feet, and what reaches up from under the chair. */
     const val SKITTER = "skitter"
     const val REACH = "reach"
@@ -32,7 +34,7 @@ object Haunt {
     /** Who stands there when the Sight is given: three, two of them never met before, in any order. */
     fun three(random: kotlin.random.Random): List<String> = WOMEN.shuffled(random).let { it.take(2) + (it.drop(2) + listOf("veil", "bent")).random(random) }.shuffled(random)
     /** Pictures made for one moment only: never met about the room. */
-    val STAGED = listOf("steps", "sit", "boy", "back", "floats", "sheet1", "sheet2", "sheet3")
+    val STAGED = listOf("squat", "shears", "pace", "steps", "sit", "boy", "back", "floats", "sheet1", "sheet2", "sheet3")
 
     /**
      * Whether she may be met in the room, in [lesson] (from 0). In the first playthrough she is outside: at the window, at the
@@ -72,11 +74,18 @@ object Haunt {
     /** What may come at the edge of sight unbidden. Demons that followed the player are added to it elsewhere. */
     fun creatures(run: Int): List<String> = when (run.coerceIn(1, Pact.RUNS)) {
         1 -> FIRST
-        2 -> listOf(SKITTER)
-        3 -> listOf(REACH, SKITTER)
-        4 -> listOf(SKITTER, SKITTER, REACH)
-        else -> listOf(REACH, REACH, SKITTER)
+        2 -> listOf(FIGURE, FIGURE, FIGURE, SKITTER)
+        3 -> listOf(FIGURE, FIGURE, REACH, SKITTER)
+        4 -> listOf(FIGURE, FIGURE, FIGURE, SKITTER, SKITTER, REACH)
+        else -> listOf(FIGURE, FIGURE, REACH, REACH, SKITTER)
     }
+
+    /** What comes next in [run], after [last]: what crawls or reaches is never followed by the same again. */
+    fun next(run: Int, last: String?, followers: List<String>, random: kotlin.random.Random): String =
+        (creatures(run) + followers).let { all -> all.filter { it != last || it == FIGURE }.ifEmpty { all } }.random(random)
+
+    /** The one [ABOVE] does not come again until this many others have. */
+    const val APART = 4
 
     /** The sounds' dread in [run], from the lesson's own [dread]: later playthroughs start sooner and come on stronger. */
     fun dread(run: Int, dread: Float): Float = if (dread <= 0f) 0f else (dread + 0.07f * (run.coerceIn(1, Pact.RUNS) - 1)).coerceAtMost(1f)

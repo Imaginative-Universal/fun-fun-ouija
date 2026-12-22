@@ -52,6 +52,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     private val root = Entity().place(PARKED).also { ctx.root.addChild(it) }
     private val him = Pazuzu(ctx, gentle, angle)
     private val wind = Wind(ctx)
+    private val sky = Sky(root, around, gentle) { world(Vector3(0f, Sky.HIGH, -2.2f)) }
     /** What sits under the far rafters in lesson 6. Nobody speaks of it, and nothing comes of it: it hums, and its head turns when it is not watched. */
     private val sitter = ghosts.film(TALL, -36f)?.also { it.stand(); it.hide() }
     private val shroud = Shroud(ctx, "sitter", -36.5f, -35.5f)
@@ -111,7 +112,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         ladder = keep(ctx.prop("ladder"))?.also { root.addChild(it.place(PARKED)) }
         trunk = keep(ctx.prop("trunk"))?.also { root.addChild(it.place(PARKED)) }
         lid = keep(ctx.prop("trunklid"))?.also { pickable(it, Vector3(0.66f, 0.30f, 0.80f)); root.addChild(it.place(PARKED)) }
-        him.load()
+        him.load(); sky.load()
         him.thud = { n -> around.play("pound", him.mouth ?: world(PLACES.last()), 0.35f + 0.12f * n) }
         him.heard = { s, p, k -> around.play(s, p, if (gentle()) 0.6f * k else k) }
         him.blow = { val k = if (gentle()) 0.5f else 0.9f; wind.blow(k); around.play("blow", world(Vector3(0f, 1.9f, -2.1f)), k) }
@@ -158,9 +159,9 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         val a = angle(Vector3(p.x, p.y + 0.8f, p.z))
         if (a < 20f) stared += dt
         if (a > 45f && stared > 1.0f && poseOf < SITS.size - 1) { stared = 0f; poseOf++; f.wear(SITS[poseOf], TALL); Log.i(Kit.TAG, "attic: its head has turned, ${poseOf + 1} of ${SITS.size}") }
-        f.soft = gentle(); f.gain = 0.62f; f.opacity = sat; f.update(dt)
+        f.soft = gentle(); f.gain = 0.26f; f.opacity = sat; f.update(dt)
         f.entity.move(p, ctx.facing(p))
-        shroud.draw(dt, ctx.eye, p, TALL, 0.85f * sat)
+        shroud.draw(dt, ctx.eye, p, TALL, sat, 0.88f, 1f)
         hush -= dt
         // Under everything, always: and nearer than it is, when it is being looked at.
         if (hush < 0f) { hush = 4.3f; val k = smooth((50f - a) / 35f); around.play("hum", Vector3(p.x, p.y + 0.8f, p.z), (if (gentle()) 0.5f else 1f) * (0.22f + 0.6f * k)) }
@@ -170,6 +171,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     override fun redo(b: Beat): Boolean {
         when (b.what) {
             "rise" -> { goal = b.num("to"); taken = goal }
+            "sky" -> sky.weather.set(b.num("to"))
             "unlid" -> { opened = true; lift = 1f }
             "grow", "gutter" -> soon { him.be(b.num("n", 1f).toInt()) }
             else -> return super.redo(b)
@@ -186,6 +188,8 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
             "hatch" -> soon { hole?.open(); downGoal = 1f; sounds.play("creak", 0.9f, world(HATCH)) }
             "rise" -> { goal = b.num("to"); sounds.play("creak", 0.8f, world(HATCH)); wind.blow(0.3f) }
             "loft" -> {}
+            // The weather in the window: it takes its time, or it is so already.
+            "sky" -> if (b.flag("now")) sky.weather.set(b.num("to")) else sky.weather.toward(b.num("to"))
             "sitter" -> { sits = true; poseOf = 0; stared = 0f; hush = 0f; soon { ctx.scope.launch { ghosts.fetch(SITS); sitter?.wear(SITS[poseOf], TALL); Log.i(Kit.TAG, "attic: it sits") } } }
             "trunk" -> { trunkOut = true; soon { him.stand(PLACES.map(::world), 0) }; sounds.play("thump", 0.8f, world(TRUNK)) }
             "statue" -> soon { if (!him.here) him.stand(PLACES.map(::world), b.num("n", 1f).toInt()) }
@@ -240,7 +244,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
 
     override fun clear() {
         goal = 0f; taken = 0f; downGoal = 0f; down = 0f; trunkOut = false; trunkK = 0f; opened = false; lift = 0f; forgetting = -1f
-        hole?.close(); him.clear(); wind.stop(); root.move(PARKED); sits = false; sat = 0f; sitter?.hide()
+        hole?.close(); him.clear(); wind.stop(); root.move(PARKED); sits = false; sat = 0f; sitter?.hide(); sky.close()
     }
 
     override fun update(dt: Float) {
@@ -249,11 +253,14 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         if (forgetting >= 0f) {
             val was = forgetting; forgetting += dt
             if (was < 0.6f && forgetting >= 0.6f) him.banish()
+            if (was < 0.6f && forgetting >= 0.6f) sky.weather.toward(0f)
             if (was < 4.4f && forgetting >= 4.4f) { goal = 0f; trunkOut = false }
             if (forgetting > 11f) { clear(); return }
         }
         if (!loaded) return
-        hole?.update(dt)
+        hole?.update(dt); sky.update(dt, taken > 0.96f)
+        // As a statue he only rattles in the throat, when he is looked at; awake he breathes.
+        him.chest?.let { p -> if (him.woken) around.presence("him", dt, listOf("wheeze", "growl"), 4.5f, 0.9f, 2f) { him.chest ?: p } else if (angle(p) < 22f) around.presence("statue", dt, listOf("wheeze"), 6f, 0.4f, 1.5f) { him.chest ?: p } }
         // Once the boards have come as far as the hatch, it is only roof again.
         if (taken > 0.12f && downGoal > 0f) { hole?.close(); downGoal = 0f }
         down = (down + (if (downGoal > down) dt / 1.8f else -dt)).coerceIn(0f, 1f)
@@ -277,7 +284,10 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         // Moonlight does not flicker, but the lantern does, and more in the wind.
         val w = wind.force
         val f = 0.95f + (0.025f + 0.03f * w) * sin(clock * 4.9f) + 0.02f * sin(clock * 7.7f + 1f)
-        for (m in skins) m.setBaseColor(Color4(f, f, f, 1f))
+        val l = 0.55f * sky.flash
+        // The storm takes the moonlight away; the dust makes everything brown, even when he stands before the window.
+        val d = if (taken > 0.96f) sky.weather.dust else 0f; val g = f * (1f - 0.14f * (if (taken > 0.96f) sky.weather.cloud else 0f))
+        for (m in skins) m.setBaseColor(Color4(g * (1f + 0.10f * d) + 0.8f * l, g * (1f - 0.24f * d) + 0.9f * l, g * (1f - 0.52f * d) + l, 1f))
     }
 
     private companion object {

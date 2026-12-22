@@ -61,7 +61,7 @@ import kotlinx.coroutines.sync.withLock
  * The model is generated (tools/models/herself.py, "poppet"): feet at the origin, facing +z, [TALL] high.
  */
 class Doll(private val ctx: SceneContext, private val table: BoardSet, private val sounds: Sounds, private val around: Around, private val gentle: () -> Boolean,
-           private val angle: (Vector3) -> Float, private val name: () -> String, private val facts: () -> MutableMap<String, String>) : Act() {
+           private val angle: (Vector3) -> Float, private val name: () -> String, private val facts: () -> MutableMap<String, String>, private val say: (String) -> Boolean) : Act() {
     private val doll = Entity().place(PARKED).also { table.root.addChild(it) }
     private val thread = DynLines(420, Vector3(0f, TALL / 2, 0f), Vector3(0.2f, 0.2f, 0.2f), "doll-thread")
     private val once = Mutex()
@@ -95,6 +95,11 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
     private var idle = 0f
     /** How many pins she has asked for by now. One can be picked up before that, but does not go in. */
     private var asked = 0
+    /** Where a pin was put that nobody asked for: what she will say of it, for which pin, in how many seconds; and what she has said. */
+    private var remark: String? = null
+    private var remarkOn = 0
+    private var remarkIn = 0f
+    private val remarked = HashSet<String>()
     private var busyHand = 0f
     private var fake = 0f
     private var clock = 0f
@@ -127,7 +132,7 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
 
     override fun perform(b: Beat): Boolean {
         when (b.what) {
-            "doll_in" -> { out = true; for (p in pins) reset(p); sounds.play("thump", 0.35f, table.world(AT)) }
+            "doll_in" -> { out = true; for (p in pins) { reset(p); facts().remove("remark${p.n + 1}") }; sounds.play("thump", 0.35f, table.world(AT)) }
             "doll_face" -> { sewn = 0f; around.play("scratch", table.world(AT), 0.25f) }
             "doll_turn" -> { flip = 0f; sounds.play("page", 0.5f, table.world(AT)) }
             "doll_out" -> out = false
@@ -226,6 +231,9 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
         twitch = 1f; ctx.fake[1] = null; fake = 0f
         sounds.play("thump", 0.3f, table.world(AT))
         Log.i(Kit.TAG, "doll: pin $n at (%.3f, %.3f)".format(m.x, m.y))
+        // In the head, or lower than anybody should: she has something to say about that, each thing once.
+        val head = m.y > 0.147f; val groin = m.y in 0.055f..0.082f && abs(m.x) < 0.022f
+        if (head || groin) (if (head) listOf("cruel", "much") else listOf("much", "cruel")).firstOrNull { it !in remarked }?.let { remarked += it; remark = "r2_l5_$it"; remarkOn = n; remarkIn = 1.9f }
     }
 
     /**
@@ -266,7 +274,7 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
     }
 
     override fun clear() {
-        out = false; asked = 0; size = 0f; sewn = -1f; flip = -1f; twitch = 0f; idle = 0f; busyHand = 0f; fake = 0f; pricks = -1f; seat = null; seen = 0f
+        out = false; asked = 0; remark = null; remarked.clear(); size = 0f; sewn = -1f; flip = -1f; twitch = 0f; idle = 0f; busyHand = 0f; fake = 0f; pricks = -1f; seat = null; seen = 0f
         for (p in pins) { reset(p); p.e.move(PARKED) }
         doll.move(PARKED)
     }
@@ -275,13 +283,16 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
     private fun sit() {
         val s = runCatching { ctx.walls.seats(ctx.root) }.getOrDefault(emptyList()).filter { hypot(it.at.x - ctx.eye.x, it.at.z - ctx.eye.z) in 1.0f..4.5f }
             .minByOrNull { hypot(it.at.x - ctx.eye.x, it.at.z - ctx.eye.z) }
+        facts().remove("dollsat")
         if (s == null) { Log.i(Kit.TAG, "doll: nowhere for it to sit"); return }
-        seat = s.at; seen = 0f; sewn = 99f
+        seat = s.at; seen = 0f; sewn = 99f; facts()["dollsat"] = "YES"
         Log.i(Kit.TAG, "doll: on a ${s.label} at (%.2f, %.2f, %.2f)".format(s.at.x, s.at.y, s.at.z))
     }
 
     override fun update(dt: Float) {
-        clock += dt; busyHand -= dt; twitch = (twitch - dt * 2.2f).coerceAtLeast(0f)
+        clock += dt; busyHand -= dt
+        remark?.let { id -> remarkIn -= dt; if (remarkIn <= 0f) { remark = null; if (say(id)) { facts()["remark$remarkOn"] = "YES"; Log.i(Kit.TAG, "doll: $id") } } }
+        twitch = (twitch - dt * 2.2f).coerceAtLeast(0f)
         bleed(dt)
         if (!loaded) return
         seat?.let { s ->
@@ -291,6 +302,7 @@ class Doll(private val ctx: SceneContext, private val table: BoardSet, private v
             if (seen > 0.7f && a > 38f) { Log.i(Kit.TAG, "doll: it has been seen, and is gone"); seat = null; doll.move(PARKED); return }
             val at = table.local(s); val h = atan2(ctx.eye.x - s.x, ctx.eye.z - s.z) - table.yaw
             doll.move(at, yawQuat(h) * Quat(X_AXIS, -0.22f), 1.35f)
+            around.presence("doll", dt, listOf("taps"), 7f, 0.35f, 2.5f) { s }
             sew(); return
         }
         if (!out && size <= 0f) { if (!blank) { thread.begin(); thread.end(); blank = true }; return }

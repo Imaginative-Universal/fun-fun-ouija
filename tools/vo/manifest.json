@@ -1175,9 +1175,10 @@
   "heard": "Lesson two is a guessing game. The board gives the answer, and we guess the question."
  },
  "r2_l2_four": {
-  "text": "Four! So what's the question? How many legs has the table? Very good. How many of us are in here? No. Don't be silly.",
+  "text": "Too many! So what's the question? How many cookies can I have before dinner? Very good. How many of us are in here? No. Don't be silly.",
   "score": 1.0,
-  "heard": "Four. So what's the question? How many legs has the table? Very good. How many of us are in here? No, don't be silly."
+  "heard": "Too many. So what's the question? How many cookies can I have before dinner? Very good. How many of us are in here? No, don't be silly.",
+  "item": "NYteGHJ08OnfFv2OtoOD"
  },
  "r2_l2_above": {
   "text": "Above you. Hmm. Where is the ceiling? That must be it. Where's the ceiling, above you. Easy!",
@@ -1242,9 +1243,10 @@
   "heard": "Board. Board. Who's there?"
  },
  "r2_l3_nother": {
-  "text": "Not her. Not who? There's only me, and I'm right here.",
+  "text": "Don't trust her. Don't trust who? There's only me, and I'm right here.",
   "score": 1.0,
-  "heard": "Not her? Not who? There's only me, and I'm right here."
+  "heard": "Don't trust her? Don't trust who? There's only me, and I'm right here.",
+  "item": "d5QlJHBliPp9NDop2PRJ"
  },
  "r2_l3_down": {
   "text": "It counted down. They do that when they want to leave. Or when they want to arrive. I can never remember.",
@@ -1389,9 +1391,10 @@
   "heard": "That one says, \"Don't sign the card.\" How funny, you already did."
  },
  "r2_l5_two": {
-  "text": "That one says, she isn't a fox. Well! I never said I was.",
+  "text": "That one says, don't count her tails. Well! That's just rude.",
   "score": 1.0,
-  "heard": "That one says, \"She isn't a fox.\" Well, I never said I was."
+  "heard": "That one says, \"Don't count her tails.\" Well, that's just rude.",
+  "item": "BOm6aZFBlQVur7DJJqbV"
  },
  "r2_l5_three": {
   "text": "And that one only says up. Up, up, up. They're all saying it.",
@@ -1608,19 +1611,22 @@
   "heard": "We'll share the bill, him and me. You've been so generous."
  },
  "r2_l8_b1": {
-  "text": "A quiet night. You'll hear him in the gaps round the window. That isn't the weather.",
+  "text": "A quiet night, for the music. You'll hear him in the gaps around the window. That isn't the weather.",
   "score": 1.0,
-  "heard": "A quiet night, you'll hear him in the gaps round the window. That isn't the weather."
+  "heard": "A quiet night for the music. You'll hear him in the gaps around the window. That isn't the weather.",
+  "item": "hoqopIZF6wLUUpzJpQl7"
  },
  "r2_l8_b2": {
-  "text": "The dark behind your eyes. There's somebody in it now. Don't mind them.",
+  "text": "The dark behind your eyes, for two secrets. There's somebody in it now. Don't mind them.",
   "score": 1.0,
-  "heard": "The dark behind your eyes, there's somebody in it now. Don't mind them."
+  "heard": "The dark behind your eyes for two secrets. There's somebody in it now. Don't mind them.",
+  "item": "GKnBQbGW5sAUmgKNygw7"
  },
  "r2_l8_b3": {
-  "text": "The lid, and the roof. Whatever was shut over you, isn't.",
+  "text": "The lid, for letting them out. Whatever was shut over you, isn't.",
   "score": 1.0,
-  "heard": "The lid and the roof, whatever was shut over you, isn't."
+  "heard": "The lid for letting them out. Whatever was shut over you isn't.",
+  "item": "KbsaCSf5HaHoNkFCsn5P"
  },
  "r2_l8_b4": {
   "text": "And your next breath. He only wants to go first.",
@@ -4138,9 +4144,171 @@
   "item": "14nO1uWSPnFahXf9AUsZ"
  },
  "r2_l5_list": {
-  "text": "I've started your list again. You do remember the list? No. Well, it remembers you.",
+  "text": "Every nice thing costs a little thing. That's only fair. So I've started your list again.",
   "score": 1.0,
-  "heard": "I've started your list again. You do remember the list? No? Well, it remembers you.",
-  "item": "vj1EGL4i9UUjlLSnXJTB"
+  "heard": "Every nice thing costs a little thing. That's only fair. So I've started your list again.",
+  "item": "oFAhy8nWP8oApmyEdDsv"
+ },
+ "r2_l4_mouths": {
+  "text": "They can't talk without mouths. So we knock. One knock for no. Two knocks for yes.",
+  "score": 1.0,
+  "heard": "They can't talk without mouths, so we knock. One knock for no, two knocks for yes.",
+  "item": "2PI3kcsPIE533qgunjq7"
+ },
+ "r2_l4_there": {
+  "text": "Is anybody there?",
+  "score": 1.0,
+  "heard": "Is anybody there?",
+  "item": "p7USwEs80MRYesyS16xi"
+ },
+ "r2_l4_home": {
+  "text": "Would you like to go home?",
+  "score": 1.0,
+  "heard": "Would you like to go home?",
+  "item": "m76MgdHnY6WwCX5MKLIJ"
+ },
+ "r2_l4_cant": {
+  "text": "Twice. Well, they can't.",
+  "score": 1.0,
+  "heard": "Twice. Well, they can't.",
+  "item": "AfvucxmYAjP84Sikkpyy"
+ },
+ "r2_l4_all": {
+  "text": "And is that everybody, now?",
+  "score": 1.0,
+  "heard": "And is that everybody now?",
+  "item": "7lm9M3VnOfvgc3S4IbsC"
+ },
+ "r2_l4_third": {
+  "text": "Three? There isn't a three.",
+  "score": 1.0,
+  "heard": "Three? There isn't a three.",
+  "item": "WsfrrMF45bhUhJx0PnM5"
+ },
+ "r2_l4_yours": {
+  "text": "Now they've got one for you. Are you scared? Knock on the table. Once for no, twice for yes.",
+  "score": 1.0,
+  "heard": "Now they've got one for you. Are you scared? Knock on the table once for no, twice for yes.",
+  "item": "PlJ0cQGoLYvwrZOlWtdj"
+ },
+ "r2_l4_scared": {
+  "text": "Twice. That's the polite answer.",
+  "score": 1.0,
+  "heard": "Twice. That's the polite answer.",
+  "item": "pz1T5BUCYJwZ1ALWazoI"
+ },
+ "r2_l4_brave": {
+  "text": "Once. They don't believe you. They can hear your heart from there.",
+  "score": 1.0,
+  "heard": "Once they don't believe you, they can hear your heart from there.",
+  "item": "yw5T5nxFoR8D8dShujnV"
+ },
+ "r2_l5_music": {
+  "text": "They'd like to do something nice for you. They can play for you! Would you like that? Knock once for no, twice for yes.",
+  "score": 1.0,
+  "heard": "They'd like to do something nice for you. They can play for you. Would you like that? Knock once for no, twice for yes.",
+  "item": "P5hDBhqVuyuBOXh3JQ2j"
+ },
+ "r2_l5_no": {
+  "text": "Once. That's no. Oh dear. They've already picked everything up.",
+  "score": 0.9,
+  "heard": "Funds? That's no. Oh, dear, they've already picked everything up.",
+  "item": "lIjd1jVMW8GY1E4i5zYG"
+ },
+ "r2_l5_play": {
+  "text": "Listen to that! And not one of them ever had a lesson.",
+  "score": 1.0,
+  "heard": "Listen to that, and not one of them ever had a lesson.",
+  "item": "oZN4FGIAolmecUfU7ekA"
+ },
+ "r2_l5_quiet": {
+  "text": "You asked for music, so that's one quiet night. You won't be getting that back.",
+  "score": 1.0,
+  "heard": "You asked for music, so that's one quiet night you won't be getting that back.",
+  "item": "imOL26vQTYmwhxtHm1XK"
+ },
+ "r2_l5_word": {
+  "text": "You said no, and they played anyway. So I've put down your no. You weren't getting much use out of it.",
+  "score": 1.0,
+  "heard": "You said no, and they played anyway, so I've put down your no. You weren't getting much use out of it.",
+  "item": "QPIHF2hNAT7phhuIPGUU"
+ },
+ "r2_l5_rooms": {
+  "text": "That's two secrets, and they have to live somewhere. I've given them the dark behind your eyes.",
+  "score": 1.0,
+  "heard": "That's two secrets, and they have to live somewhere. I've given them the dark behind your eyes.",
+  "item": "cbeRR7oTOADjyyyRWF64"
+ },
+ "r2_l5_lid": {
+  "text": "And you put your hands up, so the lid came off. That goes on the list too. Well, they were your hands.",
+  "score": 1.0,
+  "heard": "And you put your hands up, so the lid came off. That goes on the list too. Well, they were your hands.",
+  "item": "AnRTpJV5aUqnjYcvgtBs"
+ },
+ "r2_l5_count": {
+  "text": "I've written the pins down as well. I never told you to. I only said how many there were.",
+  "score": 1.0,
+  "heard": "I've written the pins down as well. I never told you to. I only said how many there were.",
+  "item": "136M2kfvaZxisJZOQ1wX"
+ },
+ "r2_l5_kind": {
+  "text": "And that's one kind thought. I'll have to look up how to spell it.",
+  "score": 1.0,
+  "heard": "And that's one kind thought I'll have to look up how to spell it.",
+  "item": "DJW71gpwzsBaozCJyZSv"
+ },
+ "r2_l5_cruel": {
+  "text": "Hmm. You have a cruel streak, don't you?",
+  "score": 1.0,
+  "heard": "Hmm. You have a cruel streak, don't you?",
+  "item": "wuU7Es2gb9PM6BY9EggM"
+ },
+ "r2_l5_much": {
+  "text": "That was a little excessive.",
+  "score": 1.0,
+  "heard": "That was a little excessive.",
+  "item": "oGk66t60rb0uzuep9Jaw"
+ },
+ "r2_l6_list": {
+  "text": "You opened his trunk, so he's yours to look after. That's cost you the roof over your head. He'll be wanting it.",
+  "score": 1.0,
+  "heard": "You opened his trunk, so he's yours to look after. That's cost you the roof over your head. He'll be wanting it.",
+  "item": "ZPYwUzGmCySfvfwtVgsH"
+ },
+ "r2_l7_breath": {
+  "text": "You held up your hands, and you asked him in. That's your next breath, on the list.",
+  "score": 1.0,
+  "heard": "You held up your hands and you asked him in? That's your next breath on the list.",
+  "item": "iZABxsJkSbKhYLkDeWru"
+ },
+ "r2_l7_after": {
+  "text": "And I've put down everything after this. It saves me getting the list out again.",
+  "score": 1.0,
+  "heard": "And I've put down everything after this. It saves me getting the list out again.",
+  "item": "10QtzNeOQxtBgH3LXm6s"
+ },
+ "r2_l8_word": {
+  "text": "The word no. You can still say it. It just won't do anything.",
+  "score": 1.0,
+  "heard": "The word no, you can still say it, it just won't do anything.",
+  "item": "r05Ovb6G0ey66PyEbgiw"
+ },
+ "r2_l8_roof": {
+  "text": "The roof over your head, for opening the trunk. He's been measuring it.",
+  "score": 1.0,
+  "heard": "The roof over your head, for opening the trunk. He's been measuring it.",
+  "item": "MzVksIw8XyKkBUlhjX83"
+ },
+ "r4_l6_doll": {
+  "text": "The doll got down off your chair. It's all right. It's found somebody to be.",
+  "score": 1.0,
+  "heard": "The doll got down off your chair. It's all right. It's found somebody to be.",
+  "item": "1j7NFHaWFyjTcTs8mdAt"
+ },
+ "r4_l6_floor": {
+  "text": "Look at your floor. You'll never get those marks out.",
+  "score": 1.0,
+  "heard": "Look at your floor. You'll never get those marks out.",
+  "item": "zQLrCoS731YqSKs6LayJ"
  }
 }

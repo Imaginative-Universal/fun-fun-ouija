@@ -199,6 +199,9 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
         val dx = from.x - seat.x; val dz = from.z - seat.z; val l = hypot(dx, dz).coerceAtLeast(0.1f)
         return Vector3(seat.x + dx / l * away, from.y, seat.z + dz / l * away)
     }
+    /** Where he is heard from while the player may look at him; null when he is gone, or on his way in the dark. */
+    val chest: Vector3? get() = if (here && leaving < 0f && !dark.on && !flicker.on) middle() else null
+    val woken get() = awake >= 0f
     private fun middle(): Vector3 { val p = at(); return Vector3(p.x, p.y + SIZES[size] * 0.6f, p.z) }
 
     companion object {

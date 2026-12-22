@@ -153,12 +153,14 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     /** Says the line with this id from behind the player while she is speaking. */
     var beneath: (String) -> Unit = {}
     /** She calls out the common line [id], whatever else is going on, unless she is already speaking. */
-    /** Has her say the common line [id] as soon as she has done speaking, before anything else is said; the script waits for it. */
+    /** Whether the lesson that is going on has the line [id]. */
+    fun knows(id: String) = runner?.lesson?.lines?.any { it.what == id } == true
+    /** Has her say the line [id], this lesson's own or a common one, as soon as she has done speaking, before anything else is said; the script waits for it. */
     fun interject(id: String) { aside = id; asideAge = 0f }
     private var aside: String? = null
     private var asideAge = 0f
     private var interrupting = false
-    fun cry(id: String) { if (!speech.speaking) common.lines.firstOrNull { it.what == id }?.let { say(it) } ?: Log.w(Kit.TAG, "story: no line $id") }
+    fun cry(id: String) { if (!speech.speaking) (runner?.lesson?.lines?.firstOrNull { it.what == id } ?: common.lines.firstOrNull { it.what == id })?.let { say(it) } ?: Log.w(Kit.TAG, "story: no line $id") }
     private val stages = HashMap<Int, Int>()
     private fun voiceOf(n: Int) = stages.getOrPut(n) { (runner?.lesson?.takeIf { it.id == "l${n + 1}" } ?: lesson(n))?.stage ?: 0 }
 

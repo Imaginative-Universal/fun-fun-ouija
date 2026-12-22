@@ -147,6 +147,8 @@ class SceneContext(val context: Context, val root: Entity, val sfx: Sfx, val wal
     var face = Vector3(0f, 0f, -1f)
     /** Heading of the face, radians, 0 = -z. */
     var yaw = 0f
+    /** The head is being turned so slowly that what hides from the eyes has not noticed yet: set by the scene, for all its parts. */
+    var slow = false
     /** The floor's height in the root's frame (the scan's floor when found, else 0). */
     var floor = 0f
     /** Seconds since the scene was built. */

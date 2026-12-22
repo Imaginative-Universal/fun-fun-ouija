@@ -37,7 +37,7 @@ class Around(private val ctx: SceneContext) {
     var early = false
     private val sparing = Haunt.Sparing()
     private class Source(val e: Entity) { var player: AudioPlayerController? = null; var left = 0f; var ear = 0f; var with: (() -> Vector3)? = null; var walk: ((Float) -> Vector3)? = null; var age = 0f; var long = 1f }
-    private val sources = List(11) { Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) }) }
+    private val sources = List(14) { Source(Entity().apply { components.set(ObjectAudioComponent()) }.place(Vector3(0f, 1f, 0f)).also { ctx.root.addChild(it) }) }
     private val sounds = HashMap<String, AudioResource>()
     private val rnd = Random(System.nanoTime())
     private var wait = 14f
@@ -56,6 +56,25 @@ class Around(private val ctx: SceneContext) {
 
     /** Plays [name] at [at] (root frame), moving to [to] while it lasts. */
     fun play(name: String, at: Vector3, volume: Float = 1f, to: Vector3? = null) { start(name, at, volume, to, 0f) }
+
+    private class Told { var next = 0f; var n = 0; var asked = 0f }
+    private val told = HashMap<String, Told>()
+    private var clock = 0f
+    private var over = false
+    /**
+     * The house rule: whatever can be looked at straight is heard as well, from where it is. Called each frame while [who] is
+     * to be seen: one of [names] by turns, about every [every] seconds, following [at]; the first after [first]. Quieter while
+     * Koko speaks. What is silent is so on purpose, and is on the list in AGENTS.md.
+     */
+    fun presence(who: String, dt: Float, names: List<String>, every: Float, volume: Float, first: Float = 0.6f, at: () -> Vector3) {
+        val t = told.getOrPut(who) { Told().also { it.next = first; it.asked = clock } }
+        if (clock - t.asked > 1f) { t.next = first; t.n = 0 }
+        t.asked = clock; t.next -= dt
+        if (t.next > 0f) return
+        t.next = every * (0.85f + 0.3f * rnd.nextFloat())
+        if (t.n == 0) Log.i(Kit.TAG, "around: $who is heard")
+        follow(names[t.n++ % names.size], volume * (if (gentle) 0.45f else 1f) * if (over) 0.55f else 1f, at)
+    }
 
     /** Plays [name] from a thing that moves: [at] is where it is, each frame. */
     fun follow(name: String, volume: Float, at: () -> Vector3) { start(name, at(), volume, null, 0f)?.with = at }
@@ -172,8 +191,8 @@ class Around(private val ctx: SceneContext) {
 
     private fun start(name: String, at: Vector3, volume: Float, to: Vector3?, side: Float): Source? {
         if (muted) return null
-        val r = sounds[name] ?: return null
-        val s = sources.firstOrNull { it.left <= 0f } ?: return null
+        val r = sounds[name] ?: return null.also { Log.w(Kit.TAG, "around: no sound $name") }
+        val s = sources.firstOrNull { it.left <= 0f } ?: return null.also { Log.w(Kit.TAG, "around: nothing free for $name") }
         s.e.move(at)
         s.ear = side; s.walk = to?.let { b -> { k -> Vector3(at.x + (b.x - at.x) * k, at.y + (b.y - at.y) * k, at.z + (b.z - at.z) * k) } }; s.age = 0f; s.long = LONG.getValue(name); s.left = s.long + 0.3f
         s.player = runCatching { s.e.playAudio(r).also { it.setVolume(volume.coerceIn(0f, 1f)) } }.onFailure { Log.w(Kit.TAG, "around: $name failed ($it)") }.getOrNull()
@@ -239,7 +258,7 @@ class Around(private val ctx: SceneContext) {
 
     /** One frame. [talking]: Koko is speaking; nothing new starts over her. */
     fun update(dt: Float, talking: Boolean) {
-        breathed += dt
+        breathed += dt; clock += dt; over = talking
         if (mouth.player != null) voice?.let { mouth.e.move(it()) }
         if (chorus[2].player != null) { spoken += dt; ring() }
         for (s in sources) if (s.left > 0f) {
@@ -273,10 +292,13 @@ class Around(private val ctx: SceneContext) {
             // The Devil on the card.
             "chains" to 6.2f,
             // The poppet and who it was, the button and who that was, the boy under the table, and what comes out of the wall.
-            "cryfar" to 2.0f, "crynear" to 1.5f, "gasp" to 1.0f, "press" to 0.8f, "fall" to 2.1f, "mew" to 1.6f, "bell" to 1.1f, "rap" to 0.9f, "claps" to 1.0f, "taps" to 1.1f, "spiders" to 9.6f, "shears" to 4.7f,
+            "cryfar" to 2.0f, "crynear" to 1.5f, "gasp" to 1.0f, "press" to 0.8f, "fall" to 2.1f, "mew" to 1.6f, "bell" to 1.1f, "rap" to 0.9f, "claps" to 1.5f, "taps" to 1.1f, "spiders" to 9.6f, "shears" to 4.7f,
             // The seal's own beat, the mouth in the ceiling, and hers (tools/art/deep.py).
             "throb" to 1.2f, "maw1" to 10.5f, "maw2" to 10.5f, "maw3" to 10.5f, "drool1" to 3.5f, "drool2" to 4.0f,
             // Going by behind; and the shock at the end of the basement, one for each side.
-            "pass" to 4.4f, "run" to 2.0f, "riser" to 1.8f, "shock1" to 2.4f, "shock2" to 2.4f, "shock3" to 2.4f, "shock4" to 2.4f, "shock5" to 2.4f, "whirl" to 2.6f)
+            "pass" to 4.4f, "run" to 2.0f, "riser" to 1.8f, "shock1" to 2.4f, "shock2" to 2.4f, "shock3" to 2.4f, "shock4" to 2.4f, "shock5" to 2.4f, "whirl" to 2.6f,
+            // The second playthrough's seance, its tentacles, and the weather in the attic's window.
+            "tambourine" to 7.7f, "violin" to 7.6f, "horn" to 4.5f, "crash" to 1.8f, "beside1" to 2.7f, "beside2" to 4.2f, "slime" to 7.3f, "gurgle" to 7.5f, "slurp" to 4.1f,
+            "rain" to 9.0f, "thunder" to 9.0f, "dust" to 3.6f, "knife" to 0.9f, "teeth" to 4.0f)
     }
 }

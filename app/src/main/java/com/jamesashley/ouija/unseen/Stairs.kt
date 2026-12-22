@@ -40,6 +40,7 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     private var arrived = false
     /** Down, and looked at: it is not there any more. It is behind the chair. */
     private var lost = false
+    private val linger = com.jamesashley.ouija.core.Linger()
     private var crept = 0f
     private val rnd = kotlin.random.Random(System.nanoTime())
     var gentle = false
@@ -51,7 +52,7 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         // The one she waits in at the top has no face. After that every other one, at most, looks back.
         val blind = (1 until POSES - LOOKING).shuffled(rnd); val eyed = if (gentle) emptyList() else (POSES - LOOKING until POSES).shuffled(rnd)
         order = listOf(0) + rnd.nextBoolean().let { first -> blind.zip(eyed).flatMap { (a, b) -> if (first) listOf(b, a) else listOf(a, b) } } + blind.drop(eyed.size)
-        way = Descent(); looks = 0; arrived = false; sounded = 0f; near = false; lost = false; crept = 0f
+        way = Descent(); looks = 0; arrived = false; sounded = 0f; near = false; lost = false; linger.clear(); crept = 0f
         Log.i(Kit.TAG, "stairs: it starts down")
     }
 
@@ -97,7 +98,7 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         } else {
             val deg = off(Vector3(at.x, at.y + 1.4f, at.z)); val seen = deg < 55f
             // Coming down it is meant to be seen. After that, once it has come on unseen, nobody gets another look.
-            if (!lost && crept > 0.25f && deg < Periphery.GLANCE) { lost = true; near = true; shown = if (hypot(ctx.eye.x - at.x, ctx.eye.z - at.z) < FACE) 0.55f else 0f; f.near = shown > 0f; if (shown > 0f) around.follow(Haunt.FLICKER, if (gentle) 0.3f else 1f) { at }; around.play("steps", at, 0.9f, Vector3(ctx.eye.x + sin(ctx.yaw) * 0.8f, ctx.floor, ctx.eye.z + cos(ctx.yaw) * 0.8f)); around.breathe(); Log.i(Kit.TAG, "stairs: looked at, and gone behind the chair") }
+            if (!lost && crept > 0.25f && linger.goes(dt, deg < Periphery.GLANCE, ctx.slow)) { lost = true; near = true; shown = if (hypot(ctx.eye.x - at.x, ctx.eye.z - at.z) < FACE) 0.55f else 0f; f.near = shown > 0f; if (shown > 0f) around.follow(Haunt.FLICKER, if (gentle) 0.3f else 1f) { at }; around.play("steps", at, 0.9f, Vector3(ctx.eye.x + sin(ctx.yaw) * 0.8f, ctx.floor, ctx.eye.z + cos(ctx.yaw) * 0.8f)); around.breathe(); Log.i(Kit.TAG, "stairs: looked at, and gone behind the chair") }
             val dx = ctx.eye.x - at.x; val dz = ctx.eye.z - at.z; val d = hypot(dx, dz)
             if (lost) {} else if (!seen && d > 0.95f) {
                 crept += CREEP * dt

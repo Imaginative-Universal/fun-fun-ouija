@@ -151,6 +151,9 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
         holes.clear()
     }
 
+    private val linger = com.jamesashley.ouija.core.Linger()
+    private fun slow() = ctx.slow
+
     fun update(dt: Float) {
         clock += dt
         for ((i, h) in holes.withIndex()) {
@@ -160,7 +163,7 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
         if (laps && !watching) {
             lap -= dt
             if (lap < 0f) { lap = 45f; buer.lap(2.35f, table.yaw, SMALL); Log.i(Kit.TAG, "openings: he rolls by") }
-            buer.at?.let { if (angle(it) < 20f || lap < 33f) buer.banish() }
+            buer.at?.let { if (linger.goes(dt, angle(it) < 20f, slow()) || lap < 33f) { linger.clear(); buer.banish() } }
         }
         buer.update(dt)
         if (fleeing >= 0f) { fleeing += dt; if (fleeing > 4.5f) watching = false }
@@ -171,11 +174,13 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
             // Back under the hatch, and up.
             val p = table.world(Vector3(-0.95f + 1.25f * away, ctx.floor - table.at.y + 2.2f * away * away, -1.95f + 0.5f * away))
             look(f, f.name == "pazuzu") { f.entity.move(p, ctx.facing(p)) }
+            if (f.opacity > 0.3f) around.presence("bird", dt, listOf("wings", "wheeze"), 8f, 0.6f, 1f) { table.world(Vector3(-0.95f, 0f, -1.95f)).let { Vector3(it.x, ctx.floor + 1.5f, it.z) } }
             f.update(dt)
         }
         her?.let { f ->
             if (f.name != "lilith" && ghosts.has("lilith")) f.wear("lilith")
             look(f, f.name == "lilith") { f.entity.move(Vector3(0.05f, -1.0f, -0.65f - 2.2f * away)) }
+            if (f.opacity > 0.3f) around.presence("her", dt, listOf("hum", "click"), 9f, 0.6f, 4f) { table.world(Vector3(-1.45f, 0f, -1.05f)).let { Vector3(it.x, ctx.floor + 1.5f, it.z) } }
             f.update(dt)
         }
         val any = holes.any { it.breach.open > 0.02f }

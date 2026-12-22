@@ -151,11 +151,13 @@ class Tentacles(private val ctx: SceneContext, private val table: BoardSet, priv
         val loud = if (gentle()) 0.45f else 1f
         val leave = if (gentle()) 2.6f else 0.42f
         if (cue(0.5f)) around.play("walls", at, 0.7f * loud)
-        if (cue(1.3f)) around.play("slither", at, loud, table.world(Vector3(0f, 0.3f, -0.5f)))
-        if (cue(3.2f)) around.play("wet", table.world(Vector3(-0.2f, 0.2f, -0.4f)), loud)
+        // What they belong to, up in the hole; the arms themselves, coming down with them; and later the one at the face.
+        if (cue(0.9f)) around.play("gurgle", at, loud)
+        if (cue(1.4f)) around.play("slime", at, loud, table.world(Vector3(-0.35f, 0.35f, -0.35f)))
         if (cue(4.6f)) around.play("taps", table.world(Vector3(GOALS[1][0], 0f, GOALS[1][2])), 0.8f * loud)
-        if (cue(5.8f) && !gentle()) around.follow("wet", 0.8f) { Vector3(end[0], end[1], end[2]) }
-        if (cue(GO)) around.play("drag", table.world(Vector3(0f, 0.4f, -0.4f)), loud, at)
+        if (cue(3.6f)) around.follow("slime", 0.9f * loud) { Vector3(end[0], end[1], end[2]) }
+        if (cue(6.2f) && !gentle()) around.follow("wet", 1f) { Vector3(end[0], end[1], end[2]) }
+        if (cue(GO)) around.play("slurp", table.world(Vector3(0f, 0.4f, -0.4f)), loud, at)
         if (cue(GO + leave)) { hole?.close(); around.play("bang", at, 0.7f * loud) }
         dark.follow(ctx.eye); dark.level = (if (gentle()) 0.42f else 0.62f) * smooth(t / 1.6f) * (1f - smooth((t - GO - leave) / 1.4f))
         if (t > GO + leave + 1.6f) { Log.i(Kit.TAG, "tentacles: gone"); clear(); return }

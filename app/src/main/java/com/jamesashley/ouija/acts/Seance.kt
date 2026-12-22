@@ -54,7 +54,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     private var looks = 0
     private val c = Vector3(0f, 1.2f, 0f)
     private val half = Vector3(4f, 3f, 4f)
-    private val smoke = Puffs(SOULS * 7 + 2 * Sitters.SMOKE, c, half, "seance-smoke")
+    private val smoke = Puffs(SOULS * 7 + 2 * Sitters.SMOKE + Sitters.MIST, c, half, "seance-smoke")
     private val veils = Ribbons(SOULS * (3 * (TRAIL - 1) + 2 * (HEM - 1)), c, half, "seance-veils")
     private val dark = Dimmer(ctx.root, 1.6f)
 
@@ -124,11 +124,11 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
                     s.here = true; s.leaving = -1f; s.t = -0.5f * s.i; s.kept = 0; s.seen = 0f; s.v = Vector3(0f, 0f, 0f)
                     s.at = table.world(Vector3(0.16f * sin(s.turn), -0.25f, -0.12f + 0.12f * cos(s.turn)))
                 }
-                sounds.play("breath", 0.6f, table.at); around.play("voices", table.world(Vector3(0f, 0.3f, -0.3f)), 0.5f)
+                sounds.play("breath", 0.6f, table.at); around.play("voices", table.world(Vector3(0f, 0.3f, -0.3f)), if (around.gentle) 0.5f else 1f)
             }
             "lift" -> { lifting = true; sounds.play("whisper", 0.4f, table.at) }
             "settle" -> { lifting = false; sitters.leave(); sounds.play("thump", 0.5f, table.at) }
-            "souls_near" -> { nearer = 1f; around.play("weep", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.2f), 0.5f) }
+            "souls_near" -> { nearer = 1f; around.play("weep", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.2f), if (around.gentle) 0.45f else 1f) }
             // Every one of them goes the same way.
             "souls_up" -> { for (s in souls) if (s.here && s.leaving < 0f) s.leaving = -0.001f - 0.25f * s.i + 0.25f * SOULS; sounds.play("breath", 0.9f) }
             // Attic's: the wind takes the flames as well, and they creep back.
@@ -245,6 +245,8 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
             val dx = p.x - ctx.eye.x; val dz = p.z - ctx.eye.z; val d = hypot(dx, dz)
             if (d < CLEAR && p.y > ctx.eye.y - 0.35f) { val k = CLEAR / d.coerceAtLeast(0.01f); p = Vector3(ctx.eye.x + dx * k, p.y, ctx.eye.z + dz * k) }
             s.at = p
+            // Each of them is heard, from where it is, all the way round: one murmurs, one moans, one weeps.
+            if (s.seen > 0.4f) around.presence("soul${s.i}", dt, VOICES[s.i % VOICES.size], 7.5f, 0.75f + 0.25f * near, 0.4f + 1.3f * s.i) { s.at }
             s.seen = ease(s.seen, if (up && p.y > ctx.floor + 2.2f) 0f else 1f, dt, 0.9f)
             if (keep || s.kept == 0) { System.arraycopy(s.trail, 0, s.trail, 3, (TRAIL - 1) * 3); s.kept = minOf(TRAIL, s.kept + 1) }
             s.trail[0] = p.x; s.trail[1] = p.y; s.trail[2] = p.z
@@ -255,7 +257,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
         smoke.begin(); veils.begin()
         smoke.eye(ctx.eye); veils.eye(ctx.eye)
         for (s in souls) if (s.seen > 0.02f && s.kept > 0) soul(s)
-        sitters.shoulders(smoke, clock)
+        sitters.shoulders(smoke, clock); sitters.mist(smoke)
         smoke.end(); veils.end()
     }
 
@@ -296,6 +298,8 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
 
     private companion object {
         const val SOULS = 6
+        /** What each is heard by. */
+        val VOICES = listOf(listOf("moan", "voices"), listOf("voices", "wheeze"), listOf("weep"))
         /** Nothing where it leaves the smoke, full soon after, and thinning to the end. */
         val STRAND = Ribbons.Along { k -> smooth(k / 0.22f) * kotlin.math.sqrt(1f - k) }
         /** Two to the left of Koko and four to the right: where she stands, and sways, none of them does (she is up to 0.46 wide round x -0.17). */

@@ -114,8 +114,8 @@ class Shroud(private val ctx: SceneContext, name: String, back: Float, front: Fl
         }
     }
 
-    /** One frame of it, [k] 0..1 of it, about what stands at [foot], [tall] metres high, its face at [face] of that. */
-    fun draw(dt: Float, eye: Vector3, foot: Vector3, tall: Float, k: Float, face: Float = 0.88f) {
+    /** One frame of it, [k] 0..1 of it and up to [gloom] 1 darker in front, about what stands at [foot], [tall] metres high, its face at [face] of that. */
+    fun draw(dt: Float, eye: Vector3, foot: Vector3, tall: Float, k: Float, face: Float = 0.88f, gloom: Float = 0f) {
         clock += dt
         if (k < 0.01f) { if (!blank) { behind.begin(); behind.end(); before.begin(); before.end(); blank = true }; return }
         blank = false
@@ -132,13 +132,13 @@ class Shroud(private val ctx: SceneContext, name: String, back: Float, front: Fl
         }
         for (i in 0 until LOW) {
             val t = (clock * 0.07f + i * 0.618f) % 1f
-            before.color(0.075f, 0.082f, 0.088f, 0.62f * k * swell(t))
+            before.color(0.075f - 0.055f * gloom, 0.082f - 0.060f * gloom, 0.088f - 0.064f * gloom, (0.62f + 0.2f * gloom) * k * swell(t))
             before.at(tall * 0.42f * sin(i * 2.4f + 0.12f * clock), tall * (0.02f + 0.20f * ((i * 0.27f) % 1f)), -0.10f - 0.05f * cos(i * 1.7f), tall * (0.30f + 0.18f * t), i, 0.5f * t)
         }
         for (i in 0 until SHREDS) {
             val t = (clock * 0.045f + i / SHREDS.toFloat()) % 1f; val h = 0.25f + 0.70f * ((i * 0.618f) % 1f)
             // Thinner where the face is: it is dim, not hidden.
-            val thin = if (abs(h - face) < 0.16f) 0.22f else 0.50f
+            val thin = if (abs(h - face) < 0.16f) 0.22f + 0.38f * gloom else 0.50f + 0.35f * gloom
             before.color(0.010f, 0.011f, 0.013f, thin * k * smooth(swell(t)))
             before.at(tall * 0.55f * (2f * t - 1f) * (if (i % 2 == 0) 1f else -1f), tall * h, -0.12f, tall * 0.38f, i + 40, 0.3f + 0.4f * t)
         }

@@ -69,29 +69,31 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         val need = l.beats.flatMap { PICTURES[it.what].orEmpty() }.distinct()
         if (need.isNotEmpty()) ctx.scope.launch { ghosts.fetch(need) }
     }
-    override fun busy(b: Beat) = b.what == "dims" && on == "dims"
+    override fun busy(b: Beat) = (b.what == "dims" || b.what == "squat") && on == b.what
     override val atWork get() = working > 0f
     /** One of its figures is about. */
-    val showing get() = on.isNotEmpty()
+    val showing get() = on.isNotEmpty() || blackout >= 0f
 
     private fun begin(what: String, figure: String? = null, tall: Float = 1f) {
         on = what; t = 0f; stage = 0; seen = 0f
         film?.let { f -> f.hide(); f.broken = false; f.others = emptyList(); f.soft = gentle(); f.gain = 0.85f; if (figure != null) { if (!ghosts.has(figure)) Log.w(Kit.TAG, "frights: no $figure"); f.wear(figure, tall) } }
     }
-    private fun end() { Log.i(Kit.TAG, "frights: $on over"); on = ""; film?.hide(); dark.level = 0f; flicker.clear() }
+    private fun end() { if (on == "squat" || on == "corner") shroud.draw(0f, ctx.eye, PARKED, 1f, 0f); Log.i(Kit.TAG, "frights: $on over"); on = ""; film?.hide(); dark.level = 0f; flicker.clear() }
 
     /** A place [aside] radians from the way the chair faces, [away] metres off. */
     private fun off(aside: Float, away: Float, up: Float = 0f) = (table.yaw + aside).let { h -> Vector3(ctx.eye.x - sin(h) * away, ctx.floor + up, ctx.eye.z - cos(h) * away) }
 
     override fun perform(b: Beat): Boolean {
         when (b.what) {
-            "clap" -> { around.play("claps", wall(), if (gentle()) 0.6f else 1f); Log.i(Kit.TAG, "frights: two claps") }
+            // Right behind the head, by the left ear: from a wall across the room nobody ever heard them.
+            "clap" -> { around.play("claps", off(PI.toFloat() * 0.86f, if (gentle()) 1.1f else 0.42f).let { Vector3(it.x, ctx.eye.y - 0.05f, it.z) }, if (gentle()) 0.6f else 1f); Log.i(Kit.TAG, "frights: two claps") }
             "corner" -> { begin("corner", "back", 1.62f); at = table.world(Vector3(0.62f, 0f, -1.80f)).let { Vector3(it.x, ctx.floor, it.z) } }
             "sheet" -> { begin("sheet", "sheet1", 1.28f); at = off(-1.15f, 2.1f); around.play("creak", Vector3(at.x, at.y + 0.5f, at.z), 0.6f) }
             "boy" -> { begin("boy", "boy", 0.40f); around.play("bell", under(), 0.7f) }
             "dims" -> { begin("dims", "veil", 1.72f); way = 0.42f; chase = -1 }
             "walker" -> { begin("walker", if (ghosts.has("pace")) "pace" else "steps", 1.7f) }
             "cling" -> { begin("cling", "shroud", 0.72f); overhead() }
+            "squat" -> { begin("squat", "squat", 0.98f); film?.seek(0f); stabs = 0; found = -1f; at = off(if (gentle()) -0.80f else -1.02f, if (gentle()) 2.7f else 2.1f) }
             "gardener" -> { begin("gardener", "shears", 1.78f); film?.seek(0f); at = off(-0.10f, if (gentle()) 3.6f else 2.7f) }
             // Much later: only the sound, and close.
             "snips" -> { snips = 0; since = 0f; snipBehind() }
@@ -101,15 +103,6 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
             else -> return false
         }
         return true
-    }
-
-    /** A real wall behind the player, at a child's height, or the dark there. */
-    private fun wall(): Vector3 {
-        val h = table.yaw + PI.toFloat(); val bx = -sin(h); val bz = -cos(h)
-        val w = runCatching { ctx.walls.spans(ctx.root) }.getOrDefault(emptyList()).maxByOrNull { w ->
-            val dx = w.base.x - ctx.eye.x; val dz = w.base.z - ctx.eye.z; val d = hypot(dx, dz).coerceAtLeast(0.1f); (dx * bx + dz * bz) / d - 0.12f * d
-        }
-        return w?.let { Vector3(it.base.x, ctx.floor + 1.0f, it.base.z) } ?: off(PI.toFloat(), 2.2f, 1.0f)
     }
 
     /**
@@ -191,7 +184,8 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
 
     override fun clear() {
         flicker.clear()
-        on = ""; film?.hide(); dark.level = 0f; held = 0f; asked = 0f; fake = 0f; answers = -1f; snips = 0; working = 0f; high.fill(0f)
+        if (on == "squat" || on == "corner") shroud.draw(0f, ctx.eye, PARKED, 1f, 0f)
+        blackout = -1f; on = ""; film?.hide(); dark.level = 0f; held = 0f; asked = 0f; fake = 0f; answers = -1f; snips = 0; working = 0f; high.fill(0f)
     }
 
     override fun update(dt: Float) {
@@ -205,17 +199,18 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
             }
         }
         if (snips in 1 until (if (gentle()) 1 else 2)) { since += dt; if (since > 3 * CYCLE + 0.9f) snipBehind() }
-        flicker.update(dt)
+        flicker.update(dt); blackout(dt)
         if (on.isEmpty()) return
         val f = film ?: return
         t += dt; f.update(dt)
         when (on) {
             // He never turns round. He is only there.
-            "corner" -> { f.opacity = smooth(t / 1.5f); stand(at) }
-            "sheet" -> sheet(dt)
+            "corner" -> { f.opacity = smooth(t / 1.5f); f.gain = 0.24f; stand(at); shroud.draw(dt, ctx.eye, at, 1.62f, f.opacity, 0.88f, 1f); around.presence("corner", dt, listOf("scratch"), 9f, 0.5f, 2.5f) { Vector3(at.x, at.y + 1.2f, at.z) } }
+            "sheet" -> { sheet(dt); if (on == "sheet") around.presence("sheet", dt, listOf("wheeze"), 6f, 0.55f, 2f) { Vector3(at.x, at.y + 0.9f, at.z) } }
+            "squat" -> squat(dt)
             "boy" -> boy(dt)
-            "dims" -> dims()
-            "walker" -> walk()
+            "dims" -> dims(dt)
+            "walker" -> walk(dt)
             "cling" -> cling(dt)
             "gardener" -> gardener(dt)
         }
@@ -265,7 +260,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     }
 
     /** The room goes dim, slowly, and is light again; each time somebody stands in the dim part of it, a step nearer. Then it goes out, and comes back only in flashes. */
-    private fun dims() {
+    private fun dims(dt: Float) {
         val f = film ?: return
         if (chase >= 0) { chased(); return }
         val n = (t / DIM).toInt()
@@ -274,6 +269,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         val k = smooth(u / 1.3f) * (1f - smooth((u - 2.3f) / 1.2f))
         dark.follow(ctx.eye); dark.level = (if (gentle()) 0.6f else 0.86f) * k
         f.opacity = smooth((k - 0.45f) / 0.5f); f.gain = 0.55f
+        around.presence("dims", dt, listOf("moan"), DIM, 0.8f, 1.2f) { off(way, 2.6f, 1.5f) }
         if (n != stage) { stage = n; Log.i(Kit.TAG, "frights: dim ${n + 1}") }
         val p = off(way, if (gentle()) 3.2f - 0.6f * n else 3.3f - 1.0f * n)
         stand(p)
@@ -295,7 +291,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     }
 
     /** From one side of the room to the other while the hands are busy overhead. Half way there is one step that is wrong. */
-    private fun walk() {
+    private fun walk(dt: Float) {
         val f = film ?: return
         // It stands for a moment on the wrong foot, and goes back half a step before it goes on.
         val gone = if (t < 4.2f) t else if (t < 5.3f) 4.2f else if (t < 5.6f) 4.2f - (t - 5.3f) * 1.4f else 3.78f + (t - 5.6f)
@@ -306,6 +302,49 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         val o = off(0f, 3.0f); val c = cos(table.yaw); val s = sin(table.yaw)
         val p = Vector3(o.x + c * x, o.y, o.z - s * x)
         f.entity.move(p, yawQuat(facing(p)))
+        around.presence("walker", dt, listOf("drag", "steps"), 3.4f, 0.8f, 0.2f) { f.entity.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.position ?: p }
+    }
+
+    private var stabs = 0
+    private var found = -1f
+    /**
+     * Down on her haunches in the dark at the side of the room, with the big knife, and what was in the poppet is in her now
+     * (after Trilogy of Terror). First there is only the point of the knife going into the floor, over and over. Whoever looks
+     * for it finds her; she goes on, faster; then the light goes, and the next one is right behind the chair.
+     */
+    private fun squat(dt: Float) {
+        val f = film ?: return
+        val mid = Vector3(at.x, at.y + 0.55f, at.z)
+        if (angle(mid) < 22f) seen += dt
+        if (found < 0f && seen > 0.35f) { found = 0f; around.follow("teeth", if (gentle()) 0.4f else 1f) { mid }; Log.i(Kit.TAG, "frights: she is found, after $stabs") }
+        if (found >= 0f) found += dt
+        // One stab: up slowly, down at once.
+        val each = if (found < 0f || gentle()) 1.35f else 0.62f
+        held += dt / each
+        if (held >= 1f) { held -= 1f; stabs++; around.play("knife", Vector3(at.x, at.y + 0.05f, at.z), (if (gentle()) 0.5f else 1f)) }
+        f.seek((if (held < 0.10f) 0f else if (held < 0.86f) 2f + 6f * smooth((held - 0.10f) / 0.76f) else 12f + 10f * (held - 0.86f) / 0.14f) / 24f)
+        val gone = found > (if (gentle()) 3.2f else 2.6f) || found < 0f && t > 24f
+        val out = if (gentle()) smooth((found - 2.2f) / 1f) else 0f
+        dark.follow(ctx.eye)
+        dark.level = (if (gentle()) 0.35f else 0.76f) * smooth(t / 2.5f) * (1f - out)
+        f.opacity = smooth(t / 1.5f) * (1f - out); f.gain = 0.62f
+        stand(at)
+        shroud.draw(dt, ctx.eye, at, 0.98f, f.opacity, 0.78f)
+        if (!gone) return
+        val near = found >= 0f && !gentle()
+        end(); shroud.draw(dt, ctx.eye, PARKED, 1f, 0f); held = 0f
+        // Out goes the light, and she is not there; but the knife is, once more.
+        if (near) { blackout = 0f; around.circle("run", 1f, -1.0f, -PI.toFloat() * 0.9f, { k -> 2.0f - 1.55f * k }, { 0.2f }) }
+    }
+    private var blackout = -1f
+    private val shroud = Shroud(ctx, "squat", -31.5f, -30.5f)
+    /** Dark for as long as she needs, and light again on an empty floor. */
+    private fun blackout(dt: Float) {
+        if (blackout < 0f) return
+        val was = blackout; blackout += dt
+        dark.follow(ctx.eye); dark.level = if (blackout < 1.5f) 0.97f else 0.97f * (1f - smooth((blackout - 1.5f) / 1.2f))
+        if (was < 1.15f && blackout >= 1.15f) { around.play("knife", off(PI.toFloat() * 0.92f, 0.45f, 0.35f), 1f); Log.i(Kit.TAG, "frights: the knife behind the chair") }
+        if (blackout > 2.8f) { blackout = -1f; dark.level = 0f }
     }
 
     /** Behind Koko, who says there is nobody. The shears go open and shut, open and shut, and the sixth time they shut she is gone. */
@@ -328,7 +367,8 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         val f = film ?: return
         if (t > 1.2f && t - dt <= 1.2f) around.play("click", at, if (gentle()) 0.6f else 1f)
         val a = angle(Vector3(at.x, at.y - 0.35f, at.z))
-        if (a < 24f) seen += dt
+        // Found by stealth, it is a second longer in going.
+        if (a < 24f) seen += if (ctx.slow) dt * 0.55f / 1.55f else dt
         f.opacity = if (gentle() || seen > 0.55f) 0f else smooth(t / 0.8f)
         // Head down, its hands and knees on the ceiling.
         f.entity.move(at, yawQuat(facing(at)) * Quat(Vector3(0f, 0f, 1f), PI.toFloat()))
@@ -350,8 +390,8 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         const val TURNS = 6
         /** Metres walked in one turn of the walking picture. */
         const val STRIDE = 1.1f
-        val PICTURES = mapOf("corner" to listOf("back"), "sheet" to listOf("sheet1", "sheet2", "sheet3"), "boy" to listOf("boy"), "dims" to listOf("veil"), "walker" to listOf("pace", "steps"), "cling" to listOf("shroud"), "gardener" to listOf("shears"))
+        val PICTURES = mapOf("corner" to listOf("back"), "sheet" to listOf("sheet1", "sheet2", "sheet3"), "boy" to listOf("boy"), "dims" to listOf("veil"), "walker" to listOf("pace", "steps"), "cling" to listOf("shroud"), "gardener" to listOf("shears"), "squat" to listOf("squat"))
         /** What to have ready, by playthrough and lesson (from 0). */
-        val WANTED = mapOf((3 to 1) to listOf("shears"), (2 to 6) to listOf("back"), (3 to 5) to listOf("sheet1", "sheet2", "sheet3"), (3 to 6) to listOf("boy"), (4 to 2) to listOf("veil"), (4 to 4) to listOf("pace", "steps"), (5 to 5) to listOf("shroud"))
+        val WANTED = mapOf((3 to 1) to listOf("shears"), (2 to 6) to listOf("back"), (3 to 5) to listOf("sheet1", "sheet2", "sheet3"), (3 to 6) to listOf("boy"), (4 to 2) to listOf("veil"), (4 to 5) to listOf("squat"), (4 to 4) to listOf("pace", "steps"), (5 to 5) to listOf("shroud"))
     }
 }

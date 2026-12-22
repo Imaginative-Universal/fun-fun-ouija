@@ -47,6 +47,12 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
   (*The Exorcist*); something holding on under the ceiling (*Hereditary*). The boy, his picture and his sounds are ours.
 - **The gardener** (playthrough 3) is ours: an old woman in a straw hat with garden shears. Who she is, and whose garden it was, is never said.
 
+- **The woman on her haunches** (playthrough 4, lesson 6): the idea is from *Trilogy of Terror* (1975), whose last story ends with what was in the doll in
+  the woman now, squatting and stabbing a knife into the floor. Ours is an invented woman; no likeness is used.
+- **Knocks, and instruments that play by themselves** (playthrough 2, lesson 5): spirit rapping, one for no and two for yes, and the floating trumpets,
+  tambourines and violins of the Victorian dark seance.
+- **The southwest wind**: Pazuzu was king of the wind demons, who brought storm, drought and locusts. The attic's window goes through them in turn.
+
 ## Ours
 
 - Koko is not a fox spirit. She is older, and wears whatever game a culture offers her.

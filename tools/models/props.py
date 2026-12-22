@@ -1,6 +1,6 @@
 """The candles, the window and the book (Blender 5.1, background), with their light baked into their pictures.
 
-    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- candle|window|book|case [--draft]
+    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- candle|window|book|case|parlor [--draft]
 
 Writes app/src/main/assets/props/<name>.glb and <name>.jpg (candle_lit.jpg too: the same candles with the flame inside the
 wax) and shots/prop_<name>_*.png, the baked thing as the game shows it. App axes: x right, y up, z toward the player.
@@ -9,6 +9,8 @@ wax) and shots/prop_<name>_*.png, the baked thing as the game shows it. App axes
   hole and the panes, set 0.10 m back in the wall), facing +z round an opening 0.68 by 0.92 m.
 - case: objects "case" (a wooden box, its foot at the origin), "lid" (shut; it turns about its own origin, the hinge at the
   back) and "knob" (the red button, up; it goes down 9 mm).
+- parlor: what plays by itself at the seance: "tambourine" (its skin up, its middle at the origin), "trumpet" (tin, for spirits to
+  speak through; its mouthpiece at the origin, opening toward +y) and "bow" (along x, its middle at the origin, the hair down).
 - book: objects "right" and "left", a cover with its half of the leaves, the spine at x = 0, lying open.
 """
 import math
@@ -231,6 +233,9 @@ def finish(objs, name, img, views, extra=None):
         bpy.ops.render.render(write_still=True)
     for o in SHUT:
         o.rotation_euler.x = 0
+    if name == "parlor":
+        for o in objs:
+            o.location = (0, 0, 0)
     for o in objs:
         o.data.materials.clear()
     bpy.ops.object.select_all(action="DESELECT")
@@ -676,4 +681,106 @@ def case():
     finish([body, cover, knob], "case", img, [((0.10, 0.30, 0.32), (0, 0.06, 0), 40, img), ((-0.26, 0.10, 0.24), (0, 0.05, 0), 40, img)])
 
 
-{"candle": candles, "window": window, "book": book, "case": case}[what]()
+def parlor():
+    def old(lo, mid, hi, scale=22, stretch=(1, 1, 1), rough=0.5, metal=0.0, dent=0.4):
+        def build(n, l, b):
+            g = tex(n, l, scale, stretch, 10, 0.7)
+            l.new(ramp(n, l, g, [(0.30, lo), (0.52, mid), (0.76, hi)]), b.inputs["Base Color"])
+            b.inputs["Roughness"].default_value, b.inputs["Metallic"].default_value = rough, metal
+            bump(n, l, b, g, dent, 0.0012)
+        return build
+    hoopm = mat("hoop", old((0.030, 0.012, 0.006), (0.12, 0.050, 0.022), (0.23, 0.11, 0.050), 16, (1, 1, 6)))
+    skin = mat("skin", old((0.20, 0.13, 0.065), (0.47, 0.36, 0.22), (0.62, 0.52, 0.36), 9, rough=0.75, dent=0.2))
+    brass = mat("brass", old((0.06, 0.042, 0.018), (0.34, 0.22, 0.075), (0.62, 0.43, 0.17), 80, rough=0.35))
+    tin = mat("tin", old((0.050, 0.042, 0.036), (0.21, 0.205, 0.20), (0.42, 0.42, 0.41), 13, rough=0.38, dent=0.7))
+    ebony = mat("ebony", old((0.006, 0.005, 0.005), (0.016, 0.013, 0.012), (0.045, 0.035, 0.03), 40, rough=0.35))
+    hair = mat("hair", old((0.30, 0.27, 0.21), (0.55, 0.51, 0.42), (0.72, 0.68, 0.58), 40, (1, 40, 40), rough=0.7))
+    R, H, W = 0.125, 0.050, 0.0065
+
+    def ring(y, h, m, r=R):
+        return lathe("ring", [(r - W, y - h / 2), (r, y - h / 2), (r + 0.0005, y), (r, y + h / 2), (r - W, y + h / 2), (r - W, y - h / 2 + 0.0001)], m, 96)
+    # Two hoops with posts between them, and the jingles in the gaps.
+    parts = []
+    for o in (ring(0.0175, 0.015, hoopm), ring(-0.0175, 0.015, hoopm)):
+        me = o.data
+        # An open band, not a drum with two lids.
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(me)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 4], context="FACES")
+        bm.to_mesh(me); bm.free()
+        parts.append(o)
+    N = 7
+    for i in range(N):
+        a0 = 2 * math.pi * i / N
+        for k in range(5):
+            a = a0 + (k - 2) * 0.075
+            parts.append(box((R - W / 2) * math.cos(a), 0, (R - W / 2) * math.sin(a), 0.0125, 0.022, W, hoopm, 0.0008, 2))
+            parts[-1].rotation_euler = (0, 0, -a + math.pi / 2)
+        a = a0 + math.pi / N
+        for s in (-1, 1):
+            j = lathe("jingle", [(0.0005, 0.0030), (0.006, 0.0032), (0.009, 0.0012), (0.0215, 0.0006), (0.0225, 0.0), (0.009, 0.0002), (0.006, 0.0022), (0.0005, 0.0020)], brass, 28)
+            j.scale.z = s
+            j.rotation_euler = (rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12), 0)
+            j.location = app((R - W / 2) * math.cos(a), s * 0.0030, (R - W / 2) * math.sin(a))
+            parts.append(j)
+        parts.append(lathe("pin", [(0.0011, -0.012), (0.0011, 0.012)], brass, 8))
+        parts[-1].location = app((R - W / 2) * math.cos(a), 0, (R - W / 2) * math.sin(a))
+    parts.append(lathe("head", [(0.0005, 0.0252), (R * 0.6, 0.0254), (R + 0.0005, 0.0256), (R + 0.0022, 0.0235), (R + 0.0022, 0.0165), (R + 0.0008, 0.0160), (R - W - 0.001, 0.0235), (0.0005, 0.0238)], skin, 96))
+    for i in range(28):
+        a = 2 * math.pi * i / 28
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0024, segments=8, ring_count=6, location=app((R + 0.0022) * math.cos(a), 0.0185, (R + 0.0022) * math.sin(a)))
+        bpy.context.object.data.materials.append(brass); parts.append(bpy.context.object)
+    tambourine = join(parts, "tambourine")
+
+    # A cone of three joints that slide into each other, rolled at the lip, a little knocked about.
+    dent = lambda a, y: 0.028 * mn.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, y * 14)))
+    L = 0.46
+    r = lambda y: 0.0105 + 0.066 * (y / L) ** 1.45
+    out = [(0.0100, 0.0), (0.0150, 0.0015), (0.0152, 0.0055), (0.0112, 0.0090)]
+    for y in [0.02 * i for i in range(1, 23)]:
+        out.append((r(y), y))
+        if y in (0.14, 0.02 * 15):
+            out += [(r(y) + 0.0024, y + 0.001), (r(y) + 0.0026, y + 0.006), (r(y + 0.007), y + 0.007)]
+    out += [(r(L) - 0.001, L - 0.004), (r(L) + 0.0032, L - 0.002), (r(L) + 0.0040, L + 0.001), (r(L) + 0.0020, L + 0.0032), (r(L) - 0.0015, L)]
+    out += [(r(y) - 0.0015, y) for y in [0.02 * i for i in range(22, 1, -1)]] + [(0.0085, 0.02), (0.0082, 0.0)]
+    trumpet = lathe("trumpet", out, tin, 72, dent)
+    me = trumpet.data
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 4], context="FACES")
+    bm.to_mesh(me); bm.free()
+    trumpet = join([trumpet], "trumpet")
+
+    # The bow: a stick that bends in toward the hair, its frog and its tip.
+    B = 0.60
+    v, f = [], []
+    M, K = 24, 10
+    for i in range(M + 1):
+        u = i / M
+        x, y, rr = (u - 0.5) * B, 0.020 - 0.010 * math.sin(math.pi * u), 0.0042 - 0.0014 * u
+        for k in range(K):
+            a = 2 * math.pi * k / K
+            v.append((x, y + rr * math.cos(a), rr * math.sin(a)))
+    for i in range(M):
+        for k in range(K):
+            q = (k + 1) % K
+            f.append((i * K + k, i * K + q, (i + 1) * K + q, (i + 1) * K + k))
+    f += [tuple(range(K)), tuple(M * K + k for k in reversed(range(K)))]
+    bow = join([mesh("stick", v, f, hoopm), box(0, 0.0004, 0, B - 0.05, 0.0009, 0.0095, hair, 0.0002, 1), box(-B / 2 + 0.045, 0.0085, 0, 0.044, 0.018, 0.0125, ebony, 0.003),
+                box(B / 2 - 0.012, 0.0095, 0, 0.010, 0.022, 0.0085, ebony, 0.003), box(-B / 2 + 0.004, 0.020, 0, 0.016, 0.0095, 0.0095, brass, 0.003)], "bow")
+    all_ = [tambourine, trumpet, bow]
+    atlas(all_, 60, 0.012)
+    # Apart while they are lit, by candles from below and in front.
+    trumpet.location, bow.location = app(0.5, -0.2, 0), app(0, -0.35, 0)
+    sky((1.0, 0.84, 0.66), 0.35)
+    for x in (-0.5, 0.15, 0.8):
+        lamp(x, -0.45, 0.6, 5, (1, 0.72, 0.45), 0.06)
+    lamp(0.2, 0.8, 0.5, 9, (0.75, 0.85, 1.0), 0.2)
+    img = bake(all_, "parlor", 1024)
+    save(img, "parlor", 1.3)
+    trumpet.location = bow.location = (0, 0, 0)
+    trumpet.location, bow.location = app(0.24, -0.2, 0), app(0.05, -0.28, 0.05)
+    finish(all_, "parlor", img, [((0.10, 0.28, 0.70), (0.08, -0.06, 0), 46, img), ((0.45, 0.62, 0.22), (0.18, 0.0, 0), 46, img)], extra=None)
+
+
+{"candle": candles, "window": window, "book": book, "case": case, "parlor": parlor}[what]()

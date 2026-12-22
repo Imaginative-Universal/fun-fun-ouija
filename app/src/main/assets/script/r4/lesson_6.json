@@ -8,6 +8,10 @@
   "beats": [
     {"do": "board_out"},
     {"do": "koko_enter"},
+    {"say": "r4_l6_doll", "text": "The doll got down off your chair. It's all right. It's found somebody to be.", "face": "happy", "if": "dollsat"},
+    {"do": "squat"},
+    {"wait": 2},
+    {"say": "r4_l6_floor", "text": "Look at your floor. You'll never get those marks out.", "face": "stern"},
     {"say": "r4_l6_hello", "text": "I've brought my book. Some of the pages are loose. They've always been loose. They're for this.", "face": "happy"},
     {"do": "leaves"},
     {"wait": 3},

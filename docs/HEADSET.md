@@ -244,3 +244,17 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **Under the ceiling** (5, lesson 6): one click, behind and above. Look up.
 - **Koko's last fight** (5, lesson 8): the fox stands up behind her. Can you see her, and still see the fight? `Battle` dims the room more now.
 - **After it all** (5, lesson 9): an empty table, and the planchette goes to GOODBYE with nobody touching it.
+
+## After the second card's play notes (new, 22 December; seen on the emulator only, its sounds heard by nobody)
+
+- **Slow turn**: turn the head very slowly toward something at the edge of sight. It should stay about a second in full view; a quick turn still ends it.
+  `Stealth.SLOW` (18 degrees a second) is a guess.
+- **Second playthrough's ghosts**: different figures, and never the same crawler twice running.
+- **Knocks** (lesson 5): knock on the real table with a fist or fingers, once for no, twice for yes. Is each knock counted once? `Knocks.HIGH`, `LOW`.
+- **The instruments**: tambourine, violin and trumpet are heard each from its own place, and stop dead before they fall.
+- **Souls and sitters**: loud enough now? Each soul is heard from where it is; a breath beside the head with mist from it every 6 to 12 seconds.
+- **Tentacles**: a gurgle from the hole, slime that follows the arms, a slurp when they go.
+- **The coin** (lesson 2): two claps close behind the left ear.
+- **Pins**: in the head or the groin, Koko remarks on it, after the cry.
+- **Attic**: what sits in the corner should be barely a shape. The window: a moon (lesson 6), cloud, storm, then dust and locusts when he wakes.
+- **Playthrough 4, lesson 6**: a knife tapping the floor to the right. Look for her. Gentle: she only fades.

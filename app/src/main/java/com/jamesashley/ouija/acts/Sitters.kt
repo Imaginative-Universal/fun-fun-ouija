@@ -60,6 +60,10 @@ class Sitters(private val ctx: SceneContext, private val table: BoardSet, privat
     private var away = 9f
     private var quiet = 9f
     private var told = false
+    /** Till the next breath, whose it is, and the seconds of it gone by (below 0: none). */
+    private var rest = 4f
+    private var whose = 0
+    private var breath = -1f
     /** Their hands are on the table. */
     val seated get() = here || out > 0f
 
@@ -88,7 +92,7 @@ class Sitters(private val ctx: SceneContext, private val table: BoardSet, privat
     /** They reach in from either side; [now]: they are there already. */
     fun come(now: Boolean = false) {
         if (here) return
-        here = true; gap = FAR; stare = 0f; away = 9f; quiet = 9f; told = false
+        here = true; rest = 5f; breath = -1f; gap = FAR; stare = 0f; away = 9f; quiet = 9f; told = false
         for (s in both) { s.x = (abs(s.hand.x) + gap).coerceIn(NEAREST, WIDEST) * s.side; s.z = s.hand.z }
         if (now) out = 1f
     }
@@ -99,8 +103,8 @@ class Sitters(private val ctx: SceneContext, private val table: BoardSet, privat
     /** One frame. True at the moment she must tell the player not to look. */
     fun update(dt: Float): Boolean {
         if (!ready || !here && out <= 0f) { watched = 0f; return false }
-        if (here && !told) { told = true; for (s in both) around.play("drag", s.at(ELBOW), 0.55f, s.at(HAND)); Log.i(Kit.TAG, "seance: a hand on either side") }
-        clock += dt; quiet += dt
+        if (here && !told) { told = true; for (s in both) around.play("drag", s.at(ELBOW), 1f, s.at(HAND)); Log.i(Kit.TAG, "seance: a hand on either side") }
+        clock += dt; quiet += dt; breathing(dt)
         out = (out + if (here) dt / 3.2f else -dt / 1.1f).coerceIn(0f, 1f)
         val seen = here && out > 0.5f && both.any { s -> off(s.at(HAND)) < 9f || off(s.at(ELBOW)) < 17f || off(s.at(SHOULDER)) < 22f }
         watched = ease(watched, if (seen) 1f else 0f, dt, 0.25f)
@@ -126,6 +130,36 @@ class Sitters(private val ctx: SceneContext, private val table: BoardSet, privat
         return tell
     }
 
+    /** Now and then one of them breathes out, close beside the player's own head. */
+    private fun breathing(dt: Float) {
+        if (breath >= 0f) { breath += dt; if (breath > LASTS[whose] + 2.5f) breath = -1f }
+        if (!here || out < 0.9f) return
+        rest -= dt
+        // Between the breaths, a nail on the wood, by the player's own hand.
+        around.presence("sitters", dt, listOf("taps", "nails"), 13f, 0.7f, 8f) { both[1 - whose].at(HAND) }
+        if (rest > 0f || breath >= 0f) return
+        rest = 6f + 6f * (0.5f + 0.5f * sin(clock * 7.7f)); whose = 1 - whose; breath = 0f
+        around.play(if (whose == 0) "beside1" else "beside2", head(both[whose].side, 0f, 0f), if (around.gentle) 0.45f else 1f)
+        Log.i(Kit.TAG, "seance: a breath on the ${if (whose == 0) "left" else "right"}")
+    }
+    /** Beside the player's head on [side], [on] metres further toward the table and [near] metres nearer to them. */
+    private fun head(side: Float, on: Float, near: Float): Vector3 { val e = table.local(ctx.eye); return table.world(Vector3(e.x + side * (0.40f - near), e.y - 0.07f, e.z - 0.02f - on)) }
+
+    /** It is cold where they are: what they breathe out can be seen, going forward past the player's cheek. */
+    fun mist(smoke: Puffs) {
+        if (breath < 0f || !ready) return
+        val s = both[whose].side; val from = OUTS[whose]; val lasts = LASTS[whose] - from
+        for (i in 0 until MIST) {
+            val t = breath - from - lasts * 0.75f * i / MIST; if (t <= 0f) continue
+            val u = t / 2.2f; if (u >= 1f) continue
+            // Fast from the lips, and then it hangs.
+            val far = 0.62f * (1f - (1f - u) * (1f - u))
+            val p = head(s, far, 0.38f * far)
+            smoke.color(0.90f, 0.93f, 0.96f, (if (around.gentle) 0.20f else 0.42f) * smooth(u * 8f) * (1f - u) * (1f - u))
+            smoke.puff(p.x, p.y - 0.03f * u + 0.02f * sin(i * 2.1f), p.z, 0.045f + 0.20f * u, 0.21f * i + 0.5f * whose, 0.15f + 0.6f * u, 0.3f * t + i)
+        }
+    }
+
     /** Degrees of a point from the line of sight. */
     private fun off(p: Vector3): Float = acos(dot3((p - ctx.eye).normalized(), ctx.look).coerceIn(-1f, 1f)) * 180f / PI.toFloat()
 
@@ -142,6 +176,10 @@ class Sitters(private val ctx: SceneContext, private val table: BoardSet, privat
     companion object {
         /** Puffs to an arm. */
         const val SMOKE = 3
+        /** Puffs to a breath; and, for the one on the left and the one on the right, when it goes out and how long the sound is. */
+        const val MIST = 7
+        private val OUTS = floatArrayOf(0.7f, 1.6f)
+        private val LASTS = floatArrayOf(2.6f, 4.1f)
         /** Metres from the middle of the player's palm to the middle of theirs, at first and at last. */
         private const val FAR = 0.165f
         private const val CLOSE = 0.128f
