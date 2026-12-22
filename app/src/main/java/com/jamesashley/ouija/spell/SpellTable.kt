@@ -3,6 +3,7 @@ package com.jamesashley.ouija.spell
 import com.jamesashley.ouija.core.Poke
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.board.BoardSet
+import com.jamesashley.ouija.breach.HandWindow
 import com.jamesashley.ouija.core.P2
 import com.jamesashley.ouija.core.Sigil
 import com.jamesashley.ouija.core.Trace
@@ -91,6 +92,8 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     }
     private var coinAt: Vector3? = null
     private var coinSpeed = 0f
+    /** The coin is out: the real hand is to be seen over it, and over the board round it, whatever the system's own cut-out does. */
+    private val hands = HandWindow(ctx, "coin-hands", 0.03f)
 
     /** Each palm's place last frame and its smoothed velocity, in the table's frame. */
     private val palm = arrayOfNulls<Vector3>(2)
@@ -233,6 +236,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
         // With the board out it lies on the board: under it nobody would see it.
         val on = if (table.shown) BoardSet.THICK + 0.0008f else 0f
         coin.move(coinAt?.let { Vector3(it.x, it.y + on + tilt * Coin.R, it.z) } ?: PARKED, Quat(Vector3(cos(clock * 24f), 0f, sin(clock * 24f)), tilt))
+        hands.draw(coinAt != null)
         taper.light(lit); taper.update(dt, CANDLE, table.local(ctx.eye))
         smoulder(dt)
         paint()
