@@ -301,3 +301,6 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **She says it again** (all cards; 23 December): when a thing for the hands is not done she says her line about waiting and then the instruction once more; a question, from her second time on.
   Hands that move, or try the wrong thing, put her off for 28 seconds now, not 40, and no longer start the clock again. Too soon for you? `Patience.MOST`. `"again"` in a script names the line, where it is not the last one said.
 - **Days left** (4, lesson 2; 23 December): the board spelled SLEEPS, which only some children count in.
+- **The paper door on the plain** (4, lessons 6 to 8; 23 December): its opening had a picture of the plain of its own, and Buer went out of sight behind it. Once the walls are gone the
+  door is an empty frame, and he is seen through it. Does the change show, as the last of the room goes?
+- **"The clock wound"** (4, lesson 8; 23 December) is read to rhyme with "sound" now, not as an injury.

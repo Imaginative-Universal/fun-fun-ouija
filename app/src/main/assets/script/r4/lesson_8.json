@@ -49,7 +49,7 @@
     {"say": "r4_l8_who", "text": "Good. The first letter. I've nearly got the whole alphabet.", "face": "joy"},
     {"label": "name"},
     {"steer": "promise", "letters": 1, "refuse": true},
-    {"say": "r4_l8_press", "text": "Press. There. That's the clock wound.", "face": "stern"},
+    {"say": "r4_l8_press", "text": "Press. There. That's the clock wound.", "spoken": "Press. There. That's the clock wownd.", "face": "stern"},
     {"rite": "press"},
     {"say": "r4_l8_hush", "text": "Promised. Nine. Ten. Eleven. Keep going, until it was only a game.", "face": "stern"},
     {"do": "board_out"},

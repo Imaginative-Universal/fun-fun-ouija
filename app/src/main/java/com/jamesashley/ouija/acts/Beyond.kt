@@ -208,6 +208,8 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
             if (forgetting > 11f) clear()
         }
         taken += (goal - taken).coerceIn(-dt * 0.22f, dt * 0.09f)
+        // With the plain on both sides of it the door is only a frame: its own picture of the plain would hide him as he goes by behind.
+        if (taken >= 0.999f && door.open > 0f) door.vanish()
         rise = ease(rise, if (out) 1f else 0f, dt, 0.5f)
         leaves(dt)
         if (taken > 0.001f) {
