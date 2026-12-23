@@ -225,7 +225,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
   Too near, too long? Is the hole on your real ceiling? Gentle: three arms, none near.
 - **The poppet** (2, lesson 5): pinch a pin, push it into the doll. Does a pin come to the fingers at once, and go in where you put it? Can you
   leave the last one (25 s)? Then lesson 6: a red mark on the back of your hand for each pin. On the skin?
-- **The corner** (2, lesson 7): somebody with their back to you, to the right behind Koko. Gone with the candles.
+- **The corner** (2, lesson 7): somebody with their back to you, to the right behind Koko. The corner darkens first; when the candles go the dark closes over them, and thins to an empty corner.
 - **The gardener** (3, lesson 2): after LOOK BEHIND HER she stands behind Koko with a pair of shears, six snips, and is gone with the last. Does
   the snip land as the blades meet, and come from her? Then lesson 5, after "There's nobody behind you": the same shears, close behind your head,
   three snips, and three more nearer. Loud enough? Behind you, and not in front? `Frights.snipBehind`.
@@ -253,7 +253,8 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
   `Stealth.SLOW` (18 degrees a second) is a guess.
 - **Second playthrough's ghosts**: different figures, and never the same crawler twice running.
 - **Knocks** (lesson 5): knock on the real table with a fist or fingers, once for no, twice for yes. Is each knock counted once? On 22 December only one in many was: the log now says how each hand fell (`parlor: a hand fell`), `Knocks.FALL`, `FAST`, `NEAR`. The knocks are wood now, not a pan (`tools/art/raps.py`).
-- **The instruments**: tambourine, violin and trumpet are heard each from its own place, and stop dead before they fall.
+- **The instruments**: tambourine, violin and trumpet are heard each from its own place, and stop dead before they fall. They land flat, lie still about two seconds and fade. Knock once: they come up, do not play, and are put down.
+  One knock was taken for two on 22 December: a hand that hovers first, a bounce and both fists at once now count as one. The log gives the count (`parlor: music NO, 1 knocks`).
 - **Souls and sitters**: loud enough now? Each soul is heard from where it is; a breath beside the head with mist from it every 6 to 12 seconds.
 - **Tentacles**: a gurgle from the hole, slime that follows the arms, a slurp when they go.
 - **The coin** (lesson 2): two claps close behind the left ear.
@@ -262,7 +263,8 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
   real top? Too large or crooked means the scan's outline is. The log says `table: hidden, so ours stands there`.
 - **The hands at the seance** are new, shaped from photographs. Do they still look real close to, and beside your own?
 - **The dialog box** no longer flashes when its words change, and lies over her tails. Does it hold everywhere, the board's answers too?
-- **Pazuzu between lessons** (6 to 7, 7 to 8): he stays where he stands; he used to go for a second.
+- **Pazuzu between lessons** (6 to 7, 7 to 8): he stays where he stands; he used to go for a second. What sat in the corner in lesson 6 is taken back by the dark at the start of 7.
+- **The ladder** (2, lesson 6): the hatch is at the scanned ceiling's height (2.40 m without one; the log says `the hatch is`), and the ladder goes up through it. Does it meet your ceiling and your floor?
 - **Attic**: what sits in the corner is a model now, with too many arms, and should still be barely a shape. The corner goes dark first (5 s), and it shows out of the dark over the next 16: is it ever seen to arrive? Its arms take turns, slowly, and each is heard
   from where it is: joints as it goes, fingertips as they come down. Are they loud enough, and not too loud? Look away for a while: its head goes further over. The window: a moon (lesson 6), cloud, storm, then dust and locusts when he wakes.
 - **Playthrough 4, lesson 6**: a knife tapping the floor to the right. Look for her. Gentle: she only fades.

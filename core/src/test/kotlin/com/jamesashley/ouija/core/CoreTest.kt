@@ -689,6 +689,20 @@ class CoreTest {
         assertEquals("a hand put down to rest is no answer", null, knock(2f, quick = 0.9f, stay = true))
         assertEquals("a hand waved over the table", null, knock(1f, 1.5f, off = 0.12f))
         assertEquals("nobody knocked", null, knock(99f))
+        // One knock as hands really make it, from heights at given seconds: straight lines between them.
+        fun path(vararg at: Pair<Float, Float>, other: (Float) -> Float? = { null }): String? {
+            val k = Knocks(); var t = 0f
+            while (t < 6f && k.answer == null) {
+                val i = at.indexOfLast { it.first <= t }.coerceAtLeast(0); val a = at[i]; val b = at.getOrNull(i + 1)
+                val y = if (b == null) a.second else a.second + (b.second - a.second) * ((t - a.first) / (b.first - a.first)).coerceIn(0f, 1f)
+                k.update(dt, other(y), y); t += dt
+            }
+            return k.answer
+        }
+        assertEquals("it hovers first, then knocks once", "NO", path(0f to 0.25f, 0.5f to 0.25f, 0.8f to 0.06f, 1.2f to 0.08f, 1.3f to 0.01f, 1.5f to 0.10f))
+        assertEquals("it hovers first, then knocks twice", "YES", path(0f to 0.25f, 0.5f to 0.25f, 0.8f to 0.06f, 1.2f to 0.08f, 1.3f to 0.01f, 1.45f to 0.05f, 1.6f to 0.01f, 1.8f to 0.10f))
+        assertEquals("it bounces", "NO", path(0f to 0.08f, 1f to 0.08f, 1.12f to 0.01f, 1.2f to 0.03f, 1.3f to 0.01f, 3f to 0.01f))
+        assertEquals("both fists, once", "NO", path(0f to 0.08f, 1f to 0.08f, 1.12f to 0.01f, 1.3f to 0.09f, other = { it + 0.004f }))
         val c = Knocks(); c.click(); repeat(120) { c.update(dt, null, null) }; assertEquals("NO", c.answer)
     }
 

@@ -18,8 +18,11 @@ class Knocks {
     private val hands = Array(2) { Hand() }
     private var clock = 0f
     private var quiet = 0f
-    var count = 0
-        private set
+    /** How far over the table each knock so far has stopped. */
+    private val stops = ArrayList<Float>()
+    private var last = -9f
+    private var fall = 0f
+    val count get() = stops.size
     /** A knock was heard this frame. */
     var struck = false
         private set
@@ -31,7 +34,7 @@ class Knocks {
     var answer: String? = null
         private set
 
-    fun clear() { for (h in hands) { h.seen = -9f; h.down = true }; quiet = 0f; count = 0; struck = false; answer = null }
+    fun clear() { for (h in hands) { h.seen = -9f; h.down = true }; quiet = 0f; stops.clear(); last = -9f; fall = 0f; struck = false; answer = null }
 
     /** One frame: metres over the table of the left and the right hand; null where none is tracked. */
     fun update(dt: Float, left: Float?, right: Float?) {
@@ -53,7 +56,7 @@ class Knocks {
         if (!h.down && (y > h.low + TURN || clock - h.lowAt > HELD)) {
             h.down = true
             val d = h.top - h.low; val v = d / (h.lowAt - h.topAt).coerceAtLeast(0.03f)
-            if (d >= FALL) { fell = d; speed = v; stopped = h.low; if (v >= FAST && h.low < NEAR) hit() }
+            if (d >= FALL) { fell = d; speed = v; stopped = h.low; if (v >= FAST && h.low < NEAR) hit(d, h.low) }
             h.top = y; h.topAt = clock; h.low = y; h.lowAt = clock
         }
         // Lowered slowly, it takes the top of the next fall down with it.
@@ -61,9 +64,19 @@ class Knocks {
     }
 
     /** A knock that was not made by a hand that can be seen: a controller's click. */
-    fun click() { struck = false; if (answer == null) hit() }
+    fun click() { struck = false; if (answer == null) hit(1f, 0f) }
 
-    private fun hit() { count++; struck = true; quiet = 0f }
+    /**
+     * One knock must not count as two, for one is no. So not again: both hands at once, or the small drop of a hand that has
+     * bounced. And a hand that first comes down to hover, and then knocks, has knocked once: of the stops only the lowest are the table.
+     */
+    private fun hit(d: Float, level: Float) {
+        val since = clock - last
+        if (since < TOGETHER || since < BOUNCE && d < fall * 0.4f) { quiet = 0f; return }
+        last = clock; fall = d
+        stops += level; val table = stops.min(); stops.removeAll { it > table + LEVEL }
+        struck = level <= table + LEVEL; quiet = 0f
+    }
 
     companion object {
         /** Metres a hand must fall, metres a second at the least, and how near the table it must stop. */
@@ -78,6 +91,11 @@ class Knocks {
         /** Seconds without coming lower that are a stop; and out of sight before it is another hand. */
         const val HELD = 0.05f
         const val LOST = 0.25f
+        /** Seconds: two hands closer than this are one knock; and how long a hand may go on bouncing. */
+        const val TOGETHER = 0.12f
+        const val BOUNCE = 0.40f
+        /** Metres: a stop this much higher than another was in the air. */
+        const val LEVEL = 0.028f
         /** Seconds a second knock is waited for, and of quiet that end the answer. */
         const val SECOND = 1.3f
         const val PAUSE = 0.7f

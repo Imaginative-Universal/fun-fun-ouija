@@ -1122,10 +1122,10 @@
   "item": "ohR8FyXe8jdJ7vFfVnaz"
  },
  "r2_l1_met": {
-  "text": "It does that. It keeps everybody's name. You're the only one who ever came back to hear it.",
+  "text": "It does that. It keeps everybody's name. They all come back to hear it, sooner or later.",
   "score": 1.0,
-  "heard": "It does that. It keeps everybody's name. You're the only one who ever came back to hear it.",
-  "item": "TgGkTLwiQ2QB2XhHFh67"
+  "heard": "It does that. It keeps everybody's name. They all come back to hear it sooner or later.",
+  "item": "RELYUslPYQMo75A9Vb9J"
  },
  "r2_l1_rules": {
   "text": "The rules again. Never play alone. Never let go in the middle. And always say goodbye. You did two of them beautifully last time.",
@@ -1485,9 +1485,10 @@
   "heard": "Oh, it's only a little statue, bronze, four wings, and a ring on his head to hang him up by."
  },
  "r2_l6_hung": {
-  "text": "Very old people hung him over the door. He's horrible, so horrible things were scared of him. Isn't that clever?",
+  "text": "This is Pazuzu. He's a demon. He's the king of all the bad winds. The ones that bring the sickness, and the storms, and the locusts.",
   "score": 1.0,
-  "heard": "Very old people hung him over the door. He's horrible, so horrible things were scared of him. Isn't that clever?"
+  "heard": "This is Pazuzu. He's a demon. He's the king of all the bad winds, the ones that bring the sickness and the storms and the locusts.",
+  "item": "fnw486Jmmujcl8Vnjdew"
  },
  "r2_l6_wind": {
   "text": "That's only a draft. All attics have one. Yes, even with the windows shut.",
@@ -1495,9 +1496,10 @@
   "heard": "That's only a draft. All attics have one. Yes, even with the windows shut."
  },
  "r2_l6_took": {
-  "text": "And somebody took him down. I wonder who'd do a thing like that?",
+  "text": "And then somebody took him down, and locked him in a box. So who's been minding the door? Nobody. Nobody at all!",
   "score": 1.0,
-  "heard": "And somebody took him down. I wonder who'd do a thing like that."
+  "heard": "And then somebody took him down and locked him in a box. So who's been minding the door? Nobody. Nobody at all.",
+  "item": "dJSEMeA5HXQFtxJzvFoj"
  },
  "r2_l6_press": {
   "text": "Press the wax. Finders, keepers.",
@@ -1510,9 +1512,10 @@
   "heard": "Six stamps. Was he always that tall?"
  },
  "r2_l7_hello": {
-  "text": "There you are. I've been talking to him. He doesn't say much. He mostly breathes out.",
+  "text": "There you are. I've been talking to Pazuzu. He's been shut up in the dark for years and years, and he isn't happy about it.",
   "score": 1.0,
-  "heard": "There you are. I've been talking to him. He doesn't say much. He mostly breathes out."
+  "heard": "There you are. I've been talking to Pazuzu. He's been shut up in the dark for years and years, and he isn't happy about it.",
+  "item": "2yvO7nOHfeEPVH6ypAVM"
  },
  "r2_l7_out": {
   "text": "He got out of the trunk all by himself. Or you did it. Did you do it?",
@@ -1530,9 +1533,10 @@
   "heard": "Hands flat on the table. Don't let the circle go, whatever blows through it."
  },
  "r2_l7_call1": {
-  "text": "You on the west wind. You with the dry mouth. Somebody has a window open for you.",
+  "text": "Pazuzu! King of the bad winds! You who dry up the rivers, and empty the houses. Somebody has left a window open for you.",
   "score": 1.0,
-  "heard": "You on the west wind, you with the dry mouth, somebody has a window open for you."
+  "heard": "\"Pazuzu, king of the bad winds, you who dry up the rivers and empty the houses, somebody has left a window open for you.\"",
+  "item": "wOU8YOAKUoEEe0PPmvl2"
  },
  "r2_l7_grown": {
   "text": "Don't stare, it's rude. Look at me a moment. Only at me. Now look at him again.",
@@ -1550,9 +1554,10 @@
   "heard": "He'd like to see your hands up by your face, both of them. That's how you ask him in."
  },
  "r2_l7_call2": {
-  "text": "You were hung up on the door to keep the others out. The door's open. You can stop now.",
+  "text": "Pazuzu. They hung you over the door to keep the others out. The door's open now. You can stop.",
   "score": 1.0,
-  "heard": "You were hung up on the door to keep the others out. The door's open. You can stop now."
+  "heard": " Pazuzu, they hung you over the door to keep the others out. The door's open now. You can stop.",
+  "item": "7dL2NrdKrImLp2RMHmjK"
  },
  "r2_l7_dark": {
   "text": "Every one of them, in one breath! Happy birthday to somebody.",
@@ -1591,9 +1596,10 @@
   "heard": "Something to keep me out."
  },
  "r2_l8_down": {
-  "text": "He was good at it, too. So I needed somebody to find him, and thank him, and tell him he could stop.",
+  "text": "He was good at it, too. While Pazuzu hung over the door, I could only ever visit. So I needed somebody to find him, and thank him, and tell him he could stop.",
   "score": 1.0,
-  "heard": "He was good at it too, so I needed somebody to find him and thank him and tell him he could stop."
+  "heard": "He was good at it too. While Pazuzu hung over the door, I could only ever visit, so I needed somebody to find him and thank him and tell him he could stop.",
+  "item": "oKjdzAQ5kSBgIo8j7Df2"
  },
  "r2_l8_you": {
   "text": "You lifted the lid. You held up both your hands. You've got such lovely manners.",
@@ -1601,9 +1607,10 @@
   "heard": "You lifted the lid. You held up both your hands. You've got such lovely manners."
  },
  "r2_l8_free": {
-  "text": "Now he isn't a guard. He's only what he was before. And he's so very hungry for a house.",
-  "score": 0.947,
-  "heard": "Now he isn't a god. He's only what he was before, and he's so very hungry for a house."
+  "text": "Now he isn't a guard anymore. He's only Pazuzu. He gets into a house the way a draft does, and he takes the breath out of everybody in it. One at a time.",
+  "score": 1.0,
+  "heard": "Now he isn't a guard anymore. He's only Pazuzu. He gets into a house the way a draft does, and he takes the breath out of everybody in it, one at a time.",
+  "item": "aAQrwq5xgYwXgdwzg1Vq"
  },
  "r2_l8_bill": {
   "text": "We'll share the bill, him and me. You've been so generous.",
@@ -1629,14 +1636,16 @@
   "item": "KbsaCSf5HaHoNkFCsn5P"
  },
  "r2_l8_b4": {
-  "text": "And your next breath. He only wants to go first.",
+  "text": "And your next breath. That's the part he wants. He's been very patient about it.",
   "score": 1.0,
-  "heard": "And your next breath, he only wants to go first."
+  "heard": "And your next breath, that's the part he wants. He's been very patient about it.",
+  "item": "aBAAeYR49HQagXUJKOC2"
  },
  "r2_l8_stay": {
-  "text": "He'll stay with you. They do, once they've been asked. You might see a wing, now and then, where a corner should be.",
+  "text": "Pazuzu will stay with you. They do, once they've been asked. You might see a wing, now and then, where a corner should be.",
   "score": 1.0,
-  "heard": "He'll stay with you. They do, once they've been asked. You might see a wing now and then where a corner should be."
+  "heard": "\"Pazuzu will stay with you. They do, once they've been asked. You might see a wing now and then where a corner should be.\"",
+  "item": "qFr5BMsLNO4yT8crTomO"
  },
  "r2_l8_trade": {
   "text": "I can make you forget it. All of it, the wind and the wings. I only want somebody else to sit in your chair.",
@@ -4210,10 +4219,10 @@
   "item": "P5hDBhqVuyuBOXh3JQ2j"
  },
  "r2_l5_no": {
-  "text": "Once. That's no. Oh dear. They've already picked everything up.",
-  "score": 0.9,
-  "heard": "Funds? That's no. Oh, dear, they've already picked everything up.",
-  "item": "lIjd1jVMW8GY1E4i5zYG"
+  "text": "Once. That's no. Oh dear. And they'd already picked everything up.",
+  "score": 1.0,
+  "heard": "Once? That's no... Oh, dear. And they'd already picked everything up.",
+  "item": "LzWk58s9BkkKJzzv2aIC"
  },
  "r2_l5_play": {
   "text": "Listen to that! And not one of them ever had a lesson.",
@@ -4228,10 +4237,10 @@
   "item": "imOL26vQTYmwhxtHm1XK"
  },
  "r2_l5_word": {
-  "text": "You said no, and they played anyway. So I've put down your no. You weren't getting much use out of it.",
+  "text": "You said no, and that's allowed. But that's six hurt feelings, and somebody has to pay for those. So they're on the list.",
   "score": 1.0,
-  "heard": "You said no, and they played anyway, so I've put down your no. You weren't getting much use out of it.",
-  "item": "QPIHF2hNAT7phhuIPGUU"
+  "heard": "You said no, and that's allowed, but that's six hurt feelings, and somebody has to pay for those, so they're on the list.",
+  "item": "qw2X3p5Dg7wlbECKXM8K"
  },
  "r2_l5_rooms": {
   "text": "That's two secrets, and they have to live somewhere. I've given them the dark behind your eyes.",
@@ -4288,10 +4297,10 @@
   "item": "10QtzNeOQxtBgH3LXm6s"
  },
  "r2_l8_word": {
-  "text": "The word no. You can still say it. It just won't do anything.",
+  "text": "Six hurt feelings. They only wanted to play for you. They'll be thinking about that, all night, right beside you.",
   "score": 1.0,
-  "heard": "The word no, you can still say it, it just won't do anything.",
-  "item": "r05Ovb6G0ey66PyEbgiw"
+  "heard": "Six hurt feelings. They only wanted to play for you. They'll be thinking about that all night right beside you.",
+  "item": "2cYzt0BjJ7tVR1pyspES"
  },
  "r2_l8_roof": {
   "text": "The roof over your head, for opening the trunk. He's been measuring it.",
@@ -4310,5 +4319,23 @@
   "score": 1.0,
   "heard": "Look at your floor. You'll never get those marks out.",
   "item": "zQLrCoS731YqSKs6LayJ"
+ },
+ "r2_l5_down": {
+  "text": "Put them down, everybody. Gently! We don't play for people who don't want us to.",
+  "score": 1.0,
+  "heard": "Put them down, everybody, gently. We don't play for people who don't want us to.",
+  "item": "stK1piGlPTBcTfy5Pnpy"
+ },
+ "r2_l6_why": {
+  "text": "So why would anybody want him in the house? Because everything else is afraid of him. They hung him over the door, and nothing worse ever dared come in.",
+  "score": 1.0,
+  "heard": "So why would anybody want him in the house? Because everything else is afraid of him. They hung him over the door, and nothing worse ever dared come in.",
+  "item": "4ZsjY0rvbSC5hzKPanif"
+ },
+ "r2_l7_stake": {
+  "text": "While he's small, he's only a statue, and he has to mind the door. When he's big enough, he's a demon again. Then he doesn't have to do anything he's told.",
+  "score": 1.0,
+  "heard": "While he's small, he's only a statue, and he has to mind the door. When he's big enough, he's a demon again. Then he doesn't have to do anything he's told.",
+  "item": "849fuNVgpEZezaKcKMBL"
  }
 }

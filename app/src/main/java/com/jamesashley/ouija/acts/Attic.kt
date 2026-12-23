@@ -76,6 +76,8 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     /** Seconds the dark has been gathering in its corner; and it is there, in the dark. */
     private var came = 0f
     private var placed = false
+    /** Seconds since the dark began to take it back, or -1. */
+    private var going = -1f
 
     private class Piece(val e: Entity, val at: Vector3, val turn: Float) { var k = -1f }
     private val pieces = ArrayList<Piece>()
@@ -83,6 +85,10 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     private var hole: Breach? = null
     private var hatch: Entity? = null
     private var ladder: Entity? = null
+    /** The end of it that stands up through the hatch, seen in the hole. */
+    private var above: Entity? = null
+    /** How high the hatch is over the floor: where the real ceiling is, if the scan has one. */
+    private var high = HATCH.y
     private var trunk: Entity? = null
     private var lid: Entity? = null
     private val once = Mutex()
@@ -126,6 +132,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         fun keep(p: Prop?): Entity? = p?.also { skins += it.skin }?.root
         hatch = keep(ctx.prop("hatch"))
         ladder = keep(ctx.prop("ladder"))?.also { root.addChild(it.place(PARKED)) }
+        above = keep(ctx.prop("laddertop"))
         trunk = keep(ctx.prop("trunk"))?.also { root.addChild(it.place(PARKED)) }
         lid = keep(ctx.prop("trunklid"))?.also { pickable(it, Vector3(0.66f, 0.30f, 0.80f)); root.addChild(it.place(PARKED)) }
         ctx.prop("crouched")?.let { p ->
@@ -146,11 +153,19 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         root.move(Vector3(table.at.x, ctx.floor + 0.004f, table.at.z), yawQuat(table.yaw))
         taken = 0f; goal = 0f; down = 0f; downGoal = 0f; trunkK = 0f; trunkOut = false; lift = 0f; opened = false; low = NONE
         for (p in pieces) p.k = -1f
+        high = (runCatching { ctx.walls.ceiling(ctx.root) }.getOrNull() ?: 2.4f).also { Log.i(Kit.TAG, "attic: the hatch is %.2f m up".format(it)) }
         if (hole == null) hatch?.let { h ->
             // It faces down: its own out is the floor, and into it is up.
-            hole = Breach(root, HATCH, Quat(X_AXIS, (PI / 2).toFloat()), 1f, 0, Breach.rect(0.40f, 0.50f)).also { it.world.addChild(h.place(Vector3(0f, 0f, 0f), Quat(X_AXIS, (-PI / 2).toFloat()))) }
+            hole = Breach(root, HATCH, Quat(X_AXIS, (PI / 2).toFloat()), 1f, 0, Breach.rect(0.40f, 0.50f)).also { it.world.addChild(h.place(Vector3(0f, 0f, 0f), Quat(X_AXIS, (-PI / 2).toFloat())))
+                // The hole's world lies on its side: x is x, up is -z, toward the chair is y.
+                above?.let { a -> it.world.addChild(a.place(Vector3(0f, LADDER, 0f), Quat(X_AXIS, LEANS - (PI / 2).toFloat()))) } }
         }
+        hole?.root?.move(Vector3(HATCH.x, high, HATCH.z), Quat(X_AXIS, (PI / 2).toFloat()))
+        above?.components?.get(TransformComponent::class.java)?.setScaleVector(Vector3(1f, stretch, 1f))
     }
+
+    /** How much longer or shorter than it was made the ladder must be, to reach the floor from the hatch. */
+    private val stretch get() = (high - 0.01f) / (2.3f * cos(LEANS))
 
     /** [p] of the attic's frame in the root's. */
     private fun world(p: Vector3): Vector3 {
@@ -159,8 +174,11 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     }
 
     override fun began(l: Lesson) {
-        forgetting = -1f; wind.stop(); sits = false; sat = 0f; came = 0f; placed = false
         val up = l.beats.any { it.what == "loft" }
+        forgetting = -1f; wind.stop()
+        // What sat in the corner is not simply gone with the lesson: the dark closes over it again, and when that thins there is only a corner.
+        if (up && sits && placed && taken > 0.97f) { if (going < 0f) { going = 0f; Log.i(Kit.TAG, "attic: the dark takes back what sat in the corner") } }
+        else { sits = false; sat = 0f; came = 0f; placed = false; going = -1f }
         if (!up && l.beats.none { it.what == "hatch" }) { clear(); return }
         loading = true
         // From one lesson to the next he stays where he stands: gone for a second and back again is a trick of the light.
@@ -196,10 +214,19 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         // and then the dark thins, more slowly still, and it is what does not.
         if (on) came += dt else came = 0f
         sat = if (on) smooth((came / DARKENS).coerceIn(0f, 1f)) else ease(sat, 0f, dt, 0.8f)
-        if (on && !placed && came > DARKENS + 0.6f) { placed = true; Log.i(Kit.TAG, "attic: it is in the dark of the corner") }
+        if (on && going < 0f && !placed && came > DARKENS + 0.6f) { placed = true; Log.i(Kit.TAG, "attic: it is in the dark of the corner") }
         val since = came - DARKENS - 0.6f
-        val solid = if (on) smooth(since / THINS) else 1f; val lit = if (on) smooth((since - THINS) / 6f) else 1f
-        if (on && placed && stirring == null) stirring = itsArms?.let { itsBones?.playAnimation(it, AnimationPlayConfig(transitionDuration = 0f)) }
+        var solid = if (on) smooth(since / THINS) else 1f; var lit = if (on) smooth((since - THINS) / 6f) else 1f
+        var cover = if (on) sat * (1f - solid) else 0f
+        if (on && going >= 0f) {
+            going += dt
+            val shut = smooth((going / DARKENS).coerceIn(0f, 1f))
+            cover = maxOf(cover, shut); lit *= 1f - shut
+            if (placed && going > DARKENS + 1f) { placed = false; still(); Log.i(Kit.TAG, "attic: it is not in the corner any more") }
+            if (going > DARKENS + 1f) { solid = 0f; sat = 1f - smooth(((going - DARKENS - 1f) / THINS).coerceIn(0f, 1f)); cover = sat; came = 0f }
+            if (going > DARKENS + 1f + THINS) { sits = false; going = -1f; sat = 0f }
+        }
+        if (on && placed && going < 0f && stirring == null) stirring = itsArms?.let { itsBones?.playAnimation(it, AnimationPlayConfig(transitionDuration = 0f)) }
         if (stirring != null) stir(dt, world(CORNER))
         if (sat < 0.01f) { if (!on) { still(); placed = false }; e.move(PARKED); shroud.draw(dt, ctx.eye, PARKED, 1f, 0f); return }
         val a = angle(Vector3(p.x, p.y + 0.8f, p.z))
@@ -210,10 +237,10 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         val g = LIT * sat * lit * (if (gentle()) 0.6f else 1f)
         its?.solid(solid); its?.skin?.setBaseColor(Color4(g, g, g, 1f))
         e.move(if (placed) p else PARKED, ctx.facing(p)); itsHead?.move(neck, Quat(OVER, itsTurn))
-        shroud.draw(dt, ctx.eye, p, TALL, sat, 0.88f, 1f, if (on) sat * (1f - solid) else 0f)
+        shroud.draw(dt, ctx.eye, p, TALL, sat, 0.88f, 1f, cover)
         hush -= dt
         // Under everything, always: and nearer than it is, when it is being looked at.
-        if (hush < 0f) { hush = 4.3f; val k = smooth((50f - a) / 35f); around.play("hum", Vector3(p.x, p.y + 0.8f, p.z), (if (gentle()) 0.5f else 1f) * (0.22f + 0.6f * k)) }
+        if (hush < 0f && going < 0f) { hush = 4.3f; val k = smooth((50f - a) / 35f); around.play("hum", Vector3(p.x, p.y + 0.8f, p.z), (if (gentle()) 0.5f else 1f) * (0.22f + 0.6f * k)) }
     }
 
     override val fetching get() = loading
@@ -239,7 +266,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
             "loft" -> {}
             // The weather in the window: it takes its time, or it is so already.
             "sky" -> if (b.flag("now")) sky.weather.set(b.num("to")) else sky.weather.toward(b.num("to"))
-            "sitter" -> { sits = true; poseOf = 0; itsTurn = 0f; stared = 0f; hush = 0f; soon { Log.i(Kit.TAG, "attic: it sits, model ${sitter != null}, head ${itsHead != null}, arms ${itsArms != null}") } }
+            "sitter" -> { sits = true; going = -1f; poseOf = 0; itsTurn = 0f; stared = 0f; hush = 0f; soon { Log.i(Kit.TAG, "attic: it sits, model ${sitter != null}, head ${itsHead != null}, arms ${itsArms != null}") } }
             "trunk" -> { trunkOut = true; soon { him.stand(PLACES.map(::world), 0) }; sounds.play("thump", 0.8f, world(TRUNK)) }
             "statue" -> soon { val n = b.num("n", 1f).toInt(); if (!him.here || him.tall > n) him.stand(PLACES.map(::world), n) else him.grow(n) }
             "grow" -> soon { him.grow(b.num("n", 1f).toInt()) }
@@ -293,7 +320,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
 
     override fun clear() {
         goal = 0f; taken = 0f; downGoal = 0f; down = 0f; trunkOut = false; trunkK = 0f; opened = false; lift = 0f; forgetting = -1f
-        hole?.close(); him.clear(); wind.stop(); root.move(PARKED); sits = false; sat = 0f; came = 0f; placed = false; still(); sitter?.move(PARKED); sky.close()
+        hole?.close(); him.clear(); wind.stop(); root.move(PARKED); sits = false; sat = 0f; came = 0f; placed = false; going = -1f; still(); sitter?.move(PARKED); sky.close()
     }
 
     override fun update(dt: Float) {
@@ -314,8 +341,8 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         if (taken > 0.12f && downGoal > 0f) { hole?.close(); downGoal = 0f }
         down = (down + (if (downGoal > down) dt / 1.8f else -dt)).coerceIn(0f, 1f)
         ladder?.let { l ->
-            l.move(if (down > 0.01f) HATCH + Vector3(0f, 0f, 0.36f) else PARKED, Quat(X_AXIS, 0.10f))
-            l.components[TransformComponent::class.java]?.setScaleVector(Vector3(1f, smooth(down).coerceAtLeast(0.001f), 1f))
+            l.move(if (down > 0.01f) Vector3(HATCH.x, high, HATCH.z + LADDER) else PARKED, Quat(X_AXIS, LEANS))
+            l.components[TransformComponent::class.java]?.setScaleVector(Vector3(1f, (stretch * smooth(down)).coerceAtLeast(0.001f), 1f))
         }
         taken += (goal - taken).coerceIn(-dt * 0.22f, dt * 0.055f)
         for (p in pieces) {
@@ -366,6 +393,9 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         /** Under the far rafters, between the window and the chimney: nothing stands before it there. */
         val CORNER = Vector3(0.50f, 0f, -1.98f)
         val NEEDS = setOf("hatch", "loft", "statue", "trunk", "unlid", "gutter")
+        /** How far toward the chair from the middle of the hatch the ladder stands, and how it leans. */
+        const val LADDER = 0.36f
+        const val LEANS = 0.10f
         /** The middle of the hatch: ahead and to the left, as high as most ceilings. */
         val HATCH = Vector3(-1.05f, 2.32f, -0.95f)
         /** On the open floor to the right: any nearer the middle and the table hides it. */

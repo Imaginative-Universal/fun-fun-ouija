@@ -7,6 +7,7 @@ The materials, shapes, baking and export are basement.py's; only what is built d
 - lumber.glb + lumber.jpg: what stands in it, one object a group (prop_rafters, prop_window, prop_sheets, ...).
 - hatch.glb + hatch.jpg: the loft seen up through the hole in the ceiling, origin at the middle of the hole, going up.
 - ladder.glb + ladder.jpg: origin at its top, hanging down.
+- laddertop.glb + laddertop.jpg: the metre of it that stands up through the hole, origin at its foot, going up.
 - trunk.glb + trunk.jpg, trunklid.glb + trunklid.jpg: the trunk, front to +z, and its lid, origin at the hinge, shut.
 and shots/basement_attic_*.png, views from the player's chair.
 """
@@ -200,6 +201,17 @@ def ladder():
     return close("ladder")
 
 
+def laddertop():
+    """What of the ladder stands up through the hatch: it goes on from ladder's top, its rungs as far apart. Origin at its foot."""
+    for s in (-1, 1):
+        box(s * 0.19, 0.50, 0, 0.05, 1.0, 0.035, "oak")
+    for k in range(3):
+        box(0, 0.12 + 0.28 * k, 0, 0.36, 0.03, 0.045, "oak")
+    lamp(0.6, 0.9, 0.9, 6, (1, 0.8, 0.6), 0.2)
+    lamp(-0.6, 0.2, 1.1, 6, (0.7, 0.8, 1.0), 0.3)
+    return close("laddertop")
+
+
 def trunk():
     """0.62 wide, 0.36 deep, 0.30 high without its lid, hollow, lined in red."""
     for s in (-1, 1):
@@ -259,7 +271,7 @@ def trunklid():
     return close("trunklid")
 
 
-# After --: the names of the models to make again (hatch, ladder, trunk, trunklid); without any, the room and all of them.
+# After --: the names of the models to make again (hatch, ladder, laddertop, trunk, trunklid); without any, the room and all of them.
 ONLY = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else []
 if not ONLY:
     s = setup(0.03)
@@ -281,7 +293,7 @@ if not ONLY:
     export(tiles, "loft")
     export(props, "lumber")
 
-for make, size, world in ((hatch, 2048, 0.0), (ladder, 1024, 0.12), (trunk, 1024, 0.08), (trunklid, 1024, 0.08)):
+for make, size, world in ((hatch, 2048, 0.0), (ladder, 1024, 0.12), (laddertop, 1024, 0.12), (trunk, 1024, 0.08), (trunklid, 1024, 0.08)):
     if ONLY and make.__name__ not in ONLY:
         continue
     s = setup(world)

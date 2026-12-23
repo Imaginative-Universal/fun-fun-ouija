@@ -62,6 +62,8 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     private var answers = -1f
     private var nth = 0
     private var snips = 0
+    /** Seconds since the dark began to close over the one in the corner, or -1. */
+    private var closing = -1f
     private var since = 0f
 
     override suspend fun ahead(run: Int, lesson: Int) { WANTED[run to lesson]?.let { ghosts.fetch(it) } }
@@ -76,7 +78,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     val showing get() = on.isNotEmpty() || blackout >= 0f
 
     private fun begin(what: String, figure: String? = null, tall: Float = 1f) {
-        on = what; t = 0f; stage = 0; seen = 0f
+        on = what; t = 0f; stage = 0; seen = 0f; closing = -1f
         film?.let { f -> f.hide(); f.broken = false; f.others = emptyList(); f.soft = gentle(); f.gain = 0.85f; if (figure != null) { if (!ghosts.has(figure)) Log.w(Kit.TAG, "frights: no $figure"); f.wear(figure, tall) } }
     }
     private fun end() { if (on == "squat" || on == "corner") shroud.draw(0f, ctx.eye, PARKED, 1f, 0f); Log.i(Kit.TAG, "frights: $on over"); on = ""; film?.hide(); dark.level = 0f; flicker.clear() }
@@ -99,7 +101,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
             // Much later: only the sound, and close.
             "snips" -> { snips = 0; since = 0f; snipBehind() }
             // Theirs, but each puts an end to one of these.
-            "puff_out" -> { if (on == "corner") end(); return false }
+            "puff_out" -> { if (on == "corner" && closing < 0f) closing = 0f; return false }
             "house", "chart_out" -> { if (on == "walker") end(); return false }
             else -> return false
         }
@@ -201,7 +203,15 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         t += dt; f.update(dt)
         when (on) {
             // He never turns round. He is only there.
-            "corner" -> { f.opacity = smooth(t / 1.5f); f.gain = 0.24f; stand(at); shroud.draw(dt, ctx.eye, at, 1.62f, f.opacity, 0.88f, 1f); around.presence("corner", dt, listOf("scratch"), 9f, 0.5f, 2.5f) { Vector3(at.x, at.y + 1.2f, at.z) } }
+            "corner" -> {
+                // Never seen to come or to go: the corner darkens first, and he comes out of that; at the end it closes over him, and when it thins there is nobody.
+                if (closing >= 0f) closing += dt
+                val shut = if (closing < 0f) 0f else smooth(closing / 3f)
+                f.opacity = smooth((t - 3f) / 7f) * (if (closing > 3f) 0f else 1f - 0.6f * shut); f.gain = 0.24f; stand(at)
+                val thins = if (closing < 3.4f) 1f else 1f - smooth((closing - 3.4f) / 7f)
+                shroud.draw(dt, ctx.eye, at, 1.62f, smooth(t / 4f) * thins, 0.88f, 1f, shut * thins)
+                if (closing > 10.4f) { end(); return }
+                if (closing < 0f) around.presence("corner", dt, listOf("scratch"), 9f, 0.5f, 2.5f) { Vector3(at.x, at.y + 1.2f, at.z) } }
             "sheet" -> { sheet(dt); if (on == "sheet") around.presence("sheet", dt, listOf("wheeze"), 6f, 0.55f, 2f) { Vector3(at.x, at.y + 0.9f, at.z) } }
             "squat" -> squat(dt)
             "boy" -> boy(dt)
