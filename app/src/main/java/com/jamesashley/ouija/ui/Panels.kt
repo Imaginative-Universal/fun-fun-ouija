@@ -66,6 +66,7 @@ fun TitlePanel(game: Ouija) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
     if (game.asking) { WhoPanel(game); return }
     if (game.overAsked) { OverPanel(game); return }
+    if (game.chosen != null) { BackPanel(game); return }
     Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
             Text("Fun Fun Ouija!", fontSize = 52.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
@@ -86,12 +87,7 @@ fun TitlePanel(game: Ouija) {
                 "Koko's tip: sit down at a table or desk, with a clear space in front of you about the size of a big book. Then press Play, and look down at it!",
                 fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.Medium, color = Ink.Cyan, textAlign = TextAlign.Center,
             )
-            val mid = game.midway
-            if (mid != null) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Press("Play", true, Modifier.width(260.dp)) { game.play() }
-                Press("Start card ${mid.run} over", false, Modifier.width(290.dp)) { game.askOver(true) }
-            }
-            else if (next == null) Press("Play", true, Modifier.width(320.dp)) { game.play() }
+            if (next == null) Press("Play", true, Modifier.width(320.dp)) { game.play() }
             // Straight on, so that nobody starts the first card over by answering that they are new.
             else Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Press("Play card ${next.run}", true, Modifier.width(290.dp)) { game.pick(next.name) }
@@ -101,10 +97,25 @@ fun TitlePanel(game: Ouija) {
     }
 }
 
+/** The player has said who they are, and is part way through a card: on with it, or from its beginning. */
+@Composable
+private fun BackPanel(game: Ouija) {
+    val p = game.chosen ?: return
+    Plate(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)) {
+            Text("Hello again, ${p.name}!", fontSize = 40.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, textAlign = TextAlign.Center)
+            Text("You are on card ${p.run}, lesson ${p.lesson + 1}.", fontSize = 24.sp, color = Ink.Text, textAlign = TextAlign.Center)
+            Press("Continue", true, Modifier.width(360.dp)) { game.pick(p.name) }
+            Press("Start this card over", false, Modifier.width(360.dp)) { game.askOver(true) }
+            Press("That isn't me", false, Modifier.width(360.dp)) { game.notMe() }
+        }
+    }
+}
+
 /** Before a card is started over: whose, and what is lost and what is not. */
 @Composable
 private fun OverPanel(game: Ouija) {
-    val p = game.midway ?: return
+    val p = game.chosen ?: return
     Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)) {
             Text("Start card ${p.run} over?", fontSize = 40.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
@@ -128,7 +139,7 @@ private fun WhoPanel(game: Ouija) {
             Text("Have you played before?", fontSize = 40.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
             Text("If you have, I kept your place. Which one is you?", fontSize = 21.sp, color = Ink.Text2, textAlign = TextAlign.Center)
             for (row in shown.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                for (n in row) Press(if (n == Book.NAMELESS) "No name yet" else if (game.cardOf(n) > 1) "$n, card ${game.cardOf(n)}" else n, false, Modifier.width(280.dp)) { game.pick(n) }
+                for (n in row) Press(if (n == Book.NAMELESS) "No name yet" else if (game.cardOf(n) > 1) "$n, card ${game.cardOf(n)}" else n, false, Modifier.width(280.dp)) { game.iAm(n) }
             }
             if (all.size > PAGE) Press("More names", false, Modifier.width(280.dp)) { from = if (from + PAGE < all.size) from + PAGE else 0 }
             Press("No. New game", true, Modifier.width(320.dp)) { game.pick(null) }

@@ -101,7 +101,7 @@ To go straight to one: an empty file `run2` to `run5`, and `lesson1` to `lesson9
 `tools/emu/check_app.sh`). With `autoplay` the hands play by themselves, so for a real try play it through.
 
 1. **Menu and Quit** lie flat on the table, to the left. Easy to read and to press? Ever in the way of a hand?
-2. **Who is playing**: names in the list, and New game. Two names, each with its own progress. Restart empties the list.
+2. **Who is playing**: names in the list, and New game. Two names, each with its own progress. Past lesson 1, a name asks: Continue, Start this card over, or That isn't me. "Erase all saves" in the menu says whose they are, asks, and empties the list.
 3. **Seance** (2, lessons 4 and 5): a fingertip to each wick; both hands flat on the table; both hands raised to the face.
 4. **Attic** (2, lessons 6 to 8): lift the trunk's lid with a hand. Is the sloping roof too close?
 5. **Mirror** (3, lessons 4 and 5): a hand on the glass, six times. When it bursts, do pieces come too near the face?
@@ -279,6 +279,8 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **The other room** (3, lessons 6 to 8): one of the last ones sits behind the table with his board. Does he keep his seat when you lean? Lilith stands on that
   room's floor, beside him and then before the table, and no longer hangs in front of it.
 - **Pazuzu has four wings** (2, lessons 6 to 8, and his ghost afterwards): the same bronze as before, with a second pair up and out. Does he still fit in the trunk?
+- **The opening is low** (23 December): the first flame and the ring of fires are 30 degrees under the eyes, over where the table is likely to be, and rise into the title.
+  Do you look down by yourself? Is the neck comfortable? Is the table found sooner after Play (`table:` in the log)? `Foxfire.LOW`, `LOW_AT`.
 - **The bill** (all cards): it takes ordinary things now: candy (if you were asked, and said you like it) or a first kiss; sleep, and an itch for each pin;
   a song's words, the oldest friend; fire's warmth, anything green; every dog. Twenty new lines, heard by nobody yet. A card begun before has them in place of the old ones.
 - **They linger** (3): what is at the edge of sight stays half a second longer for each stamp once you look at it. On trial: `Haunt.linger`.

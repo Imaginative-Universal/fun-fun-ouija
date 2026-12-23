@@ -182,19 +182,31 @@ class Ouija : FuiScene() {
     val names: List<String> get() = story.book.names
     /** Whoever played last, if they have filled a card and not begun the next. */
     val next get() = story.book.latest?.takeIf { it.nextWaits }
-    /** Whoever played last, if they are part way through a card. */
-    val midway get() = story.book.latest?.takeIf { it.midway }
-    /** The title is asking whether [midway]'s card is really to be started over. */
+    /** Who the player said they are, if they are past the first lesson of a card: they may go on or start it over. */
+    var chosen: Pact? = null
+        private set
+    /** The player says they are [name]. Whoever has nothing to choose plays at once. */
+    fun iAm(name: String) {
+        if (!onTitle || !titled) return
+        val p = story.book[name]?.takeIf { it.midway && it.lesson > 0 }
+        if (p == null) pick(name) else { chosen = p; asking = false }
+    }
+    /** That was somebody else's name. */
+    fun notMe() { chosen = null; overAsked = false; asking = true }
+    override val savedNames get() = if (::story.isInitialized) names.map { it.ifEmpty { "a player with no name yet" } } else emptyList()
+    /** The title is asking whether [chosen]'s card is really to be started over. */
     var overAsked = false
         private set
-    fun askOver(on: Boolean) { if (onTitle && titled) overAsked = on && midway != null }
-    /** The card of whoever played last, from its first lesson. Everybody else's, and the ones already filled, stay as they are. */
+    fun askOver(on: Boolean) { if (onTitle && titled) overAsked = on && chosen != null }
+    /** The card of [chosen], from its first lesson. Everybody else's, and the ones already filled, stay as they are. */
     fun startOver() {
-        val p = midway ?: return
+        val p = chosen ?: return
         if (!onTitle || !titled) return
         overAsked = false
         Log.i(Kit.TAG, "story: card ${p.run} is started over from lesson ${p.lesson + 1}")
-        p.over(); story.save(); ahead(0)
+        p.over(); story.save()
+        // For somebody else than who played last, [pick] fetches what is needed.
+        if (story.pact === p) ahead(0)
         pick(p.name)
     }
     /** Which card [name] is on. */
@@ -410,7 +422,7 @@ class Ouija : FuiScene() {
 
     /** The opening, before the title: whole for a new game, its last few seconds for one taken up again. */
     private fun open(brief: Boolean, fire: String) {
-        onTitle = true; titled = false; asking = false; overAsked = false; tune = "lullaby"
+        onTitle = true; titled = false; asking = false; overAsked = false; chosen = null; tune = "lullaby"
         fox.begin("Fun Fun Ouija!", fire, brief)
     }
     /** The title may be shown: the opening is over. */
@@ -460,7 +472,7 @@ class Ouija : FuiScene() {
     /** From the title into the lesson [name] had reached, with a word about the time away; null: somebody new. */
     fun pick(name: String?) {
         if (!onTitle || !titled) return
-        asking = false
+        asking = false; overAsked = false; chosen = null
         val last = story.pact
         story.choose(name)
         // What was fetched at the start was for whoever played last.
@@ -864,15 +876,23 @@ class Ouija : FuiScene() {
     }
     override fun autoplay(t: Float, dt: Float) {
         lastDt = dt
-        // Restart from the menu, pressed once by the emulator (tools/emu/names.sh).
-        if (t > 20f && ctx.flag("restart")) { java.io.File(ctx.context.getExternalFilesDir(null), "restart").delete(); Log.i(Kit.TAG, "autoplay: restart"); ctx.restart(); return }
+        // "Erase all saves" from the menu, by the emulator (tools/emu/names.sh): the question stands there long enough for a picture. The game stops behind the menu, so the answer does not wait for it.
+        if (t > 20f && ctx.flag("restart")) {
+            java.io.File(ctx.context.getExternalFilesDir(null), "restart").delete(); Log.i(Kit.TAG, "autoplay: erase, asked"); ctx.askErase()
+            ctx.scope.launch { delay(9000); Log.i(Kit.TAG, "autoplay: erase, done"); ctx.restart() }
+            return
+        }
         if (stuck && ctx.flag("autoplay")) { Log.i(Kit.TAG, "autoplay: no table"); noTable() }
         if (tryHeight(dt)) return
         if (onTitle && titled) wait += dt else wait = 0f
         // Long enough on the title after an ending for a picture of it.
         // "over": the card is started over, slowly enough for a picture of each step.
-        if (ctx.flag("over") && midway != null && onTitle && titled) {
-            if (wait > 9f) { wait = 0f; if (overAsked) startOver() else askOver(true); Log.i(Kit.TAG, "autoplay: start over, ${if (overAsked) "asked" else "done"}") }
+        if (ctx.flag("over") && names.isNotEmpty() && onTitle && titled) {
+            if (wait > 9f) {
+                wait = 0f
+                val did = if (overAsked) { startOver(); "done" } else if (chosen != null) { askOver(true); "asked" } else if (asking) { iAm(names.first()); "named" } else { play(); "played" }
+                Log.i(Kit.TAG, "autoplay: start over, $did")
+            }
             return
         }
         if (wait > if (next != null) 10f else 4f) { Log.i(Kit.TAG, "autoplay: step 0"); wait = 0f; if (asking) pick(if (ctx.flag("new")) null else names.first()) else play() }

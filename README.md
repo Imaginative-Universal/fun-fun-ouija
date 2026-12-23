@@ -44,7 +44,7 @@ first; its saved progress goes with it.
 - **Beside the board** are Menu, Table height (if the board is not quite on the table) and Quit.
 - Things at the edge of sight are meant to be gone when you look. Sound comes from places in the room, so play with
   the volume up, or down.
-- Nothing you do or say is sent anywhere. What Koko remembers is kept on the headset, and Restart wipes it.
+- Nothing you do or say is sent anywhere. What Koko remembers is kept on the headset, and "Erase all saves" in the menu wipes it.
 
 ## Build
 

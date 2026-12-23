@@ -7,7 +7,7 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 ## Rules that hold everywhere
 
 - Quitting always works, at once. The words on the button may change; what it does may not. Nothing touches the
-  system's own exit. Restart really wipes everything she knows (`Save.reset`).
+  system's own exit. Erase all saves (in the menu, asked first) really wipes everything she knows (`Save.reset`).
 - A plain content note comes before the first lesson, outside the fiction. No true strobing in any mode: the
   light may go out and come back in single flashes, but only through core `Flashes` (never two within half a second, which a
   test checks), never in the gentle setting, and the content note says so. The gentle setting means fewer and softer sudden
@@ -72,9 +72,9 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 - `tools/models/`: `basement.py`, `props.py` (candles, window, book) and `herself.py` (Blender, light baked in, shown unlit). `media/`: sources, not in git.
 - The graphs Flow, FlowAdd, Puff, Mote, Spark, Wheel, Dissolve and Phosphor (`tools/shaders/magic.py`) and kit `Ribbons.kt`, `Embers.kt` and `BakeMesh.wheel` come from arcana-lab.
 - `BoundingBox` is a centre and half a size, not two corners: with corners a mesh vanishes from some views.
-- "Start card N over" on the title (`Pact.over`) is for whoever played last, part way through a card: that card from lesson 1, all else kept.
-  Restart in the menu is another thing: it wipes everybody.
-- Restart calls `wiped()` before the save is emptied, so that the closing game does not write everybody back.
+- "Start this card over" (`Pact.over`) is offered once a player past lesson 1 has said who they are: that card from lesson 1, all else kept.
+  "Erase all saves" in the menu is another thing: it wipes everybody, and names them first.
+- Erasing calls `wiped()` before the save is emptied, so that the closing game does not write everybody back.
 - A panel hides what passes behind the whole of it, its clear part too: give one that floats before smoke or spirits no height
   (`Panel(id, w, null)`), and it is only as big as what it shows.
 - An entity with no parent draws nothing and says nothing: a `Ghosts.film` needs `stand()` or a hole's world. Trust a still, not the log.
@@ -125,7 +125,7 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   `PROBE=tools/emu/look.sh LOOKS=...` for stills in other directions) takes the shared lock, runs, records to `shots/<name>/`,
   stops the emulator and frees the lock. `PROBE=tools/emu/tour.sh TOUR=tools/emu/tour.txt` takes stills and clips through
   several lessons in one run (`tour2.txt`: the opening, a second round, all three endings; `tour3.txt`: the late lessons first; `tour4.txt`, `tour5.txt`: the great seal and the bill). Not while ComfyUI is generating: both use the GPU.
-- `PROBE=tools/emu/names.sh` checks two names with separate progress, and that Restart empties the book. `PROBE=tools/emu/whole.sh
+- `PROBE=tools/emu/names.sh` checks two names with separate progress, and that erasing all saves empties the book. `PROBE=tools/emu/whole.sh
   FRESH=1` plays one name from playthrough 1 to the end of 5 and sums up the log.
 - Stills come seconds after the beat they wait for. For anything short (a spell, the give-back) use a `rec` line in the tour.
 - The emulator has no hands and no eyes, and no table in reach: lessons are played there by fake hands (`autoplay`).
