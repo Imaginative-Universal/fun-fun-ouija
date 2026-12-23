@@ -753,6 +753,12 @@ class CoreTest {
         for (r in 2..Pact.RUNS) assertEquals("playthrough $r", 20, heard(r, 1))
     }
 
+    @Test fun theCoinIsGoneOnceTheClapIsHeard() {
+        val l = Lesson.parse(File("../app/src/main/assets/script/r2/lesson_2.json").readText()); val clap = l.beats.indexOfFirst { it.what == "clap" }
+        assertTrue("there to be covered", SetOut.before(l, clap, emptyMap()).any { it.what == "coin" })
+        assertTrue("gone at the clap", SetOut.before(l, clap + 1, emptyMap()).none { it.what == "coin" })
+    }
+
     @Test fun aLessonTakenUpPartWayIsSetOutAsItWas() {
         val l = lesson("""{"do":"board_out"},{"say":"a","text":"x"},{"do":"board_in","if":"seen"},{"say":"b","text":"y"}""")
         assertEquals(null, Runner.last(l, 0, emptyMap(), "board_in", "board_out"))

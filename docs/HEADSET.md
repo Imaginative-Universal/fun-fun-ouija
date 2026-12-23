@@ -219,7 +219,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **Your hand hides the coin** (2, lesson 2; 1, where the coin is called): asking the system for the real hands was not enough (22 December: the coin
   showed through a hand laid over it). While a coin is out we now keep a window of our own open, the shape of the hand (`HandWindow`). Does the coin
   vanish under the palm? Is there a rim of bare table round the fingers? Then `HandWindow.FLESH` is too thick, or the 3 cm it is pulled to the eye too much.
-- **Hide and clap** (2, lesson 2): the coin lies on the board, on the little gate at the top edge; the planchette goes out of its way. A hand flat over it for 2.5 s; after 45 s it goes on alone. Two claps answer from a real wall behind you.
+- **Hide and clap** (2, lesson 2): the coin lies on the board, on the little gate at the top edge; the planchette goes out of its way. A hand flat over it for 2.5 s; after 45 s it goes on alone. At the claps the coin is gone for good: lift your hand and there is nothing. Two claps answer from a real wall behind you.
 - **Arms out of the ceiling** (2, lesson 3): over the table, glowing green, dripping, out of a hole full of green mist. One comes to 46 cm from your face (`Tentacles.NEAR`) and stops.
   Too near, too long? Is the hole on your real ceiling? Gentle: three arms, none near.
 - **The poppet** (2, lesson 5): pinch a pin, push it into the doll. Does a pin come to the fingers at once, and go in where you put it? Can you

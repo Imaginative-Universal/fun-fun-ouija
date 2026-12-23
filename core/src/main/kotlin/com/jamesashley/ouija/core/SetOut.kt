@@ -21,7 +21,7 @@ object SetOut {
     /** What each of these does away with, of all that came before it. */
     private val ENDS = mapOf(
         "cards_out" to setOf("deck_in", "spread", "draw", "turn"), "spread" to setOf("spread", "draw", "turn"),
-        "mirror_out" to setOf("mirror"), "spells_out" to setOf("candle", "light", "coin", "pull"),
+        "mirror_out" to setOf("mirror"), "spells_out" to setOf("candle", "light", "coin", "pull"), "clap" to setOf("coin"),
         "breach_close" to setOf("breach", "flick"), "ceiling_close" to setOf("ceiling"), "climb" to setOf("breach", "flick"),
         "snuff" to setOf("points", "wake"), "punch" to setOf("trapdoor", "punch"), "book_away" to setOf("book", "open", "leaf"),
         "strike" to setOf("circle", "triangle", "collect"),

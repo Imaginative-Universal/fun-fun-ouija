@@ -93,6 +93,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     private var coinAt: Vector3? = null
     private var coinSpeed = 0f
     /** The coin is out: the real hand is to be seen over it, and over the board round it, whatever the system's own cut-out does. */
+    private var covering = false
     private val hands = HandWindow(ctx, "coin-hands", 0.03f)
 
     /** Each palm's place last frame and its smoothed velocity, in the table's frame. */
@@ -135,7 +136,9 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     }
 
     fun candleIn() { lit = false; taper.out(); candle.move(CANDLE) }
-    fun coinIn() { coinAt = COIN; coinSpeed = 0f }
+    fun coinIn() { coinAt = COIN; coinSpeed = 0f; covering = true }
+    /** It is gone from under the hand, for good. The window for the hand stays until [clear]: the hand still lies there. */
+    fun coinGone() { coinAt = null }
 
     /** Puts back what [what] had left when the lesson was left; for "seal", the great one, drawn. */
     fun redo(what: String, name: String) {
@@ -143,7 +146,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
             "candle" -> candleIn()
             "light" -> lit = true
             "coin" -> coinIn()
-            "pull" -> coinAt = Vector3(COIN.x, COIN.y, HOME_Z)
+            "pull" -> { coinAt = Vector3(COIN.x, COIN.y, HOME_Z); covering = true }
             "seal" -> { draw("seal", name); sealed = line; trace = null; line = emptyList(); pad.move(PARKED) }
         }
     }
@@ -207,7 +210,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
 
     fun clear() {
         trace = null; line = emptyList(); salted = emptyList(); sealed = emptyList(); heat = 0f; cursor = null; sparks.clear()
-        pad.move(PARKED); candle.move(PARKED); lit = false; taper.out(); coinAt = null
+        pad.move(PARKED); candle.move(PARKED); lit = false; taper.out(); coinAt = null; covering = false
     }
 
     fun update(dt: Float) {
@@ -236,7 +239,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
         // With the board out it lies on the board: under it nobody would see it.
         val on = if (table.shown) BoardSet.THICK + 0.0008f else 0f
         coin.move(coinAt?.let { Vector3(it.x, it.y + on + tilt * Coin.R, it.z) } ?: PARKED, Quat(Vector3(cos(clock * 24f), 0f, sin(clock * 24f)), tilt))
-        hands.draw(coinAt != null)
+        hands.draw(covering)
         taper.light(lit); taper.update(dt, CANDLE, table.local(ctx.eye))
         smoulder(dt)
         paint()

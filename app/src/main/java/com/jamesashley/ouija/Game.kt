@@ -545,6 +545,8 @@ class Ouija : FuiScene() {
     private fun perform(b: Beat) {
         // Each of these has the room to itself.
         if (b.what in ALONE) unseen.clear()
+        // Whoever claps has the coin: lift the hand, and there is nothing under it.
+        if (b.what == "clap") spells.coinGone()
         if (acts.any { it.perform(b) }) return
         when (b.what) {
             "unseen" -> if (ctx.flag("witch")) { unseen.gaze = null; unseen.bring(Haunt.ABOVE) } else unseen.bring(b.text("kind"), b.num("aside").takeIf { it != 0f })
