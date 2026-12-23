@@ -278,8 +278,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
   and twist, or move the hand: does it turn as you mean it to, and come near enough? The limits in `Glass.hands` are guesses. Gaze and pinch turns it by itself.
 - **The other room** (3, lessons 6 to 8): one of the last ones sits behind the table with his board. Does he keep his seat when you lean? Lilith stands on that
   room's floor, beside him and then before the table, and no longer hangs in front of it.
-- **Pazuzu is made anew** (2, lessons 6 to 8, and his ghost afterwards): four wings, pointed ears, a face of his own. Is the face as bad as it should be,
-  close to? Does he fit in the trunk? He stands turned a little aside until he wakes, and then turns to you: do his eyes glow in their sockets?
+- **Pazuzu has four wings** (2, lessons 6 to 8, and his ghost afterwards): the same bronze as before, with a second pair up and out. Does he still fit in the trunk?
 - **The bill** (all cards): it takes ordinary things now: candy (if you were asked, and said you like it) or a first kiss; sleep, and an itch for each pin;
   a song's words, the oldest friend; fire's warmth, anything green; every dog. Twenty new lines, heard by nobody yet. A card begun before has them in place of the old ones.
 - **They linger** (3): what is at the edge of sight stays half a second longer for each stamp once you look at it. On trial: `Haunt.linger`.

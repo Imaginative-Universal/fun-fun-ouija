@@ -22,8 +22,7 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
 
 - **Kitsunebi**, fox fire: lights seen at night without a source, said to go before foxes. They open the game.
 - **Pazuzu** (playthrough 2): a wind demon of Mesopotamia, hung up in houses because he frightened worse things away. Ours
-  has what the ancient bronzes have (the raised hand, four wings, talons, a ring on the head to hang him by). His pose and
-  his grin are after the weathered desert statue best known from *The Exorcist* (1973); the sculpt is our own, not a copy.
+  follows the ancient bronzes (dog's face, four wings, raised hand, a ring on the head to hang him by), not any film.
 - **Lilith** (playthrough 3): a night figure of Jewish folklore, said in some tales to live in mirrors. Joined here to the
   children's game of saying a name to a mirror. Robed, with an owl's feet; never sexualised.
 - **What sits in the attic** (playthrough 2): ours, and unnamed. The idea of something ancient, folded up, barely lit and
