@@ -36,6 +36,8 @@
     {"wait": 7},
     {"say": "r4_l6_sky", "text": "It's the same sky as your chart. Only now we're at the bottom of it.", "face": "stern"},
     {"do": "owe", "what": "your four walls"},
+    {"do": "owe", "what": "the warmth of a fire"},
+    {"say": "r4_l6_cold", "text": "It's cold, isn't it? That's the warmth of a fire, gone on your list. Not this fire. Every fire.", "face": "happy"},
     {"do": "wheel", "to": 0},
     {"wait": 4},
     {"say": "r4_l6_dust", "text": "See the dust, right along the edge? That's him. He's going around. He isn't mad. He's only looking.", "face": "stern"},

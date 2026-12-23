@@ -33,7 +33,6 @@
     {"wait": 1.5},
     {"do": "box_in", "by": "itself"},
     {"wait": 6},
-    {"do": "owe", "what": "the light in your window"},
     {"say": "r4_l5_theirs", "text": "Oh, that's only somebody getting theirs back.", "face": "happy"},
     {"do": "box_out"},
     {"do": "board_in"},

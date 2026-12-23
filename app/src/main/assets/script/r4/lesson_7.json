@@ -37,6 +37,8 @@
     {"say": "r4_l7_one", "text": "One. There isn't a little number after that. I've looked.", "face": "stern"},
     {"do": "close_board"},
     {"do": "board_out"},
+    {"do": "owe", "what": "anything green"},
+    {"say": "r4_l7_green", "text": "He knows all about plants. So he's having yours. Anything green you ever try to keep.", "face": "stern"},
     {"do": "owe", "what": "what's wrong with you"},
     {"do": "owe", "what": "everything after this"},
     {"say": "r4_l7_press", "text": "Last one. Press.", "face": "stern"},

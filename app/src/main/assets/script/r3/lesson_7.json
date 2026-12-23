@@ -37,6 +37,8 @@
     {"say": "r3_l7_seen", "text": "There. Now you've seen her, and she's been seen. That's all she ever charges. I charge extra.", "face": "happy"},
     {"do": "seance_out"},
     {"do": "owe", "what": "your place in the room"},
+    {"do": "owe", "what": "your oldest friend"},
+    {"say": "r3_l7_friend", "text": "There's nobody sitting in your place now. So I've put down your oldest friend, too. They'll need somebody to talk to.", "face": "happy"},
     {"do": "owe", "what": "everything after this"},
     {"say": "r3_l7_press", "text": "The last one. Press it, and I'll hold the mirror steady.", "face": "stern"},
     {"rite": "press"},

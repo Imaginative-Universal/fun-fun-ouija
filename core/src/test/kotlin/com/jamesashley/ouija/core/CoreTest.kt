@@ -265,6 +265,15 @@ class CoreTest {
         assertEquals("board", Haunt.Deck(Random(1)).let { it.draw(listOf("board")); it.draw(listOf("board")) })
     }
 
+    /** A card begun before the list changed is billed for what is on it now, and for nothing twice. */
+    @Test fun anOldListIsReadAsTheNewOne() {
+        val p = Pact(); p.facts["plays"] = "2"; p.facts["tally"] = "seven years|your reflection|your good side"
+        p.owe("the words to your favorite song"); p.owe("your oldest friend")
+        assertEquals(listOf("seven years", "the words to your favorite song", "your good side", "your oldest friend"), p.tally)
+        val q = Pact(); q.facts["tally"] = "your reflection"
+        assertEquals("the first card still takes it", listOf("your reflection"), q.tally)
+    }
+
     @Test fun sigilsStrikeVowelsAndRepeats() {
         assertEquals("JMS", Sigil.reduce("James"))
         assertEquals("HN", Sigil.reduce("Hannah"))

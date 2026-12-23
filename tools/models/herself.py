@@ -24,8 +24,11 @@ SIZE, NEAR = (1024, TALL / 2.25) if SMALL else (2048, 1.0)
 # A fifth: how far the middle tones are raised after baking (bronze wants less than bone).
 LIFT = float(args[4]) if len(args) > 4 else 1.6
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=args[0])
+if args[0].endswith(".blend"):  # Put together already (pazuzu.py).
+    bpy.ops.wm.open_mainfile(filepath=str(Path(args[0]).resolve()))
+else:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=args[0])
 meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
 for o in bpy.context.scene.objects:
     o.select_set(o.type == "MESH")
@@ -85,6 +88,8 @@ for d in p.devices:
 s.cycles.device = "GPU"
 s.cycles.samples = 64 if SMALL else 256
 s.cycles.use_denoising = True
+if NAME == "pazuzu":  # The denoiser draws in the black from outside each island: a dark line along every seam.
+    s.cycles.use_denoising, s.cycles.samples = False, 1024
 
 img = bpy.data.images.new("baked", SIZE, SIZE)
 for m in o.data.materials:

@@ -324,12 +324,14 @@ fun TallyPanel(game: Ouija) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
     val owed = game.tally
     if (owed.isEmpty()) return
+    // A long list is written smaller.
+    val long = owed.size > 5
     Plate(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(if (long) 7.dp else 14.dp)) {
             Text("KOKO'S LIST", fontSize = 24.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = 3.sp)
             for ((i, o) in owed.withIndex()) {
                 val paid = i < game.paid
-                Text(if (paid) "paid  $o" else "✓ $o", fontSize = 22.sp, color = if (paid) Ink.Cyan else Ink.Text, textDecoration = if (paid) TextDecoration.LineThrough else null)
+                Text(if (paid) "paid  $o" else "✓ $o", fontSize = if (long) 19.sp else 22.sp, color = if (paid) Ink.Cyan else Ink.Text, textDecoration = if (paid) TextDecoration.LineThrough else null)
             }
         }
     }

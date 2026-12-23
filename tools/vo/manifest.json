@@ -258,7 +258,7 @@
   "item": "sYqiRagfH0Q6mWXUeA7g"
  },
  "l3_count": {
-  "text": "It's just practising its numbers. It isn't counting down to anything.",
+  "text": "It's just practicing its numbers. It isn't counting down to anything.",
   "score": 0.909,
   "heard": "It's just practicing its numbers. It isn't counting down to anything."
  },
@@ -540,7 +540,7 @@
   "item": "BIAvXcGINZIU5haINiU5"
  },
  "l6_room": {
-  "text": "Say bye-bye to your room. Wave, if you like. It can't see you any more.",
+  "text": "Say bye-bye to your room. Wave, if you like. It can't see you anymore.",
   "score": 0.903,
   "heard": "Say bye-bye to your room. Wave if you like. It can't see you anymore."
  },
@@ -933,7 +933,7 @@
   "item": "oVCv6HX3qxKK5ak7myPx"
  },
  "l8_b3": {
-  "text": "Your reflection. When you brush your teeth, that's me, practising.",
+  "text": "Your reflection. When you brush your teeth, that's me, practicing.",
   "score": 0.9,
   "heard": "Your reflection. When you brush your teeth, that's me practicing.",
   "item": "oOASnsNH6iphP0FsFB5r"
@@ -1618,10 +1618,10 @@
   "heard": "We'll share the bill, him and me. You've been so generous."
  },
  "r2_l8_b1": {
-  "text": "A quiet night, for the music. You'll hear him in the gaps around the window. That isn't the weather.",
+  "text": "A good night's sleep, for the music. You'll lie down. That's as far as it goes.",
   "score": 1.0,
-  "heard": "A quiet night for the music. You'll hear him in the gaps around the window. That isn't the weather.",
-  "item": "hoqopIZF6wLUUpzJpQl7"
+  "heard": "A good night's sleep for the music. You'll lie down. That's as far as it goes.",
+  "item": "fQ9ZENkSrCk5I9OANO91"
  },
  "r2_l8_b2": {
   "text": "The dark behind your eyes, for two secrets. There's somebody in it now. Don't mind them.",
@@ -2353,7 +2353,7 @@
   "item": "l2gZUUUjWlgMv58ntf02"
  },
  "r3_l8_angry": {
-  "text": "She isn't on your side any more, though. She was asked in like a dog. She'd have come if you'd only said please.",
+  "text": "She isn't on your side anymore, though. She was asked in like a dog. She'd have come if you'd only said please.",
   "score": 0.933,
   "heard": "She isn't on your side anymore, though. She was asked in like a dog. She'd have come if you'd only said please.",
   "item": "KTvAOlZciZHKDyOLoyB0"
@@ -2371,10 +2371,10 @@
   "item": "lMuc71Vsl1X6nUcmph7r"
  },
  "r3_l8_b2": {
-  "text": "Your reflection. It'll still move when you do. Check sometimes.",
+  "text": "The words to your favorite song. You'll hum it. You'll get to the good part, and there'll be nothing there.",
   "score": 1.0,
-  "heard": "Your reflection, it'll still move when you do. Check sometimes.",
-  "item": "BaLq6vaear4HXCCbdr8O"
+  "heard": "The words to your favorite song, you'll hum it, you'll get to the good part, and there'll be nothing there.",
+  "item": "4k6eLQv3Dcik8Qbs5K1v"
  },
  "r3_l8_b3": {
   "text": "Your good side, and the way you came in. They were the same thing.",
@@ -3055,16 +3055,16 @@
   "item": "mdWpUZxc9F9UjLpwRKul"
  },
  "r4_l8_b2": {
-  "text": "Your hour. You won't need to wonder about it any more.",
+  "text": "Your hour. You won't need to wonder about it anymore.",
   "score": 0.857,
   "heard": "Your hour. You won't need to wonder about it anymore.",
   "item": "gGzFIf0ljxZmuANgNe4M"
  },
  "r4_l8_b3": {
-  "text": "The light in your window, and your four walls. There's nobody to leave it on for.",
+  "text": "Your four walls, and the warmth of a fire. You can sit as close as you want. Closer. No. Still cold.",
   "score": 1.0,
-  "heard": "The light in your window and your four walls, there's nobody to leave it on for.",
-  "item": "j3TZsGA0svL35raDmM4V"
+  "heard": "Your four walls and the warmth of a fire. You can sit as close as you want. Closer. No, still cold.",
+  "item": "Hw2spAeDEDHbwY5boGi1"
  },
  "r4_l8_b4": {
   "text": "And what's wrong with you. It was most of you, in the end.",
@@ -3667,10 +3667,10 @@
   "item": "eRCUs5mb9D7dmmDbF7lp"
  },
  "r5_l8_back": {
-  "text": "That's yours. That's all yours. The sleep, and the birthday, and the good side. I was keeping them nice.",
+  "text": "That's yours. That's all yours. The sleep, and the birthday, and the good side. And all the dogs. I was keeping them nice.",
   "score": 1.0,
-  "heard": "That's yours. That's all yours. The sleep and the birthday and the good side. I was keeping them nice.",
-  "item": "9VnG1Hlp2Opo2BKudZph"
+  "heard": "That's yours? That's all yours. The sleep and the birthday and the good side and all the dogs. I was keeping them nice.",
+  "item": "R2JhVSza7aiITWxtKizQ"
  },
  "l8_paper": {
   "text": "That was only paper. I've been sitting behind you since the very first lesson.",
@@ -3889,22 +3889,22 @@
   "item": "sCXIzufSmwSX8zqkDdPm"
  },
  "r2_l8_p1": {
-  "text": "One pin. It went in somebody. You did ask it to.",
+  "text": "An itch you can't scratch, for the pin. It's right in the middle of your back.",
   "score": 1.0,
-  "heard": "One pin, it went in somebody you did ask it to.",
-  "item": "hlXjybeUjTRwo9So0BMx"
+  "heard": "An itch you can't scratch, for the pin, it's right in the middle of your back.",
+  "item": "lMXtGx9byUXxDrUTD8Ct"
  },
  "r2_l8_p2": {
-  "text": "Two pins. The first one was only to see. What was the second one for?",
+  "text": "Two itches you can't scratch, one for each pin. You'll nearly reach one of them. That's worse.",
   "score": 1.0,
-  "heard": "Two pins. The first one was only to see. What was the second one for?",
-  "item": "4XcsTyqF7iPFjc4lxvUb"
+  "heard": "Two itches you can't scratch, one for each pin. You'll nearly reach one of them. That's worse.",
+  "item": "zwE9oHWqm8bacEq9jSMO"
  },
  "r2_l8_p3": {
-  "text": "Three pins. I said you could stop. I always say it, and nobody ever does.",
+  "text": "Three itches, one for every pin. Right in the middle, where you can't reach. I did say you could stop.",
   "score": 1.0,
-  "heard": "Three pins. I said you could stop. I always say it, and nobody ever does.",
-  "item": "ohkl4Bil5w3Oxu0vUbGB"
+  "heard": "Three itches, one for every pin, right in the middle where you can't reach. I did say you could stop.",
+  "item": "O4dIbWL4UllqCz8NHhju"
  },
  "r3_l5_box": {
   "text": "You can have it back, if you like. Your reflection. You only have to press that.",
@@ -4231,10 +4231,10 @@
   "item": "oZN4FGIAolmecUfU7ekA"
  },
  "r2_l5_quiet": {
-  "text": "You asked for music, so that's one quiet night. You won't be getting that back.",
+  "text": "You asked for music, so that's one good night's sleep. Well. All of them, really.",
   "score": 1.0,
-  "heard": "You asked for music, so that's one quiet night you won't be getting that back.",
-  "item": "imOL26vQTYmwhxtHm1XK"
+  "heard": "You asked for music, so that's one good night's sleep. Well, all of them really.",
+  "item": "AObTI0WhzbRKGpjN23rc"
  },
  "r2_l5_word": {
   "text": "You said no, and that's allowed. But that's six hurt feelings, and somebody has to pay for those. So they're on the list.",
@@ -4255,10 +4255,10 @@
   "item": "AnRTpJV5aUqnjYcvgtBs"
  },
  "r2_l5_count": {
-  "text": "I've written the pins down as well. I never told you to. I only said how many there were.",
+  "text": "And I've put down an itch for every pin. I never told you to. I only said how many there were.",
   "score": 1.0,
-  "heard": "I've written the pins down as well. I never told you to. I only said how many there were.",
-  "item": "136M2kfvaZxisJZOQ1wX"
+  "heard": "And I've put down an itch for every pin. I never told you to. I only said how many there were.",
+  "item": "XrhGtHyoWducTQToAlt2"
  },
  "r2_l5_kind": {
   "text": "And that's one kind thought. I'll have to look up how to spell it.",
@@ -4337,5 +4337,71 @@
   "score": 1.0,
   "heard": "While he's small, he's only a statue, and he has to mind the door. When he's big enough, he's a demon again. Then he doesn't have to do anything he's told.",
   "item": "849fuNVgpEZezaKcKMBL"
+ },
+ "l5_kiss": {
+  "text": "Your first kiss. You'll still know there was one. That's how it works.",
+  "score": 1.0,
+  "heard": "Your first kiss, you'll still know there was one. That's how it works.",
+  "item": "zD8rBgFemVIbeCWg9Ahd"
+ },
+ "r3_l4_song": {
+  "text": "And the words to your favorite song. You said her name six times. Something had to come out, to make room.",
+  "score": 1.0,
+  "heard": "And the words to your favorite song, you said her name six times. Something had to come out to make room.",
+  "item": "AnwJKFJZCVp7P8lDZwnw"
+ },
+ "r4_l6_cold": {
+  "text": "It's cold, isn't it? That's the warmth of a fire, gone on your list. Not this fire. Every fire.",
+  "score": 1.0,
+  "heard": "It's cold, isn't it? That's the warmth of a fire gone on your list. Not this fire, every fire.",
+  "item": "60QM8uTkM7HWfXTJVvDX"
+ },
+ "l5_candy": {
+  "text": "The taste of candy. You did say you liked it. I always listen.",
+  "score": 1.0,
+  "heard": "The taste of candy. You did say you liked it. I always listen.",
+  "item": "9YfxzbaKqbnCVp3xX6ms"
+ },
+ "l8_candy": {
+  "text": "The taste of candy. You said you liked it. You did, didn't you? Now it will be like chewing a candle.",
+  "score": 1.0,
+  "heard": "The taste of candy. You said you liked it. You did, didn't you? Now it will be like chewing a candle.",
+  "item": "cnvPyOKMUWWg2W7jO51L"
+ },
+ "l8_kiss": {
+  "text": "Your first kiss. You'll remember there was one. I have the rest.",
+  "score": 1.0,
+  "heard": "Your first kiss. You'll remember there was one. I have the rest.",
+  "item": "Tm8XYBXU9K8dGfKEyN6B"
+ },
+ "r3_l7_friend": {
+  "text": "There's nobody sitting in your place now. So I've put down your oldest friend, too. They'll need somebody to talk to.",
+  "score": 1.0,
+  "heard": "There's nobody sitting in your place now, so I've put down your oldest friend too. They'll need somebody to talk to.",
+  "item": "7obypU7DuDs9rjymy3MF"
+ },
+ "r3_l8_b5": {
+  "text": "Your oldest friend. They won't be angry with you. They'll just take longer to write back. And then longer.",
+  "score": 1.0,
+  "heard": "Your oldest friend, they won't be angry with you. They'll just take longer to write back, and then longer.",
+  "item": "uAVQrPNvlaL0UmAHxlqg"
+ },
+ "r4_l7_green": {
+  "text": "He knows all about plants. So he's having yours. Anything green you ever try to keep.",
+  "score": 0.938,
+  "heard": "He knows all about plants, so he's having yours. Anything green you ever tried to keep.",
+  "item": "iG37juDAeEAUpB6u3kTu"
+ },
+ "r4_l8_green": {
+  "text": "Anything green. Every plant you ever try to keep. Water it all you like.",
+  "score": 0.929,
+  "heard": "Anything green, every plant you ever tried to keep, water it all you like.",
+  "item": "gqD0hvUF2IEGRfArhO4R"
+ },
+ "r5_l7_dog": {
+  "text": "No dog will ever like you again. They can smell him on you.",
+  "score": 1.0,
+  "heard": "No dog will ever like you again. They can smell him on you.",
+  "item": "AEuL5RiOz9mtRB3Mjglj"
  }
 }

@@ -92,6 +92,8 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         .firstOrNull { f -> runCatching { ctx.context.assets.open("script/$f.json").close() }.isSuccess }
     private fun lesson(n: Int) = file(n)?.let { read(it) }
     fun has(n: Int) = file(n) != null
+    /** For a run that starts part way: what the lessons before [n] would have put on her list. */
+    fun charge(n: Int) { for (i in 0 until n) lesson(i)?.beats?.forEach { if (it.kind == "do" && it.what == "owe" && Runner.holds(it.text("if"), pact.facts)) pact.owe(it.text("what")) } }
 
     /** Her pictures and height at [stage]. */
     private fun dress(stage: Int) = when { stage >= 6 -> "k5" to 0.60f; stage == 5 -> "k5" to 0.55f; stage == 4 -> "k4" to 0.48f; stage == 3 -> "k3" to 0.46f; else -> "k0" to 0.34f }

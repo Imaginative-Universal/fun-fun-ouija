@@ -31,7 +31,7 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
- * The bronze from the trunk (tools/models/herself.py with the name pazuzu; one metre tall as made, feet at the origin).
+ * The bronze from the trunk (tools/models/pazuzu.py, then herself.py with that name; one metre tall as made, feet at the origin).
  * He is larger when he is looked at again; and if he is looked at all the while, black smoke closes over him, pours across to
  * where he is to be, and thins about him there ([Pour]): never a cut. Awake he comes nearer slowly, in plain sight. [angle]: degrees of a point from the line of
  * sight. Places are in the root's frame.
@@ -73,7 +73,7 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
     private val pour = Pour(gentle)
     private var next = -1
     private var rising = false
-    /** 0..1 of the way his body has turned to where his head looks. */
+    /** 0..1 of the way he has turned to face the player. */
     private var round = 0f
     private var landed = true
     private var turning = false
@@ -89,9 +89,9 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
         val p = ctx.prop("pazuzu") ?: return
         root.addChild(p.root.place(Vector3(0f, 0f, 0f)))
         for ((l, at) in lights.zip(EYES)) l?.let { eyes += meshEntity("pazuzu-eye", it.material) {
-            val w = 0.020f
+            val w = 0.017f
             quadUv(Vector3(-w, -w, 0f), Vector3(w, -w, 0f), Vector3(w, w, 0f), Vector3(-w, w, 0f), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
-        }.place(at, yawQuat(-HEAD)).also { e -> root.addChild(e) } }
+        }.place(at).also { e -> root.addChild(e) } }
         body = p
     }
 
@@ -180,15 +180,15 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
         val n = flicker.step
         if (flicker.on && n in 1 until LEANS.size) {
             val (near, lean) = LEANS[n]; val u = n / (LEANS.size - 1f)
-            val far = (d * near).coerceAtLeast(0.95f); val yaw = atan2(ctx.eye.x - p.x, ctx.eye.z - p.z) + HEAD
+            val far = (d * near).coerceAtLeast(0.95f); val yaw = atan2(ctx.eye.x - p.x, ctx.eye.z - p.z)
             // His head is put where it is to be, and the rest of him hangs from that.
             val hx = ctx.eye.x + (p.x - ctx.eye.x) / d * far; val hz = ctx.eye.z + (p.z - ctx.eye.z) / d * far
-            val hy = p.y + tall * 0.834f + (ctx.eye.y + 0.04f - p.y - tall * 0.834f) * u
-            val l = tall * 0.834f
+            val hy = p.y + tall * 0.868f + (ctx.eye.y + 0.04f - p.y - tall * 0.868f) * u
+            val l = tall * 0.868f
             root.move(Vector3(hx + sin(lean) * cos(yaw) * l, hy - cos(lean) * l, hz - sin(lean) * sin(yaw) * l), yawQuat(yaw) * Quat(Z_AXIS, lean), tall)
             return
         }
-        root.move(Vector3(p.x, p.y - sink, p.z), yawQuat(atan2(ctx.eye.x - p.x, ctx.eye.z - p.z) + HEAD * smooth(round)), tall)
+        root.move(Vector3(p.x, p.y - sink, p.z), yawQuat(atan2(ctx.eye.x - p.x, ctx.eye.z - p.z) + ASIDE * (1f - smooth(round))), tall)
     }
 
     /** What was to change has changed. */
@@ -220,9 +220,9 @@ class Pazuzu(private val ctx: SceneContext, private val gentle: () -> Boolean, p
         private const val PATIENCE = 12f
         /** How high he is carried to clear the rim of the trunk. */
         private const val OVER_RIM = 0.42f
-        /** His head is turned this far from his body (radians): he looks past the player, until he is awake. */
-        private const val HEAD = 0.785f
-        /** In front of his sockets, on the model one metre tall (measured on shots/pazuzu_heads.png). */
-        private val EYES = listOf(Vector3(-0.087f, 0.834f, 0.021f), Vector3(-0.001f, 0.834f, 0.065f))
+        /** He stands turned this far from the player (radians), looking past them, until he is awake. */
+        private const val ASIDE = 0.5f
+        /** In front of his sockets, on the model one metre tall (measured by a ray at each pupil). */
+        private val EYES = listOf(Vector3(-0.019f, 0.866f, 0.142f), Vector3(0.054f, 0.874f, 0.126f))
     }
 }

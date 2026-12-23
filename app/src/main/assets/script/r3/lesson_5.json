@@ -21,7 +21,6 @@
     {"wait": 10.5},
     {"say": "r3_l5_hand", "text": "She'd like to see your hand again. She's got hers up already. Go on, it's rude not to.", "face": "happy"},
     {"rite": "glass", "n": 7},
-    {"do": "owe", "what": "your reflection"},
     {"say": "r3_l5_warm", "text": "It was warm that time. That's because it wasn't the glass.", "face": "stern"},
     {"do": "glass_burst"},
     {"wait": 6},

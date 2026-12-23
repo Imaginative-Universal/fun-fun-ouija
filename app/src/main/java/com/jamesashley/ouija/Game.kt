@@ -402,7 +402,7 @@ class Ouija : FuiScene() {
                 story.book.enter(p, who)
                 repeat((run ?: 1) - 1) { p.facts["promise"] = "M"; p.again() }
                 // Taken up part way: "beat38" is that beat of it.
-                p.lesson = at ?: 0; p.beat = (1..99).firstOrNull { ctx.flag("beat$it") } ?: 0; story.save()
+                p.lesson = at ?: 0; p.beat = (1..99).firstOrNull { ctx.flag("beat$it") } ?: 0; story.charge(p.lesson); story.save()
             }
         }
         ahead(story.pact.lesson)
