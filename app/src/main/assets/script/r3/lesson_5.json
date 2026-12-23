@@ -34,7 +34,7 @@
     {"wait": 2},
     {"say": "r3_l5_box", "text": "You can have it back, if you like. Your reflection. You only have to press that.", "face": "happy"},
     {"say": "r3_l5_know", "text": "I don't know what it does. I know what it does for you.", "face": "stern"},
-    {"rite": "button"},
+    {"rite": "button", "again": "r3_l5_box"},
     {"goto": "shut", "if": "!pressed"},
     {"do": "reflect"},
     {"wait": 7},

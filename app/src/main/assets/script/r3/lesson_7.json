@@ -17,7 +17,7 @@
     {"do": "board_out"},
     {"do": "seance"},
     {"say": "r3_l7_light", "text": "Candles. She'll come to a light. She's that sort of bird.", "face": "happy"},
-    {"rite": "kindle"},
+    {"rite": "kindle", "again": "r3_l5_light"},
     {"do": "boy"},
     {"say": "r3_l7_join", "text": "Hands on the table, where she can see you aren't holding a net.", "face": "stern"},
     {"rite": "join", "seconds": 6},

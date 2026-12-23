@@ -15,7 +15,7 @@
     {"do": "seance"},
     {"say": "r2_l7_light", "text": "Light the candles, so we can see which way he's blowing.", "face": "happy"},
     {"do": "corner"},
-    {"rite": "kindle"},
+    {"rite": "kindle", "again": "r2_l4_candles"},
     {"do": "sky", "to": 1.5},
     {"do": "gust", "k": 0.6},
     {"wait": 3},

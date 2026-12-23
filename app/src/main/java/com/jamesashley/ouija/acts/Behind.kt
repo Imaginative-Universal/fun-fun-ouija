@@ -136,6 +136,16 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
 
     private fun mid() = Vector3(seat.x - sin(heading) * away, ctx.floor + MID, seat.z - cos(heading) * away)
 
+    /** The mirror comes to 0.9 m: her words, as wide as they are, stay a hand's breadth before the glass and its frame. */
+    override fun clear(p: Vector3): Float {
+        if (!out) return 1f
+        val m = mid(); val nx = ctx.eye.x - m.x; val nz = ctx.eye.z - m.z; val d = kotlin.math.hypot(nx, nz).coerceAtLeast(0.01f)
+        // How far the words come out of the eye toward the mirror's plane, their far edge included; they face the player, and lean against it when they are aside.
+        val dx = p.x - ctx.eye.x; val dz = p.z - ctx.eye.z; val deep = -(dx * nx + dz * nz) / d; val aside = abs(dx * nz - dz * nx) / d
+        val far = deep + WORDS * aside / kotlin.math.hypot(dx, dz).coerceAtLeast(0.01f)
+        return if (far <= d - ROOM) 1f else ((d - ROOM) / far).coerceIn(0.45f, 1f)
+    }
+
     override fun began(l: Lesson) {
         val through = l.beats.any { it.what == "behind" }
         forgetting = -1f
@@ -284,6 +294,9 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
         const val SEG = 7
         const val ASH = 150
         const val PATIENCE = 12f
+        /** Half as wide as her words are, metres, and how far before the glass they stay. */
+        const val WORDS = 0.22f
+        const val ROOM = 0.13f
         const val HER = "lilith"
         const val LAST = "sitter"
         /** Where he is in the room's picture, and where it was taken from: tools/art/sitter.py's BOX, HIGH - MID and AWAY. */

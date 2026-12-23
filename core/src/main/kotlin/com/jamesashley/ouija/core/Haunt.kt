@@ -81,6 +81,12 @@ object Haunt {
     fun next(run: Int, last: String?, followers: List<String>, random: kotlin.random.Random): String =
         (creatures(run) + followers).let { all -> all.filter { it != last || it == FIGURE }.ifEmpty { all } }.random(random)
 
+    /**
+     * Which of the demons that [followed] the player may still come unbidden in this lesson, after those that [came]: each once a
+     * lesson at most. In the third playthrough Pazuzu was one draw in three, and came fifteen times in seven lessons.
+     */
+    fun due(followed: List<String>, came: Set<String>): List<String> = followed.filter { it !in came }
+
     /** The one [ABOVE] does not come again until this many others have. */
     const val APART = 4
     /** Where a player's facts keep the lesson she last came in. */

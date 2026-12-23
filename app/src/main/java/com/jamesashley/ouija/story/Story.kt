@@ -188,7 +188,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
             nagging = false
             val b = r.current
             if (b == null) { press(); runner = null; pact.beat = 0; save(); ended(); return }
-            playing = b; age = 0f; nags = 0; patience.begin()
+            playing = b; age = 0f; nags = 0; again = -1f; patience.begin()
             Log.i(Kit.TAG, "story: ${r.lesson.id}/${r.index} $b")
             start(b)
         }
@@ -344,10 +344,26 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     /** A moment to read the finished answer. */
     private fun rest(dt: Float): Boolean { rested += dt; return (rested > 1.1f).also { if (it) rested = 0f } }
 
+    /** Seconds until she says again what is to be done, once she has done hurrying the player; negative: she will not. */
+    private var again = -1f
+    private fun remind() {
+        val id = runner?.asked() ?: return
+        // Not always one of this lesson's: the wicks are explained once, and lit in three lessons.
+        val b = runner?.lesson?.lines?.firstOrNull { it.what == id } ?: (0 until pact.lesson).firstNotNullOfOrNull { n -> lesson(n)?.lines?.firstOrNull { it.what == id } }
+        if (b == null) { Log.w(Kit.TAG, "story: nothing to say again, $id"); return }
+        nagging = true; Log.i(Kit.TAG, "story: she says again $id"); say(b)
+    }
+
     private fun nag(touching: Boolean, dt: Float, rite: Boolean = false) {
         if (!speech.speaking) nagging = false
+        if (again >= 0f) {
+            if (touching) again = -1f
+            else if (!speech.speaking) { again -= dt; if (again < 0f) { remind(); return } }
+        }
         if (!patience.due(dt, touching || speech.speaking, rite)) return
         nagging = true; Log.i(Kit.TAG, "story: she hurries them after %.0f s".format(age))
+        // A thing for the hands is explained again each time; a question from the second time on: first she only wants the hand back.
+        if (!before() && (rite || playing?.kind == "steer" && nags > 0)) again = 0.7f
         // Once the fox stands there it is the fox who hurries them: she is not anywhere.
         val his = if (before()) (if (rite) lines("nag_rite") else lines("nag_").filter { it !in lines("nag_rite") }) else emptyList()
         if (his.isNotEmpty()) { say(his[nags++ % his.size]); return }
@@ -373,8 +389,8 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         val b = playing
         val p = table.planchette
         if (b != null && b.kind == "rite" && b.what != "touch" && b.what != "lift" && b.what != "hold_bye") {
-            // "slow": dawdles till she has begun to hurry the player, and does it while she speaks.
-            if (ctx.flag("slow") && age < Patience.RITE + 1.5f) ctx.fake[1] = null else autoRite(b)
+            // "slow": dawdles till she has hurried the player and said again what is wanted, and does it then.
+            if (ctx.flag("slow") && age < Patience.RITE + 10f) ctx.fake[1] = null else autoRite(b)
             return
         }
         val needs = b != null && (b.kind == "spell" || b.kind == "steer" || b.kind == "rite" && (b.what == "touch" || b.what == "hold_bye") || b.what == "eight" || b.what == "countdown")

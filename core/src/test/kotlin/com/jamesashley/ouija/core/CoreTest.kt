@@ -553,6 +553,31 @@ class CoreTest {
         for (anew in listOf<(Pact) -> Unit>({ it.again(Random(1)) }, { it.over() })) { val p = Pact(); p.name = "ANN"; p.facts[Haunt.CAME] = "3"; anew(p); assertNull(p.facts[Haunt.CAME]) }
     }
 
+    private fun lessonOf(run: Int, n: Int) = Lesson.parse(File("../app/src/main/assets/script/${if (run > 1) "r$run/" else ""}lesson_$n.json").readText())
+
+    /** What she says again when nothing happens: a line there is, of this lesson or one before it in the same playthrough. */
+    @Test fun whatIsAskedCanBeAskedAgain() {
+        for (run in 1..Pact.RUNS) {
+            val said = HashSet<String>()
+            for (n in 1..9) {
+                val l = lessonOf(run, n); said += l.lines.map { it.what }
+                for (b in l.beats) if (b.has("again")) { assertTrue("$run.$n $b", b.kind == "rite" || b.kind == "steer"); val a = b.text("again"); assertTrue("$run.$n: no line $a", a.isEmpty() || a in said) }
+            }
+        }
+        val l = lessonOf(3, 7); val at = l.beats.indexOfFirst { it.kind == "rite" && it.what == "kindle" }
+        assertEquals("r3_l5_light", Runner(l, HashMap(), at).asked())
+        val away = lessonOf(3, 6); assertEquals("r3_l6_away", Runner(away, HashMap(), away.beats.indexOfFirst { it.what == "look_away" }).asked())
+    }
+
+    /** A demon that followed the player: once a lesson at most, however often something comes. */
+    @Test fun aFollowerComesOnceALesson() {
+        for ((run, followed) in listOf(2 to emptyList(), 3 to listOf("pazuzu"), 4 to listOf("pazuzu", "lilith"))) for (seed in 1..20) {
+            val random = Random(seed); val came = HashSet<String>(); val seen = ArrayList<String>(); var last: String? = null
+            repeat(40) { val k = Haunt.next(run, last, Haunt.due(followed, came), random); last = k; seen += k; if (k in followed) came += k }
+            for (f in followed) assertTrue("run $run: $f", seen.count { it == f } <= 1)
+        }
+    }
+
     @Test fun eachOfThemHasItsOwnSound() {
         val heard = Haunt.CALLS.flatMap { f -> listOf(0, 1).map { Haunt.voice(f, it) } }
         assertEquals("no two alike", heard.size, heard.toSet().size); assertTrue(Haunt.ALL.containsAll(heard))
@@ -833,6 +858,8 @@ class CoreTest {
         assertEquals(Patience.RITE, wait(p, true, false), 0.5f)
         assertEquals("the second time longer", Patience.RITE + 10f, wait(p, true, false), 0.5f)
         p.begin(); assertEquals("moving", Patience.MOST, wait(p, true, true), 0.5f)
+        // Trying and leaving off, over and over, puts it off but does not put it away.
+        p.begin(); var t = 0f; while (t < 90f && !p.due(0.1f, (t % 4f) > 3f, true)) { t += 0.1f; if (t % 2f < 0.1f) p.stir(0, t, 0f, 0f) }; assertTrue("tried in vain: $t", t < 45f)
         p.begin(); assertEquals("the heart", Patience.HEART, wait(p, false, true), 0.5f)
         // What was waited at the last thing does not count against the next.
         repeat(170) { p.due(0.1f, false, true) }; p.begin(); assertFalse(p.due(2f, false, true))

@@ -98,6 +98,8 @@ class Ouija : FuiScene() {
     override val title = "Fun Fun Ouija!"
     override val palette = Toy
     private val said = Turns(CAPTION)
+    /** How much nearer than usual her words are, for something that stands close ([com.jamesashley.ouija.acts.Act.clear]). */
+    private var nearer = 1f
     private val spelt = Turns(ANSWER)
     override val panels = listOf(
         Panel(TITLE, 680, 720) { TitlePanel(this) },
@@ -342,7 +344,7 @@ class Ouija : FuiScene() {
         story = Story(ctx, table, koko, speech, sounds, saved)
         story.began = { l ->
             struckAge = -1f
-            unseen.followers = story.pact.followers; unseen.rule = l.rule
+            unseen.followers = story.pact.followers; unseen.lesson(); unseen.rule = l.rule
             // Each playthrough after the first comes on harder, with its own sounds and things (core's Haunt).
             val run = story.pact.run; unseen.run = run; around.run = run
             unseen.linger = Haunt.linger(run, story.pact.stamps)
@@ -842,7 +844,12 @@ class Ouija : FuiScene() {
         if (under != null) said.show(ctx, dt, caption, under, 0.65f)
         else if (credits >= 0f) said.show(ctx, dt, caption, ctx.ahead(1.15f, ctx.eyeHeight + 0.30f))
         // Nearer than she stands (z -0.30), and smaller for it: behind her, her tails lie over the words.
-        else said.show(ctx, dt, caption, table.world(Vector3(0.12f, if (acts.any { it.tall }) 0.56f else 0.35f, -0.236f)), 0.8f)
+        else {
+            val p = table.world(Vector3(0.12f, if (acts.any { it.tall }) 0.56f else 0.35f, -0.236f))
+            // Brought nearer along the line of sight and smaller by as much, it looks the same.
+            val k = acts.minOfOrNull { it.clear(p) } ?: 1f; val e = ctx.eye; nearer = ease(nearer, k, dt, 0.25f)
+            said.show(ctx, dt, caption, Vector3(e.x + (p.x - e.x) * nearer, e.y + (p.y - e.y) * nearer, e.z + (p.z - e.z) * nearer), 0.8f * nearer)
+        }
         spelt.show(ctx, dt, answer, if (answer.isNotEmpty()) table.world(Vector3(0.10f, 0.12f, -0.27f)) else null)
         ctx.show(CREDITS, if (credits >= 0f) ctx.ahead(1.15f, ctx.eyeHeight - 0.03f) else null)
         apart = ease(apart, if (acts.any { it.lined }) 0.12f else 0f, dt, 0.4f)

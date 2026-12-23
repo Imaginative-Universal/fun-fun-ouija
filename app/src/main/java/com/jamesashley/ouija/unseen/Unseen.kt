@@ -87,6 +87,10 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     private val met = Haunt.Deck(rnd)
     /** What came through in this player's earlier playthroughs: only these of the demons are ever met out here. */
     var followers: List<String> = emptyList()
+    /** Those of them that have come in this lesson: each comes once ([Haunt.due]). */
+    private val followed = HashSet<String>()
+    fun lesson() { followed.clear() }
+    private fun due() = Haunt.due(followers.filter { ghosts.has(it) }, followed)
     /** In the first playthrough until the Sight: few come, and unbidden only smoke ([Shade]); and none of the women it will show. */
     val early get() = run == 1 && rule == SightRule.SHY
     private val common get() = ghosts.names.filter { it !in Haunt.STAGED && !(early && it in Haunt.WOMEN) && it != Haunt.ABOVE && it !in Pact.DEMONS && (indoors || it !in Haunt.HERS) }
@@ -138,7 +142,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         // And now and then one is not beside the player but above: up there nobody expects anything.
         if (name == null && aside == null && !early && !drifting && !blind && apart >= Haunt.APART && ghosts.has(Haunt.ABOVE) && overhead() && figures.any { it.life == null } && rnd.nextFloat() < 0.35f) { apart = 0; came(); bring(Haunt.ABOVE); return }
         // Later playthroughs: their own things, or a demon that followed the player here.
-        val pick = name ?: if (run > 1) Haunt.next(run, last, followers.filter { ghosts.has(it) }, rnd).also { last = it; apart++ }.takeIf { it != Haunt.FIGURE } else { apart++; null }
+        val pick = name ?: if (run > 1) Haunt.next(run, last, due(), rnd).also { last = it; apart++ }.takeIf { it != Haunt.FIGURE } else { apart++; null }
         if (pick == Haunt.SKITTER || pick == Haunt.REACH) {
             val by = pick == Haunt.SKITTER
             if (if (by) skitter.busy else reach.busy) return
@@ -167,8 +171,9 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         since++
         val f = figures.firstOrNull { it.life == null } ?: return
         val about = figures.mapNotNull { if (it.life != null) it.film.name else null }
-        val n = name?.takeIf { ghosts.has(it) && (indoors || it !in Haunt.HERS) } ?: followers.filter { ghosts.has(it) && it !in about }.randomOrNull(rnd)?.takeIf { rnd.nextFloat() < 0.3f }
+        val n = name?.takeIf { ghosts.has(it) && (indoors || it !in Haunt.HERS) } ?: due().filter { it !in about }.randomOrNull(rnd)?.takeIf { rnd.nextFloat() < 0.3f }
             ?: common.filter { it !in about }.takeIf { it.isNotEmpty() }?.let { met.draw(it) } ?: return
+        if (n in followers) followed += n
         val drifts = drifting && aside == null
         val side = aside ?: if (n == Haunt.ABOVE) (if (side() < 0f) -1f else 1f) * OVER else side().let { if (drifts) (if (it < 0f) -1f else 1f) * Drift.FIRST * PI.toFloat() / 180f else it }
         f.pose = when {

@@ -296,3 +296,8 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
   a song's words, the oldest friend; fire's warmth, anything green; every dog. Twenty new lines, heard by nobody yet. A card begun before has them in place of the old ones.
 - **They linger** (3, 4 and 5; 23 December): what is at the edge of sight stays a quarter of a second longer for each stamp once you look at it, 1.75 s with a full card. `Haunt.linger`.
 - **Each ghost has its own sound** (all cards; 23 December), from where it stands, to make you look: a croak for the wet-haired woman, cracking joints when she crawls, sobs for the widow, chattering teeth for the old man on all fours, an owl for Lilith, and so on; every 5 to 7 seconds while Koko is not speaking, but once only before the Sight. Nobody has listened to them yet: is each one right for its ghost, loud enough, and does it come from the right place?
+- **Pazuzu** (3 on; 23 December) came fifteen times in seven lessons, five times as often as anybody else. A demon that followed you now comes once a lesson at most (`Haunt.due`).
+- **Her words and the near mirror** (3, lesson 8; 23 December): the box comes forward along your line of sight, and stays before the glass (`Behind.clear`).
+- **She says it again** (all cards; 23 December): when a thing for the hands is not done she says her line about waiting and then the instruction once more; a question, from her second time on.
+  Hands that move, or try the wrong thing, put her off for 28 seconds now, not 40, and no longer start the clock again. Too soon for you? `Patience.MOST`. `"again"` in a script names the line, where it is not the last one said.
+- **Days left** (4, lesson 2; 23 December): the board spelled SLEEPS, which only some children count in.

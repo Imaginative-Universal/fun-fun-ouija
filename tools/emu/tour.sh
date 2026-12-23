@@ -29,7 +29,7 @@ print(";".join(out), end="")
 P
 )
   echo "lesson $n"
-  $A shell "am force-stop $PKG; rm -f $D/lesson* $D/beat* $D/keep $D/goodbye $D/refuse $D/limp $D/over $D/jq $D/desk $D/run*; touch $D/lesson${n%%+*} ${RUN:+$D/run$RUN} $([ "${n#*+}" != "$n" ] && for x in $(echo "${n#*+}" | tr + " "); do printf " %s" "$D/$x"; done)"; $A logcat -c
+  $A shell "am force-stop $PKG; rm -f $D/lesson* $D/beat* $D/keep $D/goodbye $D/refuse $D/limp $D/slow $D/over $D/jq $D/desk $D/run*; touch $D/lesson${n%%+*} ${RUN:+$D/run$RUN} $([ "${n#*+}" != "$n" ] && for x in $(echo "${n#*+}" | tr + " "); do printf " %s" "$D/$x"; done)"; $A logcat -c
   $A shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   LOOKS="$LOOKS" WAIT=${WAIT:-420} bash tools/emu/look.sh "$OUT"
   mv "$OUT/stream.txt" "$OUT/stream$n.txt"

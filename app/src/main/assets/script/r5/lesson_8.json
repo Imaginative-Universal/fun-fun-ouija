@@ -22,7 +22,7 @@
     {"do": "foe", "who": "koko"},
     {"wait": 5},
     {"say": "r5_l8_taught", "text": "I taught you those! You can't use them on me. It's cheating. I'm the one who cheats.", "face": "stern"},
-    {"rite": "fight", "who": "koko"},
+    {"rite": "fight", "who": "koko", "again": ""},
     {"wait": 2},
     {"say": "r5_l8_held", "text": "Stop. Please stop. I'm only paper. I'm only a toy on a table.", "face": "happy"},
     {"do": "give_back"},
