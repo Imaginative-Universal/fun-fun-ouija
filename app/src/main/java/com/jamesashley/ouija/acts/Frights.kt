@@ -171,7 +171,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     override fun auto(b: Beat, dt: Float): Boolean {
         fake += dt
         when (b.what) {
-            "cover" -> table.fakeHandAt(Vector3(COIN.x - 0.044f, 0.02f, COIN.z - 0.115f))
+            "cover" -> table.fakeHandAt(Vector3(COIN.x - 0.044f, 0.02f, COIN.z - 0.070f))
             "rap" -> table.fakeHandAt(Vector3(0.12f, if (fake < 1.4f) 0.10f else (0.10f - (fake - 1.4f) * 0.9f).coerceAtLeast(0.004f), 0.02f))
             else -> return false
         }

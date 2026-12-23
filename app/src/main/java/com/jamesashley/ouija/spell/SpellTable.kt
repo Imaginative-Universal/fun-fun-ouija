@@ -94,7 +94,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     private var coinSpeed = 0f
     /** The coin is out: the real hand is to be seen over it, and over the board round it, whatever the system's own cut-out does. */
     private var covering = false
-    private val hands = HandWindow(ctx, "coin-hands", 0.03f)
+    private val hands = HandWindow(ctx, "coin-hands", 0.03f, arm = false)
 
     /** Each palm's place last frame and its smoothed velocity, in the table's frame. */
     private val palm = arrayOfNulls<Vector3>(2)

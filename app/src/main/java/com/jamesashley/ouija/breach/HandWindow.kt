@@ -22,9 +22,9 @@ import kotlin.math.sqrt
  *
  * [near]: metres it is pulled toward the eye, its outline unchanged. A hand that lies on a thing is tracked a centimetre
  * too low as often as not, and would then be under it. [front]: how far (metres) a point is before a surface that the
- * hand may go through; what is past it gets no window.
+ * hand may go through; what is past it gets no window. [arm]: the forearm too, or only the hand.
  */
-class HandWindow(private val ctx: SceneContext, name: String, private val near: Float = 0f, private val front: (Vector3) -> Float = { 9f }) {
+class HandWindow(private val ctx: SceneContext, name: String, private val near: Float = 0f, private val arm: Boolean = true, private val front: (Vector3) -> Float = { 9f }) {
     private val veil = DynQuads(300, Vector3(0f, 1.2f, 0f), Vector3(3f, 3f, 3f), name)
     private var open = false
 
@@ -54,9 +54,14 @@ class HandWindow(private val ctx: SceneContext, name: String, private val near: 
             if (p != null && p2 != null && q != null && q2 != null) palm(p, mix(p, q, WEB), mix(p2, q2, WEB), p2)
         }
         palm(joint(Joint.THUMB_META), joint(Joint.THUMB_PROX), joint(Joint.prox(0)), joint(Joint.meta(0)))
+        // The heel of the hand: the bones fan out from the wrist, and leave gaps.
+        round(wrist, front(wrist), 0.027f, 12)
+        palm(wrist, joint(Joint.THUMB_META), joint(Joint.meta(0)), wrist)
+        for (f in 0 until 3) palm(wrist, joint(Joint.meta(f)), joint(Joint.meta(f + 1)), wrist)
+        if (!arm) return
         val dx = wrist.x - mid.x; val dy = wrist.y - mid.y; val dz = wrist.z - mid.z; val l = sqrt(dx * dx + dy * dy + dz * dz).coerceAtLeast(0.02f)
         val elbow = Vector3(wrist.x + dx / l * 0.26f, wrist.y + dy / l * 0.26f, wrist.z + dz / l * 0.26f)
-        strip(wrist, front(wrist), elbow, front(elbow), 0.027f, 0.036f); round(wrist, front(wrist), 0.027f, 12)
+        strip(wrist, front(wrist), elbow, front(elbow), 0.027f, 0.036f)
     }
 
     private fun quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3) { veil.quad(pull(a), pull(b), pull(c), pull(d)) }
