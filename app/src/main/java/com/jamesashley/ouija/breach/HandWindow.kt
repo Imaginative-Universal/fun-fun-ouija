@@ -26,17 +26,23 @@ import kotlin.math.sqrt
  */
 class HandWindow(private val ctx: SceneContext, name: String, private val near: Float = 0f, private val arm: Boolean = true, private val front: (Vector3) -> Float = { 9f }) {
     private val veil = DynQuads(300, Vector3(0f, 1.2f, 0f), Vector3(3f, 3f, 3f), name)
-    private var open = false
+    /** Empty pictures still to be sent before it is surely shut: one can be refused while something big loads, and the hand would stay cut out. */
+    private var open = 0
 
     init { Shaders.load("Hide")?.let { ctx.root.addChild(ModelEntity(veil.mesh, it).place(Vector3(0f, 0f, 0f))) } }
 
-    /** Every frame while it is [on], and once more to shut it. */
-    fun draw(on: Boolean) {
-        if (!on && !open) return
-        open = on
+    /** Every frame while it is [on], and after that until it is shut. */
+    fun draw(on: Boolean) = draw(on, on)
+
+    /** The same for the [left] and the [right] hand. The window follows the tracking, which trails a quick hand: the system's own picture is better there. */
+    fun draw(left: Boolean, right: Boolean) {
+        val on = left || right
+        if (!on && open == 0) return
+        if (on) open = 4
         veil.begin()
-        if (on) for (k in 0..1) hand(k)
-        veil.end()
+        if (left) hand(0)
+        if (right) hand(1)
+        if (veil.end() && !on) open--
     }
 
     private fun hand(k: Int) {
