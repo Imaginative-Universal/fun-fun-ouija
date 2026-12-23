@@ -62,6 +62,9 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     private var answers = -1f
     private var nth = 0
     private var snips = 0
+    /** Sets of claps so far (0: none are to come), and seconds since the first. */
+    private var sets = 0
+    private var clapped = 0f
     /** Seconds since the dark began to close over the one in the corner, or -1. */
     private var closing = -1f
     private var since = 0f
@@ -88,8 +91,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
 
     override fun perform(b: Beat): Boolean {
         when (b.what) {
-            // Right behind the head, by the left ear: from a wall across the room nobody ever heard them.
-            "clap" -> { around.play("claps", off(PI.toFloat() * 0.86f, if (gentle()) 1.1f else 0.42f).let { Vector3(it.x, ctx.eye.y - 0.05f, it.z) }, if (gentle()) 0.6f else 1f); Log.i(Kit.TAG, "frights: two claps") }
+            "clap" -> { sets = 0; clapped = 0f; clapFrom() }
             "corner" -> { begin("corner", "back", 1.62f); at = table.world(Vector3(0.62f, 0f, -1.80f)).let { Vector3(it.x, ctx.floor, it.z) } }
             "sheet" -> { begin("sheet", "sheet1", 1.28f); at = off(-1.15f, 2.1f); around.play("creak", Vector3(at.x, at.y + 0.5f, at.z), 0.6f) }
             "boy" -> { begin("boy", "boy", 0.40f); around.play("bell", under(), 0.7f) }
@@ -118,6 +120,17 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         around.circle("shears", if (gentle()) 0.45f else if (snips == 0) 0.8f else 1f, way, way, { near }, { up })
         Log.i(Kit.TAG, "frights: the shears behind, ${snips + 1}")
         snips++
+    }
+
+    /**
+     * Two claps, close: by the left ear from behind, then at the right ear, then in front of the face, where there is nobody.
+     * From a wall across the room nobody ever heard them. The places stay, whichever way the head has turned meanwhile.
+     */
+    private fun clapFrom() {
+        val way = floatArrayOf(0.86f, -0.5f, 0f)[sets] * PI.toFloat(); val at = off(way, if (gentle()) 1.1f else 0.42f)
+        sets++
+        around.play("claps$sets", Vector3(at.x, ctx.eye.y - 0.05f, at.z), if (gentle()) 0.5f else 1f)
+        Log.i(Kit.TAG, "frights: two claps ${listOf("behind on the left", "on the right", "in front")[sets - 1]}")
     }
 
     private fun under() = Vector3(ctx.eye.x - sin(table.yaw) * 0.34f, ctx.floor + 0.30f, ctx.eye.z - cos(table.yaw) * 0.34f)
@@ -183,7 +196,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     override fun clear() {
         flicker.clear()
         if (on == "squat" || on == "corner") shroud.draw(0f, ctx.eye, PARKED, 1f, 0f)
-        blackout = -1f; on = ""; film?.hide(); dark.level = 0f; held = 0f; asked = 0f; fake = 0f; answers = -1f; snips = 0; working = 0f; knocks.clear()
+        blackout = -1f; on = ""; film?.hide(); dark.level = 0f; held = 0f; asked = 0f; fake = 0f; answers = -1f; snips = 0; sets = 0; working = 0f; knocks.clear()
     }
 
     override fun update(dt: Float) {
@@ -197,6 +210,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
             }
         }
         if (snips in 1 until (if (gentle()) 1 else 2)) { since += dt; if (since > 3 * CYCLE + 0.9f) snipBehind() }
+        if (sets in 1 until SETS) { clapped += dt; if (clapped > sets * APART) clapFrom() }
         flicker.update(dt); blackout(dt)
         if (on.isEmpty()) return
         val f = film ?: return
@@ -382,6 +396,9 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     }
 
     private companion object {
+        /** Sets of claps, and seconds from one to the next: all of them before Koko speaks again. */
+        const val SETS = 3
+        const val APART = 1.8f
         /** Seconds the coin waits for a hand. */
         const val LEFT = 45f
         /** Where the coin lies on the table ([com.jamesashley.ouija.spell.SpellTable]). */

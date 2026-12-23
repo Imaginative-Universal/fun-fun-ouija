@@ -225,7 +225,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **Your hand hides the coin** (2, lesson 2; 1, where the coin is called): asking the system for the real hands was not enough (22 December: the coin
   showed through a hand laid over it). While a hand is low over the coin and not quick we keep a window of our own open, the shape of the hand (`HandWindow`); anywhere else, as in the wave at the window, there is only the system's own picture (23 December: ours trailed a quick hand). Does the coin
   vanish under the palm? Is there a rim of bare table round the fingers? Then `HandWindow.FLESH` is too thick, or the 3 cm it is pulled to the eye too much.
-- **Hide and clap** (2, lesson 2): the coin lies on the board, on the little gate at the top edge; the planchette goes out of its way. A hand flat over it for 2.5 s; after 45 s it goes on alone. At the claps the coin is gone for good: lift your hand and there is nothing. Two claps answer from a real wall behind you.
+- **Hide and clap** (2, lesson 2): the coin lies on the board, on the little gate at the top edge; the planchette goes out of its way. A hand flat over it for 2.5 s; after 45 s it goes on alone. At the claps the coin is gone for good: lift your hand and there is nothing. Three sets of two claps, 1.8 s apart: close behind on the left, at the right ear, in front of the face (23 December: louder, and three in place of one). Loud enough? Can you tell where each is?
 - **Arms out of the ceiling** (2, lesson 3): over the table, glowing green, dripping, out of a hole full of green mist. One comes to 46 cm from your face (`Tentacles.NEAR`) and stops.
   Too near, too long? Is the hole on your real ceiling? Gentle: three arms, none near.
 - **The poppet** (2, lesson 5): pinch a pin, push it into the doll. Does a pin come to the fingers at once, and go in where you put it? Can you
@@ -262,7 +262,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
   One knock was taken for two on 22 December: a hand that hovers first, a bounce and both fists at once now count as one. The log gives the count (`parlor: music NO, 1 knocks`).
 - **Souls and sitters**: loud enough now? Each soul is heard from where it is; a breath beside the head with mist from it every 6 to 12 seconds.
 - **Tentacles**: a gurgle from the hole, slime that follows the arms, a slurp when they go.
-- **The coin** (lesson 2): two claps close behind the left ear.
+- **The coin** (lesson 2): three sets of claps, from three sides (above).
 - **Pins**: in the head or the groin, Koko remarks on it, after the cry.
 - **A table in the attic and the basement**: they hide the real one, so a wooden one of the same outline and height grows over it. Is it where your hands meet the
   real top? Too large or crooked means the scan's outline is. The log says `table: hidden, so ours stands there`.
