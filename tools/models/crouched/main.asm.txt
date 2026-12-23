@@ -1,0 +1,7 @@
+partdown 2
+assembly "The thing in the attic corner" {
+  use body = part("body.part")
+  use head = part("head.part")
+  // The head turns on the neck by itself.
+  joint look = revolute(body.neck, head.seat, same_way: true, limit: -80..80 deg, at: 0 deg)
+}

@@ -257,5 +257,6 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **Tentacles**: a gurgle from the hole, slime that follows the arms, a slurp when they go.
 - **The coin** (lesson 2): two claps close behind the left ear.
 - **Pins**: in the head or the groin, Koko remarks on it, after the cry.
-- **Attic**: what sits in the corner should be barely a shape. The window: a moon (lesson 6), cloud, storm, then dust and locusts when he wakes.
+- **Attic**: what sits in the corner is a model now, with too many arms, and should still be barely a shape. Its arms take turns, slowly, and each is heard
+  from where it is: joints as it goes, fingertips as they come down. Are they loud enough, and not too loud? Look away for a while: its head goes further over. The window: a moon (lesson 6), cloud, storm, then dust and locusts when he wakes.
 - **Playthrough 4, lesson 6**: a knife tapping the floor to the right. Look for her. Gentle: she only fades.

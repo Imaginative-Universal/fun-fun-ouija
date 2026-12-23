@@ -152,7 +152,7 @@ class Ouija : FuiScene() {
     private suspend fun cast(run: Int) = casting.withLock {
         fun act(kind: KClass<out Act>, make: () -> Act) = kind to make
         val wanted = when (run) {
-            2 -> listOf(act(Seance::class, ::seance), act(Attic::class) { Attic(ctx, table, sounds, around, ghosts, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
+            2 -> listOf(act(Seance::class, ::seance), act(Attic::class) { Attic(ctx, table, sounds, around, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
                 act(Doll::class, ::doll), act(Tentacles::class) { Tentacles(ctx, table, around) { gentle } }, act(Parlor::class) { Parlor(ctx, table, around, { gentle }) { k, v -> story.pact.facts[k] = v } })
             3 -> listOf(act(Seance::class, ::seance), act(Glass::class) { Glass(ctx, table, sounds, around, ghosts, { gentle }) { p -> unseen.angle(p) } },
                 act(Behind::class) { Behind(ctx, table, sounds, around, ghosts, { gentle }, { p -> unseen.angle(p) }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },

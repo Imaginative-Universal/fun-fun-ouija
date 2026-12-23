@@ -26,7 +26,7 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
 - **Lilith** (playthrough 3): a night figure of Jewish folklore, said in some tales to live in mirrors. Joined here to the
   children's game of saying a name to a mirror. Robed, with an owl's feet; never sexualised.
 - **What sits in the attic** (playthrough 2): ours, and unnamed. The idea of something ancient, folded up, barely lit and
-  humming owes a debt to *The Empty Man* (2020); the figure, the place and what it does are not from it.
+  humming owes a debt to *The Empty Man* (2020); the figure, its eight arms, the place and what it does are not from it.
 - **Buer** (playthrough 4): from the Lesser Key of Solomon, a healer who appears when the Sun is in Sagittarius. The
   wheel of legs round a lion's face is from the 19th-century engraving in the *Dictionnaire Infernal*.
 - **The Inugami** (playthrough 5): a dog spirit of western Japan, made by burying a dog to the neck with food out of reach.

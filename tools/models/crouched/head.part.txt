@@ -1,0 +1,42 @@
+partdown 2
+part "Head" {
+  material "Resin" (density: 0.00115 g/mm3)
+  color "#8d8278"
+  made by cast
+
+  param fine: length = 2 in 1.5..6 "Fineness of the surface"
+
+  // The origin is where the head turns on the neck. The skin has grown over the face: no eyes, only where they were.
+  skull = sculpt([
+    // A long skull, a narrow face and a jaw that hangs too low.
+    ball([0, 14, 168], d: [150, 214, 186]),
+    limb([[0, -36, 150], [0, -46, 96], [0, -50, 40], [0, -54, -6]], d: [[134, 112, 90], [112, 92, 80], [88, 74, 60], [54, 48, 34]], blend: 34),
+    limb([[0, 22, -30], [0, 18, 30], [0, 16, 100]], d: [60, 64, 90], blend: 30),
+    // Bone just under the skin: brow, cheekbones, the edge of the jaw, a ridge of nose.
+    group([
+      limb([[6, -110, 160], [34, -100, 168], [60, -72, 160], [68, -44, 140]], d: [14, 17, 15, 8]),
+      limb([[30, -100, 106], [52, -80, 108], [66, -46, 116], [72, -10, 122]], d: [13, 18, 14, 8]),
+      limb([[66, 0, 90], [58, -20, 44], [40, -56, 6], [14, -80, -8]], d: [10, 14, 13, 12])
+    ], on_surface: -3, pair: true, blend: 12),
+    limb([[0, -110, 152], [0, -120, 124], [0, -120, 108]], d: [9, 12, 15], on_surface: -2, blend: 9),
+    // Sunken: the eyes, the temples, the cheeks.
+    raise(ball([31, -92, 136], d: [27, 70, 18], pair: true), by: -20, blend: 20),
+    raise(ball([72, -40, 178], d: [40, 70, 50], pair: true), by: -8, blend: 26),
+    raise(ball([56, -56, 66], d: [40, 60, 54], pair: true), by: -13, blend: 22),
+    // The mouth, a torn hole drawn out long, with a thin lip round it.
+    cut(ball([0, -96, 48], d: [42, 130, 72]), blend: 12),
+    raise(limb([[-20, -96, 50], [0, -100, 90], [20, -96, 50], [0, -90, 6], [-20, -96, 50]], d: 12), by: 2, blend: 8),
+    // Veins on the skull, creases down the throat, then the grain of the skin.
+    group([
+      limb([[60, -60, 190], [66, -20, 215], [50, 20, 250], [56, 70, 240]], d: [4, 6, 5, 2]),
+      limb([[66, -20, 215], [76, 30, 200], [70, 80, 190]], d: [5, 5, 2]),
+      limb([[-58, -66, 186], [-70, -30, 200], [-60, 10, 240], [-30, 40, 262]], d: [4, 5, 5, 2]),
+      limb([[22, -30, 0], [28, -20, -30], [30, -14, -56]], d: [9, 11, 11]),
+      limb([[-22, -30, 0], [-28, -20, -30], [-30, -14, -56]], d: [9, 11, 11])
+    ], on_surface: -1, blend: 6),
+    raise(ball([0, 0, 100], d: [500, 500, 600]), by: 1.3, rough: 26),
+    raise(ball([0, 0, 100], d: [500, 500, 600]), by: 0.35, rough: 7)
+  ], blend: 10, detail: fine)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
