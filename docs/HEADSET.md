@@ -217,6 +217,9 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 
 - **Menu tab** (everywhere): one small tab on the table, left. Look at it, or bring a finger near, and it unfolds. Does it open when you want it
   and stay shut when you do not? Quit is inside. `Game.wantMenu`: 13 degrees, 17 cm, 2.5 s.
+- **The headset's own hands** (23 December): `Visible` was asked for everywhere from 22 December, for the coin's sake, and showed a cut-out of
+  the real hand over the board; it did not hide the coin. Now `Default` again (`hands: as the system shows them`). Are the ghost hands back at the
+  board, and does a hand still hide the coin?
 - **Your hand hides the coin** (2, lesson 2; 1, where the coin is called): asking the system for the real hands was not enough (22 December: the coin
   showed through a hand laid over it). While a hand is low over the coin and not quick we keep a window of our own open, the shape of the hand (`HandWindow`); anywhere else, as in the wave at the window, there is only the system's own picture (23 December: ours trailed a quick hand). Does the coin
   vanish under the palm? Is there a rim of bare table round the fingers? Then `HandWindow.FLESH` is too thick, or the 3 cm it is pulled to the eye too much.

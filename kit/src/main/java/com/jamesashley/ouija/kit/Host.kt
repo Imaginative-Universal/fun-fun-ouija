@@ -363,8 +363,8 @@ private fun Host(make: () -> FuiScene) {
                     if (real.any { it != null }) ctx.handsLive = true
                     if (ctx.ownHands != limbsOwn[0]) {
                         limbsOwn[0] = ctx.ownHands
-                        val r = runCatching { limbs.setUpperLimbRenderMode(if (ctx.ownHands) UpperLimbRenderMode.Hidden else UpperLimbRenderMode.Visible).toString() }.getOrElse { "failed: $it" }
-                        Log.i(Kit.TAG, "hands: ${if (ctx.ownHands) "ours to cover" else "the real ones, over what is behind them"} ($r)")
+                        val r = runCatching { limbs.setUpperLimbRenderMode(if (ctx.ownHands) UpperLimbRenderMode.Hidden else UpperLimbRenderMode.Default).toString() }.getOrElse { "failed: $it" }
+                        Log.i(Kit.TAG, "hands: ${if (ctx.ownHands) "ours to cover" else "as the system shows them"} ($r)")
                     }
                     val pinches = real.toMutableList()
                     ctx.faking = ctx.fake[0] != null || ctx.fake[1] != null
