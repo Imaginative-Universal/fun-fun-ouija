@@ -296,39 +296,6 @@ private fun Signatures(game: Ouija) {
     }
 }
 
-/** The thanks at the end, a line at a time, each less of a joke than the last. */
-@Composable
-fun CreditsPanel(game: Ouija) {
-    @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
-    val t = game.credits
-    if (t < 0f) return
-    // The place and the guest are this playthrough's own. Set free, there is nobody next.
-    val rows = if (game.free) listOf(
-        "Koko" to "not found", "The Dog" to "fed", "The Guests" to "gone home", "The Room" to "yours", "The Next Player" to "nobody",
-    ) else listOf(
-        "Koko" to "played by herself", "The Player" to game.player.ifEmpty { "you" },
-        when (game.playthrough) { 2 -> "The Attic" to "yours"; 3 -> "The Other Room" to "yours, the wrong way round"; 4 -> "The Plain" to "nobody's"; else -> "The Basement" to "yours too" },
-        when (game.playthrough) { 2 -> "Special Guest" to "Pazuzu"; 3 -> "Special Guest" to "Lilith"; 4 -> "Special Guest" to "Buer"; else -> "The Room" to "yours" },
-        "The Next Player" to "${game.promised}…",
-    )
-    Plate(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
-            Text("Thanks for playing!", fontSize = 44.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
-            // Said at once: many take the headset off before Koko comes back to say it.
-            if (!game.free && game.playthrough < Pact.RUNS) Text(
-                "That was game ${game.playthrough} of ${Pact.RUNS}. Game ${game.playthrough + 1} is a different one: ${when (game.playthrough) { 1 -> "The Attic"; 2 -> "The Other Room"; 3 -> "The Plain"; else -> "The Last One" }}.",
-                fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ink.Text,
-            )
-            for ((i, r) in rows.withIndex()) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                val on = t > 2f + 2.4f * i
-                Text(if (on) r.first else " ", fontSize = 17.sp, color = Ink.Text2)
-                Text(if (on) r.second else " ", fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Ink.Text)
-            }
-            Text(if (t > 14f) "Nothing here can touch the real world." else " ", fontSize = 18.sp, color = Ink.Text2)
-        }
-    }
-}
-
 /** What every little magic cost. */
 @Composable
 fun TallyPanel(game: Ouija) {

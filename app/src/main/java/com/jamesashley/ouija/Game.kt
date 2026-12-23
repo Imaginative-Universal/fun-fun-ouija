@@ -109,7 +109,7 @@ class Ouija : FuiScene() {
         Panel(ANSWER + 1, 620, null) { AnswerPanel(this, spelt, 1) },
         Panel(CARD, 380, 490) { CardPanel(this) },
         Panel(TALLY, 340, 400) { TallyPanel(this) },
-        Panel(CREDITS, 600, 660) { CreditsPanel(this) },
+        Panel(CREDITS, 640, 710) { CreditsPanel(this) },
     )
 
     private lateinit var table: BoardSet
@@ -840,11 +840,11 @@ class Ouija : FuiScene() {
         val under = if (herself.here && caption != null && credits < 0f) before() else null
         if (under == null) spoken = null
         if (under != null) said.show(ctx, dt, caption, under, 0.65f)
-        else if (credits >= 0f) said.show(ctx, dt, caption, ctx.ahead(1.05f, ctx.eyeHeight + 0.225f))
+        else if (credits >= 0f) said.show(ctx, dt, caption, ctx.ahead(1.15f, ctx.eyeHeight + 0.30f))
         // Nearer than she stands (z -0.30), and smaller for it: behind her, her tails lie over the words.
         else said.show(ctx, dt, caption, table.world(Vector3(0.12f, if (acts.any { it.tall }) 0.56f else 0.35f, -0.236f)), 0.8f)
         spelt.show(ctx, dt, answer, if (answer.isNotEmpty()) table.world(Vector3(0.10f, 0.12f, -0.27f)) else null)
-        ctx.show(CREDITS, if (credits >= 0f) ctx.ahead(1.15f, ctx.eyeHeight) else null)
+        ctx.show(CREDITS, if (credits >= 0f) ctx.ahead(1.15f, ctx.eyeHeight - 0.03f) else null)
         apart = ease(apart, if (acts.any { it.lined }) 0.12f else 0f, dt, 0.4f)
         ctx.show(TALLY, if (tally.isNotEmpty() && !onTitle && !over && !basement.trapOut) table.world(Vector3(-0.50f - apart, 0.20f, -0.14f)) else null, 0.7f)
         ctx.show(CARD, if ((card && !over || signedAge >= 0f || struckAge >= 0f && !over) && !onTitle) table.world(Vector3(0.48f + apart, 0.20f, -0.16f)) else null, 0.7f)
