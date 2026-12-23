@@ -281,6 +281,9 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **Pazuzu has four wings** (2, lessons 6 to 8, and his ghost afterwards): the same bronze as before, with a second pair up and out. Does he still fit in the trunk?
 - **The opening is low** (23 December): the first flame and the ring of fires are 30 degrees under the eyes, over where the table is likely to be, and rise into the title.
   Do you look down by yourself? Is the neck comfortable? Is the table found sooner after Play (`table:` in the log)? `Foxfire.LOW`, `LOW_AT`.
+- **The table's edges** (23 December): the line round the table was some 9 cm short and up to 5 degrees askew, because the
+  fit cut into the scan's rounded corners. Now a rectangle is fitted at any angle (`TableFit.tidy`), and an older reading under
+  the table is passed over. Do all four sides lie on the real edges? Every outline is in the log: `table: scanned ...; taken as ...`.
 - **The bill** (all cards): it takes ordinary things now: candy (if you were asked, and said you like it) or a first kiss; sleep, and an itch for each pin;
   a song's words, the oldest friend; fire's warmth, anything green; every dog. Twenty new lines, heard by nobody yet. A card begun before has them in place of the old ones.
 - **They linger** (3): what is at the edge of sight stays half a second longer for each stamp once you look at it. On trial: `Haunt.linger`.

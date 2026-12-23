@@ -39,6 +39,8 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
     private var age = -1f
     /** [age] when the table was chosen; negative: not yet. */
     private var chosen = -1f
+    /** [age] when the table last turned out to lie otherwise than it was drawn. */
+    private var changed = -1f
     /** Seconds the player has spent looking down. */
     private var looked = 0f
     private var enough = ENOUGH
@@ -51,7 +53,7 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
     private var flare = 0f
     private var fade = 1f
     /** The room is still being looked over. */
-    val running get() = age >= 0f && (chosen < 0f || age < chosen + SHOWN)
+    val running get() = age >= 0f && (chosen < 0f || age < chosen + SHOWN || age < minOf(changed + STILL, chosen + LONGEST))
 
     enum class Hint { LOOK, SLOWLY }
     /** What the player is to do now; null: nothing. */
@@ -67,7 +69,7 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
         clear()
         enough = if (anew) ENOUGH_ANEW else ENOUGH
         if (anew) ctx.walls.again()
-        age = 0f; chosen = -1f; looked = 0f; again = 0f; listed = 0f; fade = 1f
+        age = 0f; chosen = -1f; changed = -1f; looked = 0f; again = 0f; listed = 0f; fade = 1f
         table.unsettle()
         pulse()
     }
@@ -203,7 +205,7 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
             return
         }
         // The scan goes on drawing the table larger and truer for a moment: follow it until she comes.
-        if (table.real && running && again <= 0f) { again = AGAIN; if (table.seek() && moved()) outline() }
+        if (table.real && running && again <= 0f) { again = AGAIN; if (table.seek() && moved()) { changed = age; outline() } }
         // It stays until the board is down on it, or a while, if this lesson has none.
         if (table.shown || age > chosen + 22f) fade = (fade - dt / 2.5f).coerceAtLeast(0f)
         flare = (flare - dt / 1.4f).coerceAtLeast(0f)
@@ -215,6 +217,9 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
     private companion object {
         /** How long the table found is shown before she comes. */
         const val SHOWN = 2f
+        /** She waits until the scan has left the table alone this long, but no longer than [LONGEST] after it was found. */
+        const val STILL = 1.5f
+        const val LONGEST = 5f
         /** Of the line round the table, and how far from a corner it begins to bend, in how many pieces. */
         const val WIDTH = 0.085f
         const val BEND = 0.10f

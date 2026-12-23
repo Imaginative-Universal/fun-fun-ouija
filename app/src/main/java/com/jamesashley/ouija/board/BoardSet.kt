@@ -236,6 +236,8 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
 
     /** What each outline came to: the same one is asked about again and again. */
     private val tidied = HashMap<List<P2>, List<P2>>()
+    /** The outline last written in the log. */
+    private var told = emptyList<P2>()
 
     /** Looks for a real table ([TableFit.choose]) and goes to it. False if there is none yet. */
     fun seek(): Boolean {
@@ -252,9 +254,9 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         val (top, p) = tops[pick.top]
         // While the scan is followed the board stays where it was put, as long as that is still on the table.
         val was = TableFit.Spot(P2(at.x, at.z), yaw)
-        val spot = if (real && abs(was.yaw - pick.spot.yaw) < 0.06f && abs(at.y - lift - p.at(was.at)) < 0.03f && TableFit.fits(edge, was)) was else pick.spot
-        if (!real) Log.i(Kit.TAG, "table: scanned " + raw[pick.top].outline.joinToString(" ") { "%.2f,%.2f".format(it.x, it.y) } + "; taken as " + edge.joinToString(" ") { "%.2f,%.2f".format(it.x, it.y) })
-        real = true
+        val spot = if (real && abs(was.yaw - pick.spot.yaw) < 0.02f && abs(at.y - lift - p.at(was.at)) < 0.03f && TableFit.fits(edge, was)) was else pick.spot
+        if (edge != told) Log.i(Kit.TAG, "table: scanned " + raw[pick.top].outline.joinToString(" ") { "%.2f,%.2f".format(it.x, it.y) } + "; taken as " + edge.joinToString(" ") { "%.2f,%.2f".format(it.x, it.y) })
+        real = true; told = edge
         // As high as the table is just there.
         at = Vector3(spot.at.x, p.at(spot.at) + lift, spot.at.y); yaw = spot.yaw
         outline = edge.map { Vector3(it.x, p.at(it) + lift, it.y) }
