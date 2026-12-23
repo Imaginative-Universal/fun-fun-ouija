@@ -108,7 +108,7 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   `tools/models/paperback.py`, and in run 5 she stands up behind the paper.
 - A beat with `"under"` and `"undertext"` has a second line that comes from behind the player while Koko speaks; `vo.py` records it too.
 - Menu and Quit are one tab on the table that unfolds when it is looked at or a finger comes near (`Host.menuFolded`, `Game.wantMenu`).
-- `breach/Throat.kt`: the mouth in the ceiling; it leans along the player's line of sight. Its pictures: `tools/models/throat_tex.py`.
+- `breach/Throat.kt`: the mouth in the ceiling; it leans along the player's line of sight, and at its end is the `Eye` from lesson 3's wall, which finds the player at the cue `found`. Its pictures: `tools/models/throat_tex.py`.
 - `docs/SPIKES.md`: what was proven, and what was not. `docs/LORE.md`: what the script borrows, and what is ours.
 
 ## Working here

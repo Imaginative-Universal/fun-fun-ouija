@@ -22,7 +22,6 @@ import com.jamesashley.ouija.kit.scene.place
 import com.jamesashley.ouija.kit.scene.smooth
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.LoadType
-import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
@@ -40,14 +39,14 @@ import kotlinx.coroutines.yield
 
 /**
  * The ceiling torn open: broken boards, and above them a gullet that climbs out of sight, ringed with teeth that turn,
- * and at the top of it something that opens. It bleeds into the room ([Blood]).
+ * and at the top of it the [Eye] from behind the wall, asleep, then looking for somebody. It bleeds into the room ([Blood]).
  */
 class Throat(private val ctx: SceneContext, table: BoardSet, private val around: Around) {
     private val blood = Blood(ctx, table, around)
     private val hole = Breach(ctx.root, PARKED, Quat(X_AXIS, (PI / 2).toFloat()), 0.95f, 23)
     /** The rings of teeth, each turning its own way. */
     private val rings = ArrayList<Entity>()
-    private val eye: Entity
+    private val eye = Eye()
     /** Black smoke that boils over the edge and hangs under the ceiling (Arcana Lab's Puff). */
     private val smoke = Puffs(26, Vector3(0f, 1.5f, 0f), Vector3(4f, 3f, 4f), "throat-smoke")
     private var over = Vector3(0f, 0f, 0f)
@@ -79,16 +78,10 @@ class Throat(private val ctx: SceneContext, table: BoardSet, private val around:
             }
             Log.i(Kit.TAG, "throat: gullet, boards and %d rings of teeth in %.0f ms".format(RINGS, (System.nanoTime() - t0) / 1e6))
         }
-        val look = UnlitMaterial.create().apply { setCullingMode(MaterialCullingMode.NONE); setBaseColor(Color4(0.9f, 0.8f, 0.75f, 1f)) }
-        textures("breach/eye.jpg", look)
-        eye = meshEntity("throat-eye", look) {
-            // Almond shaped: the lids are the edge of the mesh.
-            val n = 32
-            fun p(i: Int, s: Float): Vector3 { val x = -1f + 2f * i / n; return Vector3(x * 1.5f, s * 0.95f * cos(x * PI.toFloat() / 2), 0f) }
-            fun uv(v: Vector3) = Vector2(0.5f + v.x * 0.31f, 0.5f + v.y * 0.31f)
-            for (i in 0 until n) { val a = p(i, -1f); val b = p(i + 1, -1f); val c = p(i + 1, 1f); val d = p(i, 1f); quadUv(a, b, c, d, uv(a), uv(b), uv(c), uv(d)) }
-        }.place(centre(1f) + DOWN * 0.30f, Quat(X_AXIS, -kotlin.math.atan(LEAN)), 0.001f)
-        hole.world.addChild(eye)
+        // The very eye that looked through the wall in lesson 3. It fills the end of the gullet, facing down it; what is round it is skin.
+        ctx.scope.launch { Eye.load(); eye.whole() }
+        eye.root.place(eyeAt(), Quat(X_AXIS, -TILT), FILL)
+        hole.world.addChild(eye.root)
     }
 
     private fun textures(path: String, vararg m: UnlitMaterial) {
@@ -103,6 +96,11 @@ class Throat(private val ctx: SceneContext, table: BoardSet, private val around:
      * (+y here is towards them) along their own line of sight through the hole, or all they would see is its near wall.
      */
     private fun centre(s: Float): Vector3 { val z = BOTTOM + (TOP - BOTTOM) * s; return Vector3(0.10f * s * sin(1.7f * PI.toFloat() * s), LEAN * z + 0.08f * s * sin(2.3f * PI.toFloat() * s), z) }
+
+    private fun eyeAt() = centre(EYE_AT)
+
+    /** It has been looking about: now it has the player. */
+    fun find() { if (age > 0f && eye.finds != age - ASLEEP) { eye.finds = age - ASLEEP; Log.i(Kit.TAG, "throat: the eye finds the player after %.1f s".format(age)) } }
 
     /** How wide it is there, before its folds: a funnel that narrows to the eye. */
     private fun width(s: Float) = 1.08f - 0.56f * Math.pow(s.toDouble(), 0.75).toFloat()
@@ -159,13 +157,14 @@ class Throat(private val ctx: SceneContext, table: BoardSet, private val around:
     }
 
     private var moan = 0f
+    private var turn = 0f
     private var moans = 0
     var gentle = false
 
     /** Opens in the ceiling over [at], [height] above the floor. */
     fun open(at: Vector3, height: Float, yaw: Float) {
         hole.root.move(Vector3(at.x, ctx.floor + height, at.z), Quat(Vector3(0f, 1f, 0f), yaw) * Quat(X_AXIS, (PI / 2).toFloat()))
-        moan = 1.6f; age = 0f; closing = false; over = Vector3(at.x, ctx.floor + height, at.z)
+        eye.finds = NEVER; eye.gentle = gentle; turn = yaw; moan = 1.6f; age = 0f; closing = false; over = Vector3(at.x, ctx.floor + height, at.z)
         blood.open(Vector3(at.x, ctx.floor + height, at.z))
         hole.open()
     }
@@ -202,17 +201,25 @@ class Throat(private val ctx: SceneContext, table: BoardSet, private val around:
             val squeeze = 1f + (if (gentle) 0.02f else 0.05f) * sin(age * 1.1f - k * 0.7f)
             r.move(centre(ringAt(k)), Quat(Z_AXIS, way * 0.13f * sin(age * 0.5f + k)), squeeze)
         }
-        // It is a while before it opens, and it opens once.
-        val lid = smooth((age - 8f) / 2.6f)
-        eye.components[TransformComponent::class.java]?.setScaleVector(Vector3(EYE, EYE * lid.coerceAtLeast(0.004f), EYE))
+        // Where the player is, from the eye: into the hole's frame (its y is towards them, its z down), and then into the eye's.
+        val dx = ctx.eye.x - over.x; val dy = ctx.eye.y - over.y; val dz = ctx.eye.z - over.z; val c = cos(turn); val s = sin(turn)
+        val o = eyeAt(); val x = dx * c - dz * s - o.x; val y = dx * s + dz * c - o.y; val z = -dy - o.z
+        eye.update(dt, age - ASLEEP, x, y * cos(TILT) - z * sin(TILT), y * sin(TILT) + z * cos(TILT))
         blood.update(dt)
     }
 
     private companion object {
         const val RINGS = 7
-        const val EYE = 0.30f
+        /** How far up the gullet the eye is, and how much bigger than behind the wall: it fills it from side to side. */
+        const val EYE_AT = 0.90f
+        const val FILL = 1.30f
+        /** Seconds before it stirs, and no time at all: it finds the player when Koko says so ([find]). */
+        const val ASLEEP = 7f
+        const val NEVER = 1e6f
         /** Metres it goes away from the player for each metre up: from a chair, through a hole 1.3 m off and 0.7 to 1.1 m overhead. */
         const val LEAN = 1.3f
+        /** The gullet's lean, as an angle. */
+        val TILT = kotlin.math.atan(LEAN)
         /** Lengths a tooth is made of. */
         const val JOINTS = 4
         /** Down the gullet, out at the player. */

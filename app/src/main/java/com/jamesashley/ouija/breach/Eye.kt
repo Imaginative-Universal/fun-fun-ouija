@@ -84,6 +84,11 @@ class Eye {
 
     /** Makes the next part of it: one a frame, for each takes about 10 ms on the headset. */
     fun grow() { parts.removeFirstOrNull()?.invoke(); dress() }
+    /** All of it at once, for what is made while a lesson loads. */
+    fun whole() { while (parts.isNotEmpty()) grow(); dress() }
+
+    /** The age at which it finds the player; null: a couple of seconds after it wakes. Until then it looks about. */
+    var finds: Float? = null
 
     private fun pbr(c: Color4, rough: Float) = PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(c); setRoughness(rough); setMetallic(0f); setCullingMode(MaterialCullingMode.NONE) }
 
@@ -143,13 +148,14 @@ class Eye {
     fun update(dt: Float, age: Float, x: Float, y: Float, z: Float) {
         val slow = if (gentle) 1.6f else 1f
         val wake = AWAKE * slow
-        val found = age > wake + 2.1f * slow
+        val sees = finds ?: (wake + 2.1f * slow)
+        val found = age > sees
         // The lids part a crack, wait, and go wide.
         val crack = smooth((age - wake) / (0.7f * slow)) * 0.30f
         val wide = smooth((age - wake - 1.0f * slow) / (0.35f * slow))
-        val stare = if (found && !gentle) smooth((age - wake - 2.2f) / 0.15f) else 0f
+        val stare = if (found && !gentle) smooth((age - sees - 0.1f) / 0.15f) else 0f
         // Wide at the sight of the player; then the lid comes down to the pupil, and it is looking out from under it.
-        val glare = if (found) smooth((age - wake - 3.1f * slow) / 1.6f) else 0f
+        val glare = if (found) smooth((age - sees - 1.0f * slow) / 1.6f) else 0f
         var lift = (crack + (1f - crack) * wide) * (if (gentle) 0.72f else 0.74f + 0.22f * stare - 0.30f * glare)
         if (age > nextBlink && found) { blink = 0f; nextBlink = age + 3.5f + 5f * rnd.nextFloat(); if (rnd.nextFloat() < 0.2f) nextBlink = age + 0.45f }
         if (!found) nextBlink = age + 3.2f
@@ -164,7 +170,7 @@ class Eye {
         yaw += ((if (found) py else 0f) + toYaw - yaw) * k; pitch += ((if (found) pp else 0f) + toPitch - pitch) * k
         ball.move(Vector3(0f, 0f, 0f), yawQuat(yaw) * Quat(X_AXIS, -pitch))
         // The light shuts the pupil down; when it has the player it goes to a point, then swells slowly.
-        val want = if (!found) WIDE - 0.05f * wide else { val h = age - wake - 2.1f * slow; SMALL + (WIDE * 0.80f - SMALL) * smooth((h - 2.2f) / 6f) + 0.006f * sin(age * 1.9f) }
+        val want = if (!found) WIDE - 0.05f * wide else { val h = age - sees; SMALL + (WIDE * 0.80f - SMALL) * smooth((h - 2.2f) / 6f) + 0.006f * sin(age * 1.9f) }
         pupil += (want - pupil) * (dt * if (want < pupil) 7f else 2f).coerceAtMost(1f)
         wet?.set("Pupil", pupil, 0.0008f)
         // The upper lid rides with the gaze. Shut, they meet a little below the middle; they tremble while it sleeps.

@@ -50,7 +50,7 @@
     {"wait": 10},
     {"say": "l7_up", "text": "That isn't the sky. It's a throat, and it goes up a long way. Everybody who ever sat at a table like this one went up it.", "face": "stern"},
     {"wait": 5},
-    {"say": "l7_seen", "text": "There. It's seen you. It won't remember anybody else, now.", "face": "joy"},
+    {"say": "l7_seen", "cue": "seen you:found", "text": "There. It's seen you. It won't remember anybody else, now.", "face": "joy"},
     {"do": "snuff"},
     {"wait": 4},
     {"do": "ceiling_close"},

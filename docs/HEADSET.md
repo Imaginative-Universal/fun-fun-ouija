@@ -180,6 +180,8 @@ From the first version, still worth a look:
 - **The seal's beat** (lessons 7 and 8): a double thud from the middle of the table, quicker and louder under your hands.
   Does it come from the seal? Is it too much under her voice? `Mandala.throb`.
 - **The door**: the blows are heavier and sound as if the door were half as far away (`Door.NEAR`). Loud enough now?
+- **The eye in the mouth** (lesson 7, 23 December) is the eye from the wall in lesson 3 (`breach/Eye.kt`): asleep, then looking about, and it finds you at
+  "It's seen you". Do you know it again? Is it big enough from your chair? `Throat.FILL`, `EYE_AT`.
 - **The mouth in the ceiling** moans from inside itself. Does it come from above? It is new inside: broken boards, then a
   red gullet with rings of teeth, and the eye at the far end. Can you see all the way up from your chair?
 - **Drawing** (your name in lesson 5, the seal in lesson 7): the line burns itself in. Where it has got to is an ember with a thread
