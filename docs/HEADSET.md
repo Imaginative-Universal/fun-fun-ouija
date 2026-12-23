@@ -268,3 +268,14 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **Attic**: what sits in the corner is a model now, with too many arms, and should still be barely a shape. The corner goes dark first (5 s), and it shows out of the dark over the next 16: is it ever seen to arrive? Its arms take turns, slowly, and each is heard
   from where it is: joints as it goes, fingertips as they come down. Are they loud enough, and not too loud? Look away for a while: its head goes further over. The window: a moon (lesson 6), cloud, storm, then dust and locusts when he wakes.
 - **Playthrough 4, lesson 6**: a knife tapping the floor to the right. Look for her. Gentle: she only fades.
+
+## After the third card's play notes (new, 23 December; seen on the emulator only)
+
+- **The fogged glass** (3, lesson 3, after IN THE GLASS): a piece of your wall is dark glass. Three breaths fog it, a hand comes down it, an eye looks out
+  of the streak, blinks and is breathed over. Is the eye on your line, wherever you sit? Can you hear the breaths, the palm and the squeak, and from there?
+  Its times are at the end of `Fogged.kt`; the sounds are made by `tools/art/cold.py`.
+- **The pieces of the mirror** (3, lesson 5): the small ones reflect your own room, as the headset knows it: light and color, not a sharp picture. Pinch one
+  and twist, or move the hand: does it turn as you mean it to, and come near enough? The limits in `Glass.hands` are guesses. Gaze and pinch turns it by itself.
+- **The other room** (3, lessons 6 to 8): one of the last ones sits behind the table with his board. Does he keep his seat when you lean? Lilith stands on that
+  room's floor, beside him and then before the table, and no longer hangs in front of it.
+- **They linger** (3): what is at the edge of sight stays half a second longer for each stamp once you look at it. On trial: `Haunt.linger`.

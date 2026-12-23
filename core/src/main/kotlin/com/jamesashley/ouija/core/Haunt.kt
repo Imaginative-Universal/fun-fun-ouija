@@ -86,6 +86,10 @@ object Haunt {
 
     /** The one [ABOVE] does not come again until this many others have. */
     const val APART = 4
+    /** Where a player's facts keep the lesson she last came in. */
+    const val CAME = "witch"
+    /** Whether she may come in [lesson], having [last] come in that one (null: not in this playthrough): once a lesson at most, never two lessons running. */
+    fun overhead(lesson: Int, last: Int?): Boolean = last == null || lesson !in last..last + 1
 
     /** The sounds' dread in [run], from the lesson's own [dread]: later playthroughs start sooner and come on stronger. */
     fun dread(run: Int, dread: Float): Float = if (dread <= 0f) 0f else (dread + 0.07f * (run.coerceIn(1, Pact.RUNS) - 1)).coerceAtMost(1f)
@@ -95,6 +99,12 @@ object Haunt {
 
     /** Of the sounds the room would make, what share is heard: a new player has half of them between the first stamp and the second. */
     fun share(run: Int, stamps: Int): Float = if (run <= 1 && stamps == 1) 0.5f else 1f
+
+    /**
+     * Seconds that a figure at the edge of sight goes on standing there once it is looked at. In the third playthrough half a
+     * second for each stamp on the card; everywhere else it is gone at a glance.
+     */
+    fun linger(run: Int, stamps: Int): Float = if (run == 3) 0.5f * stamps else 0f
 
     /**
      * Until the Sight is given a new player should wonder whether there was anything at all. How many may come unbidden in the

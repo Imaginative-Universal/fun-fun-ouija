@@ -49,6 +49,7 @@ class Shade(private val ctx: SceneContext, private val reach: (Float) -> Float, 
     private val rags = Ribbons(STREAMS * (LONG - 1) + RAGS * (SHORT - 1), c, half, "shade-rags")
     private val bill = Puffs(SKIN + FLECKS, c, half, "shade-bill")
 
+    var linger = 0f
     var life: Apparition? = null
         private set
     var gentle = false
@@ -96,7 +97,7 @@ class Shade(private val ctx: SceneContext, private val reach: (Float) -> Float, 
     fun bring(heading: Float, looks: Int, big: Float) {
         bold = 0.35f * looks.coerceAtMost(4); size = big; mass = 0f; leaving = false
         a = heading; e = 0.55f; goA = a; goE = 0.15f + 0.3f * rnd.nextFloat(); wait = 1.5f; feel = 0f; walls = reach(a); ember = 0f
-        life = Apparition("shade", SightRule.SHY, walls, 22f)
+        life = Apparition("shade", SightRule.SHY, walls, 22f, linger)
         at = spot(); last = at
         for (j in 0 until N) { sp[j * 3] = at.x; sp[j * 3 + 1] = at.y + 0.02f * j; sp[j * 3 + 2] = at.z }
     }

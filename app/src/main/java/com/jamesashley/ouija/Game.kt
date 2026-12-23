@@ -308,7 +308,7 @@ class Ouija : FuiScene() {
         around = Around(ctx); delay(FRAME)
         unseen = Unseen(ctx, ghosts, around) { if (koko.shown) table.world(koko.at) else null }.also { it.director.enabled = false; it.blind = ctx.flag("still") }
         unseen.stirs = { p -> if (unseen.rule != SightRule.SHY) around.play(listOf("rattle", "voices", "board").random(), p, if (gentle) 0.2f else 0.45f) }
-        breaches = Breaches(ctx, ghosts).also { it.scratches = { p -> around.play("nails", p, if (gentle) 0.35f else 0.8f) }; it.flickers = { p -> around.play(Haunt.FLICKER, p, if (gentle) 0.3f else 0.7f) } }; delay(FRAME)
+        breaches = Breaches(ctx, ghosts).also { it.scratches = { p -> around.play("nails", p, if (gentle) 0.35f else 0.8f) }; it.cold = { n, p -> around.play(n, p, (if (n == "blow") 0.9f else 0.75f) * if (gentle) 0.5f else 1f) }; it.flickers = { p -> around.play(Haunt.FLICKER, p, if (gentle) 0.3f else 0.7f) } }; delay(FRAME)
         wax.join()
         spells = SpellTable(ctx, table, sounds, candles); delay(FRAME)
         seal = Seal(ctx, table, around); delay(FRAME)
@@ -333,6 +333,9 @@ class Ouija : FuiScene() {
             unseen.followers = story.pact.followers; unseen.rule = l.rule
             // Each playthrough after the first comes on harder, with its own sounds and things (core's Haunt).
             val run = story.pact.run; unseen.run = run; around.run = run
+            unseen.linger = Haunt.linger(run, story.pact.stamps)
+            unseen.overhead = { Haunt.overhead(story.pact.lesson, story.pact.facts[Haunt.CAME]?.toIntOrNull()) }
+            unseen.came = { story.pact.facts[Haunt.CAME] = story.pact.lesson.toString() }
             unseen.director.left = if (unseen.early) Haunt.few(story.pact.stamps) else null; unseen.director.slow = if (unseen.early) Haunt.EARLY else 1f
             unseen.director.dread = Haunt.dread(run, l.dread); unseen.director.enabled = l.dread > 0f; around.dread = Haunt.dread(run, l.dread)
             val below = l.beats.any { it.what == "cellar" }

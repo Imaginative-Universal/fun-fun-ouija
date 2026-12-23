@@ -24,15 +24,24 @@ class Relief(val nx: Int, val ny: Int, val xyz: FloatArray) {
         return Vector3(xyz[o], xyz[o + 1], xyz[o + 2])
     }
 
-    private fun mesh(name: String): MeshResource? {
+    /**
+     * The picture's surface, or the part of it in [part] (left, top, right, bottom, 0..1), which then has the whole of its own
+     * texture; [flip]: the place left for right, with a picture that is so already ([part] keeps its own way round);
+     * [toward]: that share of the way nearer to [eye], for what lies over the place itself.
+     */
+    fun mesh(name: String, part: FloatArray? = null, flip: Boolean = false, toward: Float = 0f, eye: Vector3 = Vector3(0f, 0f, 0f)): MeshResource? {
         val b = BakeMesh(); b.clear()
+        val x0 = part?.get(0) ?: 0f; val y0 = part?.get(1) ?: 0f; val wide = (part?.get(2) ?: 1f) - x0; val high = (part?.get(3) ?: 1f) - y0
         val p = FloatArray(12); val uv = FloatArray(8)
         for (j in 0 until ny) for (i in 0 until nx) {
+            if (part != null && (i.toFloat() / nx < x0 || (i + 1f) / nx > x0 + wide || j.toFloat() / ny < y0 || (j + 1f) / ny > y0 + high)) continue
             for (k in 0 until 4) {
-                val ii = i + if (k == 1 || k == 2) 1 else 0; val jj = j + if (k < 2) 1 else 0
+                val ii = i + if ((k == 1 || k == 2) != flip) 1 else 0; val jj = j + if (k < 2) 1 else 0
                 val o = (jj * (nx + 1) + ii) * 3
-                for (t in 0 until 3) p[k * 3 + t] = xyz[o + t]
-                uv[k * 2] = ii.toFloat() / nx; uv[k * 2 + 1] = 1f - jj.toFloat() / ny
+                val e = floatArrayOf(eye.x, eye.y, eye.z)
+                for (t in 0 until 3) p[k * 3 + t] = (xyz[o + t] + (e[t] - xyz[o + t]) * toward) * (if (flip && t == 0) -1f else 1f)
+                val u = (ii.toFloat() / nx - x0) / wide
+                uv[k * 2] = if (flip && part == null) 1f - u else u; uv[k * 2 + 1] = 1f - (jj.toFloat() / ny - y0) / high
             }
             b.quadUv(p, uv)
         }

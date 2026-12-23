@@ -1729,16 +1729,16 @@
   "item": "n2O7QiQnbfb8cYExXS8x"
  },
  "r3_l1_hand": {
-  "text": "Hand on the little heart, and I'll put mine on the other side. It takes two.",
+  "text": "Hand on the little heart, and I'll put mine on the other side. You, and me, and whoever comes to play. It always takes three.",
   "score": 1.0,
-  "heard": "Hand on the little heart, and I'll put mine on the other side. It takes two.",
-  "item": "1mSk2yJi8xGRcVmvnZe7"
+  "heard": "Hand on the little heart, and I'll put mine on the other side. You and me and whoever comes to play. It always takes three.",
+  "item": "TaDJs1tfCcgThd6zbOyw"
  },
  "r3_l1_three": {
-  "text": "Three? No, silly board. One, two. Me and you.",
+  "text": "Four? No, silly board. There's you, and me, and the spirit. That's three. Count again.",
   "score": 1.0,
-  "heard": "Three. No, silly board. One, two, me and you.",
-  "item": "cS6DNmUYYJUjl0wqLSY2"
+  "heard": "Four? No, silly board. There's you and me and the spirit. That's three. Count again.",
+  "item": "vsxn2E4Bm8Cz1aRKZr46"
  },
  "r3_l1_name": {
   "text": "Board, board, who's my favorite friend?",
@@ -1975,10 +1975,10 @@
   "item": "M7uSScGCU3Q6ZPhlrz3O"
  },
  "r3_l4_you": {
-  "text": "You can't see yourself in it. That's normal. You're sitting too far to the left of where you are.",
+  "text": "You can't see yourself in it. That's normal. It hasn't noticed you yet.",
   "score": 1.0,
-  "heard": "You can't see yourself in it? That's normal. You're sitting too far to the left of where you are.",
-  "item": "25xvsp0Gd1fMQbXC4LNF"
+  "heard": "You can't see yourself in it. That's normal. It hasn't noticed you yet.",
+  "item": "En4wg2bTtSwN4L2ZQyem"
  },
  "r3_l4_game": {
   "text": "There's a game for mirrors. Every child knows it. You say her name, and she comes. Six times. Other people say three, but they never finished.",
@@ -2005,10 +2005,10 @@
   "item": "tmeNOsUgvEFjQw8WwW0F"
  },
  "r3_l4_three": {
-  "text": "Bloody Mary. Three. There! Did you see? No. It was only your own door.",
+  "text": "Bloody Mary. Three. There! Did you see? No. It was only a door.",
   "score": 1.0,
-  "heard": "Bloody Mary. Three. There. Did you see? No, it was only your own door.",
-  "item": "VUeDWhErw9zkg31dsxr2"
+  "heard": "Bloody Mary, three there. Did you see? No, it was only a door.",
+  "item": "T3cgcnHjlj3b1vNfu5XP"
  },
  "r3_l4_look": {
   "text": "Look at me a moment. Good. Now look back.",
@@ -2095,10 +2095,10 @@
   "item": "iemcGXN4m3q1e7dcxoiy"
  },
  "r3_l5_burst": {
-  "text": "Oh! Look at it all. Don't catch them. Every one of those is a whole mirror.",
+  "text": "Oh! Look at it all. Your whole room's in every piece. Pinch one, and turn it around. See what's behind you.",
   "score": 1.0,
-  "heard": "Oh, look at it all. Don't catch them. Every one of those is a whole mirror.",
-  "item": "cchn9jKFowHpRElqVEhJ"
+  "heard": "Oh, look at it all. Your whole room's in every piece. Pinch one and turn it around. See what's behind you.",
+  "item": "mRb7RB5ub1dt1mEgkwwB"
  },
  "r3_l5_count": {
   "text": "So now she isn't in one mirror. She's in forty. That's just math.",
@@ -2137,16 +2137,16 @@
   "item": "tE2KAJ02PfvKCwqOfWLs"
  },
  "r3_l6_chair": {
-  "text": "See your room in there? See your chair? Now, who's sitting in it? Nobody. So who's sitting in yours?",
+  "text": "That isn't your room in there. It belongs to one of the last ones. See the table? See the empty chair? Keep looking. Somebody's still playing.",
   "score": 1.0,
-  "heard": "See your room in there? See your chair? Now, who's sitting in it? Nobody. So who's sitting in yours?",
-  "item": "Dk5a6n4pSMOHLKoixfq8"
+  "heard": "That isn't your room in there. It belongs to one of the last ones. See the table? See the empty chair? Keep looking. Somebody's still playing.",
+  "item": "ldbRCDUgIrYn6ke18VAE"
  },
  "r3_l6_still": {
-  "text": "That's it. Don't blink. You're much easier to move when you're looking at yourself.",
+  "text": "There he is. He only sat down for one game. Nobody ever told him he could stop.",
   "score": 1.0,
-  "heard": "That's it. Don't blink. You're much easier to move when you're looking at yourself.",
-  "item": "ER47tdSbfrZdUfBKtOKx"
+  "heard": "There he is. He only sat down for one game. Nobody ever told him he could stop.",
+  "item": "FWuiQuGmKvJRhqZEPJa6"
  },
  "r3_l6_grey": {
   "text": "It's only the color going. You won't need it. She hasn't got any.",
@@ -2155,16 +2155,16 @@
   "item": "KMCLIJ8kh4vQaTbHT20H"
  },
  "r3_l6_side": {
-  "text": "There. Your room's in the mirror, and you aren't in your room. Wave to the chair.",
+  "text": "There. Now his lamp's on, and yours has gone out. That's your light he's got. You're the one behind the glass now.",
   "score": 1.0,
-  "heard": "There, your room's in the mirror, and you aren't in your room. Wave to the chair.",
-  "item": "OcScH0B2oyChgCpzWQbo"
+  "heard": "There, now his lamp's on, and yours has gone out. That's your light he's got. You're the one behind the glass now.",
+  "item": "D86PSM7h1gwsrZoCNTyV"
  },
  "r3_l6_wrong": {
-  "text": "It's all still here. It's only the wrong way around. Your left's on your right, and your front door opens in.",
+  "text": "This is still your own room, all around you. It's only the wrong way around. Your left's on your right.",
   "score": 1.0,
-  "heard": "It's all still here. It's only the wrong way around. Your left's on your right, and your front door opens in.",
-  "item": "Z1iCKtyk9PPdMCvgayyC"
+  "heard": "This is still your own room, all around you. It's only the wrong way around. Your left's on your right.",
+  "item": "VdP09lkX4FHfyxc0rjl5"
  },
  "r3_l6_hers": {
   "text": "This is where she lives. It's always somebody's house. She never had one that was hers.",

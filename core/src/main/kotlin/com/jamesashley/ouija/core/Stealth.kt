@@ -36,15 +36,14 @@ class Stealth {
 }
 
 /** What is gone as soon as it is looked at, unless the head came round by stealth: then it is there a second longer. */
-class Linger(private val extra: Float = EXTRA) {
+class Linger(private val extra: Float = EXTRA, private val stay: Float = 0f) {
     private var seen = 0f
     fun clear() { seen = 0f }
     /** One frame: whether it is [looked] at, and by [slow] stealth. True: it goes now. */
     fun goes(dt: Float, looked: Boolean, slow: Boolean): Boolean {
         if (!looked) return false
-        if (!slow) return true
         seen += dt
-        return seen >= extra
+        return seen >= stay + if (slow) extra else 0f
     }
     companion object { const val EXTRA = 1f }
 }

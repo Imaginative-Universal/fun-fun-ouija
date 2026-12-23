@@ -504,6 +504,23 @@ class CoreTest {
         held.take("S"); assertEquals("S", run(held, 15) { away })
     }
 
+    /** In the third playthrough one that is looked at stays half a second for each stamp, in full view; elsewhere it goes at once. */
+    /** She who hangs above: once a lesson at most, never two lessons running, and a playthrough or a card begun again forgets it. */
+    @Test fun sheAboveComesSeldom() {
+        assertTrue(Haunt.overhead(3, null)); assertFalse(Haunt.overhead(3, 3)); assertFalse(Haunt.overhead(4, 3)); assertTrue(Haunt.overhead(5, 3)); assertTrue(Haunt.overhead(1, 3))
+        for (anew in listOf<(Pact) -> Unit>({ it.again(Random(1)) }, { it.over() })) { val p = Pact(); p.name = "ANN"; p.facts[Haunt.CAME] = "3"; anew(p); assertNull(p.facts[Haunt.CAME]) }
+    }
+
+    @Test fun theyLingerLongerWithEachStamp() {
+        assertEquals(0f, Haunt.linger(2, 6)); assertEquals(0f, Haunt.linger(3, 0)); assertEquals(2f, Haunt.linger(3, 4))
+        for (stamps in listOf(0, 1, 4)) {
+            val a = Apparition("figure", SightRule.SHY, stay = Haunt.linger(3, stamps)); repeat(180) { a.update(1f / 60, 70f) }
+            var n = 0; while (!a.caught) { a.update(1f / 60, 10f); n++; if (!a.caught) assertTrue(a.opacity > 0.9f) }
+            assertEquals(0.5f * stamps, n / 60f, 0.05f)
+            repeat(30) { a.update(1f / 60, 10f) }; assertTrue(a.gone)
+        }
+    }
+
     /** The shipped script: every lesson parses, and line ids are unique across the game. */
     @Test fun shippedScriptIsSound() {
         val files = File("../app/src/main/assets/script").walk().filter { it.extension == "json" }.toList()
