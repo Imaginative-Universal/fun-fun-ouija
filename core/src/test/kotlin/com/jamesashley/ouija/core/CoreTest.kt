@@ -664,18 +664,30 @@ class CoreTest {
 
     @Test fun onceIsNoAndTwiceIsYes() {
         val dt = 1f / 60
-        // The height of a hand that comes down at each of [at] and is up again a moment after; [stay] leaves it down at the end.
-        fun knock(vararg at: Float, stay: Boolean = false, both: Boolean = false): String? {
-            val k = Knocks(); var t = 0f
+        // A hand [high] over a table laid [off] metres wrong, that comes down at each of [at] in [quick] seconds and goes up as fast;
+        // [stay]: left down at the end. [slow]: the tracker gives a new place only every so many frames, and trembles.
+        fun knock(vararg at: Float, high: Float = 0.10f, off: Float = 0f, quick: Float = 0.10f, stay: Boolean = false, both: Boolean = false, slow: Int = 1): String? {
+            val k = Knocks(); var t = 0f; var h = 0f; var n = 0
             while (t < 6f && k.answer == null) {
-                val down = at.any { t >= it && t < it + 0.12f } || stay && t > at.last(); val h = if (down) 0.01f else 0.12f
-                k.update(dt, if (both) h else null, h); t += dt
+                if (n % slow == 0) {
+                    var y = high
+                    for (a in at) { val u = (t - a) / quick; if (u > -1f && u < 1f) y = minOf(y, high * abs(u)) ; if (stay && a == at.last() && u >= 0f) y = 0f }
+                    h = 0.008f + y + off + 0.0005f * (n / slow % 3 - 1)
+                }
+                k.update(dt, if (both) h else null, h); t += dt; n++
             }
             return k.answer
         }
         assertEquals("NO", knock(1f)); assertEquals("YES", knock(1f, 1.5f)); assertEquals("YES", knock(1f, 1.4f, 1.8f))
-        assertEquals("a hand put down to rest is no answer", null, knock(1f, stay = true))
-        assertEquals("the second one may stay", "YES", knock(1f, 1.5f, stay = true))
+        assertEquals("small quick ones", "YES", knock(1f, 1.25f, high = 0.025f, quick = 0.08f))
+        assertEquals("one of those", "NO", knock(1f, high = 0.025f, quick = 0.08f))
+        assertEquals("a table laid too low", "YES", knock(1f, 1.4f, high = 0.04f, off = 0.04f))
+        assertEquals("a table laid too high", "YES", knock(1f, 1.4f, high = 0.04f, off = -0.04f))
+        assertEquals("a tracker at 30 a second", "YES", knock(1f, 1.4f, high = 0.05f, slow = 2))
+        assertEquals("the hand left lying there", "NO", knock(1f, stay = true))
+        assertEquals("and after the second", "YES", knock(1f, 1.5f, stay = true))
+        assertEquals("a hand put down to rest is no answer", null, knock(2f, quick = 0.9f, stay = true))
+        assertEquals("a hand waved over the table", null, knock(1f, 1.5f, off = 0.12f))
         assertEquals("nobody knocked", null, knock(99f))
         val c = Knocks(); c.click(); repeat(120) { c.update(dt, null, null) }; assertEquals("NO", c.answer)
     }

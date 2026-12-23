@@ -5,6 +5,7 @@ import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.board.BoardSet
 import com.jamesashley.ouija.core.Beat
+import com.jamesashley.ouija.core.Knocks
 import com.jamesashley.ouija.core.Lesson
 import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.kit.SceneContext
@@ -57,7 +58,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     private var clock = 0f
     private var working = 0f
     private var armed = false
-    private val high = FloatArray(2) { 1f }
+    private val knocks = Knocks()
     private var answers = -1f
     private var nth = 0
     private var snips = 0
@@ -152,22 +153,17 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     private fun rap(b: Beat, dt: Float): Boolean {
         asked += dt
         if (asked > WAIT) { asked = 0f; armed = false; Log.i(Kit.TAG, "frights: no knock came"); return true }
-        for (k in 0..1) {
-            var low = 1f
-            for (f in 0 until 4) for (j in intArrayOf(Joint.prox(f), Joint.prox(f) + 1, Joint.tip(f))) ctx.jointPos[k * Joint.N + j]?.let { table.local(it) }?.let { p -> if (abs(p.x) < 0.7f && abs(p.z) < 0.5f) low = minOf(low, p.y) }
-            if (low > 0.9f) { high[k] = 0f; continue }
-            if (low < 0.12f) working = 0.4f
-            // It has to come down from above the table, and quickly; a hand that lies there is not a knock.
-            high[k] = maxOf(high[k] - dt * 0.12f, low)
-            if (low < 0.022f && high[k] > 0.055f) { high[k] = 0f; return knocked(b.num("n", 1f).toInt()) }
-            if (low < 0.022f) high[k] = 0f
-        }
+        val l = table.knuckles(0); val r = table.knuckles(1)
+        if (l != null && l < 0.12f || r != null && r < 0.12f) working = 0.4f
+        // It has to come down, and quickly; a hand that is laid there is not a knock.
+        knocks.update(dt, l, r)
+        if (knocks.struck) { knocks.clear(); return knocked(b.num("n", 1f).toInt()) }
         return false
     }
 
     private fun knocked(n: Int): Boolean {
         asked = 0f; fake = 0f; ctx.fake[1] = null
-        around.play("rap", table.world(Vector3(0.1f, 0f, 0f)), 0.35f)
+        around.rap(table.world(Vector3(0.1f, 0f, 0f)), 0.7f)
         answers = 0.85f; nth = n
         return true
     }
@@ -185,7 +181,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
     override fun clear() {
         flicker.clear()
         if (on == "squat" || on == "corner") shroud.draw(0f, ctx.eye, PARKED, 1f, 0f)
-        blackout = -1f; on = ""; film?.hide(); dark.level = 0f; held = 0f; asked = 0f; fake = 0f; answers = -1f; snips = 0; working = 0f; high.fill(0f)
+        blackout = -1f; on = ""; film?.hide(); dark.level = 0f; held = 0f; asked = 0f; fake = 0f; answers = -1f; snips = 0; working = 0f; knocks.clear()
     }
 
     override fun update(dt: Float) {
@@ -194,7 +190,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
             answers -= dt
             if (answers <= 0f) {
                 val from = when (nth) { 1 -> off(0.7f, 3.8f, 1.2f); 2 -> off(2.8f, 1.6f, 1.0f); else -> under() }
-                around.play("rap", from, (if (nth == 3) 1f else 0.85f) * if (gentle()) 0.6f else 1f)
+                around.rap(from, (if (nth == 3) 1f else 0.85f) * if (gentle()) 0.6f else 1f)
                 Log.i(Kit.TAG, "frights: answered from ${listOf("the far wall", "behind", "under the table")[(nth - 1).coerceIn(0, 2)]}")
             }
         }

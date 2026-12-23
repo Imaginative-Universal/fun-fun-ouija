@@ -56,6 +56,9 @@ class Around(private val ctx: SceneContext) {
 
     /** Plays [name] at [at] (root frame), moving to [to] while it lasts. */
     fun play(name: String, at: Vector3, volume: Float = 1f, to: Vector3? = null) { start(name, at, volume, to, 0f) }
+    private var raps = 0
+    /** One knock on wood; no two running are the same. */
+    fun rap(at: Vector3, volume: Float) { raps++; play("rap${1 + raps % 3}", at, volume) }
 
     private class Told { var next = 0f; var n = 0; var asked = 0f }
     private val told = HashMap<String, Told>()
@@ -292,7 +295,7 @@ class Around(private val ctx: SceneContext) {
             // The Devil on the card.
             "chains" to 6.2f,
             // The poppet and who it was, the button and who that was, the boy under the table, and what comes out of the wall.
-            "cryfar" to 2.0f, "crynear" to 1.5f, "gasp" to 1.0f, "press" to 0.8f, "fall" to 2.1f, "mew" to 1.6f, "bell" to 1.1f, "rap" to 0.9f, "claps" to 1.5f, "taps" to 1.1f, "spiders" to 9.6f, "shears" to 4.7f,
+            "cryfar" to 2.0f, "crynear" to 1.5f, "gasp" to 1.0f, "press" to 0.8f, "fall" to 2.1f, "mew" to 1.6f, "bell" to 1.1f, "rap1" to 0.4f, "rap2" to 0.4f, "rap3" to 0.4f, "claps" to 1.5f, "taps" to 1.1f, "spiders" to 9.6f, "shears" to 4.7f,
             // The seal's own beat, the mouth in the ceiling, and hers (tools/art/deep.py).
             "throb" to 1.2f, "maw1" to 10.5f, "maw2" to 10.5f, "maw3" to 10.5f, "drool1" to 3.5f, "drool2" to 4.0f,
             // Going by behind; and the shock at the end of the basement, one for each side.

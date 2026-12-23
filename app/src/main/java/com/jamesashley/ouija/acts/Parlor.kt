@@ -106,12 +106,11 @@ class Parlor(private val ctx: SceneContext, private val table: BoardSet, private
         if (b.what != "knocks") return null
         if (asked == 0f) { knocks.clear(); if (top.getParent() == null) table.root.addChild(top.place(Vector3(0f, 0.01f, 0.05f))) }
         asked += dt
-        val low = Array<Float?>(2) { null }
-        for (k in 0..1) for (f in 0 until 4) for (j in intArrayOf(Joint.prox(f), Joint.prox(f) + 1, Joint.tip(f))) ctx.jointPos[k * Joint.N + j]?.let { table.local(it) }?.let { p ->
-            if (abs(p.x) < 0.75f && abs(p.z) < 0.55f && p.y > -0.08f) low[k] = minOf(low[k] ?: 9f, p.y)
-        }
-        if (low.any { it != null && it < 0.14f }) working = 0.5f
-        knocks.update(dt, low[0], low[1])
+        val l = table.knuckles(0); val r = table.knuckles(1)
+        if (l != null && l < 0.14f || r != null && r < 0.14f) working = 0.5f
+        val was = knocks.fell
+        knocks.update(dt, l, r)
+        if (knocks.fell != was) Log.i(Kit.TAG, "parlor: a hand fell %.3f m at %.2f m/s, to %.3f".format(knocks.fell, knocks.speed, knocks.stopped))
         if (knocks.struck) heard()
         val said = knocks.answer ?: if (asked > LEFT) "YES".also { Log.i(Kit.TAG, "parlor: nobody knocked") } else return false
         keep(b.text("fact"), said); done()
@@ -120,7 +119,7 @@ class Parlor(private val ctx: SceneContext, private val table: BoardSet, private
     }
     private fun heard() {
         working = 1f
-        around.play("rap", table.world(Vector3(0.05f, 0f, 0.05f)), 0.3f)
+        around.rap(table.world(Vector3(0.05f, 0f, 0.05f)), 0.7f)
         echoes += 0.34f to off(2.4f - 1.1f * knocks.count, 1.7f, -0.1f)
         Log.i(Kit.TAG, "parlor: knock ${knocks.count}")
     }
@@ -151,8 +150,8 @@ class Parlor(private val ctx: SceneContext, private val table: BoardSet, private
     override fun update(dt: Float) {
         clock += dt; working -= dt
         val k = if (gentle()) 0.5f else 1f
-        if (left > 0) { until -= dt; if (until <= 0f) { left--; until = 0.42f; around.play("rap", from(), 0.95f * k) } }
-        for (i in echoes.indices.reversed()) { val (w, p) = echoes[i]; if (w - dt <= 0f) { echoes.removeAt(i); around.play("rap", p, 0.9f * k) } else echoes[i] = (w - dt) to p }
+        if (left > 0) { until -= dt; if (until <= 0f) { left--; until = 0.42f; around.rap(from(), 0.95f * k) } }
+        for (i in echoes.indices.reversed()) { val (w, p) = echoes[i]; if (w - dt <= 0f) { echoes.removeAt(i); around.rap(p, 0.9f * k) } else echoes[i] = (w - dt) to p }
         if (t >= 0f) play(dt, k)
     }
 

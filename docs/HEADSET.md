@@ -236,7 +236,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **The sheet** (3, lesson 6): to the left. It is lower each time you look away and back.
 - **The boy** (3, lesson 7): a bell under the table. LOOK DOWN between your knees. Too near, too loud? Gentle has the bell only.
 - **Knocking** (4, lesson 2): knock on the real table, three times. Heard at the first knock? Does a hand that only lies down set it off?
-  `Frights.rap`.
+  `Frights.rap`; a knock is now known by its movement (`Knocks`: it falls 1.3 cm or more, quickly, and stops within 8.5 cm of the table).
 - **The light going** (4, lesson 3): slow, three times, somebody nearer each time. Comfortable?
 - **The box again, and the walker** (4, lesson 5); **the poppet on a chair** (4): on your real chair or sofa, facing you?
 - **Spiders** (5, lesson 2): out of a crack in a real wall, over it and down to the floor. On the wall, not in front of it? Do they reach you?
@@ -251,7 +251,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **Slow turn**: turn the head very slowly toward something at the edge of sight. It should stay about a second in full view; a quick turn still ends it.
   `Stealth.SLOW` (18 degrees a second) is a guess.
 - **Second playthrough's ghosts**: different figures, and never the same crawler twice running.
-- **Knocks** (lesson 5): knock on the real table with a fist or fingers, once for no, twice for yes. Is each knock counted once? `Knocks.HIGH`, `LOW`.
+- **Knocks** (lesson 5): knock on the real table with a fist or fingers, once for no, twice for yes. Is each knock counted once? On 22 December only one in many was: the log now says how each hand fell (`parlor: a hand fell`), `Knocks.FALL`, `FAST`, `NEAR`. The knocks are wood now, not a pan (`tools/art/raps.py`).
 - **The instruments**: tambourine, violin and trumpet are heard each from its own place, and stop dead before they fall.
 - **Souls and sitters**: loud enough now? Each soul is heard from where it is; a breath beside the head with mist from it every 6 to 12 seconds.
 - **Tentacles**: a gurgle from the hole, slime that follows the arms, a slurp when they go.

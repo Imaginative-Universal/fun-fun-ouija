@@ -2,57 +2,84 @@ package com.jamesashley.ouija.core
 
 /**
  * Counts knocks on the table as a séance does: once for no, twice for yes. A hand is watched by the height of its lowest
- * knuckle or fingertip over the table. A knock is a hand that was up and comes down; one that then stays there was only put
- * down to rest, and does not count alone.
+ * knuckle or fingertip over the table.
+ *
+ * A knock is known by how the hand moves, not by the height it comes to: the scan may lay the table a few centimetres off,
+ * and knuckles rise only two or three between one knock and the next. It comes down, quickly, and stops short, somewhere
+ * near the table. A hand that is lowered to rest comes slowly.
  */
 class Knocks {
-    private val up = BooleanArray(2)
-    private val rested = FloatArray(2)
-    private var last = -1
+    private class Hand {
+        /** Seconds, on [clock]: when it was last at the top of its fall, when lowest, when last seen. */
+        var topAt = 0f; var lowAt = 0f; var seen = -9f
+        /** Metres: the top of the fall, the lowest since; [down]: this fall has been counted, or was none. */
+        var top = 0f; var low = 0f; var down = true
+    }
+    private val hands = Array(2) { Hand() }
+    private var clock = 0f
     private var quiet = 0f
     var count = 0
         private set
     /** A knock was heard this frame. */
     var struck = false
         private set
+    /** What the last fall was like: metres it fell, metres a second, metres over the table where it stopped. For the log. */
+    var fell = 0f; private set
+    var speed = 0f; private set
+    var stopped = 0f; private set
     /** The answer, once the knocking has stopped: "YES" or "NO"; null until then. */
     var answer: String? = null
         private set
 
-    fun clear() { up.fill(false); rested.fill(0f); last = -1; quiet = 0f; count = 0; struck = false; answer = null }
+    fun clear() { for (h in hands) { h.seen = -9f; h.down = true }; quiet = 0f; count = 0; struck = false; answer = null }
 
     /** One frame: metres over the table of the left and the right hand; null where none is tracked. */
     fun update(dt: Float, left: Float?, right: Float?) {
-        struck = false
+        struck = false; clock += dt
         if (answer != null) return
-        for (k in 0..1) {
-            val h = if (k == 0) left else right
-            if (h == null) { up[k] = false; rested[k] = 0f; continue }
-            if (h > HIGH) { up[k] = true; rested[k] = 0f }
-            else if (h < LOW) {
-                rested[k] += dt
-                if (up[k]) { up[k] = false; hit(k) }
-            }
-        }
+        watch(hands[0], left, dt); watch(hands[1], right, dt)
         if (count == 0) return
         quiet += dt
-        // Laid on the table and left there: that was no knock.
-        if (count == 1 && last >= 0 && rested[last] > REST) { count = 0; quiet = 0f; last = -1; return }
-        if (quiet > (if (count == 1) REST else 0f) + PAUSE) answer = if (count == 1) "NO" else "YES"
+        if (quiet > if (count == 1) SECOND else PAUSE) answer = if (count == 1) "NO" else "YES"
+    }
+
+    private fun watch(h: Hand, y: Float?, dt: Float) {
+        // Lost for a moment, as a fast hand is, it goes on from where it was.
+        if (y == null) return
+        if (clock - h.seen > LOST) { h.top = y; h.low = y; h.topAt = clock; h.lowAt = clock; h.down = true }
+        h.seen = clock
+        if (y < h.low - STILL) { h.low = y; h.lowAt = clock; h.down = false }
+        // It has stopped: it is on its way up again, or has come no lower for a moment.
+        if (!h.down && (y > h.low + TURN || clock - h.lowAt > HELD)) {
+            h.down = true
+            val d = h.top - h.low; val v = d / (h.lowAt - h.topAt).coerceAtLeast(0.03f)
+            if (d >= FALL) { fell = d; speed = v; stopped = h.low; if (v >= FAST && h.low < NEAR) hit() }
+            h.top = y; h.topAt = clock; h.low = y; h.lowAt = clock
+        }
+        // Lowered slowly, it takes the top of the next fall down with it.
+        if (h.down) { h.top -= DRIFT * dt; if (y >= h.top - STILL) { h.topAt = clock; h.top = maxOf(h.top, y) }; h.low = minOf(h.top, y); h.lowAt = clock }
     }
 
     /** A knock that was not made by a hand that can be seen: a controller's click. */
-    fun click() { struck = false; if (answer == null) hit(-1) }
+    fun click() { struck = false; if (answer == null) hit() }
 
-    private fun hit(k: Int) { count++; struck = true; quiet = 0f; last = k }
+    private fun hit() { count++; struck = true; quiet = 0f }
 
     companion object {
-        /** Metres over the table a hand must have been up, and how low it must come. */
-        const val HIGH = 0.050f
-        const val LOW = 0.024f
-        /** Seconds a hand may stay down after a knock. */
-        const val REST = 0.9f
-        /** Seconds of quiet that end the answer. */
-        const val PAUSE = 0.6f
+        /** Metres a hand must fall, metres a second at the least, and how near the table it must stop. */
+        const val FALL = 0.013f
+        const val FAST = 0.16f
+        const val NEAR = 0.085f
+        /** Metres a second: a hand lowered no faster than this is not falling. */
+        const val DRIFT = 0.10f
+        /** Metres: less than this is the tracker's own trembling; and how far up again is a turn. */
+        const val STILL = 0.0015f
+        const val TURN = 0.004f
+        /** Seconds without coming lower that are a stop; and out of sight before it is another hand. */
+        const val HELD = 0.05f
+        const val LOST = 0.25f
+        /** Seconds a second knock is waited for, and of quiet that end the answer. */
+        const val SECOND = 1.3f
+        const val PAUSE = 0.7f
     }
 }

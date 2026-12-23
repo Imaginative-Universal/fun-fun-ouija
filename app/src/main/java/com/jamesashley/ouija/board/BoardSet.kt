@@ -271,6 +271,12 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         return Vector3(at.x + p.x * c + p.z * s, at.y + p.y, at.z - p.x * s + p.z * c)
     }
 
+    /** Metres over the table of the lowest knuckle or fingertip of hand [k]; null: it is not there. */
+    fun knuckles(k: Int): Float? {
+        var low: Float? = null
+        for (f in 0 until 4) for (n in 0..3) { val p = local(ctx.jointPos[k * Joint.N + Joint.prox(f) + n] ?: continue); if (kotlin.math.abs(p.x) < 0.75f && kotlin.math.abs(p.z) < 0.55f && p.y > -0.10f) low = minOf(low ?: 9f, p.y) }
+        return low
+    }
     fun local(p: Vector3): Vector3 {
         val c = cos(yaw); val s = sin(yaw); val x = p.x - at.x; val z = p.z - at.z
         return Vector3(x * c - z * s, p.y - at.y, x * s + z * c)
