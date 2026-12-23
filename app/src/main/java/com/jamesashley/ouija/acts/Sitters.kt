@@ -64,6 +64,8 @@ class Sitters(private val ctx: SceneContext, private val table: BoardSet, privat
     private var rest = 4f
     private var whose = 0
     private var breath = -1f
+    /** Where the player's head was as it began, in the table's frame: it hangs in the room, and does not go with them. */
+    private var lips = Vector3(0f, 0f, 0f)
     /** Their hands are on the table. */
     val seated get() = here || out > 0f
 
@@ -98,10 +100,12 @@ class Sitters(private val ctx: SceneContext, private val table: BoardSet, privat
     }
 
     /** They draw back; [now]: they are simply not there. */
-    fun leave(now: Boolean = false) { here = false; if (now) { out = 0f; watched = 0f; for (s in both) s.root.move(PARKED) } }
+    fun leave(now: Boolean = false) { here = false; if (now) { out = 0f; watched = 0f; breath = -1f; for (s in both) s.root.move(PARKED) } }
 
     /** One frame. True at the moment she must tell the player not to look. */
     fun update(dt: Float): Boolean {
+        // What was breathed out thins away also when they who breathed are gone: left as it was, it hung before the eyes for good.
+        if (breath >= 0f) { breath += dt; if (breath > LASTS[whose] + 2.5f) { breath = -1f; Log.i(Kit.TAG, "seance: the breath is gone") } }
         if (!ready || !here && out <= 0f) { watched = 0f; return false }
         if (here && !told) { told = true; for (s in both) around.play("drag", s.at(ELBOW), 1f, s.at(HAND)); Log.i(Kit.TAG, "seance: a hand on either side") }
         clock += dt; quiet += dt; breathing(dt)
@@ -132,18 +136,17 @@ class Sitters(private val ctx: SceneContext, private val table: BoardSet, privat
 
     /** Now and then one of them breathes out, close beside the player's own head. */
     private fun breathing(dt: Float) {
-        if (breath >= 0f) { breath += dt; if (breath > LASTS[whose] + 2.5f) breath = -1f }
         if (!here || out < 0.9f) return
         rest -= dt
         // Between the breaths, a nail on the wood, by the player's own hand.
         around.presence("sitters", dt, listOf("taps", "nails"), 13f, 0.7f, 8f) { both[1 - whose].at(HAND) }
         if (rest > 0f || breath >= 0f) return
-        rest = 6f + 6f * (0.5f + 0.5f * sin(clock * 7.7f)); whose = 1 - whose; breath = 0f
+        rest = 6f + 6f * (0.5f + 0.5f * sin(clock * 7.7f)); whose = 1 - whose; breath = 0f; lips = table.local(ctx.eye)
         around.play(if (whose == 0) "beside1" else "beside2", head(both[whose].side, 0f, 0f), if (around.gentle) 0.45f else 1f)
         Log.i(Kit.TAG, "seance: a breath on the ${if (whose == 0) "left" else "right"}")
     }
-    /** Beside the player's head on [side], [on] metres further toward the table and [near] metres nearer to them. */
-    private fun head(side: Float, on: Float, near: Float): Vector3 { val e = table.local(ctx.eye); return table.world(Vector3(e.x + side * (0.40f - near), e.y - 0.07f, e.z - 0.02f - on)) }
+    /** Beside where the player's head was ([lips]) on [side], [on] metres further toward the table and [near] metres nearer to them. */
+    private fun head(side: Float, on: Float, near: Float): Vector3 = table.world(Vector3(lips.x + side * (0.40f - near), lips.y - 0.07f, lips.z - 0.02f - on))
 
     /** It is cold where they are: what they breathe out can be seen, going forward past the player's cheek. */
     fun mist(smoke: Puffs) {

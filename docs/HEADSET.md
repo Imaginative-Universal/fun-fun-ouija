@@ -289,6 +289,8 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **The table's edges** (23 December): the line round the table was some 9 cm short and up to 5 degrees askew, because the
   fit cut into the scan's rounded corners. Now a rectangle is fitted at any angle (`TableFit.tidy`), and an older reading under
   the table is passed over. Do all four sides lie on the real edges? Every outline is in the log: `table: scanned ...; taken as ...`.
+- **The thing in the attic's corner** (2, lesson 6; 23 December) sits still: it no longer turns after your head. Lean from side to side. Its head still goes further over while you look away.
+- **The breath beside you** (2, lessons 4 and 5; 23 December): the mist hung before the eyes for good if the hands withdrew in the middle of it. Now it thins away, and stays where it was breathed.
 - **The bill** (all cards): it takes ordinary things now: candy (if you were asked, and said you like it) or a first kiss; sleep, and an itch for each pin;
   a song's words, the oldest friend; fire's warmth, anything green; every dog. Twenty new lines, heard by nobody yet. A card begun before has them in place of the old ones.
 - **They linger** (3): what is at the edge of sight stays half a second longer for each stamp once you look at it. On trial: `Haunt.linger`.

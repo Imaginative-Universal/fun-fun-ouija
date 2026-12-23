@@ -198,12 +198,15 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         for ((n, m) in STIRS.withIndex()) {
             val now = if (stirred >= was) m.at > was && m.at <= stirred else m.at > was || m.at <= stirred
             if (!now) continue
-            val dx = ctx.eye.x - foot.x; val dz = ctx.eye.z - foot.z; val d = hypot(dx, dz).coerceAtLeast(0.05f); val fx = dx / d; val fz = dz / d
+            val fx = sin(faces); val fz = cos(faces)
             val at = Vector3(foot.x + m.hand.x * fz + m.hand.z * fx, foot.y + m.hand.y, foot.z - m.hand.x * fx + m.hand.z * fz)
             Log.i(Kit.TAG, "attic: %s at %.1f s, %.1f m off".format(if (m.lands) "its fingers come down" else "a joint gives", m.at, hypot(at.x - ctx.eye.x, at.z - ctx.eye.z)))
             around.play(if (m.lands) "tips" else "joint${1 + n % 3}", at, m.loud * (if (gentle()) 0.5f else 1f))
         }
     }
+
+    /** Which way it sits: toward where the player was when it was put there. It never turns after them; a thing that swivels is a picture on a stand. */
+    private var faces = 0f
 
     /** Looked at, it is only a shape, and the hum is louder. Looked away from, its head goes further over. */
     private fun sitting(dt: Float) {
@@ -214,7 +217,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         // and then the dark thins, more slowly still, and it is what does not.
         if (on) came += dt else came = 0f
         sat = if (on) smooth((came / DARKENS).coerceIn(0f, 1f)) else ease(sat, 0f, dt, 0.8f)
-        if (on && going < 0f && !placed && came > DARKENS + 0.6f) { placed = true; Log.i(Kit.TAG, "attic: it is in the dark of the corner") }
+        if (on && going < 0f && !placed && came > DARKENS + 0.6f) { placed = true; faces = atan2(ctx.eye.x - p.x, ctx.eye.z - p.z); Log.i(Kit.TAG, "attic: it is in the dark of the corner, turned %.0f deg".format(Math.toDegrees(faces.toDouble()))) }
         val since = came - DARKENS - 0.6f
         var solid = if (on) smooth(since / THINS) else 1f; var lit = if (on) smooth((since - THINS) / 6f) else 1f
         var cover = if (on) sat * (1f - solid) else 0f
@@ -236,7 +239,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         if (a > 45f) itsTurn = ease(itsTurn, TURNS[poseOf], dt, 0.4f)
         val g = LIT * sat * lit * (if (gentle()) 0.6f else 1f)
         its?.solid(solid); its?.skin?.setBaseColor(Color4(g, g, g, 1f))
-        e.move(if (placed) p else PARKED, ctx.facing(p)); itsHead?.move(neck, Quat(OVER, itsTurn))
+        e.move(if (placed) p else PARKED, yawQuat(faces)); itsHead?.move(neck, Quat(OVER, itsTurn))
         shroud.draw(dt, ctx.eye, p, TALL, sat, 0.88f, 1f, cover)
         hush -= dt
         // Under everything, always: and nearer than it is, when it is being looked at.
