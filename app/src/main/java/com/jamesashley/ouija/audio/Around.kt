@@ -290,6 +290,8 @@ class Around(private val ctx: SceneContext) {
             "scream" to 1.6f, "jaw" to 1.3f, "nape" to 3.5f, "nails" to 1.8f, "palm" to 0.9f, "squeak" to 2.4f, "letin1" to 3.7f, "letin2" to 10.4f, "thanks" to 2.0f,
             // What the figures are heard by, and the picture breaking as one becomes another.
             "tick" to 2.0f, "wet" to 2.5f, "wheeze" to 2.5f, "moan" to 2.0f, "drag" to 1.9f, "flicker" to 0.8f,
+            // Each figure's own call (tools/art/calls.py).
+            "call_bent1" to 2.3f, "call_bent2" to 2.4f, "call_bride1" to 2.5f, "call_bride2" to 2.7f, "call_crawl1" to 2.5f, "call_crawl2" to 2.8f, "call_creep1" to 3.0f, "call_creep2" to 3.2f, "call_hands1" to 2.5f, "call_hands2" to 2.7f, "call_lilith1" to 1.8f, "call_lilith2" to 1.9f, "call_old1" to 2.4f, "call_old2" to 2.6f, "call_pazuzu1" to 1.7f, "call_pazuzu2" to 1.9f, "call_sewn1" to 2.0f, "call_sewn2" to 2.2f, "call_shroud1" to 2.3f, "call_shroud2" to 2.4f, "call_sit1" to 2.1f, "call_sit2" to 2.2f, "call_tall1" to 2.7f, "call_tall2" to 2.9f, "call_veil1" to 2.6f, "call_veil2" to 2.8f, "call_widow1" to 2.5f, "call_widow2" to 2.8f, "call_witch1" to 2.8f, "call_witch2" to 3.0f,
             // The barred door.
             "pound" to 1.6f, "bend" to 2.4f,
             // The Devil on the card.

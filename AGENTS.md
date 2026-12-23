@@ -43,7 +43,8 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 - **A slow turn is rewarded** (owner, December 2026; the whole game). A quick glance ends whatever is at the edge of sight at once; a head
   turned by stealth (core `Stealth`, `ctx.slow`) lets it stay a second longer (`Linger`). Every new thing at the edge of sight asks both.
 - **What can be looked at straight is heard from where it is** (owner, December 2026: spatial sound is the game's secret sauce). Use
-  `Around.presence`, or `follow` for what moves. Silence is the exception and is chosen; the silent
+  `Around.presence`, or `follow` for what moves. Every figure at the edge of sight has a call of its own (core `Haunt.CALLS`, `tools/art/calls.py`),
+  to make the player look; a new figure needs one. Silence is the exception and is chosen; the silent
   ones are the shadows (`Shade`). Add to this list or add a sound.
 - Whoever came through is met again at the edge of sight in that name's later playthroughs (`Pact.followers`).
 - The fifth is the real end (`Pact.FREE`): the spells she taught are used on her, the others flee, and the name is

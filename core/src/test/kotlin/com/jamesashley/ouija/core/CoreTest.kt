@@ -553,12 +553,19 @@ class CoreTest {
         for (anew in listOf<(Pact) -> Unit>({ it.again(Random(1)) }, { it.over() })) { val p = Pact(); p.name = "ANN"; p.facts[Haunt.CAME] = "3"; anew(p); assertNull(p.facts[Haunt.CAME]) }
     }
 
+    @Test fun eachOfThemHasItsOwnSound() {
+        val heard = Haunt.CALLS.flatMap { f -> listOf(0, 1).map { Haunt.voice(f, it) } }
+        assertEquals("no two alike", heard.size, heard.toSet().size); assertTrue(Haunt.ALL.containsAll(heard))
+        for (f in Haunt.WOMEN + Haunt.LOW + Haunt.HERS + listOf(Haunt.ABOVE, "veil", "bent", "old", "sit", "lilith", "pazuzu")) assertTrue(f, f in Haunt.CALLS)
+        assertEquals(Haunt.voice("tall", 1), Haunt.voice("steps", 1)); assertEquals(1, Haunt.calls(true))
+    }
+
     @Test fun theyLingerLongerWithEachStamp() {
-        assertEquals(0f, Haunt.linger(2, 6)); assertEquals(0f, Haunt.linger(3, 0)); assertEquals(2f, Haunt.linger(3, 4))
+        assertEquals(0f, Haunt.linger(2, 6)); assertEquals(0f, Haunt.linger(3, 0)); for (run in 3..5) { assertEquals(1f, Haunt.linger(run, 4)); assertEquals(1.75f, Haunt.linger(run, 7)) }
         for (stamps in listOf(0, 1, 4)) {
             val a = Apparition("figure", SightRule.SHY, stay = Haunt.linger(3, stamps)); repeat(180) { a.update(1f / 60, 70f) }
             var n = 0; while (!a.caught) { a.update(1f / 60, 10f); n++; if (!a.caught) assertTrue(a.opacity > 0.9f) }
-            assertEquals(0.5f * stamps, n / 60f, 0.05f)
+            assertEquals(0.25f * stamps, n / 60f, 0.05f)
             repeat(30) { a.update(1f / 60, 10f) }; assertTrue(a.gone)
         }
     }

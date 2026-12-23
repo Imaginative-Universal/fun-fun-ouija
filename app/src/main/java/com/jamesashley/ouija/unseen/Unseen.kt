@@ -34,7 +34,7 @@ import kotlin.random.Random
 class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private val around: Around, private val guide: () -> Vector3?) {
     /** How a figure is put in the room: standing; low, crawling on the floor; sitting on a real seat; or hanging in the air above the player, leaning down. */
     enum class Pose { STAND, LOW, SIT, ABOVE }
-    private class Figure(val film: Ghosts.Film) { var life: Apparition? = null; var heading = 0f; var from = 0f; var said = 0; var speaks = 0f; var at = Vector3(0f, 1f, 0f); var close = false; var shown = false; var stays = false
+    private class Figure(val film: Ghosts.Film) { var life: Apparition? = null; var heading = 0f; var from = 0f; var said = 0; var called = 0; var speaks = 0f; var at = Vector3(0f, 1f, 0f); var close = false; var shown = false; var stays = false
         var pose = Pose.STAND; var seat: com.jamesashley.ouija.kit.platform.Walls.Seat? = null }
 
     private val rnd = Random(System.nanoTime())
@@ -186,7 +186,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         val sits = f.pose == Pose.SIT
         val far = f.seat?.let { sqrt((it.at.x - ctx.eye.x) * (it.at.x - ctx.eye.x) + (it.at.z - ctx.eye.z) * (it.at.z - ctx.eye.z)) }
         f.life = Apparition(n, if (shown || sits || blind) SightRule.SEEN else SightRule.SHY, far ?: (if (f.pose == Pose.ABOVE) room(f.heading, 1.45f) else null) ?: away?.let { room(f.heading, it) } ?: closing.metres(room(f.heading, 2.2f + rnd.nextFloat() * 1.2f)), stays ?: if (blind) 60f else if (sits) SITS else if (shown) SHOWN else 14f, linger)
-        f.from = if (drifts && !sits) f.life!!.distance else 0f; f.said = rnd.nextInt(2); f.speaks = 0.8f; f.close = false; f.shown = shown; f.stays = stays != null
+        f.from = if (drifts && !sits) f.life!!.distance else 0f; f.said = rnd.nextInt(2); f.called = 0; f.speaks = 0.8f + (if (stays != null) 2.5f * rnd.nextFloat() else 0f); f.close = false; f.shown = shown; f.stays = stays != null
         f.film.near = false; f.film.wear(n, if (f.pose == Pose.ABOVE) HANGS else f.seat?.let { (it.height / SEATED).coerceIn(1.15f, 1.38f) })
         f.film.soft = gentle
         // Out of the corner of the eye it only moves; as the lessons go on the picture itself begins to break.
@@ -194,7 +194,6 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         f.film.others = if (stays != null || rule == SightRule.SHY || f.pose != Pose.STAND) emptyList() else common.filter { it !in Haunt.LOW }
         val p = place(f); f.at = Vector3(p.x, middle(f), p.z)
         Log.i(Kit.TAG, "unseen: $n ${f.pose.name.lowercase()} %.0f deg aside, %.1f m".format(side * 180f / PI.toFloat(), f.life!!.distance))
-        if (!drifts) stirs(if (f.pose == Pose.ABOVE) f.at else p)
     }
 
     /** The ceiling, above the floor: the scan's, or a usual one. */
@@ -257,8 +256,8 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
             }
             val p = place(f); f.at = Vector3(p.x, middle(f), p.z)
             a.update(dt, angle(f.at), ctx.slow)
-            // Whoever is looked at straight is heard, from where they are.
-            if (f.from <= 0f && a.opacity > 0.3f && !hushed && (f.pose == Pose.SIT || f.shown || f.stays)) { f.speaks -= dt; if (f.speaks <= 0f) { f.speaks = 3.6f + 1.6f * rnd.nextFloat(); around.follow(Haunt.voice(f.film.name, f.said++), if (gentle) 0.35f else 0.75f) { f.at } } }
+            // Each is heard by its own sound, from where it is: those out at the edge call, to be looked for; those that are looked at straight go on.
+            if (f.from <= 0f && a.opacity > 0.3f && !hushed && (f.pose == Pose.SIT || f.shown || f.stays || f.called < Haunt.calls(early))) { f.speaks -= dt; if (f.speaks <= 0f) { f.speaks = (if (f.stays) 5.5f else 4.8f) + 2f * rnd.nextFloat(); f.called++; val s = Haunt.voice(f.film.name, f.said++); around.follow(s, if (gentle) 0.35f else 0.85f) { f.at }; Log.i(Kit.TAG, "unseen: ${f.film.name} calls, $s, %.0f deg".format(angle(f.at))) } }
             if (a.gone) {
                 Log.i(Kit.TAG, "unseen: ${a.kind} gone after %.1f s%s".format(a.age, if (a.caught) ", looked at" else ""))
                 f.life = null; f.film.hide(); f.film.update(0f); if (a.caught) looked(p); continue

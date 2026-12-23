@@ -42,15 +42,12 @@ object Haunt {
      */
     fun indoors(run: Int, lesson: Int): Boolean = run > 1 || lesson >= 7
 
-    /** What each figure is heard by, from where it stands: the [n]th time. */
-    fun voice(figure: String, n: Int): String = when (figure) {
-        "tall", "steps" -> if (n % 2 == 0) "tick" else "wet"
-        "bent" -> "tick"
-        "old", ABOVE -> "wheeze"
-        "veil" -> "moan"
-        "crawl", "creep", "shroud" -> "drag"
-        else -> "rattle"
-    }
+    /** Who has a sound of their own, made for their picture (tools/art/calls.py): two takes of each. */
+    val CALLS = listOf("tall", "crawl", "bent", "old", "veil", "widow", "bride", "hands", "sewn", "creep", "shroud", ABOVE, "sit", "lilith", "pazuzu")
+    /** What each figure is heard by, from where it stands: the [n]th time. She on the stairs is the tall one. */
+    fun voice(figure: String, n: Int): String = (if (figure == "steps") "tall" else figure).let { if (it in CALLS) "call_$it${1 + n % 2}" else "rattle" }
+    /** How often one at the edge of sight calls before it is looked at: until the Sight is given once only, and then as long as it stands there. */
+    fun calls(early: Boolean): Int = if (early) 1 else Int.MAX_VALUE
     /** One figure becoming another. */
     const val FLICKER = "flicker"
 
@@ -101,10 +98,10 @@ object Haunt {
     fun share(run: Int, stamps: Int): Float = if (run <= 1 && stamps == 1) 0.5f else 1f
 
     /**
-     * Seconds that a figure at the edge of sight goes on standing there once it is looked at. In the third playthrough half a
-     * second for each stamp on the card; everywhere else it is gone at a glance.
+     * Seconds that a figure at the edge of sight goes on standing there once it is looked at. From the third playthrough on a
+     * quarter of a second for each stamp on the card; before that it is gone at a glance.
      */
-    fun linger(run: Int, stamps: Int): Float = if (run == 3) 0.5f * stamps else 0f
+    fun linger(run: Int, stamps: Int): Float = if (run >= 3) 0.25f * stamps else 0f
 
     /**
      * Until the Sight is given a new player should wonder whether there was anything at all. How many may come unbidden in the
@@ -135,5 +132,5 @@ object Haunt {
     fun loud(run: Int): Float = 1f + 0.08f * (run.coerceIn(1, Pact.RUNS) - 1)
 
     /** Every sound any playthrough may make: each must be a file in assets/sfx3d. */
-    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet() + listOf("tick", "wet", "wheeze", "moan", "drag", "rattle", FLICKER, "pound", "bend", "riser", "shock1", "shock2", "shock3", "shock4", "shock5", "whirl")
+    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet() + CALLS.flatMap { listOf(voice(it, 0), voice(it, 1)) } + listOf("tick", "wet", "wheeze", "moan", "drag", "rattle", FLICKER, "pound", "bend", "riser", "shock1", "shock2", "shock3", "shock4", "shock5", "whirl")
 }
