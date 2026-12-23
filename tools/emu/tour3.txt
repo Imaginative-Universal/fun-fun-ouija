@@ -14,6 +14,6 @@
 5 do:breach|3|-34|0|5winL
 5 do:breach|0|34|0|5winR
 2 log:kind=soot|1|rec|20|v_edge
-3 log:what=static|5|0|0|3hole
-3 log:what=static|5|-35|0|3holeL
-3 log:what=static|5|35|0|3holeR
+3 log:what=eye|5|0|0|3hole
+3 log:what=eye|5|-35|0|3holeL
+3 log:what=eye|5|35|0|3holeR
