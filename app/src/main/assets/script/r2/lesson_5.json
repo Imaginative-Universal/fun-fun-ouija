@@ -99,7 +99,7 @@
     {"do": "stamp", "n": 5},
     {"say": "r2_l5_end", "text": "Five stamps. Do you have a flashlight? No? It doesn't matter. It has wings. You'll hear it.", "face": "happy"},
     {"say": "r2_l5_attic", "text": "What do you mean, you don't have an attic?", "face": "stern"},
-    {"say": "r2_l5_cruel", "text": "Hmm. You have a cruel streak, don't you?", "face": "stern", "if": "never"},
+    {"say": "r2_l5_cruel", "text": "Hmm. You have a cruel streak, don't you.", "face": "stern", "if": "never"},
     {"say": "r2_l5_much", "text": "That was a little excessive.", "face": "stern", "if": "never"}
   ]
 }
