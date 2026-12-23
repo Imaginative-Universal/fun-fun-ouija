@@ -35,6 +35,8 @@ abstract class Act {
     open val mouth: Vector3? get() = null
     /** Metres to the nearest walls, if this act has put its own round the player. */
     open val within: Float? get() = null
+    /** What this act has put round the player hides the real room, and the real table with it: one of ours stands in its place. */
+    open val hides: Boolean get() = within != null
     /** Something of this act's stands on the table where her words would be: they go above it. */
     open val tall: Boolean get() = false
     /** Lesson [lesson] (0 first) of playthrough [run] is not far off: fetch what it will need, and return when it is here. */

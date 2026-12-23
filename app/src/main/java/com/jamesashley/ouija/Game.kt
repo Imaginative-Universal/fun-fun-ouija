@@ -73,6 +73,7 @@ import com.jamesashley.ouija.ui.CardPanel
 import com.jamesashley.ouija.ui.CreditsPanel
 import com.jamesashley.ouija.ui.TallyPanel
 import com.jamesashley.ouija.ui.TitlePanel
+import com.jamesashley.ouija.ui.Turns
 import com.jamesashley.ouija.ui.Toy
 import com.jamesashley.ouija.unseen.Ghosts
 import com.jamesashley.ouija.unseen.Stairs
@@ -96,12 +97,16 @@ import kotlin.math.sin
 class Ouija : FuiScene() {
     override val title = "Fun Fun Ouija!"
     override val palette = Toy
+    private val said = Turns(CAPTION)
+    private val spelt = Turns(ANSWER)
     override val panels = listOf(
         Panel(TITLE, 680, 720) { TitlePanel(this) },
-        Panel(CAPTION, 640, null, foot = true) { CaptionPanel(this) },
+        Panel(CAPTION + 0, 640, null, foot = true) { CaptionPanel(said, 0) },
+        Panel(CAPTION + 1, 640, null, foot = true) { CaptionPanel(said, 1) },
         Panel(LOOK, 560, 300) { LookPanel(this) },
         Panel(HEIGHT, 560, 580) { HeightPanel(this) },
-        Panel(ANSWER, 620, null) { AnswerPanel(this) },
+        Panel(ANSWER + 0, 620, null) { AnswerPanel(this, spelt, 0) },
+        Panel(ANSWER + 1, 620, null) { AnswerPanel(this, spelt, 1) },
         Panel(CARD, 380, 490) { CardPanel(this) },
         Panel(TALLY, 340, 400) { TallyPanel(this) },
         Panel(CREDITS, 600, 660) { CreditsPanel(this) },
@@ -497,7 +502,8 @@ class Ouija : FuiScene() {
     /** While the height is being set, or the table looked for again, only that goes on. True if it is. */
     private fun setting(dt: Float): Boolean {
         if (!adjusting && !refinding) { ctx.show(HEIGHT, null); return false }
-        for (p in listOf(CAPTION, ANSWER, TALLY, CARD)) ctx.show(p, null)
+        for (p in listOf(TALLY, CARD)) ctx.show(p, null)
+        said.hide(ctx); spelt.hide(ctx)
         music.update(dt, (tune ?: story.lesson?.music)?.takeIf { it in tracks }, true, false)
         if (refinding) {
             survey.update(dt)
@@ -760,6 +766,7 @@ class Ouija : FuiScene() {
         if (!restoring) story.update(dt)
         unseen.indoors = Haunt.indoors(story.pact.run, story.pact.lesson); unseen.drifting = basement.taken > 0.5f; unseen.hushed = speech.speaking; unseen.upstaged = (door?.busy == true || breaches.staged) || acts.any { it is Spiders && it.on || it is Tentacles && it.on || it is Frights && it.showing }
         unseen.within = acts.firstNotNullOfOrNull { it.within } ?: if (basement.taken > 0.5f) 2.1f else 4f
+        table.cover(acts.any { it.hides } || basement.taken > 0.06f, dt)
         unseen.update(dt)
         if (passDue && door?.quiet != false) {
             passDue = false
@@ -815,9 +822,11 @@ class Ouija : FuiScene() {
         ctx.show(LOOK, lead(dt))
         val under = if (herself.here && caption != null && credits < 0f) before() else null
         if (under == null) spoken = null
-        if (under != null) ctx.show(CAPTION, under, 0.65f)
-        else ctx.show(CAPTION, if (caption == null) null else if (credits >= 0f) ctx.ahead(1.05f, ctx.eyeHeight + 0.225f) else table.world(Vector3(0.15f, if (acts.any { it.tall }) 0.585f else 0.325f, -0.42f)))
-        ctx.show(ANSWER, if (answer.isNotEmpty()) table.world(Vector3(0.10f, 0.12f, -0.30f)) else null)
+        if (under != null) said.show(ctx, dt, caption, under, 0.65f)
+        else if (credits >= 0f) said.show(ctx, dt, caption, ctx.ahead(1.05f, ctx.eyeHeight + 0.225f))
+        // Nearer than she stands (z -0.30), and smaller for it: behind her, her tails lie over the words.
+        else said.show(ctx, dt, caption, table.world(Vector3(0.12f, if (acts.any { it.tall }) 0.56f else 0.35f, -0.236f)), 0.8f)
+        spelt.show(ctx, dt, answer, if (answer.isNotEmpty()) table.world(Vector3(0.10f, 0.12f, -0.27f)) else null)
         ctx.show(CREDITS, if (credits >= 0f) ctx.ahead(1.15f, ctx.eyeHeight) else null)
         apart = ease(apart, if (acts.any { it.lined }) 0.12f else 0f, dt, 0.4f)
         ctx.show(TALLY, if (tally.isNotEmpty() && !onTitle && !over && !basement.trapOut) table.world(Vector3(-0.50f - apart, 0.20f, -0.14f)) else null, 0.7f)

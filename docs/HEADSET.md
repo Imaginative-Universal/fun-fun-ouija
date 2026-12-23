@@ -111,8 +111,9 @@ To go straight to one: an empty file `run2` to `run5`, and `lesson1` to `lesson9
 9. **Buer** (4, lessons 7 and 8) climbs round you, a foot at a time. Does following him make you dizzy? Is he still comic?
    **The slow flashes** (4, lesson 3, third time the light goes; 4, lesson 8, when he comes; 2, lesson 8, when Pazuzu wakes):
    does the veil cover everything, hands too? Is it comfortable? Can Quit still be pressed? Gentle must have none.
-   **Pazuzu grows in the dark** (2, end of lesson 6; twice in lesson 7): the wind takes the light, and he is out of the trunk, or
-   taller. Look at him all the while: is he ever seen to change? Is the dark too long? The last time, do his eyes rise well?
+   **Pazuzu grows in black smoke** (2, end of lesson 6; twice in lesson 7): it closes over him, pours over the rim of the trunk and
+   across the floor, and thins about him where he is now, taller. No cut and no blackout. Is he ever seen to jump? Too slow? (`Pour`.)
+   Awake (lesson 8) he comes nearer slowly, in plain sight. The last time in lesson 7, do his eyes rise well?
    **What sits under the rafters** (2, lesson 6): is it only just seen? Is the hum felt more than heard? Look away and back.
 10. **Ward** (5, lesson 4): one flat palm held out. Too strict? `Arms.hands`: 0.62 for the way it faces, 0.24 m from the head.
 11. **Bolt**: palms facing each other for a second, then push. Does it go off by itself, or not at all? (0.45 m/s, 5 cm)
@@ -257,6 +258,11 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **Tentacles**: a gurgle from the hole, slime that follows the arms, a slurp when they go.
 - **The coin** (lesson 2): two claps close behind the left ear.
 - **Pins**: in the head or the groin, Koko remarks on it, after the cry.
-- **Attic**: what sits in the corner is a model now, with too many arms, and should still be barely a shape. Its arms take turns, slowly, and each is heard
+- **A table in the attic and the basement**: they hide the real one, so a wooden one of the same outline and height grows over it. Is it where your hands meet the
+  real top? Too large or crooked means the scan's outline is. The log says `table: hidden, so ours stands there`.
+- **The hands at the seance** are new, shaped from photographs. Do they still look real close to, and beside your own?
+- **The dialog box** no longer flashes when its words change, and lies over her tails. Does it hold everywhere, the board's answers too?
+- **Pazuzu between lessons** (6 to 7, 7 to 8): he stays where he stands; he used to go for a second.
+- **Attic**: what sits in the corner is a model now, with too many arms, and should still be barely a shape. The corner goes dark first (5 s), and it shows out of the dark over the next 16: is it ever seen to arrive? Its arms take turns, slowly, and each is heard
   from where it is: joints as it goes, fingertips as they come down. Are they loud enough, and not too loud? Look away for a while: its head goes further over. The window: a moon (lesson 6), cloud, storm, then dust and locusts when he wakes.
 - **Playthrough 4, lesson 6**: a knife tapping the floor to the right. Look for her. Gentle: she only fades.

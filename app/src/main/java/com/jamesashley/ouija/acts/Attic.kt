@@ -59,7 +59,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     /** What sits under the far rafters in lesson 6. Nobody speaks of it, and nothing comes of it: it hums, and its head turns when it is not watched. */
     private var sitter: Entity? = null
     private var itsHead: Entity? = null
-    private var itsSkin: UnlitMaterial? = null
+    private var its: Prop? = null
     private var itsTurn = 0f
     private var neck = Vector3(0f, 0f, 0f)
     /** Its arms take turns, slowly: a clip of 36 s that ends where it begins (tools/models/crouched_arms.py). */
@@ -73,6 +73,9 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     private var stared = 0f
     private var hush = 0f
     private var sat = 0f
+    /** Seconds the dark has been gathering in its corner; and it is there, in the dark. */
+    private var came = 0f
+    private var placed = false
 
     private class Piece(val e: Entity, val at: Vector3, val turn: Float) { var k = -1f }
     private val pieces = ArrayList<Piece>()
@@ -102,6 +105,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
 
     override val mouth get() = him.mouth
     override val within get() = if (taken > 0.5f) 1.9f else null
+    override val hides get() = taken > 0.06f
     override val atWork get() = low != NONE && !opened
 
     override suspend fun ahead(run: Int, lesson: Int) { if (run == 2 && lesson in 5..7) load() }
@@ -126,7 +130,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
         lid = keep(ctx.prop("trunklid"))?.also { pickable(it, Vector3(0.66f, 0.30f, 0.80f)); root.addChild(it.place(PARKED)) }
         ctx.prop("crouched")?.let { p ->
             itsHead = p.parts.firstOrNull { it.getName().startsWith("head") }?.also { h -> h.components[TransformComponent::class.java]?.position?.let { neck = it } }
-            itsSkin = p.skin; sitter = p.root.also { ctx.root.addChild(it.place(PARKED)) }
+            its = p; sitter = p.root.also { ctx.root.addChild(it.place(PARKED)) }
             itsBones = p.root.findSkeletonRootEntity().firstOrNull()
             itsArms = itsBones?.getAnimationResources()?.firstOrNull()?.repeat(1000)
         }
@@ -155,10 +159,12 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     }
 
     override fun began(l: Lesson) {
-        forgetting = -1f; wind.stop(); sits = false; sat = 0f
+        forgetting = -1f; wind.stop(); sits = false; sat = 0f; came = 0f; placed = false
         val up = l.beats.any { it.what == "loft" }
         if (!up && l.beats.none { it.what == "hatch" }) { clear(); return }
-        loading = true; him.clear()
+        loading = true
+        // From one lesson to the next he stays where he stands: gone for a second and back again is a trick of the light.
+        if (!up || him.woken || him.changing) him.clear()
         ctx.scope.launch {
             load()
             if (!up) settle() else if (taken < 0.9f) { settle(); goal = 1f; taken = 1f; trunkOut = true; trunkK = 1f; opened = true; lift = 1f }
@@ -185,20 +191,26 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
     private fun sitting(dt: Float) {
         val e = sitter ?: return
         val on = sits && taken > 0.97f
-        sat = ease(sat, if (on) 1f else 0f, dt, if (on) 2.5f else 0.8f)
         val p = world(CORNER)
-        if (on && stirring == null) stirring = itsArms?.let { itsBones?.playAnimation(it, AnimationPlayConfig(transitionDuration = 0f)) }
+        // It is never seen to arrive. The corner fills with dark, slowly; once nothing can be seen in there it is put into it;
+        // and then the dark thins, more slowly still, and it is what does not.
+        if (on) came += dt else came = 0f
+        sat = if (on) smooth((came / DARKENS).coerceIn(0f, 1f)) else ease(sat, 0f, dt, 0.8f)
+        if (on && !placed && came > DARKENS + 0.6f) { placed = true; Log.i(Kit.TAG, "attic: it is in the dark of the corner") }
+        val since = came - DARKENS - 0.6f
+        val solid = if (on) smooth(since / THINS) else 1f; val lit = if (on) smooth((since - THINS) / 6f) else 1f
+        if (on && placed && stirring == null) stirring = itsArms?.let { itsBones?.playAnimation(it, AnimationPlayConfig(transitionDuration = 0f)) }
         if (stirring != null) stir(dt, world(CORNER))
-        if (sat < 0.01f) { if (!on) still(); e.move(PARKED); shroud.draw(dt, ctx.eye, PARKED, 1f, 0f); return }
+        if (sat < 0.01f) { if (!on) { still(); placed = false }; e.move(PARKED); shroud.draw(dt, ctx.eye, PARKED, 1f, 0f); return }
         val a = angle(Vector3(p.x, p.y + 0.8f, p.z))
         if (a < 20f) stared += dt
         if (a > 45f && stared > 1.0f && poseOf < TURNS.size - 1) { stared = 0f; poseOf++; Log.i(Kit.TAG, "attic: its head has turned, ${poseOf + 1} of ${TURNS.size}") }
         // Only while nobody looks: a head that is seen to turn is a machine.
         if (a > 45f) itsTurn = ease(itsTurn, TURNS[poseOf], dt, 0.4f)
-        val g = LIT * sat * (if (gentle()) 0.6f else 1f)
-        itsSkin?.setBaseColor(Color4(g, g, g, 1f))
-        e.move(p, ctx.facing(p)); itsHead?.move(neck, Quat(OVER, itsTurn))
-        shroud.draw(dt, ctx.eye, p, TALL, sat, 0.88f, 1f)
+        val g = LIT * sat * lit * (if (gentle()) 0.6f else 1f)
+        its?.solid(solid); its?.skin?.setBaseColor(Color4(g, g, g, 1f))
+        e.move(if (placed) p else PARKED, ctx.facing(p)); itsHead?.move(neck, Quat(OVER, itsTurn))
+        shroud.draw(dt, ctx.eye, p, TALL, sat, 0.88f, 1f, if (on) sat * (1f - solid) else 0f)
         hush -= dt
         // Under everything, always: and nearer than it is, when it is being looked at.
         if (hush < 0f) { hush = 4.3f; val k = smooth((50f - a) / 35f); around.play("hum", Vector3(p.x, p.y + 0.8f, p.z), (if (gentle()) 0.5f else 1f) * (0.22f + 0.6f * k)) }
@@ -229,7 +241,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
             "sky" -> if (b.flag("now")) sky.weather.set(b.num("to")) else sky.weather.toward(b.num("to"))
             "sitter" -> { sits = true; poseOf = 0; itsTurn = 0f; stared = 0f; hush = 0f; soon { Log.i(Kit.TAG, "attic: it sits, model ${sitter != null}, head ${itsHead != null}, arms ${itsArms != null}") } }
             "trunk" -> { trunkOut = true; soon { him.stand(PLACES.map(::world), 0) }; sounds.play("thump", 0.8f, world(TRUNK)) }
-            "statue" -> soon { if (!him.here) him.stand(PLACES.map(::world), b.num("n", 1f).toInt()) }
+            "statue" -> soon { val n = b.num("n", 1f).toInt(); if (!him.here || him.tall > n) him.stand(PLACES.map(::world), n) else him.grow(n) }
             "grow" -> soon { him.grow(b.num("n", 1f).toInt()) }
             "gutter" -> soon { him.gutter(b.num("n", 1f).toInt()) }
             "gust" -> { val k = b.num("k", 0.5f) * if (gentle()) 0.6f else 1f; wind.blow(k); around.play("blow", world(Vector3(0f, 1.9f, -2.1f)), k) }
@@ -281,7 +293,7 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
 
     override fun clear() {
         goal = 0f; taken = 0f; downGoal = 0f; down = 0f; trunkOut = false; trunkK = 0f; opened = false; lift = 0f; forgetting = -1f
-        hole?.close(); him.clear(); wind.stop(); root.move(PARKED); sits = false; sat = 0f; still(); sitter?.move(PARKED); sky.close()
+        hole?.close(); him.clear(); wind.stop(); root.move(PARKED); sits = false; sat = 0f; came = 0f; placed = false; still(); sitter?.move(PARKED); sky.close()
     }
 
     override fun update(dt: Float) {
@@ -329,6 +341,9 @@ class Attic(private val ctx: SceneContext, private val table: BoardSet, private 
 
     private companion object {
         const val CLIP = 36f
+        /** Seconds the dark takes to fill its corner, and to thin again from round it. */
+        const val DARKENS = 5f
+        const val THINS = 11f
         private class Stir(val at: Float, val hand: Vector3, val lands: Boolean, val loud: Float)
         /** When each arm goes and is set down again in the clip: GO in tools/models/crouched_arms.py, which this must match. */
         private val STIRS = ArrayList<Stir>().apply {

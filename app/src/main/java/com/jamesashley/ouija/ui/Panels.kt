@@ -194,9 +194,10 @@ fun HeightPanel(game: Ouija) {
 
 /** What is being said. */
 @Composable
-fun CaptionPanel(game: Ouija) {
+fun CaptionPanel(said: Turns, i: Int) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
-    val line = game.caption ?: return
+    val line = said.text[i]
+    if (line.isEmpty()) return
     Plate(corner = 22.dp, opens = false) {
         Text(line, fontSize = 25.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium, color = Ink.Text, textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 26.dp, vertical = 14.dp))
@@ -205,9 +206,9 @@ fun CaptionPanel(game: Ouija) {
 
 /** The letters the planchette has named. */
 @Composable
-fun AnswerPanel(game: Ouija) {
+fun AnswerPanel(game: Ouija, spelt: Turns, i: Int) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
-    val a = game.answer
+    val a = spelt.text[i]
     if (a.isEmpty()) return
     // A long answer is written smaller from its first letter, so that all of it fits on the one line.
     val fit = (14f / game.answerLength).coerceAtMost(1f)

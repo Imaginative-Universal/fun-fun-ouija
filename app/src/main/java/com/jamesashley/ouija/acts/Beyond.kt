@@ -84,6 +84,7 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
     private val poke = Poke()
     private var near = 0f
     private var taken = 0f
+    override val hides get() = taken > 0.06f
     private var goal = 0f
     private var drawn = -1f
     private var seat = Vector3(0f, 0f, 0f)

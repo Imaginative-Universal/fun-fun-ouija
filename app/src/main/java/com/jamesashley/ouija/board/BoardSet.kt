@@ -27,6 +27,7 @@ import com.jamesashley.ouija.kit.scene.yawQuat
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.LoadType
 import com.pico.spatial.core.ecs.ModelEntity
+import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.MeshResource
@@ -169,6 +170,46 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
             standIn.move(if (real || v <= 0.02f) PARKED else Vector3(0f, 0f, 0f))
         }
 
+    private var over: Entity? = null
+    private var overK = 0f
+
+    /**
+     * [on]: another place has been put round the player, and it hides the real table, on which everything still stands and the
+     * hands still lie. So one of ours grows over it, of the same shape and height, down to the floor there.
+     */
+    fun cover(on: Boolean, dt: Float) {
+        val want = on && real
+        if (!want && overK <= 0f) return
+        if (want && over == null) over = buildOver().also { root.addChild(it); Log.i(Kit.TAG, "table: hidden, so ours stands there") }
+        overK = (overK + (if (want) dt / 2.5f else -dt / 1.2f)).coerceIn(0f, 1f)
+        val e = over ?: return
+        if (overK <= 0f) { e.removeFromParent(); over = null; return }
+        val k = smooth(overK).coerceAtLeast(0.001f)
+        e.move(if (light <= 0.02f) PARKED else Vector3(0f, 0f, 0f)); e.components[TransformComponent::class.java]?.setScaleVector(Vector3(k, 1f, k))
+    }
+
+    private fun buildOver(): Entity {
+        val e = Entity().place(PARKED)
+        // Of a very long table, as much as there is room for.
+        var o = outline.map { local(it) }.map { Vector3(it.x.coerceIn(-0.85f, 0.85f), 0f, it.z.coerceIn(-0.60f, 0.42f)) }
+        var area = 0f
+        for (i in o.indices) { val a = o[i]; val b = o[(i + 1) % o.size]; area += a.z * b.x - a.x * b.z }
+        if (area < 0f) o = o.reversed()
+        val x0 = o.minOf { it.x }; val x1 = o.maxOf { it.x }; val z0 = o.minOf { it.z }; val z1 = o.maxOf { it.z }
+        fun at(p: Vector3, y: Float) = Vector3(p.x, y, p.z)
+        fun uv(p: Vector3) = Vector2((p.x - x0) / (x1 - x0), (z1 - p.z) / (z1 - z0))
+        e.addChild(meshEntity("table-over", planks) {
+            for (i in 1 until o.size - 1) { val c = o[i + 1]; quadUv(at(o[0], -0.001f), at(o[i], -0.001f), at(c, -0.001f), at(c, -0.001f), uv(o[0]), uv(o[i]), uv(c), uv(c)) }
+        })
+        e.addChild(meshEntity("table-edge", wood) {
+            for (i in o.indices) { val a = o[i]; val b = o[(i + 1) % o.size]; quad(at(a, -0.035f), at(b, -0.035f), at(b, -0.001f), at(a, -0.001f)) }
+        })
+        val down = (at.y - ctx.floor - 0.03f).coerceAtLeast(0.05f)
+        for (x in listOf(x0 + 0.07f, x1 - 0.07f)) for (z in listOf(z0 + 0.07f, z1 - 0.07f))
+            e.addChild(ModelEntity(MeshResource.createBox(Vector3(0.05f, down, 0.05f), 0.004f), wood).place(Vector3(x, -0.03f - down / 2f, z)))
+        return e
+    }
+
     /** A low table of our own, for a room where no real one is in reach. */
     private fun buildStandIn(): Entity {
         val e = Entity().place(PARKED)
@@ -223,7 +264,8 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
 
     /** There is no table: the stand-in, in front of the player. */
     fun own() {
-        real = false
+        // "desk": as if the scan had found one there, for a check on the emulator, where there is none.
+        real = ctx.flag("desk")
         val f = Vector3(-sin(ctx.yaw), 0f, -cos(ctx.yaw))
         at = Vector3(ctx.eye.x + f.x * 0.62f, ctx.eye.y - 0.46f, ctx.eye.z + f.z * 0.62f); yaw = ctx.yaw
         outline = listOf(-0.5f to 0.30f, 0.5f to 0.30f, 0.5f to -0.42f, -0.5f to -0.42f).map { (x, z) -> world(Vector3(x, 0f, z)) }

@@ -66,36 +66,28 @@ class Flicker(private val ctx: SceneContext, private val onFlash: (Int) -> Unit 
 }
 
 /**
- * The light goes once, and comes back slowly: for whatever must not be seen to change. The same veil as [Flicker]'s, and
- * not a flash. In the gentle setting it falls slower, and the room can still be made out.
+ * How a thing that is looked at gets from one place to another: black smoke closes over it, goes across with it, and thins
+ * again. Nothing is cut and the light stays on. Times only; [Shroud] draws it, with [cover].
  */
-class Dark(private val ctx: SceneContext, private val gentle: () -> Boolean) {
-    private val skin = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(Color4(0f, 0f, 0f, 1f)); setOpacity(0f); setDepthWrite(false); setCullingMode(MaterialCullingMode.NONE); setApplyToneMapping(false) }
-    private val veil: Entity = ModelEntity(MeshResource.createSphere(0.42f), skin).place(PARKED).also { it.components.set(SortAsUIElementComponent(Flicker.LAST)); ctx.root.addChild(it) }
-    private var fall = 0.45f
-    private var hold = 0f
+class Pour(private val gentle: () -> Boolean) {
+    private var way = 0f
     private var t = -1f
 
     val on get() = t >= 0f
-    /** Seconds since it was quite dark; negative: not yet. */
-    val since get() = t - fall
-    /** How much of what must not be seen may be: none of it, for as long as the dark holds. */
-    val light get() = if (!on) 1f else 1f - level()
+    /** Seconds since it was quite covered; negative: not yet. */
+    val since get() = t - GATHER
+    /** 0..1 of the smoke there is over it. */
+    val cover get() = if (!on) 0f else if (t < GATHER + way) smooth((t / GATHER).coerceIn(0f, 1f)) else 1f - smooth(((t - GATHER - way) / THIN).coerceIn(0f, 1f))
+    /** It is still gathering or going across. */
+    val going get() = on && t < GATHER + way + 1f
 
-    private fun level() = if (t < fall + hold) smooth((t / fall).coerceIn(0f, 1f)) else 1f - smooth(((t - fall - hold) / BACK).coerceIn(0f, 1f))
+    /** It takes [seconds] to go across. */
+    fun start(seconds: Float) { way = seconds * (if (gentle()) 1.3f else 1f); t = 0f }
+    val span get() = way
+    fun clear() { t = -1f }
+    fun update(dt: Float) { if (on) { t += dt; if (t >= GATHER + way + THIN) t = -1f } }
 
-    /** Dark for [seconds]. */
-    fun start(seconds: Float) { fall = if (gentle()) 0.9f else 0.45f; hold = seconds; t = 0f }
-    fun clear() { if (!on) return; t = -1f; skin.setOpacity(0f); veil.move(PARKED) }
-
-    fun update(dt: Float) {
-        if (!on) return
-        t += dt
-        if (t >= fall + hold + BACK) { clear(); return }
-        veil.move(ctx.eye); skin.setOpacity((if (gentle()) 0.88f else 0.985f) * level())
-    }
-
-    private companion object { const val BACK = 1.4f }
+    private companion object { const val GATHER = 1.8f; const val THIN = 3.2f }
 }
 
 /**
@@ -104,7 +96,7 @@ class Dark(private val ctx: SceneContext, private val gentle: () -> Boolean) {
  */
 class Shroud(private val ctx: SceneContext, name: String, back: Float, front: Float, parent: Entity = ctx.root) {
     private val behind = Puffs(BEHIND, Vector3(0f, 1.2f, 0f), Vector3(5f, 4f, 5f), "$name-behind")
-    private val before = Puffs(LOW + SHREDS, Vector3(0f, 1.2f, 0f), Vector3(5f, 4f, 5f), "$name-before")
+    private val before = Puffs(LOW + SHREDS + COVER, Vector3(0f, 1.2f, 0f), Vector3(5f, 4f, 5f), "$name-before")
     private var clock = 0f
     private var blank = true
 
@@ -114,8 +106,8 @@ class Shroud(private val ctx: SceneContext, name: String, back: Float, front: Fl
         }
     }
 
-    /** One frame of it, [k] 0..1 of it and up to [gloom] 1 darker in front, about what stands at [foot], [tall] metres high, its face at [face] of that. */
-    fun draw(dt: Float, eye: Vector3, foot: Vector3, tall: Float, k: Float, face: Float = 0.88f, gloom: Float = 0f) {
+    /** One frame of it, [k] 0..1 of it and up to [gloom] 1 darker in front, about what stands at [foot], [tall] metres high, its face at [face] of that; [cover] 0..1: the dark closes over the front of it. */
+    fun draw(dt: Float, eye: Vector3, foot: Vector3, tall: Float, k: Float, face: Float = 0.88f, gloom: Float = 0f, cover: Float = 0f) {
         clock += dt
         if (k < 0.01f) { if (!blank) { behind.begin(); behind.end(); before.begin(); before.end(); blank = true }; return }
         blank = false
@@ -142,8 +134,13 @@ class Shroud(private val ctx: SceneContext, name: String, back: Float, front: Fl
             before.color(0.010f, 0.011f, 0.013f, thin * k * smooth(swell(t)))
             before.at(tall * 0.55f * (2f * t - 1f) * (if (i % 2 == 0) 1f else -1f), tall * h, -0.12f, tall * 0.38f, i + 40, 0.3f + 0.4f * t)
         }
+        if (cover > 0.01f) for (i in 0 until COVER) {
+            val h = (i + 0.5f) / COVER; val sway = 0.05f * sin(clock * 0.7f + i * 2.1f)
+            before.color(0.008f, 0.009f, 0.011f, 0.97f * cover)
+            before.at(tall * (0.27f * sin(i * 2.4f) + sway), tall * (0.04f + 0.94f * h), -0.30f * tall, tall * (0.62f + sway), i + 60, 0.25f + 0.1f * sin(clock * 0.3f + i))
+        }
         behind.end(); before.end()
     }
 
-    private companion object { const val BEHIND = 18; const val LOW = 11; const val SHREDS = 7 }
+    private companion object { const val BEHIND = 18; const val LOW = 11; const val SHREDS = 7; const val COVER = 16 }
 }
