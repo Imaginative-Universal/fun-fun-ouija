@@ -25,7 +25,7 @@
     {"do": "collect", "n": 4},
     {"say": "r4_l8_b3", "text": "Your four walls, and the warmth of a fire. You can sit as close as you want. Closer. No. Still cold.", "face": "stern"},
     {"do": "collect", "n": 5},
-    {"say": "r4_l8_green", "text": "Anything green. Every plant you ever try to keep. Water it all you like.", "face": "stern"},
+    {"say": "r4_l8_green", "text": "Nothing green you touch will grow. Water it all you like.", "face": "stern"},
     {"do": "collect", "n": 9},
     {"say": "r4_l8_b4", "text": "And what's wrong with you. It was most of you, in the end.", "face": "stern"},
     {"wait": 2},

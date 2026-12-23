@@ -30,6 +30,8 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
 - **Buer** (playthrough 4): from the Lesser Key of Solomon, a healer who appears when the Sun is in Sagittarius. The
   wheel of legs round a lion's face is from the 19th-century engraving in the *Dictionnaire Infernal*.
 - **The Inugami** (playthrough 5): a dog spirit of western Japan, made by burying a dog to the neck with food out of reach.
+  Koko tells this in lesson 3, and only tells it: the making is never shown. She held the spade, kept his name for the middle of hers, and is
+  held together by it, so if he takes it back there is no Koko. He is the only one of the four she never opened a door for.
   It is the middle of Kokkuri's own name (fox, dog, tanuki). The making is told in two sentences and never shown.
 - **Film scares** (the room's sounds in playthroughs 2 to 5, core's `Haunt`): two claps in the dark (*The Conjuring*);
   a tongue click (*Hereditary*); a ball that rolls up to the feet (*The Changeling*); steps overhead and a door that

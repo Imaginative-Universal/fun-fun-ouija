@@ -54,6 +54,8 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
     private var bird: Ghosts.Film? = null
     private var her: Ghosts.Film? = null
     private var here = 0f
+    /** How much light there is on those who look on, 0 to 1: in a fight they are only shapes in the dark. */
+    var shade = 1f
     private var watching = false
     private var fleeing = -1f
     private var clock = 0f
@@ -196,7 +198,7 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
     }
 
     private fun look(f: Ghosts.Film, ready: Boolean, put: () -> Unit) {
-        f.soft = gentle(); f.gain = 0.7f
+        f.soft = gentle(); f.gain = 0.7f * shade
         if (ready && here > 0.01f) { f.opacity = here; put() } else f.hide()
     }
 

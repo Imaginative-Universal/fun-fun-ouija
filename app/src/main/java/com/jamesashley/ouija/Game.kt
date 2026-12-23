@@ -166,7 +166,7 @@ class Ouija : FuiScene() {
                 act(Button::class, ::button))
             4 -> listOf(act(Seance::class, ::seance), act(Chart::class) { Chart(ctx, table, sounds, around, { gentle }) { story.pact.name } }, act(Beyond::class) { Beyond(ctx, table, sounds, around, { gentle }) { koko.turned = true; unseen.clear(); unseen.director.enabled = false } },
                 act(Button::class, ::button), act(Doll::class, ::doll))
-            5 -> listOf(act(Battle::class) { Battle(ctx, table, sounds, around, ghosts, koko, { gentle }, { story.pact.run }, { p -> unseen.angle(p) }, { id -> story.cry(id) },
+            5 -> listOf(act(Battle::class) { Battle(ctx, table, sounds, around, ghosts, koko, candles, { gentle }, { story.pact.run }, { p -> unseen.angle(p) }, { id -> story.cry(id) },
                 { on -> if (on) { ctx.scope.launch { herself.load() }; herself.come(table.yaw, 0.10f, 2.15f, if (gentle) 0.18f else 0.34f) } else herself.banish() }) { unseen.clear(); unseen.director.enabled = false } }, act(Spiders::class) { Spiders(ctx, around) { gentle } })
             else -> emptyList()
         }
@@ -358,7 +358,8 @@ class Ouija : FuiScene() {
                 // To look at a hole closely on the emulator (tools/emu/tour_eye.txt): in front of the player, wherever the walls are.
                 else if (ctx.flag("nearhole")) Vector3(ctx.eye.x - sin(ctx.yaw) * 1.3f, ctx.eye.y + 0.05f, ctx.eye.z - cos(ctx.yaw) * 1.3f) to ctx.yaw else null
             cards.past = story.pact.facts["past"] ?: "a"
-            breaches.guest = l.beats.firstOrNull { it.what == "breach" && it.text("who").isNotEmpty() }?.text("who")
+            breaches.guest = l.beats.firstOrNull { it.what == "breach" && it.text("what") == "window" && it.text("who").isNotEmpty() }?.text("who")
+            breaches.whose = whose(story.pact.run)
             breaches.prepare(l.beats.filter { it.what == "breach" && Runner.holds(it.text("if"), story.pact.facts) }.map { it.text("what", "eye") })
             spells.clear(); tracing = false; drawing = false; seal.clear(); ring.clear(); stairs.clear(); passDue = false
             mark.growth = if (p0() < 4) 0f else ((p0() - 4) * 0.2f + 0.12f).coerceAtMost(1f)
@@ -452,9 +453,12 @@ class Ouija : FuiScene() {
         fox.go()
     }
 
+    /** Whose eye is behind the wall in playthrough [run]. */
+    private fun whose(run: Int) = when (run) { 4 -> Eye.Whose.GOAT; 5 -> Eye.Whose.DOG; else -> Eye.Whose.HERS }
+
     /** Fetches, while nothing waits for it, what lesson [n] will need. */
     private fun ahead(n: Int) { coming = ctx.scope.launch { cast(story.pact.run); story.prefetch(n); if (n == 3) cards.prefetch(); for (a in acts) a.ahead(story.pact.run, n); if (n in 5..7 && story.pact.run == 1 && !basement.ready) { fetching = true; try { delay(150); basement.load(breathes = true); book.load(story.pact.name) } finally { fetching = false } }
-        if (n <= 2) Eye.load()
+        if (n <= 3) Eye.load(whose(story.pact.run))
         if (n in 4..6 || story.pact.run == 4 && n == 1) breaches.load() }
         // Their pictures are many and nothing before the title needs them, so they keep out of the way of the opening.
         ctx.scope.launch { while (onTitle && !titled) delay(100)

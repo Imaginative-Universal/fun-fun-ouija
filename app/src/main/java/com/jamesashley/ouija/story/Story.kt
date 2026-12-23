@@ -109,6 +109,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
         koko.act = l.stage
         val (name, tall) = dress(l.stage)
         koko.wear(name, tall)
+        l.beats.take(beat).lastOrNull { it.kind == "do" && it.what == "koko_as" }?.let { koko.act = 0; koko.wear(it.text("look"), it.num("tall").toFloat()) }
         if (Pact.oxHour(LocalDateTime.now())) pact.facts["ox"] = "1" else pact.facts.remove("ox")
         card = pact.stamps > 0
         cues.clear(); pressing = 0

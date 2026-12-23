@@ -14,6 +14,7 @@
     {"do": "foe", "who": "dog"},
     {"wait": 6},
     {"say": "r5_l7_him", "text": "There he is. Inugami. He's only a head, really. The rest of him's what he's felt ever since.", "face": "stern"},
+    {"say": "r5_l7_name", "text": "He's come for his name. Don't let him have it. Please.", "face": "stern"},
     {"say": "r5_l7_how", "text": "When he gathers himself up, get your palm out. When his mouth's open, throw everything you've got.", "face": "stern"},
     {"rite": "fight", "who": "dog"},
     {"wait": 3},

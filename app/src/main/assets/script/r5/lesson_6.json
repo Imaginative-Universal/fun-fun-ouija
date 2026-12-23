@@ -27,6 +27,7 @@
     {"do": "attend"},
     {"wait": 5},
     {"say": "r5_l6_friends", "text": "And they've come to look. Him, and her, and the one that goes round. They won't help. They want to see who wins.", "face": "stern"},
+    {"say": "r5_l6_wants", "text": "He'll go through you to get to me. He won't even mean it. You're only what's in front of his dinner.", "face": "stern"},
     {"say": "r5_l6_times", "text": "Five times. You've sat there five times. You were nice to me every time. I didn't know what to do about it.", "face": "stern"},
     {"say": "r5_l6_game", "text": "You know this is just a game, right? Please. I need one of us to think so.", "face": "stern"},
     {"wait": 1.5},

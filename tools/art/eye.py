@@ -8,8 +8,13 @@
   broken.jpg the wall's inside, from its face (bottom) back into the dark
   cracks.png what the break did to the wall round the hole: bare plaster, then cracks
 
-    python tools/art/eye.py
+  eye_goat.jpg, lid_goat.jpg   playthrough 4's: amber, with a bar for a pupil. The Eye graph draws the picture in as the
+             pupil shuts, so a bar SMALL high and any length goes from a fat slot to a slit, and covers the graph's round hole
+  eye_dog.jpg, lid_dog.jpg     playthrough 5's: brown under a dead cloud, black hair with the grave still in it
+
+    python tools/art/eye.py [goat dog]    (nothing named: the first five)
 """
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -184,5 +189,84 @@ def cracks():
     Image.fromarray(np.dstack([np.clip(rgb, 0, 255), alpha * 255]).astype(np.uint8), "RGBA").save(OUT / "cracks.png")
 
 
+def strands():
+    """The photograph's iris as brightness, 0..1, by angle (across) and from pupil to rim (down)."""
+    src = np.asarray(Image.open(ROOT / "media/ghost/eyeball.png").convert("L")).astype(np.float32); S = src.shape[0] / 800
+    A, K = 2880, 420; ang = np.arange(A) / A * 2 * np.pi; rad = (61 + 117 * np.linspace(0, 1, K)[:, None]) * S
+    s = map_coordinates(src, [392 * S + rad * np.sin(ang)[None], 404 * S + rad * np.cos(ang)[None]], order=3, mode="nearest")
+    deg = ang / np.pi * 180
+    for lo, hi, off in ((198, 262, 95), (-22, 34, 140)):                            # the window's reflections, as in ball()
+        d = (deg - (lo + hi) / 2 + 180) % 360 - 180; m = 1 - step(np.abs(d), (hi - lo) / 2 - 9, (hi - lo) / 2)
+        s += (np.roll(s, -int(off / 360 * A), axis=1) - s) * m[None]
+    s -= gaussian_filter(s, (60, 200), mode=("nearest", "wrap"))
+    return np.clip(0.5 + s / (4.5 * s.std()), 0, 1)
+
+
+def beast(kind):
+    goat = kind == "goat"; rim = 0.84 if goat else 0.66                             # an animal shows hardly any white
+    y, x = np.mgrid[0:N, 0:N].astype(np.float32); x, y = (x - N / 2) / (N / 2), (y - N / 2) / (N / 2)
+    t = np.hypot(x, y) / 0.98 * SIDE; a = np.arctan2(y, x)
+    X, Y = x / 0.98 * SIDE, y / 0.98 * SIDE
+    img = np.ones((N, N, 3), np.float32) * ([92, 66, 50] if goat else [128, 96, 80])
+    img = mix(img, [54, 30, 24] if goat else [120, 30, 28], np.clip(noise(N, N, 9, 9) + 0.2, 0, 0.8))
+    img = mix(img, [130, 40, 34], np.exp(-(noise(N, N, 16, 16) / 0.035) ** 2) * 0.55)
+    g = strands(); K, A = g.shape
+    k = np.clip((t - SMALL) / (rim - SMALL), 0, 1); at = (a % (2 * np.pi)) / (2 * np.pi) * A
+    g = np.concatenate([g, g[:, :2]], 1)
+    s = 0.6 * map_coordinates(g, [k * (K - 1), at], order=1) + 0.4 * map_coordinates(g, [k ** 0.7 * (K - 1), (at * 2) % A], order=1)
+    s = np.clip(s + 0.10 * noise(N, N, 60, 60, 3), 0, 1)[..., None]
+    ramp = np.array([[70, 34, 8], [176, 108, 22], [232, 178, 66], [250, 226, 142]] if goat else [[24, 12, 6], [84, 44, 16], [150, 88, 34], [196, 138, 74]], np.float32)
+    q = s[..., 0] * 3; i = np.clip(q.astype(int), 0, 2); iris = ramp[i] + (ramp[i + 1] - ramp[i]) * (q - i)[..., None]
+    iris = mix(iris, ramp[0] * 0.5, step(k, 0.72, 1.0) * 0.85)
+    iris = mix(iris, ramp[0], np.clip(noise(N, N, 14, 14, 5), 0, 1) * 0.75)
+    img = mix(img, [16, 9, 7], np.exp(-((t - rim) / 0.05) ** 2) * 0.9)
+    img = mix(img, iris, 1 - step(t + 0.010 * noise(N, N, 20, 20), rim - 0.045, rim + 0.02))
+    if goat:
+        # The bar, a little ragged, its upper lip hung with dark beads as theirs are.
+        w = 0.006 * noise(N, N, 50, 50, 2); beads = 0.022 * np.clip(np.sin(X * 44 + 2 * noise(N, N, 12, 12)), 0, 1) * (np.abs(X) < 0.24)
+        d = np.hypot(np.maximum(np.abs(X) - 0.33, 0), Y + 0 * X) - SMALL * (1 + 0.10 * np.clip(np.abs(X) / 0.33, 0, 1)) + w
+        img = mix(img, [46, 22, 8], np.exp(-(np.clip(d, 0, 1) / 0.035) ** 2) * 0.8)
+        img = mix(img, [22, 11, 6], (1 - step(d - beads * (Y < 0), -0.003, 0.004)))
+        img = mix(img, [2, 1, 1], 1 - step(d, -0.004, 0.004))
+    else:
+        cloud = np.clip(0.58 + 0.80 * noise(N, N, 5, 5, 5), 0, 1) * (1 - step(t, rim - 0.12, rim + 0.06))
+        img = mix(img, [150, 164, 172], cloud * 0.72)
+        img = mix(img, [2, 1, 1], 1 - step(t, SMALL - 0.004, SMALL + 0.004))
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((1536, 1536), Image.LANCZOS).save(OUT / f"eye_{kind}.jpg", quality=92)
+
+
+def fur(kind):
+    """Hair by hair, rooted on the lid and lying away from the eye: laid from the far end down, so that each lies on the next."""
+    goat = kind == "goat"; W, H = 2048, 1024
+    v = 1 - (np.arange(H)[:, None] + 0.5) / H * np.ones((1, W))
+    skin = np.ones((H, W, 3), np.float32) * ([104, 78, 66] if goat else [30, 25, 25]) * (1 + 0.2 * noise(H, W, 40, 80, 3))[..., None]
+    im = Image.fromarray(np.clip(skin, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    lean = gaussian_filter(rng.normal(0, 1, (24, 48)), 2.2, mode="wrap"); lean *= 0.55 / np.abs(lean).max(); patch = noise(H, W, 5, 10)
+    pal = np.array([[196, 164, 120], [150, 112, 76], [98, 70, 48], [220, 200, 168]] if goat else [[20, 18, 20], [34, 30, 32], [12, 10, 11], [70, 64, 66]], np.float32)
+    n = 30000
+    roots = np.sort(rng.uniform(0.0, H * 0.885, n))                                # rows from the top; the edge is bare
+    for r in roots:
+        px, py = rng.uniform(-20, W + 20), r; near = 1 - r / H                      # near: how far from the edge
+        c = pal[rng.choice(4, p=[0.4, 0.33, 0.2, 0.07])] * rng.uniform(0.7, 1.15) * (1 + 0.45 * patch[int(py), int(px) % W])
+        long = (26 + 90 * min(1, near * 2.2)) * rng.uniform(0.6, 1.2); h = lean[int(py / H * 23), int(px / W * 47) % 48] + rng.normal(0, 0.13) + (0.0 if goat else 0.25 * np.sin(px / 38 + py / 90))
+        curl = rng.normal(0, 0.05); w = rng.choice([1, 2, 2, 3])
+        for i in range(7):
+            qx, qy = px + np.sin(h) * long / 7, py - np.cos(h) * long / 7
+            f = (0.50 + 0.75 * i / 6)                                               # dark at the root, light where it bends over
+            d.line([px, py, qx, qy], fill=tuple(int(z) for z in np.clip(c * f, 0, 255)), width=int(w if i < 5 else 1)); px, py, h = qx, qy, h + curl
+    if not goat:                                                                    # earth
+        for _ in range(900):
+            cx, cy, rr = rng.uniform(0, W), rng.uniform(0, H * 0.87), rng.gamma(1.6, 2.4) + 1; b = np.array([104, 74, 50]) * rng.uniform(0.45, 1.15)
+            pts = [(cx + np.cos(o) * rr * rng.uniform(0.7, 1.2), cy + np.sin(o) * rr * rng.uniform(0.6, 1.1)) for o in np.linspace(0, 6.28, 9)[:-1]]
+            d.polygon([(p + 1.5, q + 2) for p, q in pts], fill=(8, 6, 6)); d.polygon(pts, fill=tuple(int(z) for z in b))
+    img = np.asarray(im).astype(np.float32); img = mix(img, gaussian_filter(img, (0.7, 0.7, 0)), np.full((H, W), 0.6))
+    raw = np.ones((H, W, 3), np.float32) * ([92, 58, 54] if goat else [44, 30, 32]) * (1 + 0.25 * noise(H, W, 20, 120, 3))[..., None]
+    raw = mix(raw, [150, 104, 96] if goat else [104, 60, 60], np.exp(-((v - 0.10) / 0.028) ** 2) * 0.5); raw = mix(raw, [70, 18, 18], 1 - step(v, 0.0, 0.05))
+    img = mix(img, raw, 1 - step(v + 0.012 * noise(H, W, 10, 60, 2), 0.115, 0.150))
+    img *= (1 - 0.70 * step(v, 0.45, 0.98))[..., None]
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(OUT / f"lid_{kind}.jpg", quality=91)
+
+
 if __name__ == "__main__":
-    ball(); lid(); shade(); broken(); cracks()
+    for kind in sys.argv[1:]: beast(kind); fur(kind)
+    if not sys.argv[1:]: ball(); lid(); shade(); broken(); cracks()

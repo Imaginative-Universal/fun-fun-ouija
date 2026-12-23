@@ -6,6 +6,7 @@ import com.jamesashley.ouija.kit.scene.Params
 import com.jamesashley.ouija.kit.scene.Shaders
 import com.jamesashley.ouija.kit.scene.TAU
 import com.jamesashley.ouija.kit.scene.X_AXIS
+import com.jamesashley.ouija.kit.scene.card
 import com.jamesashley.ouija.kit.scene.meshEntity
 import com.jamesashley.ouija.kit.scene.move
 import com.jamesashley.ouija.kit.scene.place
@@ -42,7 +43,12 @@ import kotlinx.coroutines.withContext
  * [root] is the middle of the ball, its +z out of the wall. The lids are shells that turn about the line through the
  * corners of the eye, as real ones slide.
  */
-class Eye {
+class Eye(private val whose: Whose = Whose.HERS) {
+    /** Whose eye it is, and what its pictures are called: a person's, the goat-footed wheel's (playthrough 4) or the buried dog's (5). */
+    enum class Whose(val ball: String, val lid: String) { HERS("breach/eye.jpg", "breach/lid.jpg"), GOAT("breach/eye_goat.jpg", "breach/lid_goat.jpg"), DOG("breach/eye_dog.jpg", "breach/lid_dog.jpg") }
+    /** What comes back out of a dog's pupil in the dark, laid over the hole. */
+    private val shine = if (whose == Whose.DOG) Shaders.params("Soft") { set("Color", Color4(0.55f, 1f, 0.62f, 1f)); set("Gain", 0f); set("Core", 0f) } else null
+    private var back: Entity? = null
     val root = Entity()
     private val ball = Entity()
     private val upper = Entity()
@@ -55,11 +61,13 @@ class Eye {
     /** The wall's own inside, and the cracks round the hole. */
     val plaster = pbr(Color4(1f, 1f, 1f, 1f), 0.95f)
     val cracks = PhysicallyBasedMaterial.create(BlendingMode.TRANSPARENT).apply { setBaseColor(Color4(1f, 1f, 1f, 0f)); setRoughness(0.95f); setMetallic(0f); setCullingMode(MaterialCullingMode.NONE) }
-    private val lash = pbr(Color4(0.010f, 0.007f, 0.006f, 1f), 0.85f)
+    private val lash = pbr(if (whose == Whose.GOAT) Color4(0.30f, 0.23f, 0.15f, 1f) else Color4(0.010f, 0.007f, 0.006f, 1f), 0.85f)
     private val parts = ArrayDeque<() -> Unit>()
     private val rnd = Random(9)
 
-    private var pupil = WIDE
+    /** As wide as it goes: a goat's is a bar, and a round hole wider than that would show past it. */
+    private val widest = if (whose == Whose.GOAT) 0.078f else WIDE
+    private var pupil = widest
     private var yaw = 0f
     private var pitch = 0f
     private var toYaw = 0f
@@ -74,6 +82,7 @@ class Eye {
         val m = wet?.material ?: pbr(Color4(0.8f, 0.75f, 0.7f, 1f), 0.2f)
         // Spread by angle from the middle, as the picture is. The cornea stands out from the ball, so what it mirrors bends there.
         parts += { ball.addChild(dome(m)) }
+        shine?.let { s -> parts += { back = meshEntity("eye-shine", s.material) { card(1f, 1f, 0f, 0f, 0f) }.also { ball.addChild(it.place(Vector3(0f, 0f, BALL * (1f + BULGE) + 0.003f), scale = 0.001f)) } } }
         lid(upper, 1f); lid(lower, -1f)
         // What is round the eye is more of the same, going back into the dark.
         parts += { root.addChild(sheetEntity("eye-socket", skin, 12, 49, uvs = { i, j -> Vector2(j, 0.35f + 0.65f * i) }) { i, j ->
@@ -170,9 +179,15 @@ class Eye {
         yaw += ((if (found) py else 0f) + toYaw - yaw) * k; pitch += ((if (found) pp else 0f) + toPitch - pitch) * k
         ball.move(Vector3(0f, 0f, 0f), yawQuat(yaw) * Quat(X_AXIS, -pitch))
         // The light shuts the pupil down; when it has the player it goes to a point, then swells slowly.
-        val want = if (!found) WIDE - 0.05f * wide else { val h = age - sees; SMALL + (WIDE * 0.80f - SMALL) * smooth((h - 2.2f) / 6f) + 0.006f * sin(age * 1.9f) }
+        val want = if (!found) widest * (1f - 0.27f * wide) else { val h = age - sees; SMALL + (widest * 0.80f - SMALL) * smooth((h - 2.2f) / 6f) + 0.006f * sin(age * 1.9f) }
         pupil += (want - pupil) * (dt * if (want < pupil) 7f else 2f).coerceAtMost(1f)
         wet?.set("Pupil", pupil, 0.0008f)
+        shine?.let { s ->
+            // It is there only when it looks this way, and is fullest once it has found the player.
+            val k = lift.coerceIn(0f, 1f) * (if (found) 1f else 0.35f)
+            s.set("Gain", (if (gentle) 0.45f else 0.85f) * k * (0.94f + 0.06f * sin(age * 7f)), 0.004f)
+            back?.move(Vector3(0f, 0f, BALL * (1f + BULGE) + 0.003f), null, (2.5f * BALL * pupil).coerceAtLeast(0.001f))
+        }
         // The upper lid rides with the gaze. Shut, they meet a little below the middle; they tremble while it sleeps.
         val rest = 0.010f * sin(age * 2.1f) * (1f - wide) + 0.006f * sin(age * 23f) * (1f - smooth((age - wake) / 0.3f)) * smooth((age - wake + 0.7f) / 0.3f)
         upper.move(Vector3(0f, 0f, 0f), Quat(X_AXIS, -(-0.16f + 0.86f * lift + (pitch * 0.5f).coerceIn(-0.18f, 0.14f) * lift + rest)))
@@ -180,10 +195,10 @@ class Eye {
     }
     private var dressed = false
     private fun dress() {
-        if (dressed || skins.isEmpty()) return
+        if (dressed || skins[whose.ball] == null || skins[whose.lid] == null) return
         dressed = true
-        wet?.let { w -> skins["ball"]?.let { t -> runCatching { w.material.setParameter("Tex", t) }.onFailure { Log.w(Kit.TAG, "eye: no picture ($it)") } } }
-        skins["skin"]?.let { skin.setBaseColorTexture(it); raw.setBaseColorTexture(it) }
+        wet?.let { w -> skins[whose.ball]?.let { t -> runCatching { w.material.setParameter("Tex", t) }.onFailure { Log.w(Kit.TAG, "eye: no picture ($it)") } } }
+        skins[whose.lid]?.let { skin.setBaseColorTexture(it); raw.setBaseColorTexture(it) }
         skins["shade"]?.let { shade.setBaseColorTexture(it); shade.setOpacity(1f) }
         skins["wall"]?.let { plaster.setBaseColorTexture(it) }
         skins["crack"]?.let { cracks.setBaseColorTexture(it); cracks.setBaseColor(Color4(1f, 1f, 1f, 1f)) }
@@ -205,10 +220,10 @@ class Eye {
         private const val SIDE = 1.65f
 
         /** Reads the pictures and the graph, off the main thread. */
-        suspend fun load() {
-            if (skins.isNotEmpty()) return
+        suspend fun load(whose: Whose = Whose.HERS) {
+            if (whose.ball in skins) return
             Shaders.warm("Eye")
-            val got = withContext(Dispatchers.IO) { listOf("ball" to "breach/eye.jpg", "skin" to "breach/lid.jpg", "shade" to "breach/shade.png", "wall" to "breach/broken.jpg", "crack" to "breach/cracks.png").mapNotNull { (n, f) ->
+            val got = withContext(Dispatchers.IO) { listOf(whose.ball to whose.ball, whose.lid to whose.lid, "shade" to "breach/shade.png", "wall" to "breach/broken.jpg", "crack" to "breach/cracks.png").mapNotNull { (n, f) ->
                 runCatching { n to TextureResource.load(f, LoadType.FROM_ASSETS).also { it.toGlobal() } }.onFailure { Log.w(Kit.TAG, "eye: no $f ($it)") }.getOrNull() } }
             for ((n, t) in got) skins[n] = t
         }

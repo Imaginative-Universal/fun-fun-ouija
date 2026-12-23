@@ -51,6 +51,9 @@ class Inugami(private val ctx: SceneContext) {
     private var loading = false
     private val trail = Array(TRAIL) { PARKED }
     private var kept = 0f
+    /** His wounds: cracks in his head with fire in them. */
+    private val cuts = Ribbons(CUTS * (CUT - 1) * 2 + CUTS * 5, c, half, "dog-cuts")
+    private val cut = FloatArray(CUT * 3)
     private val pts = FloatArray(LONG * 3)
     private val end = FloatArray((TIP + 1) * 3)
     private var clock = 0f
@@ -60,6 +63,11 @@ class Inugami(private val ctx: SceneContext) {
         ctx.wear(body.mesh, Shaders.params("Puff") { set("VeinGain", 0f); set("Drift", 0.12f); set("Gain", 1.3f) }?.material, -34f)
         ctx.wear(rags.mesh, Shaders.params("Flow") { set("Speed", 0.35f); set("Scale", 2.2f); set("Warp", 0.7f); set("Core", 0f); set("Gain", 1.6f) }?.material, -33.5f)
     }
+
+    init { ctx.wear(cuts.mesh, Shaders.params("FlowAdd") { set("Speed", 0.8f); set("Scale", 14f); set("Warp", 0.6f); set("Core", 0.9f); set("Gain", 1.3f) }?.material, -31.2f) }
+
+    /** He is somewhere else now, and his smoke does not trail across the room to it. */
+    fun moved(to: Vector3) { trail.fill(to) }
 
     suspend fun load() {
         if (loading) return
@@ -71,13 +79,14 @@ class Inugami(private val ctx: SceneContext) {
         for ((i, e) in eyes.withIndex()) e?.let { p -> head.addChild(meshEntity("dog-eye", p.material) { card(0.15f, 0.15f, EYES[i].first, EYES[i].second, 0.02f) }.also { it.components.set(SortAsUIElementComponent(-31.5f)) }) }
     }
 
-    fun clear() { head.move(PARKED); kept = 0f; for (i in trail.indices) trail[i] = PARKED; if (!blank) { body.begin(); body.end(); rags.begin(); rags.end(); blank = true } }
+    fun clear() { head.move(PARKED); kept = 0f; for (i in trail.indices) trail[i] = PARKED; if (!blank) { body.begin(); body.end(); rags.begin(); rags.end(); cuts.begin(); cuts.end(); blank = true } }
 
     /**
      * One frame of the dog at [at]: [seen] 0..1 how much of him there is, [rage] 0..1 how he gathers himself, [reel] 0..1
-     * how far he has been thrown off, [hurt] 0..1 fresh pain, [left] what is left of him in the fight.
+     * how far he has been thrown off, [hurt] 0..1 fresh pain, [left] what is left of him in the fight; [stage] 0..2: the smoke
+     * he hides in at first is burnt off him, and what comes out of it is larger and angrier; [blaze]: how the cracks burn.
      */
-    fun dog(dt: Float, at: Vector3, seen: Float, rage: Float, reel: Float, hurt: Float, left: Float) {
+    fun dog(dt: Float, at: Vector3, seen: Float, rage: Float, reel: Float, hurt: Float, left: Float, stage: Int = 0, blaze: Float = 1f) {
         clock += dt
         if (seen < 0.01f) { clear(); return }
         if (trail[0] === PARKED) trail.fill(at)
@@ -85,14 +94,14 @@ class Inugami(private val ctx: SceneContext) {
         if (kept > 0.05f) { kept = 0f; for (i in TRAIL - 1 downTo 1) trail[i] = trail[i - 1] }
         trail[0] = at
         val v = smooth(seen)
-        val big = SIZE * (0.75f + 0.25f * v) * (1f + 0.16f * rage)
-        val shake = 0.012f * rage * sin(clock * 31f) + 0.02f * hurt * sin(clock * 47f)
+        val big = SIZE * (1f + 0.20f * stage) * (0.75f + 0.25f * v) * (1f + 0.16f * rage)
+        val shake = (0.012f * rage + 0.004f * stage) * sin(clock * 31f) + 0.02f * hurt * sin(clock * 47f)
         val p = at + Vector3(shake, 0.5f * shake, 0f)
         head.move(p, ctx.facing(p) * Quat(Z_AXIS, 0.55f * reel * sin(clock * 2.3f) + 0.05f * sin(clock * 0.8f)), big)
         // Hardly to be made out in his own smoke, until he gathers himself.
-        val lit = 0.42f + 0.50f * rage
+        val lit = 0.42f + 0.17f * stage + (0.50f - 0.12f * stage) * rage
         skin?.setBaseColor(Color4(lit + 0.5f * hurt, lit, lit, 1f)); skin?.setOpacity(v)
-        for (e in eyes) e?.set("Gain", v * (0.35f + 0.75f * rage) * (1f - 0.8f * reel), 0.01f)
+        for (e in eyes) e?.set("Gain", v * (0.35f + 0.30f * stage + 0.75f * rage) * (1f - 0.8f * reel), 0.01f)
 
         // Away from the player is behind him.
         val back = (p - ctx.eye).let { Vector3(it.x, 0f, it.z) }.normalized(); val side = Vector3(-back.z, 0f, back.x)
@@ -101,7 +110,7 @@ class Inugami(private val ctx: SceneContext) {
             val t = (clock * 0.22f + i * 0.618f) % 1f; val k = (i * 0.381f) % 1f
             val q = trail[(k * (TRAIL - 1)).toInt()] + back * (0.10f + 0.55f * k) + Vector3(0f, -0.06f - 0.35f * k * k + 0.12f * t, 0f) + side * ((0.30f - 0.10f * k) * sin(i * 2.4f) * (0.5f + t))
             val g = 0.006f + 0.016f * ((i * 0.27f) % 1f)
-            body.color(g + 0.25f * hurt, g, g * 1.25f, 0.92f * v * (0.45f + 0.55f * left) * smooth(t * 5f) * (1f - smooth((t - 0.5f) / 0.5f)))
+            body.color(g + 0.25f * hurt, g, g * 1.25f, 0.92f * v * (0.45f + 0.55f * left) * (1f - 0.22f * stage) * smooth(t * 5f) * (1f - smooth((t - 0.5f) / 0.5f)))
             body.puff(q.x, q.y, q.z, big * (0.75f + 0.55f * t), i * 0.17f, 0.5f * t, clock * 0.3f + i)
         }
         for (i in 0 until RAGS) {
@@ -110,10 +119,36 @@ class Inugami(private val ctx: SceneContext) {
             val from = p + back * 0.14f + side * (0.36f * big * cos(a)) + Vector3(0f, 0.36f * big * sin(a), 0f)
             val to = from + back * (long * (1f - 0.4f * rage)) + side * (long * 0.9f * cos(a)) + Vector3(0f, long * (0.75f * sin(a) + 0.1f), 0f)
             Ribbons.tendril(pts, LONG, from, to, Vector3(0f, 0.06f * sin(clock + i), 0f), 0.05f, 0.9f, clock * 1.7f + i * 1.9f)
-            rags.color(0.004f + 0.2f * hurt, 0.004f, 0.006f, 0.95f * v)
+            rags.color(0.004f + 0.2f * hurt + 0.014f * stage, 0.004f + 0.001f * stage, 0.006f, 0.95f * v)
             rags.ribbon(pts, LONG, 0.13f * big / SIZE, i * 0.19f, taper = Ribbons.TAIL, eaten = { x -> 0.08f + 0.7f * x * x })
         }
+        wounds(p, big, 0.55f * reel * sin(clock * 2.3f) + 0.05f * sin(clock * 0.8f), v * blaze, (CUTS * (1f - left)))
         body.end(); rags.end(); blank = false
+    }
+
+    /** [many] cracks in the head at [p], [big] tall and tipped by [tip], the last of them still opening; flames stand in them. */
+    private fun wounds(p: Vector3, big: Float, tip: Float, k: Float, many: Float) {
+        cuts.begin(); cuts.eye(ctx.eye)
+        val f = (ctx.eye - p).normalized(); val r = Vector3(f.z, 0f, -f.x).normalized(); val u = Vector3(f.y * r.z - f.z * r.y, f.z * r.x - f.x * r.z, f.x * r.y - f.y * r.x)
+        val cs = cos(tip); val sn = sin(tip)
+        for (i in 0 until CUTS) {
+            val open = smooth(many - i); if (open <= 0.01f) continue
+            val (x0, y0, turn) = SCARS[i]
+            for (j in 0 until CUT) {
+                val t = j / (CUT - 1f) - 0.5f; val z = 0.030f * (if (j % 2 == 0) 1f else -1f) * sin(j * 2.3f + i * 1.7f); val l = 0.30f * t * open
+                val x = x0 + l * cos(turn) - z * sin(turn); val y = y0 + l * sin(turn) + z * cos(turn)
+                val q = p + r * ((x * cs - y * sn) * big) + u * ((x * sn + y * cs) * big) + f * (0.035f * big)
+                cut[j * 3] = q.x; cut[j * 3 + 1] = q.y; cut[j * 3 + 2] = q.z
+            }
+            val b = k * open * (0.80f + 0.20f * sin(clock * 5f + i * 2f))
+            cuts.color(0.95f, 0.08f, 0.01f, b.coerceAtMost(1f)); cuts.ribbon(cut, CUT, 0.105f * big, i * 0.23f, u0 = clock * 0.06f)
+            cuts.color(1f, 0.52f, 0.14f, b.coerceAtMost(1f)); cuts.ribbon(cut, CUT, 0.040f * big, i * 0.23f + 0.4f, u0 = -clock * 0.05f)
+            // A lick of fire out of the middle of it.
+            val m = (CUT / 2) * 3; val a = Vector3(cut[m], cut[m + 1], cut[m + 2]); val tall = big * (0.16f + 0.10f * sin(clock * 6.3f + i * 2.1f)) * open
+            Ribbons.tendril(cut, 6, a, a + Vector3(0f, tall, 0f) + r * (0.25f * tall * sin(clock * 3f + i)), Vector3(0f, 0f, 0f), 0.05f * tall, 0.8f, -clock * 6f + i)
+            cuts.color(1f, 0.26f, 0.04f, 0.8f * b.coerceAtMost(1f)); cuts.ribbon(cut, 6, 0.09f * big, i * 0.31f, u0 = -clock * 0.4f, taper = Ribbons.TAIL, eaten = { q -> 0.8f * q })
+        }
+        cuts.end()
     }
 
     /** One frame of what stands up behind Koko at [at], [tall] metres high: nine tails, and one less for every ninth of [left] gone. */
@@ -163,6 +198,11 @@ class Inugami(private val ctx: SceneContext) {
         val BRUSH = Ribbons.Along { k -> (0.75f + 0.35f * smooth(k / 0.4f)) * kotlin.math.sqrt((1f - k).coerceAtLeast(0f)) }
         const val LONG = 16
         const val TRAIL = 14
+        const val CUTS = 9
+        const val CUT = 7
+        /** Where each crack lies on the picture of his head, from its middle in heights of it, and which way it runs; clear of his eyes. */
+        val SCARS = listOf(Triple(0.02f, 0.21f, 1.2f), Triple(-0.25f, -0.02f, 1.9f), Triple(0.26f, -0.06f, 1.1f), Triple(-0.13f, 0.27f, 2.2f), Triple(0.15f, 0.27f, 0.7f),
+            Triple(-0.12f, -0.17f, 2.5f), Triple(0.13f, -0.19f, 0.5f), Triple(-0.36f, 0.27f, 1.3f), Triple(0.37f, 0.27f, 1.9f))
         /** The height of his head, in metres, and the shape of its picture. */
         const val SIZE = 0.52f
         const val ASPECT = 0.926f

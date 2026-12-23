@@ -19,6 +19,8 @@
     {"say": "r3_l7_light", "text": "Candles. She'll come to a light. She's that sort of bird.", "face": "happy"},
     {"rite": "kindle", "again": "r3_l5_light"},
     {"do": "boy"},
+    {"wait": 1.6},
+    {"say": "r3_l7_under", "text": "That's not one of mine. Don't look under the table.", "face": "stern"},
     {"say": "r3_l7_join", "text": "Hands on the table, where she can see you aren't holding a net.", "face": "stern"},
     {"rite": "join", "seconds": 6},
     {"say": "r3_l7_call1", "text": "You who wouldn't stay. You who wouldn't come back. Here's somebody who left their door open.", "face": "stern"},

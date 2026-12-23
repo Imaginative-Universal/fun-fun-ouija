@@ -93,6 +93,8 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
     var fixed: Pair<Vector3, Float>? = null
     /** Who is at the next window, if it is not her with the wet hair: [BOY]. */
     var guest: String? = null
+    /** Whose the next eye is. */
+    var whose = Eye.Whose.HERS
     /** The boy's nails on the glass: played where the window is. */
     var scratches: (Vector3) -> Unit = {}
     private var scratch = 0f
@@ -124,7 +126,7 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
             }
             Log.i(Kit.TAG, "breach: $kind ${if (spot != null) "on a real wall" else "in the air, no wall"} at (%.2f, %.2f, %.2f)".format(p.x, p.y, p.z))
             holes += if (kind == "window") window(p, yaw) else if (kind == "fog") fogged(p, yaw, size) else {
-                val eye = Eye()
+                val eye = Eye(whose); whose.let { w -> ctx.scope.launch { Eye.load(w) } }
                 val b = Breach(ctx.root, p, yawQuat(yaw), half, 11, Breach.broken(11), eye.plaster)
                 b.fringe(eye.cracks, 0.55f)
                 b.world.addChild(eye.root.place(Vector3(0f, 0f, DEPTH * size), scale = size * FILL))

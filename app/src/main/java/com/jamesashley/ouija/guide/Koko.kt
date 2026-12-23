@@ -75,6 +75,13 @@ class Koko(private val context: Context, parent: Entity) {
     var lift = 0f
     /** Set alight: the paper browns, blackens and is gone. */
     var alight = false
+    /** How scorched she is by a fight, 0 clean paper to 1. */
+    var char = 0f
+        set(v) {
+            if (kotlin.math.abs(v - field) < 0.004f && !(v == 0f && field > 0f)) return
+            field = v; if (!alight) for (m in skins) m.setBaseColor(singed())
+        }
+    private fun singed(w: Float = 1f) = Color4((0.02f + 0.98f * w) * (1f - 0.50f * char), (0.012f + 0.988f * w * w) * (1f - 0.66f * char), (0.01f + 0.99f * w * w * w) * (1f - 0.76f * char), 1f)
     /** 0 whole, 1 ash. */
     var ash = 0f
         private set
@@ -105,10 +112,16 @@ class Koko(private val context: Context, parent: Entity) {
     private fun load(stage: String, part: String) =
         TextureResource.load(if (part == "../back") "koko/back.png" else "koko/$stage/$part.png", LoadType.FROM_ASSETS).also { it.toGlobal() }
 
+    private var next: (() -> Unit)? = null
+    /** In her last looks (h1 to h3) she has the one face, that blinks and speaks. */
+    private val meek get() = stage.startsWith("h")
+    /** She folds down flat, and what gets up again is [name]: one of her last looks, and a toy again, who blinks. */
+    fun become(name: String, tall: Float) { next = { act = 0; val burnt = char; wear(name, tall); char = burnt } }
+
     /** Puts on the pictures of [name] (k0, k1, ...). Any not yet fetched are read on the main thread. */
     fun wear(name: String, tall: Float = 0.34f) {
         if (stage == name && tall == height && ash == 0f) return
-        ash = 0f; alight = false; lift = 0f
+        ash = 0f; alight = false; lift = 0f; char = 0f
         for (m in listOf(eyes, mouth)) { m.setBaseColor(Color4(1f, 1f, 1f, 1f)); m.setOpacity(1f) }
         turned = false; fallen = false; turn = 0f; fell = 0f
         height = tall
@@ -136,7 +149,7 @@ class Koko(private val context: Context, parent: Entity) {
                     quadUv(Vector3(-w, -w, 0f), Vector3(w, -w, 0f), Vector3(w, w, 0f), Vector3(-w, w, 0f), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
                 }.place(Vector3(x, height / 2 + y, 0.0040f)).also { it.components.set(SortAsUIElementComponent(-9f)) })
             } }
-            for (p in listOf("eyes_blink", "eyes_joy", "eyes_stern", "mouth_small", "mouth_open")) texture(p)
+            for (p in listOf("eyes_blink", "eyes_joy", "eyes_stern", "mouth_small", "mouth_open")) if (!meek || p != "eyes_joy" && p != "eyes_stern") texture(p)
             old.forEach { it.removeFromParent() }
             // From the last lessons on the paper has two sides.
             skins.clear(); skins += listOf(body, eyes, mouth)
@@ -167,7 +180,8 @@ class Koko(private val context: Context, parent: Entity) {
     /** One frame. [toEye]: the heading, in her parent's frame, that faces the player. */
     fun update(dt: Float, toEye: Float) {
         clock += dt
-        up = (up + (if (shown) dt else -dt) / 0.55f).coerceIn(0f, 1f)
+        up = (up + (if (shown && next == null) dt else -dt) / 0.55f).coerceIn(0f, 1f)
+        if (up <= 0f) next?.let { next = null; it() }
         if (up <= 0f || stage.isEmpty()) { root.move(PARKED); return }
         turn = (turn + (if (turned) dt else -dt) / 2.4f).coerceIn(0f, 1f)
         fell = (fell + (if (fallen) dt else -dt) / 0.7f).coerceIn(0f, 1f)
@@ -211,9 +225,9 @@ class Koko(private val context: Context, parent: Entity) {
         val blinking = clock > blinkAt && act < 2
         if (clock > blinkAt + 0.13f) blinkAt = clock + 1.8f + rnd.nextFloat() * 3.6f
         show("eyes", when {
-            face == "joy" || face == "laugh" -> "joy"
+            !meek && (face == "joy" || face == "laugh") -> "joy"
             blinking -> "blink"
-            face == "stern" -> "stern"
+            !meek && face == "stern" -> "stern"
             else -> "open"
         })
         // The red comes up in her eyes over the lesson, and jumps with her voice; shut or turned away, it is gone.
@@ -223,14 +237,14 @@ class Koko(private val context: Context, parent: Entity) {
         if (alight) {
             ash = (ash + dt / 6f).coerceAtMost(1f)
             val w = 1f - smooth(ash / 0.55f); val o = 1f - smooth((ash - 0.45f) / 0.5f)
-            for (m in skins) { m.setBaseColor(Color4(0.02f + 0.98f * w, 0.012f + 0.988f * w * w, 0.01f + 0.99f * w * w * w, 1f)); m.setOpacity(if (m === eyes || m === mouth) w else o) }
+            for (m in skins) { m.setBaseColor(singed(w)); m.setOpacity(if (m === eyes || m === mouth) w else o) }
             dark?.setOpacity(0.34f * o); for (p in lights) p?.set("Gain", 0f, 0f)
             if (ash >= 1f) { shown = false; up = 0f }
         }
         // Each mouth shape stays at least a twelfth of a second, as drawn animation does.
         mouthHold -= dt
         if (mouthHold <= 0f) {
-            val m = if (voice > 0.5f) "open" else if (voice > 0.16f) "small" else if (face == "laugh") "open" else "closed"
+            val m = if (voice > 0.5f) "open" else if (voice > 0.16f) "small" else if (face == "laugh" && !meek) "open" else "closed"
             if (m != mouthNow) { show("mouth", m); mouthHold = 0.083f }
         }
     }

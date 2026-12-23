@@ -2226,6 +2226,10 @@
   "heard": "Candles. She'll come to a light. She's that sort of bird.",
   "item": "75aackN6hWVJC7hkJbQ8"
  },
+ "r3_l7_under": {
+  "text": "That's not one of mine. Don't look under the table.",
+  "item": "is4ynGOqfizmxeih7IxC"
+ },
  "r3_l7_join": {
   "text": "Hands on the table, where she can see you aren't holding a net.",
   "score": 1.0,
@@ -2399,6 +2403,18 @@
   "score": 1.0,
   "heard": "Or I turn the mirror round, and you forget there was ever another side. You know what I want for it, somebody else in that chair.",
   "item": "Wdfq7RiYDxa1qI7DWJ5n"
+ },
+ "r3_l8_clever": {
+  "text": "Or I could be clever about it. I could let you think you'd beaten me. You'd work out the trick, and say goodbye properly, and get every single thing back.",
+  "item": "PyPzMT07YcPGs8H8iLcy"
+ },
+ "r3_l8_proud": {
+  "text": "You'd be so proud. You'd never know you were still sitting here.",
+  "item": "jDdAZARLhJz9EmMm4QMS"
+ },
+ "r3_l8_work": {
+  "text": "Hmm... no. That's a lot of work. I'll just take the memory, this time.",
+  "item": "JdG2VA7RDhgNdSgfo0zk"
  },
  "r3_l8_choose": {
   "text": "Yes, and you go back. No, and you stay here and be looked at.",
@@ -3330,11 +3346,23 @@
   "heard": "Somebody did. It wasn't my idea. I only held the spade.",
   "item": "PpY2ZmpX0faqUszZwUZH"
  },
+ "r5_l3_who": {
+  "text": "He's called Inugami. He was an ordinary dog. A good one. Some people buried him up to his neck, and put his dinner down just where he couldn't reach it.",
+  "item": "I2s2bUQUrhj34jtyxBHt"
+ },
+ "r5_l3_made": {
+  "text": "They left him there until there was nothing in him but hungry. That's how you make one. The dog stops. The hungry doesn't.",
+  "item": "rhbfI5TKf1JEwhoyE5xF"
+ },
  "r5_l3_holes": {
   "text": "And then I needed a name with a bit of bite in it. So I kept his. He's never stopped looking for it.",
   "score": 1.0,
   "heard": "And then I needed a name with a bit of bite in it, so I kept his. He's never stopped looking for it.",
   "item": "VBRDzSVZijB2DHB5HP9G"
+ },
+ "r5_l3_me": {
+  "text": "It isn't only his name I kept. He's what holds me together. If he takes it back, there isn't a me.",
+  "item": "JoT1yRYqNTmiUqMOuRhB"
  },
  "r5_l3_ask": {
   "text": "He wants to know where we are. Whatever you do, don't help. Slide to no.",
@@ -3425,6 +3453,10 @@
   "score": 1.0,
   "heard": "He's at the bottom of the wall. He's digging. He's very good at it, for obvious reasons.",
   "item": "b5xXpSx1vxDfo60Hg9fY"
+ },
+ "r5_l4_afraid": {
+  "text": "You want to know why I'm frightened. All the others, I opened the door for them. I never opened it for him. He's the only one who came on his own.",
+  "item": "ktJYCa4CiRL33ygn0TM9"
  },
  "r5_l4_press": {
   "text": "Press the wax. With the hand that did the ward.",
@@ -3558,6 +3590,10 @@
   "heard": "And they've come to look, him and her and the one that goes round. They won't help. They want to see who wins.",
   "item": "scprsXl6nKmpxlH2t6ib"
  },
+ "r5_l6_wants": {
+  "text": "He'll go through you to get to me. He won't even mean it. You're only what's in front of his dinner.",
+  "item": "oPkRjgVKEn5xoxrhkpbU"
+ },
  "r5_l6_times": {
   "text": "Five times. You've sat there five times. You were nice to me every time. I didn't know what to do about it.",
   "score": 0.955,
@@ -3587,6 +3623,10 @@
   "score": 1.0,
   "heard": "There he is, Inugami. He's only a head, really. The rest of him's what he's felt ever since.",
   "item": "vAKPYnD6bvyGEz2l0Ohi"
+ },
+ "r5_l7_name": {
+  "text": "He's come for his name. Don't let him have it. Please.",
+  "item": "n2RfpCnwMUKuvfEIDv41"
  },
  "r5_l7_how": {
   "text": "When he gathers himself up, get your palm out. When his mouth's open, throw everything you've got.",
@@ -4387,16 +4427,16 @@
   "item": "uAVQrPNvlaL0UmAHxlqg"
  },
  "r4_l7_green": {
-  "text": "He knows all about plants. So he's having yours. Anything green you ever try to keep.",
+  "text": "He knows all about plants. So he's having yours. Nothing green you touch will grow.",
   "score": 0.938,
   "heard": "He knows all about plants, so he's having yours. Anything green you ever tried to keep.",
-  "item": "iG37juDAeEAUpB6u3kTu"
+  "item": "94vMs5Wv03mq7DjSZ0nz"
  },
  "r4_l8_green": {
-  "text": "Anything green. Every plant you ever try to keep. Water it all you like.",
+  "text": "Nothing green you touch will grow. Water it all you like.",
   "score": 0.929,
   "heard": "Anything green, every plant you ever tried to keep, water it all you like.",
-  "item": "gqD0hvUF2IEGRfArhO4R"
+  "item": "IeVTfSG01arEALjUpsCc"
  },
  "r5_l7_dog": {
   "text": "No dog will ever like you again. They can smell him on you.",

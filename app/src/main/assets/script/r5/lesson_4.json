@@ -27,6 +27,7 @@
     {"do": "whisper"},
     {"wait": 2},
     {"say": "r5_l4_outside", "text": "He's at the bottom of the wall. He's digging. He's very good at it, for obvious reasons.", "face": "stern"},
+    {"say": "r5_l4_afraid", "text": "You want to know why I'm frightened. All the others, I opened the door for them. I never opened it for him. He's the only one who came on his own.", "face": "stern"},
     {"say": "r5_l4_press", "text": "Press the wax. With the hand that did the ward.", "face": "stern"},
     {"rite": "press"},
     {"do": "arms_out"},

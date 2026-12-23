@@ -304,3 +304,14 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **The paper door on the plain** (4, lessons 6 to 8; 23 December): its opening had a picture of the plain of its own, and Buer went out of sight behind it. Once the walls are gone the
   door is an empty frame, and he is seen through it. Does the change show, as the last of the room goes?
 - **"The clock wound"** (4, lesson 8; 23 December) is read to rhyme with "sound" now, not as an injury.
+- **Eyes of their own in the wall** (4 and 5; 23 December): a goat's in playthrough 4 (Buer), the buried dog's in playthrough 5. Playthrough 3 keeps its fogged glass. Does the bar of the goat's pupil read?
+- **Who the dog is** (5, lessons 3 to 7; 23 December): Koko tells what was done to him, what he is to her, and what he has come for. Six new lines. Is it enough, and early enough? Too grim?
+- **The fights have stakes** (5, lessons 7 and 8; 23 December). Four candles are your life: every blow that gets through puts one out, the room darkens and your heart is heard. He comes in three rounds, worse in
+  each: thrown off, back from another side, cracks burning wider, growl and bark lower and bigger. Against him the bolt is red; against her it is blue and splits in five. Her blows pull gold threads out of
+  your hands. Is it hard enough? Too long? Is the bark too loud, close by? `Duel`, `Battle.LAIRS`.
+- **The sign is fire** (5, lesson 5), and burns on whoever it lands on.
+- **It all comes back** (5, lesson 8; 23 December): nine seconds of light pulled out of her into your hands, with a wind that sucks at the room. Do the threads end in your palms? Too bright?
+- **Koko at the end** (5, lesson 8; 23 December): she kneels with her ears down once she is beaten, then stands with her hands clasped, and hugs her book as she crosses you out. She is small, and blinks again.
+- **Salt** (5; 23 December): the bowl is a real one, and each pinch and throw has a short sound of its own. They used a hiss of over six seconds, and a dozen quick ones piled up. Scoop fast: is it quiet as soon as you stop?
+- **The boy under the table** (3, lesson 7; 23 December) was easily missed. The bell rings, Koko says not to look under the table, and it rings again; he waits 36 seconds for you to look down. Turning either the head or the eyes down finds him now; if he is missed again, the log says how far off both were (`the boy waits`).
+- **"I could be clever about it"** (3, lesson 8; 23 December): Koko lets slip how she could fool you. Does it come back to you at the end of playthrough 5?

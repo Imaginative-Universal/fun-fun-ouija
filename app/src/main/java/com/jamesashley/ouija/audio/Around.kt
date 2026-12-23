@@ -286,7 +286,11 @@ class Around(private val ctx: SceneContext) {
         /** Every sound and how long it lasts, seconds. */
         val LONG = mapOf("joint1" to 2.2f, "joint2" to 2.2f, "joint3" to 2.2f, "tips" to 1.0f, "blow" to 2.5f, "steps" to 3.6f, "scratch" to 4.0f, "weep" to 5.7f, "rattle" to 2.4f, "voices" to 3.5f, "board" to 1.5f, "drip" to 5.5f, "scan" to 5.8f, "seal" to 1.6f, "salt" to 6.3f,
             "bang" to 2.0f, "walls" to 4.3f, "skitter" to 2.0f, "slither" to 1.9f, "approach" to 4.5f, "click" to 0.4f, "knock" to 2.7f, "hum" to 4.7f,
-            "wings" to 1.5f, "growl" to 2.7f, "pant" to 2.1f, "clap" to 1.5f, "ball" to 4.3f, "creak" to 3.8f, "above" to 4.2f, "musicbox" to 5.0f, "glass" to 1.7f,
+            "wings" to 1.5f, "growl" to 2.7f, "pant" to 2.1f,
+            // The dog of the fifth playthrough, round by round, and beaten; and the fire of the sign and the bolt (tools/art/battle.py).
+            "dog_growl1" to 3.5f, "dog_growl2" to 3.3f, "dog_growl3" to 2.6f, "dog_bark1" to 1.4f, "dog_bark2" to 2.1f, "dog_bark3" to 1.5f, "dog_yelp" to 2.7f, "dog_whimper1" to 3.7f, "dog_whimper2" to 3.0f,
+            "blaze" to 3.2f, "fireburst" to 2.2f, "suck" to 8.2f, "salt_take" to 0.42f, "salt_throw" to 0.8f,
+            "clap" to 1.5f, "ball" to 4.3f, "creak" to 3.8f, "above" to 4.2f, "musicbox" to 5.0f, "glass" to 1.7f,
             "scream" to 1.6f, "jaw" to 1.3f, "nape" to 3.5f, "nails" to 1.8f, "palm" to 0.9f, "squeak" to 2.4f, "letin1" to 3.7f, "letin2" to 10.4f, "thanks" to 2.0f,
             // What the figures are heard by, and the picture breaking as one becomes another.
             "tick" to 2.0f, "wet" to 2.5f, "wheeze" to 2.5f, "moan" to 2.0f, "drag" to 1.9f, "flicker" to 0.8f,

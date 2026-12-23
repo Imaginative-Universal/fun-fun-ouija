@@ -22,10 +22,12 @@ import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.acos
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlinx.coroutines.launch
 
 /**
@@ -262,11 +264,16 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         // On the player's side of the table's edge, or that hides him; never nearer the eyes than an arm's length.
         val ahead = ((table.local(ctx.eye).z - 0.30f) * 0.6f).coerceIn(0.07f, 0.17f)
         val p = Vector3(ctx.eye.x - sin(table.yaw) * ahead, minOf(ctx.floor + 0.62f, ctx.eye.y - 0.56f), ctx.eye.z - cos(table.yaw) * ahead)
-        val a = angle(p)
+        // Down there the head goes further than the eyes, or the eyes than the head: either will do.
+        val eyes = angle(p); val to = Vector3(p.x - ctx.eye.x, p.y - ctx.eye.y, p.z - ctx.eye.z)
+        val head = acos(((to.x * ctx.face.x + to.y * ctx.face.y + to.z * ctx.face.z) / sqrt(to.x * to.x + to.y * to.y + to.z * to.z).coerceAtLeast(0.01f)).coerceIn(-1f, 1f)) * 180f / PI.toFloat()
         if (stage == 0) {
-            if (!gentle() && t > 1.2f && a < 32f) { stage = 1; t = 0f; around.play("mew", p, 0.9f); Log.i(Kit.TAG, "frights: the boy looks up") }
-            else if (t > 7f && t - dt <= 7f || t > 13f && t - dt <= 13f) around.play(if (gentle()) "bell" else "taps", p, 0.7f)
-            else if (t > 24f) { end(); return }
+            if ((t / 2f).toInt() != ((t - dt) / 2f).toInt()) Log.i(Kit.TAG, "frights: the boy waits, ${eyes.toInt()} degrees from the eyes, ${head.toInt()} from the head")
+            if (!gentle() && t > 1.2f && minOf(eyes, head) < 34f) { stage = 1; t = 0f; around.play("mew", p, 0.9f); Log.i(Kit.TAG, "frights: the boy looks up") }
+            // The bell again once she has said not to look, and then his fingers.
+            else if (t > 8f && t - dt <= 8f || t > 21f && t - dt <= 21f) around.play("bell", p, 0.8f)
+            else if (t > 14f && t - dt <= 14f || t > 27f && t - dt <= 27f) around.play(if (gentle()) "bell" else "taps", p, 0.8f)
+            else if (t > 36f) { end(); return }
             return
         }
         val up = smooth(t / 0.45f) * (1f - smooth((t - 1.9f) / 0.5f))

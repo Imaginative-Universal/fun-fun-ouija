@@ -1,6 +1,6 @@
 """The candles, the window and the book (Blender 5.1, background), with their light baked into their pictures.
 
-    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- candle|window|book|case|parlor [--draft]
+    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- candle|window|book|case|parlor|salt [--draft]
 
 Writes app/src/main/assets/props/<name>.glb and <name>.jpg (candle_lit.jpg too: the same candles with the flame inside the
 wax) and shots/prop_<name>_*.png, the baked thing as the game shows it. App axes: x right, y up, z toward the player.
@@ -11,6 +11,7 @@ wax) and shots/prop_<name>_*.png, the baked thing as the game shows it. App axes
   back) and "knob" (the red button, up; it goes down 9 mm).
 - parlor: what plays by itself at the seance: "tambourine" (its skin up, its middle at the origin), "trumpet" (tin, for spirits to
   speak through; its mouthpiece at the origin, opening toward +y) and "bow" (along x, its middle at the origin, the hair down).
+- salt: object "salt", a stoneware bowl of coarse salt that hands have been in, its foot at the origin, 0.066 m to the rim.
 - book: objects "right" and "left", a cover with its half of the leaves, the spine at x = 0, lying open.
 """
 import math
@@ -783,4 +784,74 @@ def parlor():
     finish(all_, "parlor", img, [((0.10, 0.28, 0.70), (0.08, -0.06, 0), 46, img), ((0.45, 0.62, 0.22), (0.18, 0.0, 0), 46, img)], extra=None)
 
 
-{"candle": candles, "window": window, "book": book, "case": case, "parlor": parlor}[what]()
+# ---------------------------------------------------------------- the salt
+def salt():
+    """Thrown by hand and dipped in a dark glaze that ran thin on the lip and stopped short of the foot; salt that has been dug into."""
+    def ware(n, l, b):
+        c, sep = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeSeparateXYZ")
+        l.new(c.outputs["Object"], sep.inputs[0])
+        h = n.new("ShaderNodeMath"); h.operation = "MULTIPLY_ADD"
+        l.new(sep.outputs[2], h.inputs[0]); h.inputs[1].default_value = 1 / 0.052
+        run = n.new("ShaderNodeMath"); run.operation = "MULTIPLY_ADD"
+        l.new(tex(n, l, 28, (1, 1, 0.5)), run.inputs[0]); run.inputs[1].default_value, run.inputs[2].default_value = 0.22, -0.11
+        l.new(run.outputs[0], h.inputs[2])
+        l.new(ramp(n, l, h.outputs[0], [(0.15, (0.17, 0.105, 0.062)), (0.18, (0.020, 0.012, 0.009)), (0.55, (0.040, 0.022, 0.014)), (0.84, (0.085, 0.036, 0.015)), (0.95, (0.30, 0.145, 0.055))]), b.inputs["Base Color"])
+        l.new(ramp(n, l, h.outputs[0], [(0.15, (0.9, 0.9, 0.9)), (0.19, (0.24, 0.24, 0.24))]), b.inputs["Roughness"])
+        # The rings the fingers left as it turned, and the grit of the clay.
+        ring = tex(n, l, 60, (0.15, 0.15, 5), 3)
+        bump(n, l, b, ring, 0.5, 0.0012)
+
+    def white(n, l, b):
+        l.new(ramp(n, l, tex(n, l, 420, detail=3), [(0.30, (0.42, 0.41, 0.39)), (0.52, (0.74, 0.73, 0.70)), (0.72, (0.90, 0.89, 0.87))]), b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.55
+        b.inputs["Subsurface Weight"].default_value, b.inputs["Subsurface Scale"].default_value = 0.3, 0.002
+        bump(n, l, b, tex(n, l, 650, detail=2), 0.9, 0.0010)
+    W1, W2 = mat("ware", ware), mat("white", white)
+    W3 = mat("grain", lambda n, l, b: (setattr(b.inputs["Base Color"], "default_value", (0.93, 0.92, 0.90, 1)), setattr(b.inputs["Roughness"], "default_value", 0.3)))
+    lop = lambda a, y: 0.018 * math.sin(a + 0.6) * y / 0.05 + 0.010 * math.sin(3 * a + 2) * y / 0.05
+    parts = [lathe("bowl", [(0.026, 0.0015), (0.030, 0.0), (0.033, 0.0008), (0.0335, 0.0050), (0.0375, 0.0085), (0.0475, 0.0160), (0.0555, 0.0250), (0.0610, 0.0350), (0.0645, 0.0440), (0.0660, 0.0485),
+                            (0.0657, 0.0503), (0.0642, 0.0510), (0.0626, 0.0503), (0.0615, 0.0480), (0.0590, 0.0400), (0.0540, 0.0300)], W1, 96, lop)]
+
+    def top(x, z):
+        r = math.hypot(x, z) / 0.060
+        y = 0.0405 + 0.0150 * (1 - r * r) + 0.0022 * mn.noise(Vector((x * 60, z * 60, 3))) + 0.0010 * mn.noise(Vector((x * 190, z * 190, 8)))
+        # Where fingers have been in: a scoop toward whoever sits there, its edge pushed up, and a lesser one beside it.
+        for cx, cz, w, d in ((0.012, 0.018, 0.021, 0.0125), (-0.021, -0.006, 0.013, 0.0055)):
+            q = math.hypot(x - cx, (z - cz) * 0.8) / w
+            y += -d * math.exp(-q * q * 1.6) + d * 0.28 * math.exp(-((q - 1.35) / 0.35) ** 2)
+        return y
+    seg, rings, v, f = 96, 34, [(0, top(0, 0), 0)], []
+    for j in range(1, rings + 1):
+        for i in range(seg):
+            a = math.tau * i / seg; r = 0.0612 * j / rings * (1 + lop(a, 0.042))
+            v.append((r * math.cos(a), top(r * math.cos(a), r * math.sin(a)), r * math.sin(a)))
+    f += [(0, 1 + (i + 1) % seg, 1 + i) for i in range(seg)]
+    for j in range(rings - 1):
+        for i in range(seg):
+            p, q = 1 + j * seg, (i + 1) % seg
+            f.append((p + i, p + q, p + seg + q, p + seg + i))
+    parts.append(mesh("heap", v, f, W2))
+    q = random.Random(11)
+    for k in range(150):
+        # Coarse grains: on the heap, a few caught on the lip, the rest dropped round the foot on the side the hand goes.
+        s = q.uniform(0.0007, 0.0015)
+        if k < 95:
+            a, r = q.random() * math.tau, 0.056 * math.sqrt(q.random()); x, z = r * math.cos(a), r * math.sin(a); y = top(x, z) + s * 0.25
+        elif k < 105:
+            a = q.random() * math.tau; r = 0.0642 * (1 + lop(a, 0.05)); x, z, y = r * math.cos(a), r * math.sin(a), 0.0510 + s * 0.3
+        else:
+            a, r = q.gauss(1.2, 0.9), 0.040 + abs(q.gauss(0, 0.026)); x, z, y = r * math.cos(a), r * math.sin(a), s * 0.42
+        bpy.ops.mesh.primitive_cube_add(size=s, location=app(x, y, z), rotation=(q.random() * 3, q.random() * 3, q.random() * 3) if k < 105 else (0, 0, q.random() * 3))
+        o = bpy.context.object; o.scale = (1, q.uniform(0.7, 1), q.uniform(0.7, 1)); o.data.materials.append(W3); parts.append(o)
+    o = join(parts, "salt")
+    atlas([o], 66, 0.0015)
+    floor = box(0, -0.0205, 0, 3, 0.04, 3, mat("table", lambda n, l, b: setattr(b.inputs["Base Color"], "default_value", (0.10, 0.06, 0.035, 1))))
+    sky((0.80, 0.86, 1.0), 0.30)
+    lamp(-0.35, 0.38, -0.12, 3.6, (1, 0.72, 0.44), 0.03); lamp(0.45, 0.55, 0.50, 1.6, (0.75, 0.85, 1.0), 0.12)
+    img = bake([o], "salt", 2048)
+    save(img, "salt", 1.25)
+    floor.hide_render = True
+    finish([o], "salt", img, [((0.0, 0.30, 0.34), (0, 0.025, 0), 26, img), ((0.10, 0.10, 0.22), (0, 0.025, 0), 34, img)])
+
+
+{"candle": candles, "window": window, "book": book, "case": case, "parlor": parlor, "salt": salt}[what]()
