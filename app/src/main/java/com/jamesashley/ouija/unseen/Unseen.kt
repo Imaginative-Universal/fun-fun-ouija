@@ -151,8 +151,10 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         // Soot is what it is called while it is still small.
         // Before the Sight, in the first playthrough, whatever comes unbidden is smoke, one at a time: nobody is looking for ghosts yet. Figures come only where the lesson brings them.
         val smoke = early && name == null && aside == null
-        if (smoke && shade.busy) return
-        val black = smoke || name == "soot" || name == "shade" || name == null && aside == null && run == 1 && (since >= 2 || rnd.nextFloat() < 0.35f)
+        // Smoke that is called for and is there already does not become a figure.
+        val called = name == "soot" || name == "shade"
+        if ((smoke || called) && shade.busy) return
+        val black = smoke || called || name == null && aside == null && run == 1 && (since >= 2 || rnd.nextFloat() < 0.35f)
         if (black && !shade.busy) {
             since = 0
             val s = aside ?: side()

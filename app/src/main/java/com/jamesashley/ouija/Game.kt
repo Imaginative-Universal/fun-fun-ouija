@@ -445,7 +445,9 @@ class Ouija : FuiScene() {
         // Their pictures are many and nothing before the title needs them, so they keep out of the way of the opening.
         ctx.scope.launch { while (onTitle && !titled) delay(100)
         // More of them know the way here with each lesson.
-        ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(if (story.pact.run > 1) when { n < 1 -> 2; n == 1 -> 4; n == 2 -> 6; else -> FACES.size } else when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (story.pact.run == 4 && n == 1) listOf(Breaches.BOY) else emptyList()) + (if (n >= 4) listOf("near") else emptyList()) + (if (n >= 6) listOf("steps") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList()) +
+        ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) +
+            // Lesson 2 of the first playthrough calls her by name, before her turn.
+            (if (story.pact.run == 1 && n == 1) listOf("bent") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(if (story.pact.run > 1) when { n < 1 -> 2; n == 1 -> 4; n == 2 -> 6; else -> FACES.size } else when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (story.pact.run == 4 && n == 1) listOf(Breaches.BOY) else emptyList()) + (if (n >= 4) listOf("near") else emptyList()) + (if (n >= 6) listOf("steps") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList()) +
             // The three of the Sight; and in each later playthrough one of the others has found the way.
             (if (story.pact.run == 1) (if (n in 2..3) unseen.three else emptyList()) else if (n >= 1) (0..1).map { Haunt.WOMEN[(story.pact.run + it) % Haunt.WOMEN.size] } else emptyList())) } }
 

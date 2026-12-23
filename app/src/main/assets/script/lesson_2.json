@@ -21,7 +21,7 @@
     {"say": "l2_a2", "text": "Three! That's you, and me, and whoever's moving the heart. See how clever it is?", "face": "joy"},
     {"spell": "4"},
     {"say": "l2_a3", "text": "Oh. It's probably counting wrong.", "face": "happy"},
-    {"do": "unseen", "kind": "teru"},
+    {"do": "unseen", "kind": "bent"},
     {"say": "l2_look", "text": "Did you see something? Over there, at the side? No, don't look. They go away if you look.", "face": "happy"},
     {"wait": 5},
     {"say": "l2_shy", "text": "They're only shy. They want to see who's playing.", "face": "joy"},
