@@ -87,7 +87,7 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     private val met = Haunt.Deck(rnd)
     /** What came through in this player's earlier playthroughs: only these of the demons are ever met out here. */
     var followers: List<String> = emptyList()
-    /** In the first playthrough until the Sight: few come, and none of the women it will show. */
+    /** In the first playthrough until the Sight: few come, and unbidden only smoke ([Shade]); and none of the women it will show. */
     val early get() = run == 1 && rule == SightRule.SHY
     private val common get() = ghosts.names.filter { it !in Haunt.STAGED && !(early && it in Haunt.WOMEN) && it != Haunt.ABOVE && it !in Pact.DEMONS && (indoors || it !in Haunt.HERS) }
     /** She with the wet hair is in the house ([Haunt.indoors]): till then another comes when she is called. */
@@ -134,9 +134,9 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     fun bring(name: String? = null, aside: Float? = null, pose: Pose? = null, seat: com.jamesashley.ouija.kit.platform.Walls.Seat? = null, away: Float? = null, stays: Float? = null) {
         if (still || upstaged && name == null && aside == null) return
         // Now and then, one sits down in the room, if there is anywhere to sit.
-        if (name == null && aside == null && ghosts.has(SIT) && rnd.nextFloat() < (if (run == 1) 0.2f else 0.1f)) seats().firstOrNull()?.let { sit(it); return }
+        if (name == null && aside == null && !early && ghosts.has(SIT) && rnd.nextFloat() < (if (run == 1) 0.2f else 0.1f)) seats().firstOrNull()?.let { sit(it); return }
         // And now and then one is not beside the player but above: up there nobody expects anything.
-        if (name == null && aside == null && !drifting && !blind && apart >= Haunt.APART && ghosts.has(Haunt.ABOVE) && overhead() && figures.any { it.life == null } && rnd.nextFloat() < 0.35f) { apart = 0; came(); bring(Haunt.ABOVE); return }
+        if (name == null && aside == null && !early && !drifting && !blind && apart >= Haunt.APART && ghosts.has(Haunt.ABOVE) && overhead() && figures.any { it.life == null } && rnd.nextFloat() < 0.35f) { apart = 0; came(); bring(Haunt.ABOVE); return }
         // Later playthroughs: their own things, or a demon that followed the player here.
         val pick = name ?: if (run > 1) Haunt.next(run, last, followers.filter { ghosts.has(it) }, rnd).also { last = it; apart++ }.takeIf { it != Haunt.FIGURE } else { apart++; null }
         if (pick == Haunt.SKITTER || pick == Haunt.REACH) {
@@ -149,7 +149,10 @@ class Unseen(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         }
         if (name == null && pick != null) { bring(pick, aside, pose, seat); return }
         // Soot is what it is called while it is still small.
-        val black = name == "soot" || name == "shade" || name == null && aside == null && run == 1 && (since >= 2 || rnd.nextFloat() < 0.35f)
+        // Before the Sight, in the first playthrough, whatever comes unbidden is smoke, one at a time: nobody is looking for ghosts yet. Figures come only where the lesson brings them.
+        val smoke = early && name == null && aside == null
+        if (smoke && shade.busy) return
+        val black = smoke || name == "soot" || name == "shade" || name == null && aside == null && run == 1 && (since >= 2 || rnd.nextFloat() < 0.35f)
         if (black && !shade.busy) {
             since = 0
             val s = aside ?: side()
