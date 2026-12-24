@@ -32,10 +32,10 @@ I built a workflow for images, music, sound effects, and short movies using an M
 additional music, a Blender MCP for any 3D modeling I needed, and an MCP for ElevenLabs for generated voices. I gave all
 of these tools to Claude Opus 5.5, and later Opus 5.6, to build the actual app in Kotlin with the PICO Spatial SDK 6.2.8.
 
-I then played the game on the headset and said what was wrong, in plain words. The agent changed the code, the script or
+I then played the game and said what was wrong, in plain words. The agent changed the code, the script or
 the sound, then ran the tests. It started the PICO emulator with the PICO CLI, let the game play itself with pretend
 hands, and looked at the pictures. What it couldn't judge, like loudness, comfort and real hands, it put on a list for me.
-Then I put the headset on again, and we iterated for several days until the game felt complete.
+Then I played it again, and we iterated for several days until the game felt complete.
 
 `docs/HOW-BUILT.md` has the details.
 
