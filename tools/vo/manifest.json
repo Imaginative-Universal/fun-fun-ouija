@@ -3135,10 +3135,10 @@
   "item": "5RZdwQL20xB9Hn7uiUFg"
  },
  "r5_l1_ask": {
-  "text": "You've got ears. Have you got a dog? Slide to yes or no. It's only for the form.",
+  "text": "You've got ears. Do you have a dog? I'm just asking. Slide to yes or no.",
   "score": 1.0,
-  "heard": "You've got ears. Have you got a dog? Slide to yes or no. It's only for the form.",
-  "item": "YT2peQ7t0bXrzPsutYep"
+  "heard": "You've got ears. Do you have a dog? I'm just asking. Slide to yes or no.",
+  "item": "mdzZxuRq5i9WswKXrsN4"
  },
  "r5_l1_dog_yes": {
   "text": "Oh. Is it in the house? Is it in this room?",

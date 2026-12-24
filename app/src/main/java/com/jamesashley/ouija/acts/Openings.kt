@@ -145,7 +145,7 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
     /** [laps]: he is about, though they have not come to look on yet. */
     fun began(laps: Boolean) { this.laps = laps; lap = 25f; if (laps) ctx.scope.launch { buer.load() } }
     fun clear() {
-        watching = false; laps = false; fleeing = -1f; here = 0f; buer.clear()
+        watching = false; laps = false; fleeing = -1f; here = 0f; buer.leave()
         for (f in listOfNotNull(bird, her)) { f.hide(); f.update(0f); f.entity.removeFromParent() }
         bird = null; her = null
         for (h in holes) h.breach.root.removeFromParent()

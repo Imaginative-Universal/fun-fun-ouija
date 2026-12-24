@@ -145,7 +145,8 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
         forgetting = -1f; awake = false
         if (!there && l.beats.none { it.what == "leaves" }) { clear(); return }
         ctx.scope.launch { load() }
-        him.clear(); seat = ctx.eye; drawn = -1f
+        if (there) him.carry() else him.clear()
+        seat = ctx.eye; drawn = -1f
         if (there) { out = true; rise = 1f; laid.fill(true); flown.fill(1f); taken = maxOf(taken, 0.99f); goal = 1f }
         else { taken = 0f; goal = 0f; out = false; rise = 0f; laid.fill(false); flown.fill(0f); door.close() }
     }
@@ -156,7 +157,7 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
             "door_open" -> { alone(); door.open(); sounds.play("creak", 0.9f, middle()); around.play("blow", middle(), 0.5f) }
             "plain" -> { goal = b.num("to", 1f); sounds.play("stone", 0.6f); around.play("blow", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.5f), if (gentle()) 0.3f else 0.6f) }
             "beyond" -> {}
-            "wheel" -> { him.circle(b.num("to"), table.yaw); around.play("rattle", middle(), 0.3f) }
+            "wheel" -> him.circle(b.num("to"), table.yaw)
             "wake_buer" -> { awake = true; him.wake(); alone(); sounds.play("breath", if (gentle()) 0.5f else 1f, middle()) }
             // The game does its own part of these as well.
             "collect" -> { him.haul(); return false }

@@ -23,7 +23,7 @@
     {"do": "knock"},
     {"wait": 2},
     {"say": "r5_l1_knock", "text": "That isn't one of mine.", "face": "stern"},
-    {"say": "r5_l1_ask", "text": "You've got ears. Have you got a dog? Slide to yes or no. It's only for the form.", "face": "stern"},
+    {"say": "r5_l1_ask", "text": "You've got ears. Do you have a dog? I'm just asking. Slide to yes or no.", "face": "stern"},
     {"steer": "dog", "answers": "YES|NO"},
     {"say": "r5_l1_dog_yes", "text": "Oh. Is it in the house? Is it in this room?", "face": "stern", "if": "dog=YES"},
     {"say": "r5_l1_dog_no", "text": "Good. That's good. Then what did I hear?", "face": "stern", "if": "dog=NO"},

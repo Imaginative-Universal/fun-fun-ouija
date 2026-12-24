@@ -325,3 +325,5 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 
 - **The other side is back to front** (3, lesson 8; 23 December): from when Lilith and the player change places until they are traded back, the board (YES is on the right), the letters it spells,
   the list and the stamp card are reversed, and the list and the card change sides. Her captions and Quit are not: they have to be read. Can you still find YES and a letter? The list now hangs on the mirror's side and draws in to keep clear of it: does it ever cut into the glass?
+- **Buer is heard, and is never cut** (4, lessons 6 to 8, and going by in 5; 23 December): two growls and a snarl from his face, every 7 to 10 s; a roar once he has come before the player (a growl when gentle);
+  a thud on the dirt where each foot comes down, louder as he comes nearer. He fades out and in, goes on round from one lesson to the next, and jumps only in the dark. Are the thuds in time with his feet, and can you tell where he is with your eyes shut?
