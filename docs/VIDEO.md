@@ -1,5 +1,7 @@
 # Demo video: script (2:55)
 
+https://www.youtube.com/watch?v=U-y2-FDQyaE
+
 Rules: under 3:00, public on YouTube, in English, real captured footage only. PICO does not allow filming in
 the headset (not yet released in the U.S.), so every shot is the game playing itself on the PICO emulator, captioned
 "Captured on the PICO emulator". The emulator records no sound: the game's own sounds are laid back in at the moments its

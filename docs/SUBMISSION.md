@@ -6,6 +6,8 @@
 
 **Track:** Native Spatial SDK
 
+**Video:** https://www.youtube.com/watch?v=U-y2-FDQyaE
+
 ## Inspiration
 
 It started as an idea around how a game on rails can make a player feel in control, sort of like a ouija board does. The
