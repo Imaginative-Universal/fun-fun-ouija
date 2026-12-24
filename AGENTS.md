@@ -7,7 +7,7 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 ## Rules that hold everywhere
 
 - Quitting always works, at once. The words on the button may change; what it does may not. Nothing touches the
-  system's own exit. Restart really wipes everything she knows (`Save.reset`).
+  system's own exit. Erase all saves (in the menu, asked first) really wipes everything she knows (`Save.reset`).
 - A plain content note comes before the first lesson, outside the fiction. No true strobing in any mode: the
   light may go out and come back in single flashes, but only through core `Flashes` (never two within half a second, which a
   test checks), never in the gentle setting, and the content note says so. The gentle setting means fewer and softer sudden
@@ -36,10 +36,16 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   |---|---|---|---|---|
   | 1 | tarot, table spells | the basement | Koko herself | (in `Game.kt`) |
   | 2 | a seance | the attic | Pazuzu | `Seance`, `Attic`, `Pazuzu` |
-  | 3 | a mirror, six times | behind the glass | Lilith | `Glass`, `Behind` |
+  | 3 | a mirror, six times | one tall mirror, mended: your room without you | Lilith | `Glass`, `Behind` |
   | 4 | a birth chart | a paper door onto a plain | Buer | `Chart`, `Beyond`, `Buer` |
   | 5 | battle spells | every door at once | the Inugami, then Koko | `Battle`, `Arms`, `Openings`, `Inugami` |
 
+- **A slow turn is rewarded** (owner, December 2026; the whole game). A quick glance ends whatever is at the edge of sight at once; a head
+  turned by stealth (core `Stealth`, `ctx.slow`) lets it stay a second longer (`Linger`). Every new thing at the edge of sight asks both.
+- **What can be looked at straight is heard from where it is** (owner, December 2026: spatial sound is the game's secret sauce). Use
+  `Around.presence`, or `follow` for what moves. Every figure at the edge of sight has a call of its own (core `Haunt.CALLS`, `tools/art/calls.py`),
+  to make the player look; a new figure needs one. Silence is the exception and is chosen; the silent
+  ones are the shadows (`Shade`). Add to this list or add a sound.
 - Whoever came through is met again at the edge of sight in that name's later playthroughs (`Pact.followers`).
 - The fifth is the real end (`Pact.FREE`): the spells she taught are used on her, the others flee, and the name is
   struck from the book. Core `Duel` keeps the score of a fight: it can be won and never lost.
@@ -60,14 +66,21 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   `ui/Panels.kt`. `spell/Seal.kt` is the wax seal that ends lessons 1 to 7; `spell/Ring.kt` the salt and chalk round the chair (`Chalk.kt`: Arcana Lab's painted circle); `spell/Grimoire.kt` the book, whose letters burn while the player looks at it; `spell/Siphon.kt` collects the bill in lesson 8. In playthrough 1 the paper then falls away from the player and she stands behind it (`guide/Herself.kt`): never lit, a shape with tails in dark mist, the room's light down, only her eyes to look at. Then the dark, her eyes still in it, and one second of her face (`props/maw.*`, from `tools/art/maw.py`). The dark is a dome 1.9 m off, so Quit stays readable inside it. `guide/AtBack.kt` (core `Nape`) makes that dark and that face, and in lesson 9 the voice behind the chair; `spell/Mandala.kt` is the great seal alight (lesson 7; its light is additive, so it is drawn only once the basement has closed in). `Game.kt` joins them: `perform` is every "do", `rite` every "rite".
 - `tools/art/`: `board.py`, `cards.py`, `pages.py`, `last.py` (pictures from ComfyUI), `cutout.py` (figure off a green
   ground), `ghosts.py` -> `footage.py` -> `atlas.py` (the filmed figures: stills, loops, sheets of frames), `veins.py`,
-  `fangs.py` (Koko's last look, k5), `sfx_fetch.py`, `faces.py` (Koko's eyes and mouths), `scorch.py` (her later stage, from the earlier one), `fetch.py` (sounds).
-- `tools/art/stills.py` and `buer.py`: the single pictures of playthroughs 3 to 5, out of `ghosts.py`'s stills. `tools/models/attic.py`: the attic and Pazuzu.
+  `fangs.py` (Koko's look as a monster, k5), `humble.py` (her last ones, h1 to h3: ears laid down, after the last fight; `"do": "koko_as"`), `battle.py` (the sounds of the fights, and of the salt), `sfx_fetch.py`, `faces.py` (Koko's eyes and mouths), `scorch.py` (her later stage, from the earlier one), `fetch.py` (sounds), `claps.py`.
+- `tools/art/lion.py`: Buer's growls, his roars (each step nearer) and his feet, from `media/sfx/buer_*.mp3`.
+- `tools/art/feral.py`: Koko as she fights, f1 and f2 (last round), over what `faces.py` cut.
+- `tools/art/fight.py`: the owner's own tracks made to go round: the two fights and Buer's song (`media/gen/fight_dog.mp3`, `fight_koko.mp3`, `song_buer.mp3`). An act gives its own music by `Act.tune`.
+- `tools/art/stills.py` and `buer.py`: the single pictures of playthroughs 3 to 5, out of `ghosts.py`'s stills. `tools/models/attic.py`: the attic and Pazuzu. `props.py bones`: the bones of a hand, one object each, which `Button.mirror` lays along the joints.
 - `tools/shaders/`: the Shader Graph materials (`make_shaders.py`, then `pack.ps1`); the route is in
   `D:/Source/Repos/PICO-SHADER-GRAPH.md`.
-- `tools/models/`: `basement.py`, `props.py` (candles, window, book) and `herself.py` (Blender, light baked in, shown unlit). `media/`: sources, not in git.
+- `tools/models/`: `basement.py`, `props.py` (candles, window, book, salt) and `herself.py` (Blender, light baked in, shown unlit). `media/`: sources, not in git.
 - The graphs Flow, FlowAdd, Puff, Mote, Spark, Wheel, Dissolve and Phosphor (`tools/shaders/magic.py`) and kit `Ribbons.kt`, `Embers.kt` and `BakeMesh.wheel` come from arcana-lab.
 - `BoundingBox` is a centre and half a size, not two corners: with corners a mesh vanishes from some views.
-- Restart calls `wiped()` before the save is emptied, so that the closing game does not write everybody back.
+- "Start this card over" (`Pact.over`) is offered once a player past lesson 1 has said who they are: that card from lesson 1, all else kept.
+  "Erase all saves" in the menu is another thing: it wipes everybody, and names them first.
+- Erasing calls `wiped()` before the save is emptied, so that the closing game does not write everybody back.
+- A panel hides what passes behind the whole of it, its clear part too: give one that floats before smoke or spirits no height
+  (`Panel(id, w, null)`), and it is only as big as what it shows.
 - An entity with no parent draws nothing and says nothing: a `Ghosts.film` needs `stand()` or a hole's world. Trust a still, not the log.
 - A mesh, material or texture is freed with the last entity that wore it. Call `toGlobal()` on anything used again later: without it the window lost its frame.
 - `tools/vo/vo.py`: her voice. Lines in `common.json` can come in any lesson, so each is built in all her later voices
@@ -99,7 +112,7 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   `tools/models/paperback.py`, and in run 5 she stands up behind the paper.
 - A beat with `"under"` and `"undertext"` has a second line that comes from behind the player while Koko speaks; `vo.py` records it too.
 - Menu and Quit are one tab on the table that unfolds when it is looked at or a finger comes near (`Host.menuFolded`, `Game.wantMenu`).
-- `breach/Throat.kt`: the mouth in the ceiling; it leans along the player's line of sight. Its pictures: `tools/models/throat_tex.py`.
+- `breach/Throat.kt`: the mouth in the ceiling; it leans along the player's line of sight, and at its end is the `Eye` from lesson 3's wall, which finds the player at the cue `found`. Its pictures: `tools/models/throat_tex.py`.
 - `docs/SPIKES.md`: what was proven, and what was not. `docs/LORE.md`: what the script borrows, and what is ours.
 
 ## Working here
@@ -116,7 +129,7 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   `PROBE=tools/emu/look.sh LOOKS=...` for stills in other directions) takes the shared lock, runs, records to `shots/<name>/`,
   stops the emulator and frees the lock. `PROBE=tools/emu/tour.sh TOUR=tools/emu/tour.txt` takes stills and clips through
   several lessons in one run (`tour2.txt`: the opening, a second round, all three endings; `tour3.txt`: the late lessons first; `tour4.txt`, `tour5.txt`: the great seal and the bill). Not while ComfyUI is generating: both use the GPU.
-- `PROBE=tools/emu/names.sh` checks two names with separate progress, and that Restart empties the book. `PROBE=tools/emu/whole.sh
+- `PROBE=tools/emu/names.sh` checks two names with separate progress, and that erasing all saves empties the book. `PROBE=tools/emu/whole.sh
   FRESH=1` plays one name from playthrough 1 to the end of 5 and sums up the log.
 - Stills come seconds after the beat they wait for. For anything short (a spell, the give-back) use a `rec` line in the tour.
 - The emulator has no hands and no eyes, and no table in reach: lessons are played there by fake hands (`autoplay`).

@@ -14,7 +14,7 @@
     {"spell": "6"},
     {"say": "r4_l2_six", "text": "Six! Was it six? It was going to be.", "face": "laugh"},
     {"say": "r4_l2_what", "text": "Board, what are you counting?", "face": "happy"},
-    {"spell": "SLEEPS"},
+    {"spell": "DAYS LEFT"},
     {"say": "r4_l2_sleeps", "text": "Oh, like before a birthday! I love birthdays. You only get so many.", "face": "joy"},
     {"say": "r4_l2_rap", "text": "Knock on the table. Just once. It likes to be asked nicely.", "face": "happy"},
     {"rite": "rap", "n": 1},

@@ -53,6 +53,14 @@ class Pact(val facts: MutableMap<String, String> = LinkedHashMap()) {
         facts.putAll(Deal.again(was, random))
     }
 
+    /** Part way through a card: it can be started over. */
+    val midway get() = name.isNotEmpty() && ended.isEmpty() && (lesson > 0 || beat > 0)
+    /**
+     * This card from its first lesson. Kept: who they are, the cards they have filled, what was dealt for this one, and who
+     * sent them; everything done and answered on it is gone.
+     */
+    fun over() { facts.keys.retainAll(OVER + Deal.SLOTS.keys) }
+
     /** The name is known: does it begin with the letter that was promised? */
     fun meet() {
         facts.remove("letter")
@@ -62,7 +70,7 @@ class Pact(val facts: MutableMap<String, String> = LinkedHashMap()) {
     private fun int(k: String) = facts[k]?.toIntOrNull() ?: 0
 
     /** What each power cost, in order. */
-    val tally: List<String> get() = facts["tally"].orEmpty().split('|').filter { it.isNotEmpty() }
+    val tally: List<String> get() = facts["tally"].orEmpty().split('|').filter { it.isNotEmpty() }.map { RENAMED[run]?.get(it) ?: it }
     fun owe(what: String) { if (what !in tally) facts["tally"] = (tally + what).joinToString("|") }
 
     val stamps: Int get() = int("stamps")
@@ -71,7 +79,7 @@ class Pact(val facts: MutableMap<String, String> = LinkedHashMap()) {
     fun greeting(now: Long): Greeting {
         // Played to the end and begun again, it is the first time: she has never met them.
         // Nor has she met somebody who has not yet given a name: a new game is saved as it goes, before they have one.
-        if (lastSeen == 0L || name.isEmpty() || plays > 0 && lesson == 0 && beat == 0) return Greeting.FIRST
+        if (lastSeen == 0L || name.isEmpty() || lesson == 0 && beat == 0) return Greeting.FIRST
         val away = now - lastSeen
         return when {
             open && away > DAY -> Greeting.LONG_OPEN
@@ -83,7 +91,14 @@ class Pact(val facts: MutableMap<String, String> = LinkedHashMap()) {
 
     companion object {
         const val DAY = 86_400L
+        private val OVER = setOf("name", "last", "promise", "known", "plays", "sender", "promised", "letter")
         const val STAMPS = 7
+        /** By playthrough: what a card begun before 23 December 2026 has on its list, and what is there in its place now. */
+        private val RENAMED = mapOf(
+            2 to mapOf("a quiet night" to "a good night's sleep", "one pin" to "one itch", "two pins" to "two itches", "three pins" to "three itches"),
+            3 to mapOf("your reflection" to "the words to your favorite song"),
+            4 to mapOf("the light in your window" to "the warmth of a fire"),
+        )
         const val RUNS = 5
         /** The two ways a playthrough ends: forgotten for a promise, or, in the last, with her gone. */
         const val PROMISED = "pact"

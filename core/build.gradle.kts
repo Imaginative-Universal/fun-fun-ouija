@@ -15,3 +15,6 @@ kotlin {
 dependencies {
     testImplementation(libs.junit)
 }
+
+// The tests read the lessons: a changed lesson has to run them again.
+tasks.test { inputs.dir("../app/src/main/assets/script") }

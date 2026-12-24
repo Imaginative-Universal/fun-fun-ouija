@@ -14,7 +14,7 @@
     {"rite": "touch"},
     {"spell": "{name}"},
     {"say": "r2_l1_early", "text": "Oh! I didn't even ask it anything yet. Look, it remembers you too!", "face": "laugh"},
-    {"say": "r2_l1_met", "text": "It does that. It keeps everybody's name. You're the only one who ever came back to hear it.", "face": "happy"},
+    {"say": "r2_l1_met", "text": "It does that. It keeps everybody's name. They all come back to hear it, sooner or later.", "face": "happy"},
     {"do": "stamp_card"},
     {"say": "r2_l1_rules", "text": "The rules again. Never play alone. Never let go in the middle. And always say goodbye. You did two of them beautifully last time.", "face": "happy"},
     {"spell": "SIT DOWN"},

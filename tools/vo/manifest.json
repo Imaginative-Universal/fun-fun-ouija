@@ -258,7 +258,7 @@
   "item": "sYqiRagfH0Q6mWXUeA7g"
  },
  "l3_count": {
-  "text": "It's just practising its numbers. It isn't counting down to anything.",
+  "text": "It's just practicing its numbers. It isn't counting down to anything.",
   "score": 0.909,
   "heard": "It's just practicing its numbers. It isn't counting down to anything."
  },
@@ -540,7 +540,7 @@
   "item": "BIAvXcGINZIU5haINiU5"
  },
  "l6_room": {
-  "text": "Say bye-bye to your room. Wave, if you like. It can't see you any more.",
+  "text": "Say bye-bye to your room. Wave, if you like. It can't see you anymore.",
   "score": 0.903,
   "heard": "Say bye-bye to your room. Wave if you like. It can't see you anymore."
  },
@@ -803,9 +803,10 @@
   "heard": "You know what to do. Press it. It's warm today, isn't it?"
  },
  "l5_ring": {
-  "text": "We'd better be careful. Hold your hand out over the floor and pour a ring of salt, all the way round your chair. That keeps them out.",
-  "score": 0.926,
-  "heard": "We better be careful. Hold your hand out over the floor and pour a ring of salt all the way around your chair. That keeps them out."
+  "text": "We'd better be careful. Hold your hand out over the floor and pour a ring of salt, all the way around your chair. That keeps them out.",
+  "score": 1.0,
+  "heard": "We'd better be careful. Hold your hand out over the floor and pour a ring of salt all the way around your chair. That keeps them out.",
+  "item": "hmNXmFRjt6hlwEsRAMna"
  },
  "l5_press": {
   "text": "Press the wax. It has the shape of your hand in it now.",
@@ -933,7 +934,7 @@
   "item": "oVCv6HX3qxKK5ak7myPx"
  },
  "l8_b3": {
-  "text": "Your reflection. When you brush your teeth, that's me, practising.",
+  "text": "Your reflection. When you brush your teeth, that's me, practicing.",
   "score": 0.9,
   "heard": "Your reflection. When you brush your teeth, that's me practicing.",
   "item": "oOASnsNH6iphP0FsFB5r"
@@ -1122,10 +1123,10 @@
   "item": "ohR8FyXe8jdJ7vFfVnaz"
  },
  "r2_l1_met": {
-  "text": "It does that. It keeps everybody's name. You're the only one who ever came back to hear it.",
+  "text": "It does that. It keeps everybody's name. They all come back to hear it, sooner or later.",
   "score": 1.0,
-  "heard": "It does that. It keeps everybody's name. You're the only one who ever came back to hear it.",
-  "item": "TgGkTLwiQ2QB2XhHFh67"
+  "heard": "It does that. It keeps everybody's name. They all come back to hear it sooner or later.",
+  "item": "RELYUslPYQMo75A9Vb9J"
  },
  "r2_l1_rules": {
   "text": "The rules again. Never play alone. Never let go in the middle. And always say goodbye. You did two of them beautifully last time.",
@@ -1175,9 +1176,10 @@
   "heard": "Lesson two is a guessing game. The board gives the answer, and we guess the question."
  },
  "r2_l2_four": {
-  "text": "Four! So what's the question? How many legs has the table? Very good. How many of us are in here? No. Don't be silly.",
+  "text": "Too many! So what's the question? How many cookies can I have before dinner? Very good. How many of us are in here? No. Don't be silly.",
   "score": 1.0,
-  "heard": "Four. So what's the question? How many legs has the table? Very good. How many of us are in here? No, don't be silly."
+  "heard": "Too many. So what's the question? How many cookies can I have before dinner? Very good. How many of us are in here? No, don't be silly.",
+  "item": "NYteGHJ08OnfFv2OtoOD"
  },
  "r2_l2_above": {
   "text": "Above you. Hmm. Where is the ceiling? That must be it. Where's the ceiling, above you. Easy!",
@@ -1242,9 +1244,10 @@
   "heard": "Board. Board. Who's there?"
  },
  "r2_l3_nother": {
-  "text": "Not her. Not who? There's only me, and I'm right here.",
+  "text": "Don't trust her. Don't trust who? There's only me, and I'm right here.",
   "score": 1.0,
-  "heard": "Not her? Not who? There's only me, and I'm right here."
+  "heard": "Don't trust her? Don't trust who? There's only me, and I'm right here.",
+  "item": "d5QlJHBliPp9NDop2PRJ"
  },
  "r2_l3_down": {
   "text": "It counted down. They do that when they want to leave. Or when they want to arrive. I can never remember.",
@@ -1349,9 +1352,10 @@
   "heard": "Oh, look at the candles. That's them being polite. They're lifting their hats."
  },
  "r2_l4_raise": {
-  "text": "Lift your hands up too. High, by your face. Show them you haven't got anything of theirs.",
+  "text": "Lift your hands up too. High, by your face. Show them you don't have anything of theirs.",
   "score": 1.0,
-  "heard": "Lift your hands up too, high by your face. Show them you haven't got anything of theirs."
+  "heard": "Lift your hands up too, high by your face. Show them you don't have anything of theirs.",
+  "item": "AdN2hYWaV19w9QdEyvKh"
  },
  "r2_l4_six": {
   "text": "Six. There are always more than you laid for.",
@@ -1389,9 +1393,10 @@
   "heard": "That one says, \"Don't sign the card.\" How funny, you already did."
  },
  "r2_l5_two": {
-  "text": "That one says, she isn't a fox. Well! I never said I was.",
+  "text": "That one says, don't count her tails. Well! That's just rude.",
   "score": 1.0,
-  "heard": "That one says, \"She isn't a fox.\" Well, I never said I was."
+  "heard": "That one says, \"Don't count her tails.\" Well, that's just rude.",
+  "item": "BOm6aZFBlQVur7DJJqbV"
  },
  "r2_l5_three": {
   "text": "And that one only says up. Up, up, up. They're all saying it.",
@@ -1446,15 +1451,14 @@
   "heard": "There, look up. They even left the ladder down for you. Weren't they kind?"
  },
  "r2_l6_sit": {
-  "text": "No, stay sitting. You never have to go anywhere. Last time the cellar came to you, remember? It was only pretend. So is this.",
-  "score": 0.958,
-  "heard": "No, stay sitting. You never have to go anywhere. Last time, the seller came to you, remember? It was only pretend. So is this.",
-  "item": "GFpoGfU79kA7HCwXsnbY"
+  "text": "No, stay sitting. You never have to go anywhere. Last time the basement came to you, remember? It was only pretend. So is this.",
+  "item": "X5B2umYcRDsPSYoDNOt3"
  },
  "r2_l6_roof": {
-  "text": "Mind your head. The roof's coming down to say hello.",
+  "text": "Watch your head. The roof's coming down to say hello.",
   "score": 1.0,
-  "heard": "Mind your head. The roof's coming down to say hello."
+  "heard": "Watch your head. The roof's coming down to say hello.",
+  "item": "MVyaD3wyq6VgIqdIfFO2"
  },
  "r2_l6_floor": {
   "text": "Say bye-bye to your floor. It was only ever somebody's ceiling.",
@@ -1482,9 +1486,10 @@
   "heard": "Oh, it's only a little statue, bronze, four wings, and a ring on his head to hang him up by."
  },
  "r2_l6_hung": {
-  "text": "Very old people hung him over the door. He's horrible, so horrible things were scared of him. Isn't that clever?",
+  "text": "This is Pazuzu. He's a demon. He's the king of all the bad winds. The ones that bring the sickness, and the storms, and the locusts.",
   "score": 1.0,
-  "heard": "Very old people hung him over the door. He's horrible, so horrible things were scared of him. Isn't that clever?"
+  "heard": "This is Pazuzu. He's a demon. He's the king of all the bad winds, the ones that bring the sickness and the storms and the locusts.",
+  "item": "fnw486Jmmujcl8Vnjdew"
  },
  "r2_l6_wind": {
   "text": "That's only a draft. All attics have one. Yes, even with the windows shut.",
@@ -1492,9 +1497,10 @@
   "heard": "That's only a draft. All attics have one. Yes, even with the windows shut."
  },
  "r2_l6_took": {
-  "text": "And somebody took him down. I wonder who'd do a thing like that?",
+  "text": "And then somebody took him down, and locked him in a box. So who's been minding the door? Nobody. Nobody at all!",
   "score": 1.0,
-  "heard": "And somebody took him down. I wonder who'd do a thing like that."
+  "heard": "And then somebody took him down and locked him in a box. So who's been minding the door? Nobody. Nobody at all.",
+  "item": "dJSEMeA5HXQFtxJzvFoj"
  },
  "r2_l6_press": {
   "text": "Press the wax. Finders, keepers.",
@@ -1507,9 +1513,10 @@
   "heard": "Six stamps. Was he always that tall?"
  },
  "r2_l7_hello": {
-  "text": "There you are. I've been talking to him. He doesn't say much. He mostly breathes out.",
+  "text": "There you are. I've been talking to Pazuzu. He's been shut up in the dark for years and years, and he isn't happy about it.",
   "score": 1.0,
-  "heard": "There you are. I've been talking to him. He doesn't say much. He mostly breathes out."
+  "heard": "There you are. I've been talking to Pazuzu. He's been shut up in the dark for years and years, and he isn't happy about it.",
+  "item": "2yvO7nOHfeEPVH6ypAVM"
  },
  "r2_l7_out": {
   "text": "He got out of the trunk all by himself. Or you did it. Did you do it?",
@@ -1527,9 +1534,10 @@
   "heard": "Hands flat on the table. Don't let the circle go, whatever blows through it."
  },
  "r2_l7_call1": {
-  "text": "You on the west wind. You with the dry mouth. Somebody has a window open for you.",
+  "text": "Pazuzu! King of the bad winds! You who dry up the rivers, and empty the houses. Somebody has left a window open for you.",
   "score": 1.0,
-  "heard": "You on the west wind, you with the dry mouth, somebody has a window open for you."
+  "heard": "\"Pazuzu, king of the bad winds, you who dry up the rivers and empty the houses, somebody has left a window open for you.\"",
+  "item": "wOU8YOAKUoEEe0PPmvl2"
  },
  "r2_l7_grown": {
   "text": "Don't stare, it's rude. Look at me a moment. Only at me. Now look at him again.",
@@ -1547,9 +1555,10 @@
   "heard": "He'd like to see your hands up by your face, both of them. That's how you ask him in."
  },
  "r2_l7_call2": {
-  "text": "You were hung up on the door to keep the others out. The door's open. You can stop now.",
+  "text": "Pazuzu. They hung you over the door to keep the others out. The door's open now. You can stop.",
   "score": 1.0,
-  "heard": "You were hung up on the door to keep the others out. The door's open. You can stop now."
+  "heard": " Pazuzu, they hung you over the door to keep the others out. The door's open now. You can stop.",
+  "item": "7dL2NrdKrImLp2RMHmjK"
  },
  "r2_l7_dark": {
   "text": "Every one of them, in one breath! Happy birthday to somebody.",
@@ -1588,9 +1597,10 @@
   "heard": "Something to keep me out."
  },
  "r2_l8_down": {
-  "text": "He was good at it, too. So I needed somebody to find him, and thank him, and tell him he could stop.",
+  "text": "He was good at it, too. While Pazuzu hung over the door, I could only ever visit. So I needed somebody to find him, and thank him, and tell him he could stop.",
   "score": 1.0,
-  "heard": "He was good at it too, so I needed somebody to find him and thank him and tell him he could stop."
+  "heard": "He was good at it too. While Pazuzu hung over the door, I could only ever visit, so I needed somebody to find him and thank him and tell him he could stop.",
+  "item": "oKjdzAQ5kSBgIo8j7Df2"
  },
  "r2_l8_you": {
   "text": "You lifted the lid. You held up both your hands. You've got such lovely manners.",
@@ -1598,9 +1608,10 @@
   "heard": "You lifted the lid. You held up both your hands. You've got such lovely manners."
  },
  "r2_l8_free": {
-  "text": "Now he isn't a guard. He's only what he was before. And he's so very hungry for a house.",
-  "score": 0.947,
-  "heard": "Now he isn't a god. He's only what he was before, and he's so very hungry for a house."
+  "text": "Now he isn't a guard anymore. He's only Pazuzu. He gets into a house the way a draft does, and he takes the breath out of everybody in it. One at a time.",
+  "score": 1.0,
+  "heard": "Now he isn't a guard anymore. He's only Pazuzu. He gets into a house the way a draft does, and he takes the breath out of everybody in it, one at a time.",
+  "item": "aAQrwq5xgYwXgdwzg1Vq"
  },
  "r2_l8_bill": {
   "text": "We'll share the bill, him and me. You've been so generous.",
@@ -1608,29 +1619,34 @@
   "heard": "We'll share the bill, him and me. You've been so generous."
  },
  "r2_l8_b1": {
-  "text": "A quiet night. You'll hear him in the gaps round the window. That isn't the weather.",
+  "text": "A good night's sleep, for the music. You'll lie down. That's as far as it goes.",
   "score": 1.0,
-  "heard": "A quiet night, you'll hear him in the gaps round the window. That isn't the weather."
+  "heard": "A good night's sleep for the music. You'll lie down. That's as far as it goes.",
+  "item": "fQ9ZENkSrCk5I9OANO91"
  },
  "r2_l8_b2": {
-  "text": "The dark behind your eyes. There's somebody in it now. Don't mind them.",
+  "text": "The dark behind your eyes, for two secrets. There's somebody in it now. Don't mind them.",
   "score": 1.0,
-  "heard": "The dark behind your eyes, there's somebody in it now. Don't mind them."
+  "heard": "The dark behind your eyes for two secrets. There's somebody in it now. Don't mind them.",
+  "item": "GKnBQbGW5sAUmgKNygw7"
  },
  "r2_l8_b3": {
-  "text": "The lid, and the roof. Whatever was shut over you, isn't.",
+  "text": "The lid, for letting them out. Whatever was shut over you, isn't.",
   "score": 1.0,
-  "heard": "The lid and the roof, whatever was shut over you, isn't."
+  "heard": "The lid for letting them out. Whatever was shut over you isn't.",
+  "item": "KbsaCSf5HaHoNkFCsn5P"
  },
  "r2_l8_b4": {
-  "text": "And your next breath. He only wants to go first.",
+  "text": "And your next breath. That's the part he wants. He's been very patient about it.",
   "score": 1.0,
-  "heard": "And your next breath, he only wants to go first."
+  "heard": "And your next breath, that's the part he wants. He's been very patient about it.",
+  "item": "aBAAeYR49HQagXUJKOC2"
  },
  "r2_l8_stay": {
-  "text": "He'll stay with you. They do, once they've been asked. You might see a wing, now and then, where a corner should be.",
+  "text": "Pazuzu will stay with you. They do, once they've been asked. You might see a wing, now and then, where a corner should be.",
   "score": 1.0,
-  "heard": "He'll stay with you. They do, once they've been asked. You might see a wing now and then where a corner should be."
+  "heard": "\"Pazuzu will stay with you. They do, once they've been asked. You might see a wing now and then where a corner should be.\"",
+  "item": "qFr5BMsLNO4yT8crTomO"
  },
  "r2_l8_trade": {
   "text": "I can make you forget it. All of it, the wind and the wings. I only want somebody else to sit in your chair.",
@@ -1714,16 +1730,16 @@
   "item": "n2O7QiQnbfb8cYExXS8x"
  },
  "r3_l1_hand": {
-  "text": "Hand on the little heart, and I'll put mine on the other side. It takes two.",
+  "text": "Hand on the little heart, and I'll put mine on the other side. You, and me, and whoever comes to play. It always takes three.",
   "score": 1.0,
-  "heard": "Hand on the little heart, and I'll put mine on the other side. It takes two.",
-  "item": "1mSk2yJi8xGRcVmvnZe7"
+  "heard": "Hand on the little heart, and I'll put mine on the other side. You and me and whoever comes to play. It always takes three.",
+  "item": "TaDJs1tfCcgThd6zbOyw"
  },
  "r3_l1_three": {
-  "text": "Three? No, silly board. One, two. Me and you.",
+  "text": "Four? No, silly board. There's you, and me, and the spirit. That's three. Count again.",
   "score": 1.0,
-  "heard": "Three. No, silly board. One, two, me and you.",
-  "item": "cS6DNmUYYJUjl0wqLSY2"
+  "heard": "Four? No, silly board. There's you and me and the spirit. That's three. Count again.",
+  "item": "vsxn2E4Bm8Cz1aRKZr46"
  },
  "r3_l1_name": {
   "text": "Board, board, who's my favorite friend?",
@@ -1822,10 +1838,10 @@
   "item": "vAg8JPhZ6rxzyUxAETtZ"
  },
  "r3_l2_q": {
-  "text": "You try. When you go past a mirror at night, do you look in it? Slide to yes or no.",
+  "text": "YOU try. When you go past a mirror at night, do you look in it? Slide to yes or no.",
   "score": 0.95,
   "heard": "You try. When you go past the mirror at night, do you look in it? Slide to yes or no.",
-  "item": "ir5dBndxrfl0j6YQGpr6"
+  "item": "63gVYElqNVL8DF76Orlq"
  },
  "r3_l2_looks_yes": {
   "text": "So does she. I mean, so does everybody.",
@@ -1959,12 +1975,6 @@
   "heard": "It was in your house already. It's always been in your house. I only stood it up.",
   "item": "M7uSScGCU3Q6ZPhlrz3O"
  },
- "r3_l4_you": {
-  "text": "You can't see yourself in it. That's normal. You're sitting too far to the left of where you are.",
-  "score": 1.0,
-  "heard": "You can't see yourself in it? That's normal. You're sitting too far to the left of where you are.",
-  "item": "25xvsp0Gd1fMQbXC4LNF"
- },
  "r3_l4_game": {
   "text": "There's a game for mirrors. Every child knows it. You say her name, and she comes. Six times. Other people say three, but they never finished.",
   "score": 1.0,
@@ -1988,12 +1998,6 @@
   "score": 1.0,
   "heard": "Bloody Mary. Two, don't worry about the mark. It's on the other side.",
   "item": "tmeNOsUgvEFjQw8WwW0F"
- },
- "r3_l4_three": {
-  "text": "Bloody Mary. Three. There! Did you see? No. It was only your own door.",
-  "score": 1.0,
-  "heard": "Bloody Mary. Three. There. Did you see? No, it was only your own door.",
-  "item": "VUeDWhErw9zkg31dsxr2"
  },
  "r3_l4_look": {
   "text": "Look at me a moment. Good. Now look back.",
@@ -2032,10 +2036,10 @@
   "item": "BmzdvooTjsRD8JNV7Ybp"
  },
  "r3_l4_press": {
-  "text": "Press the wax, and mind your fingers.",
+  "text": "Press the wax, and watch your fingers.",
   "score": 1.0,
-  "heard": "Press the wax and mind your fingers.",
-  "item": "mAjQPJlM4EvJAk524eyV"
+  "heard": "Press the wax and watch your fingers.",
+  "item": "PIIDosLNDJ2TZPqJC3pU"
  },
  "r3_l4_end": {
   "text": "Four stamps! I'll leave the mirror here. It isn't as if you could move it.",
@@ -2061,12 +2065,6 @@
   "heard": "Let's have some light on it. Touch the wicks.",
   "item": "zeDHdXD7HkR00DEQXi9W"
  },
- "r3_l5_only": {
-  "text": "She's only in the glass. Turn around, if you want to. There's nobody behind you. There's only somebody behind you in there.",
-  "score": 1.0,
-  "heard": "She's only in the glass. Turn around if you want to. There's nobody behind you. There's only somebody behind you in there.",
-  "item": "5I9l9yPKwPSf2CxLljfL"
- },
  "r3_l5_hand": {
   "text": "She'd like to see your hand again. She's got hers up already. Go on, it's rude not to.",
   "score": 1.0,
@@ -2080,10 +2078,10 @@
   "item": "iemcGXN4m3q1e7dcxoiy"
  },
  "r3_l5_burst": {
-  "text": "Oh! Look at it all. Don't catch them. Every one of those is a whole mirror.",
+  "text": "Oh! Look at it all. Your whole room's in every piece. Pinch one, and turn it around. See what's behind you.",
   "score": 1.0,
-  "heard": "Oh, look at it all. Don't catch them. Every one of those is a whole mirror.",
-  "item": "cchn9jKFowHpRElqVEhJ"
+  "heard": "Oh, look at it all. Your whole room's in every piece. Pinch one and turn it around. See what's behind you.",
+  "item": "mRb7RB5ub1dt1mEgkwwB"
  },
  "r3_l5_count": {
   "text": "So now she isn't in one mirror. She's in forty. That's just math.",
@@ -2110,52 +2108,10 @@
   "item": "XdWaCva06rKrLciJcdnl"
  },
  "r3_l6_hello": {
-  "text": "I swept up. Mostly. If you find a bit in your foot, don't look in it.",
-  "score": 0.938,
-  "heard": "I swept up, mostly. If you find a bin in your foot, don't look in it.",
-  "item": "IhmR9m1XAaiEV6erkHAC"
- },
- "r3_l6_tall": {
-  "text": "Look what was behind the little one. Every mirror's got a bigger one behind it. That's how deep they go.",
+  "text": "I swept up. Mostly. If you find a piece in your foot, don't look in it.",
   "score": 1.0,
-  "heard": "Look what was behind the little one. Every mirror's got a bigger one behind it. That's how deep they go.",
-  "item": "tE2KAJ02PfvKCwqOfWLs"
- },
- "r3_l6_chair": {
-  "text": "See your room in there? See your chair? Now, who's sitting in it? Nobody. So who's sitting in yours?",
-  "score": 1.0,
-  "heard": "See your room in there? See your chair? Now, who's sitting in it? Nobody. So who's sitting in yours?",
-  "item": "Dk5a6n4pSMOHLKoixfq8"
- },
- "r3_l6_still": {
-  "text": "That's it. Don't blink. You're much easier to move when you're looking at yourself.",
-  "score": 1.0,
-  "heard": "That's it. Don't blink. You're much easier to move when you're looking at yourself.",
-  "item": "ER47tdSbfrZdUfBKtOKx"
- },
- "r3_l6_grey": {
-  "text": "It's only the color going. You won't need it. She hasn't got any.",
-  "score": 0.923,
-  "heard": "It's only the collar going. You won't need it. She hasn't got any.",
-  "item": "KMCLIJ8kh4vQaTbHT20H"
- },
- "r3_l6_side": {
-  "text": "There. Your room's in the mirror, and you aren't in your room. Wave to the chair.",
-  "score": 1.0,
-  "heard": "There, your room's in the mirror, and you aren't in your room. Wave to the chair.",
-  "item": "OcScH0B2oyChgCpzWQbo"
- },
- "r3_l6_wrong": {
-  "text": "It's all still here. It's only the wrong way around. Your left's on your right, and your front door opens in.",
-  "score": 1.0,
-  "heard": "It's all still here. It's only the wrong way around. Your left's on your right, and your front door opens in.",
-  "item": "Z1iCKtyk9PPdMCvgayyC"
- },
- "r3_l6_hers": {
-  "text": "This is where she lives. It's always somebody's house. She never had one that was hers.",
-  "score": 1.0,
-  "heard": "This is where she lives. It's always somebody's house. She never had one that was hers.",
-  "item": "7OLaqjAtY8xFmKZy5zHJ"
+  "heard": "I swept up. Mostly, if you find a piece in your foot, don't look in it.",
+  "item": "Wcf67kp4fXuYwefkFzhY"
  },
  "r3_l6_away": {
   "text": "Now, manners. She doesn't like to be stared at. Look away from the mirror. Right away, over your shoulder. I'll tell you when.",
@@ -2187,12 +2143,6 @@
   "heard": "Six stamps, six times, six stamps. It's almost as if somebody planned it.",
   "item": "Ood1G0ZJTED1YML4waeZ"
  },
- "r3_l7_hello": {
-  "text": "You're still here. Of course you are. Where would you go? It's all this side.",
-  "score": 1.0,
-  "heard": "You're still here. Of course you are. Where would you go? It's all this side.",
-  "item": "0fsLpnpSekYhVf75Ac3v"
- },
  "r3_l7_story": {
   "text": "Do you want to know her name? She had a husband, and a garden. The board tells it better than I do.",
   "score": 1.0,
@@ -2210,6 +2160,10 @@
   "score": 1.0,
   "heard": "Candles. She'll come to a light. She's that sort of bird.",
   "item": "75aackN6hWVJC7hkJbQ8"
+ },
+ "r3_l7_under": {
+  "text": "That's not one of mine. Don't look under the table.",
+  "item": "is4ynGOqfizmxeih7IxC"
  },
  "r3_l7_join": {
   "text": "Hands on the table, where she can see you aren't holding a net.",
@@ -2337,12 +2291,6 @@
   "heard": "And then I had you put your hand on the glass six times, and now you're on her side of it, and she's on yours.",
   "item": "l2gZUUUjWlgMv58ntf02"
  },
- "r3_l8_angry": {
-  "text": "She isn't on your side any more, though. She was asked in like a dog. She'd have come if you'd only said please.",
-  "score": 0.933,
-  "heard": "She isn't on your side anymore, though. She was asked in like a dog. She'd have come if you'd only said please.",
-  "item": "KTvAOlZciZHKDyOLoyB0"
- },
  "r3_l8_bill": {
   "text": "Here's the bill. She'll hold the pen.",
   "score": 1.0,
@@ -2356,10 +2304,10 @@
   "item": "lMuc71Vsl1X6nUcmph7r"
  },
  "r3_l8_b2": {
-  "text": "Your reflection. It'll still move when you do. Check sometimes.",
+  "text": "The words to your favorite song. You'll hum it. You'll get to the good part, and there'll be nothing there.",
   "score": 1.0,
-  "heard": "Your reflection, it'll still move when you do. Check sometimes.",
-  "item": "BaLq6vaear4HXCCbdr8O"
+  "heard": "The words to your favorite song, you'll hum it, you'll get to the good part, and there'll be nothing there.",
+  "item": "4k6eLQv3Dcik8Qbs5K1v"
  },
  "r3_l8_b3": {
   "text": "Your good side, and the way you came in. They were the same thing.",
@@ -2379,11 +2327,17 @@
   "heard": "She goes home with you. Any dark window will do. She'll stand where you'd be.",
   "item": "ceVp7JKjxUDk655fIz7L"
  },
- "r3_l8_trade": {
-  "text": "Or I turn the mirror round, and you forget there was ever another side. You know what I want for it. Somebody else, in that chair.",
-  "score": 1.0,
-  "heard": "Or I turn the mirror round, and you forget there was ever another side. You know what I want for it, somebody else in that chair.",
-  "item": "Wdfq7RiYDxa1qI7DWJ5n"
+ "r3_l8_clever": {
+  "text": "Or I could be clever about it. I could let you think you'd beaten me. You'd work out the trick, and say goodbye properly, and get every single thing back.",
+  "item": "PyPzMT07YcPGs8H8iLcy"
+ },
+ "r3_l8_proud": {
+  "text": "You'd be so proud. You'd never know you were still sitting here.",
+  "item": "jDdAZARLhJz9EmMm4QMS"
+ },
+ "r3_l8_work": {
+  "text": "Hmm... no. That's a lot of work. I'll just take the memory, this time.",
+  "item": "JdG2VA7RDhgNdSgfo0zk"
  },
  "r3_l8_choose": {
   "text": "Yes, and you go back. No, and you stay here and be looked at.",
@@ -2722,10 +2676,10 @@
   "item": "zK0atR0r22fSegJ76jnc"
  },
  "r4_l4_turn": {
-  "text": "It's a bit stiff. Put your hand in it and turn it round to where you came in.",
+  "text": "It's a little stiff. Put your hand in it and turn it around to where you came in.",
   "score": 1.0,
-  "heard": "It's a bit stiff. Put your hand in it and turn it round to where you came in.",
-  "item": "Nk5DRVNDfWiLKxdxYm1J"
+  "heard": "It's a little stiff. Put your hand in it and turn it around to where you came in.",
+  "item": "FIqN6ajJjAA56nS14j3r"
  },
  "r4_l4_stop": {
   "text": "Stop! There. That's you. The little one, that's shaking.",
@@ -2794,10 +2748,10 @@
   "item": "EEy5zwvNTD6HerEgETwQ"
  },
  "r4_l5_wrong": {
-  "text": "That one. That isn't a star. Stars don't go round the edge like that.",
+  "text": "That one. That isn't a star. Stars don't go around the edge like that.",
   "score": 1.0,
-  "heard": "That one. That isn't a star. Stars don't go round the edge like that.",
-  "item": "jqKQfk32qAU0dzSR3VL6"
+  "heard": "That one. That isn't a star. Stars don't go around the edge like that.",
+  "item": "zr38rB7J4AWnZ0NDZX60"
  },
  "r4_l5_rolls": {
   "text": "Look at it roll. It goes past every house, and it tries every door.",
@@ -2860,10 +2814,10 @@
   "item": "NP1H9HnZdeSnaA9ICaro"
  },
  "r4_l6_one": {
-  "text": "That's the doorstep. Mind it.",
+  "text": "That's the doorstep. Watch your step.",
   "score": 1.0,
-  "heard": "That's the doorstep, mind it.",
-  "item": "IF2gAvwFO4C1VUUnaG5w"
+  "heard": "That's the doorstep. Watch your step.",
+  "item": "HfgE5eaOtV81T8i5S3hJ"
  },
  "r4_l6_two": {
   "text": "Those are the posts. Somebody's scratched how tall they were. That's very tall.",
@@ -2878,10 +2832,11 @@
   "item": "ztkl3D70JOleWVGng7X0"
  },
  "r4_l6_knock": {
-  "text": "You don't knock on this sort. It knocks.",
+  "text": "You don't knock on this kind. <break time=\"1.0s\" /> Iiit knocks!",
   "score": 1.0,
-  "heard": "You don't knock on this sort, it knocks.",
-  "item": "2VdAlYPoyFYTtSDHVDvC"
+  "heard": "You don't knock on this kind. It knocks.",
+  "item": "jZZhXZdvKqzctseAV7DN",
+  "edit": "from 2.59 s: level x0.68, so that the weight is on It"
  },
  "r4_l6_look": {
   "text": "Look at all that outside. There isn't any of that where you live.",
@@ -2932,10 +2887,10 @@
   "item": "TgJvjyy8rKOOdY4nps0w"
  },
  "r4_l7_shape": {
-  "text": "He's got a lion's face, and legs all the way round it. So he never falls over. He never gets to lie down, either.",
+  "text": "He's got a lion's face, and legs all the way around it. So he never falls over. He never gets to lie down, either.",
   "score": 1.0,
-  "heard": "He's got a lion's face and legs all the way round it, so he never falls over. He never gets to lie down either.",
-  "item": "IdXDMSxHzDtoxBVMmQt7"
+  "heard": "He's got a lion's face and legs all the way around it, so he never falls over. He never gets to lie down either.",
+  "item": "Oiqge3iLsGRAQZ97SSgh"
  },
  "r4_l7_light": {
   "text": "Light the candles, and he'll see where to stop.",
@@ -2950,10 +2905,10 @@
   "item": "L4FwILOEX6WbnJ84fmdZ"
  },
  "r4_l7_call1": {
-  "text": "You who go round the outside. You who know what's the matter. Here's somebody with an hour to spare.",
+  "text": "You who go around the outside. You who know what's the matter. Here's somebody with an hour to spare.",
   "score": 1.0,
-  "heard": "You who go round the outside, you who know what's the matter, here's somebody with an hour to spare.",
-  "item": "8vfWuL2aJS4UQjQW5R7W"
+  "heard": "You who go around the outside, you who know what's the matter, here's somebody with an hour to spare.",
+  "item": "rgvqIwtrZoZ7eW6yiRNN"
  },
  "r4_l7_nearer": {
   "text": "He heard. The circle's getting smaller. Don't turn your head to follow him, you'll be sick.",
@@ -3040,16 +2995,16 @@
   "item": "mdWpUZxc9F9UjLpwRKul"
  },
  "r4_l8_b2": {
-  "text": "Your hour. You won't need to wonder about it any more.",
+  "text": "Your hour. You won't need to wonder about it anymore.",
   "score": 0.857,
   "heard": "Your hour. You won't need to wonder about it anymore.",
   "item": "gGzFIf0ljxZmuANgNe4M"
  },
  "r4_l8_b3": {
-  "text": "The light in your window, and your four walls. There's nobody to leave it on for.",
+  "text": "Your four walls, and the warmth of a fire. You can sit as close as you want. Closer. No. Still cold.",
   "score": 1.0,
-  "heard": "The light in your window and your four walls, there's nobody to leave it on for.",
-  "item": "j3TZsGA0svL35raDmM4V"
+  "heard": "Your four walls and the warmth of a fire. You can sit as close as you want. Closer. No, still cold.",
+  "item": "Hw2spAeDEDHbwY5boGi1"
  },
  "r4_l8_b4": {
   "text": "And what's wrong with you. It was most of you, in the end.",
@@ -3058,10 +3013,10 @@
   "item": "dUDxXWJLWzl4XZyqX0Dg"
  },
  "r4_l8_stay": {
-  "text": "He goes home with you, round the bottom of the walls. If you drop something and it doesn't stop rolling, that's him.",
+  "text": "He goes home with you, around the bottom of the walls. If you drop something and it doesn't stop rolling, that's him.",
   "score": 1.0,
-  "heard": "He goes home with you, round the bottom of the walls. If you drop something and it doesn't stop rolling, that's him.",
-  "item": "GhY8pECAAN2kWfhOhw86"
+  "heard": "He goes home with you around the bottom of the walls. If you drop something and it doesn't stop rolling, that's him.",
+  "item": "beLMdoup9LmcqHXzc45l"
  },
  "r4_l8_trade": {
   "text": "Or I wind it all back to nine, and you never counted. Somebody else can sit here at one.",
@@ -3094,10 +3049,10 @@
   "item": "5skvO7RjWIZX7z1IslL4"
  },
  "r4_l8_press": {
-  "text": "Press. There. That's the clock wound.",
+  "text": "Press. There. That's the clock wownd.",
   "score": 1.0,
   "heard": "Press. There, that's the clock wound.",
-  "item": "jTh8ts9un4QmDfKQdNzv"
+  "item": "WNBO9bZmnLIGIbwUEf9f"
  },
  "r4_l8_hush": {
   "text": "Promised. Nine. Ten. Eleven. Keep going, until it was only a game.",
@@ -3148,10 +3103,10 @@
   "item": "LC7137pb1eVLzhBDbRn4"
  },
  "r5_l1_game": {
-  "text": "It's only a game, the same as always. We'll play it quite quickly today.",
+  "text": "It's only a game, the same as always. We'll play it pretty fast today.",
   "score": 1.0,
-  "heard": "It's only a game, the same as always. We'll play it quite quickly today.",
-  "item": "qgPfsNvzC9RmyaUnwfDo"
+  "heard": "It's only a game, the same as always. We'll play it pretty fast today.",
+  "item": "JFKkZhd1d38qBMbm6aD0"
  },
  "r5_l1_hand": {
   "text": "Hand on the little heart. You know how. You've done it four times.",
@@ -3184,10 +3139,10 @@
   "item": "5RZdwQL20xB9Hn7uiUFg"
  },
  "r5_l1_ask": {
-  "text": "You've got ears. Have you got a dog? Slide to yes or no. It's only for the form.",
+  "text": "You've got ears. Do you have a dog? I'm just asking. Slide to yes or no.",
   "score": 1.0,
-  "heard": "You've got ears. Have you got a dog? Slide to yes or no. It's only for the form.",
-  "item": "YT2peQ7t0bXrzPsutYep"
+  "heard": "You've got ears. Do you have a dog? I'm just asking. Slide to yes or no.",
+  "item": "mdzZxuRq5i9WswKXrsN4"
  },
  "r5_l1_dog_yes": {
   "text": "Oh. Is it in the house? Is it in this room?",
@@ -3315,11 +3270,23 @@
   "heard": "Somebody did. It wasn't my idea. I only held the spade.",
   "item": "PpY2ZmpX0faqUszZwUZH"
  },
+ "r5_l3_who": {
+  "text": "He's called Inugami. He was an ordinary dog. A good one. Some people buried him up to his neck, and put his dinner down just where he couldn't reach it.",
+  "item": "I2s2bUQUrhj34jtyxBHt"
+ },
+ "r5_l3_made": {
+  "text": "They left him there until there was nothing in him but hungry. That's how you make one. The dog stops. The hungry doesn't.",
+  "item": "rhbfI5TKf1JEwhoyE5xF"
+ },
  "r5_l3_holes": {
-  "text": "And then I needed a name with a bit of bite in it. So I kept his. He's never stopped looking for it.",
+  "text": "And then I needed a name with a little bite in it. So I kept his. He's never stopped looking for it.",
   "score": 1.0,
-  "heard": "And then I needed a name with a bit of bite in it, so I kept his. He's never stopped looking for it.",
-  "item": "VBRDzSVZijB2DHB5HP9G"
+  "heard": "And then I needed a name with a little bite in it, so I kept his. He's never stopped looking for it.",
+  "item": "YbrAAVCN9LN6clJBK58S"
+ },
+ "r5_l3_me": {
+  "text": "It isn't only his name I kept. He's what holds me together. If he takes it back, there isn't a me.",
+  "item": "JoT1yRYqNTmiUqMOuRhB"
  },
  "r5_l3_ask": {
   "text": "He wants to know where we are. Whatever you do, don't help. Slide to no.",
@@ -3382,10 +3349,10 @@
   "item": "qNyL6x2v5vYNBPjjIu5w"
  },
  "r5_l4_parry": {
-  "text": "See? It turns round and goes home. And whatever threw it is left standing there with its mouth open.",
-  "score": 0.947,
+  "text": "See? It turns around and goes home. And whatever threw it is left standing there with its mouth open.",
+  "score": 1.0,
   "heard": "See? It turns around and goes home, and whatever threw it is left standing there with its mouth open.",
-  "item": "FOeKlq95axssh9ubsuiK"
+  "item": "wpT27c9CwNrxLHugdcrq"
  },
  "r5_l4_bolt": {
   "text": "Now the bolt. Bring both your hands together, as if there's a ball between them. Hold it till it's bright. Then push it away.",
@@ -3410,6 +3377,10 @@
   "score": 1.0,
   "heard": "He's at the bottom of the wall. He's digging. He's very good at it, for obvious reasons.",
   "item": "b5xXpSx1vxDfo60Hg9fY"
+ },
+ "r5_l4_afraid": {
+  "text": "You want to know why I'm frightened. All the others, I opened the door for them. I never opened it for him. He's the only one who came on his own.",
+  "item": "ktJYCa4CiRL33ygn0TM9"
  },
  "r5_l4_press": {
   "text": "Press the wax. With the hand that did the ward.",
@@ -3454,10 +3425,10 @@
   "item": "rYwgbPbHVFzURAvv4lWX"
  },
  "r5_l5_salt_done": {
-  "text": "Ow. Not towards me.",
+  "text": "Ow. Not toward me.",
   "score": 1.0,
-  "heard": "Ow, not towards me.",
-  "item": "NiiRjtbAaNs0JledL8RS"
+  "heard": "Ow, not toward me.",
+  "item": "DD2ypJ3kyx7WY8MhkrvF"
  },
  "r5_l5_ow": {
   "text": "It didn't hurt. I said ow to be polite.",
@@ -3484,10 +3455,10 @@
   "item": "xw0YCreBjAEwqdIkocyu"
  },
  "r5_l5_stays_no": {
-  "text": "That's fair. I'd have said no as well.",
+  "text": "That's fair. I would have said no, too.",
   "score": 1.0,
-  "heard": "That's fair. I'd have said no as well.",
-  "item": "tDKUBc4PXePxJgn7aCam"
+  "heard": "That's fair. I would have said no too.",
+  "item": "YaVFh5B5FAhau7Dx7FSP"
  },
  "r5_l5_press": {
   "text": "Press the wax. There's hardly any left.",
@@ -3514,10 +3485,8 @@
   "item": "9BH2MsvP0qNknOwRa5Py"
  },
  "r5_l6_floor": {
-  "text": "There's the cellar. You won't remember the cellar.",
-  "score": 1.0,
-  "heard": "There's the cellar. You won't remember the cellar.",
-  "item": "sqtrqJw6tdknraeEjKvG"
+  "text": "There's the basement. You won't remember the basement.",
+  "item": "zNmjbn5zsE3z75CvWCb7"
  },
  "r5_l6_roof": {
   "text": "And the hatch. I shut that. I shut all of these, every time, after you'd gone to sleep.",
@@ -3538,10 +3507,14 @@
   "item": "CkoWtaT6sECiLlfCiCC0"
  },
  "r5_l6_friends": {
-  "text": "And they've come to look. Him, and her, and the one that goes round. They won't help. They want to see who wins.",
+  "text": "And they've come to look. Him, and her, and the one that goes around. They won't help. They want to see who wins.",
   "score": 1.0,
-  "heard": "And they've come to look, him and her and the one that goes round. They won't help. They want to see who wins.",
-  "item": "scprsXl6nKmpxlH2t6ib"
+  "heard": "And they've come to look, him and her and the one that goes around. They won't help. They want to see who wins.",
+  "item": "UW0WDO3yAoUspXcR4YmW"
+ },
+ "r5_l6_wants": {
+  "text": "He'll go through you to get to me. He won't even mean it. You're only what's in front of his dinner.",
+  "item": "oPkRjgVKEn5xoxrhkpbU"
  },
  "r5_l6_times": {
   "text": "Five times. You've sat there five times. You were nice to me every time. I didn't know what to do about it.",
@@ -3572,6 +3545,10 @@
   "score": 1.0,
   "heard": "There he is, Inugami. He's only a head, really. The rest of him's what he's felt ever since.",
   "item": "vAKPYnD6bvyGEz2l0Ohi"
+ },
+ "r5_l7_name": {
+  "text": "He's come for his name. Don't let him have it. Please.",
+  "item": "n2RfpCnwMUKuvfEIDv41"
  },
  "r5_l7_how": {
   "text": "When he gathers himself up, get your palm out. When his mouth's open, throw everything you've got.",
@@ -3634,10 +3611,10 @@
   "item": "n0c7c51YS142vRzle9G2"
  },
  "r5_l8_dont": {
-  "text": "Don't listen to it. Put your hands down. Why have you got your hands up?",
+  "text": "Don't listen to it. Put your hands down. Why are your hands up?",
   "score": 1.0,
-  "heard": "Don't listen to it. Put your hands down. Why have you got your hands up?",
-  "item": "cZHirsTPck8SKUtAhscf"
+  "heard": "Don't listen to it. Put your hands down. Why are your hands up?",
+  "item": "OC6igYkQ5vl7rMjSMJlC"
  },
  "r5_l8_taught": {
   "text": "I taught you those! You can't use them on me. It's cheating. I'm the one who cheats.",
@@ -3652,10 +3629,10 @@
   "item": "eRCUs5mb9D7dmmDbF7lp"
  },
  "r5_l8_back": {
-  "text": "That's yours. That's all yours. The sleep, and the birthday, and the good side. I was keeping them nice.",
+  "text": "That's yours. That's all yours. The sleep, and the birthday, and the good side. And all the dogs. I was keeping them nice.",
   "score": 1.0,
-  "heard": "That's yours. That's all yours. The sleep and the birthday and the good side. I was keeping them nice.",
-  "item": "9VnG1Hlp2Opo2BKudZph"
+  "heard": "That's yours? That's all yours. The sleep and the birthday and the good side and all the dogs. I was keeping them nice.",
+  "item": "R2JhVSza7aiITWxtKizQ"
  },
  "l8_paper": {
   "text": "That was only paper. I've been sitting behind you since the very first lesson.",
@@ -3676,10 +3653,10 @@
   "item": "ibzmukTKtSCS1MueoAmq"
  },
  "l9_round": {
-  "text": "Don't turn round.",
-  "score": 0.667,
+  "text": "Don't turn around.",
+  "score": 1.0,
   "heard": "Don't turn around.",
-  "item": "Hxz7oYHVaiUEJmUBZXKY"
+  "item": "jJsX3wOz9ppkVPCWTMCW"
  },
  "l9_next": {
   "text": "That one's full, though. There's five cards, and it's a different game every time. The next one's got an attic!",
@@ -3705,12 +3682,6 @@
   "heard": "That's two cards full. The next one's a different game again. It's the one with the mirror.",
   "item": "Q0KW5yVYrYEJZtLYXuYZ"
  },
- "r3_l4_game2": {
-  "text": "You know this is just a game, right? You've gone ever so quiet.",
-  "score": 1.0,
-  "heard": "You know this is just a game, right? You've gone ever so quiet.",
-  "item": "RAPIvhIXqBR4lb5MdFNh"
- },
  "r3_l6_game": {
   "text": "You know this is just a game, right? So it doesn't matter which side you're on.",
   "score": 1.0,
@@ -3724,10 +3695,11 @@
   "item": "p45ILyYCLmtk5uf5aBeg"
  },
  "r4_l5_game": {
-  "text": "You know this is just a game, right? He doesn't.",
+  "text": "You know this is just a game, right? HE doesn't.",
   "score": 1.0,
-  "heard": "You know, this is just a game, right? He doesn't-",
-  "item": "tRoZipjO2IQPOGKUgsac"
+  "heard": "You know this is just a game, right? He doesn't-",
+  "item": "BkshEO1KueUnrq9dFZ8v",
+  "edit": "from 2.19 s: pitch x0.76, level x0.72, so that the weight is on He"
  },
  "r4_l6_game": {
   "text": "You know this is just a game, right? So you won't be needing the walls.",
@@ -3748,10 +3720,10 @@
   "item": "d6eGeyUH72b1nwrrBBEX"
  },
  "r5_l6_game": {
-  "text": "You know this is just a game, right? Please. I need one of us to think so.",
+  "text": "You could get up and leave. I'd let you. I've never let anybody. Please don't.",
   "score": 1.0,
-  "heard": "You know this is just a game, right? Please, I need one of us to think so.",
-  "item": "t7ohWV2TJ2DCJBmX3xrm"
+  "heard": "You could get up and leave. I'd let you. I've never let anybody. Please don't.",
+  "item": "usVoKmRIS0wXMPG5xiEI"
  },
  "l5_wet": {
   "text": "Put a finger in, if you like. It isn't glass. Count them when you take them out.",
@@ -3796,10 +3768,10 @@
   "item": "VzgS1NyrLXERPYEKCe9B"
  },
  "r2_l2_clap": {
-  "text": "I haven't got my hands out. Have you?",
+  "text": "I don't have my hands out. Do you?",
   "score": 1.0,
-  "heard": "I haven't got my hands out, have you?",
-  "item": "1LWOKWHAXXJUZ0CaNBFk"
+  "heard": "I don't have my hands out. Do you?",
+  "item": "LUQ6jnPUMr3VyxVnHt74"
  },
  "r2_l5_pins": {
   "text": "There are three pins. Take one, and push it in. Anywhere you like.",
@@ -3874,22 +3846,22 @@
   "item": "sCXIzufSmwSX8zqkDdPm"
  },
  "r2_l8_p1": {
-  "text": "One pin. It went in somebody. You did ask it to.",
+  "text": "An itch you can't scratch, for the pin. It's right in the middle of your back.",
   "score": 1.0,
-  "heard": "One pin, it went in somebody you did ask it to.",
-  "item": "hlXjybeUjTRwo9So0BMx"
+  "heard": "An itch you can't scratch, for the pin, it's right in the middle of your back.",
+  "item": "lMXtGx9byUXxDrUTD8Ct"
  },
  "r2_l8_p2": {
-  "text": "Two pins. The first one was only to see. What was the second one for?",
+  "text": "Two itches you can't scratch, one for each pin. You'll nearly reach one of them. That's worse.",
   "score": 1.0,
-  "heard": "Two pins. The first one was only to see. What was the second one for?",
-  "item": "4XcsTyqF7iPFjc4lxvUb"
+  "heard": "Two itches you can't scratch, one for each pin. You'll nearly reach one of them. That's worse.",
+  "item": "zwE9oHWqm8bacEq9jSMO"
  },
  "r2_l8_p3": {
-  "text": "Three pins. I said you could stop. I always say it, and nobody ever does.",
+  "text": "Three itches, one for every pin. Right in the middle, where you can't reach. I did say you could stop.",
   "score": 1.0,
-  "heard": "Three pins. I said you could stop. I always say it, and nobody ever does.",
-  "item": "ohkl4Bil5w3Oxu0vUbGB"
+  "heard": "Three itches, one for every pin, right in the middle where you can't reach. I did say you could stop.",
+  "item": "O4dIbWL4UllqCz8NHhju"
  },
  "r3_l5_box": {
   "text": "You can have it back, if you like. Your reflection. You only have to press that.",
@@ -4136,5 +4108,313 @@
   "score": 1.0,
   "heard": "You thought of them at four and again at three. I was counting.",
   "item": "14nO1uWSPnFahXf9AUsZ"
+ },
+ "r2_l5_list": {
+  "text": "Every nice thing costs a little thing. That's only fair. So I've started your list again.",
+  "score": 1.0,
+  "heard": "Every nice thing costs a little thing. That's only fair. So I've started your list again.",
+  "item": "oFAhy8nWP8oApmyEdDsv"
+ },
+ "r2_l4_mouths": {
+  "text": "They can't talk without mouths. So we knock. One knock for no. Two knocks for yes.",
+  "score": 1.0,
+  "heard": "They can't talk without mouths, so we knock. One knock for no, two knocks for yes.",
+  "item": "2PI3kcsPIE533qgunjq7"
+ },
+ "r2_l4_there": {
+  "text": "Is anybody there?",
+  "score": 1.0,
+  "heard": "Is anybody there?",
+  "item": "p7USwEs80MRYesyS16xi"
+ },
+ "r2_l4_home": {
+  "text": "Would you like to go home?",
+  "score": 1.0,
+  "heard": "Would you like to go home?",
+  "item": "m76MgdHnY6WwCX5MKLIJ"
+ },
+ "r2_l4_cant": {
+  "text": "Twice. Well, they can't.",
+  "score": 1.0,
+  "heard": "Twice. Well, they can't.",
+  "item": "AfvucxmYAjP84Sikkpyy"
+ },
+ "r2_l4_all": {
+  "text": "And is that everybody, now?",
+  "score": 1.0,
+  "heard": "And is that everybody now?",
+  "item": "7lm9M3VnOfvgc3S4IbsC"
+ },
+ "r2_l4_third": {
+  "text": "Three? There isn't a three.",
+  "score": 1.0,
+  "heard": "Three? There isn't a three.",
+  "item": "WsfrrMF45bhUhJx0PnM5"
+ },
+ "r2_l4_yours": {
+  "text": "Now they've got one for you. Are you scared? Knock on the table. Once for no, twice for yes.",
+  "score": 1.0,
+  "heard": "Now they've got one for you. Are you scared? Knock on the table once for no, twice for yes.",
+  "item": "PlJ0cQGoLYvwrZOlWtdj"
+ },
+ "r2_l4_scared": {
+  "text": "Twice. That's the polite answer.",
+  "score": 1.0,
+  "heard": "Twice. That's the polite answer.",
+  "item": "pz1T5BUCYJwZ1ALWazoI"
+ },
+ "r2_l4_brave": {
+  "text": "Once. They don't believe you. They can hear your heart from there.",
+  "score": 1.0,
+  "heard": "Once they don't believe you, they can hear your heart from there.",
+  "item": "yw5T5nxFoR8D8dShujnV"
+ },
+ "r2_l5_music": {
+  "text": "They'd like to do something nice for you. They can play for you! Would you like that? Knock once for no, twice for yes.",
+  "score": 1.0,
+  "heard": "They'd like to do something nice for you. They can play for you. Would you like that? Knock once for no, twice for yes.",
+  "item": "P5hDBhqVuyuBOXh3JQ2j"
+ },
+ "r2_l5_no": {
+  "text": "Once. That's no. Oh dear. And they'd already picked everything up.",
+  "score": 1.0,
+  "heard": "Once? That's no... Oh, dear. And they'd already picked everything up.",
+  "item": "LzWk58s9BkkKJzzv2aIC"
+ },
+ "r2_l5_play": {
+  "text": "Listen to that! And not one of them ever had a lesson.",
+  "score": 1.0,
+  "heard": "Listen to that, and not one of them ever had a lesson.",
+  "item": "oZN4FGIAolmecUfU7ekA"
+ },
+ "r2_l5_quiet": {
+  "text": "You asked for music, so that's one good night's sleep. Well. All of them, really.",
+  "score": 1.0,
+  "heard": "You asked for music, so that's one good night's sleep. Well, all of them really.",
+  "item": "AObTI0WhzbRKGpjN23rc"
+ },
+ "r2_l5_word": {
+  "text": "You said no, and that's allowed. But that's six hurt feelings, and somebody has to pay for those. So they're on the list.",
+  "score": 1.0,
+  "heard": "You said no, and that's allowed, but that's six hurt feelings, and somebody has to pay for those, so they're on the list.",
+  "item": "qw2X3p5Dg7wlbECKXM8K"
+ },
+ "r2_l5_rooms": {
+  "text": "That's two secrets, and they have to live somewhere. I've given them the dark behind your eyes.",
+  "score": 1.0,
+  "heard": "That's two secrets, and they have to live somewhere. I've given them the dark behind your eyes.",
+  "item": "cbeRR7oTOADjyyyRWF64"
+ },
+ "r2_l5_lid": {
+  "text": "And you put your hands up, so the lid came off. That goes on the list too. Well, they were your hands.",
+  "score": 1.0,
+  "heard": "And you put your hands up, so the lid came off. That goes on the list too. Well, they were your hands.",
+  "item": "AnRTpJV5aUqnjYcvgtBs"
+ },
+ "r2_l5_count": {
+  "text": "And I've put down an itch for every pin. I never told you to. I only said how many there were.",
+  "score": 1.0,
+  "heard": "And I've put down an itch for every pin. I never told you to. I only said how many there were.",
+  "item": "XrhGtHyoWducTQToAlt2"
+ },
+ "r2_l5_kind": {
+  "text": "And that's one kind thought. I'll have to look up how to spell it.",
+  "score": 1.0,
+  "heard": "And that's one kind thought I'll have to look up how to spell it.",
+  "item": "DJW71gpwzsBaozCJyZSv"
+ },
+ "r2_l5_cruel": {
+  "text": "Hmm. You have a cruel streak, don't you.",
+  "score": 1.0,
+  "heard": "Hmm. You have a cruel streak, don't you?",
+  "item": "AGYsa8bECqKJrbxs0Yek"
+ },
+ "r2_l5_much": {
+  "text": "That was a little excessive.",
+  "score": 1.0,
+  "heard": "That was a little excessive.",
+  "item": "oGk66t60rb0uzuep9Jaw"
+ },
+ "r2_l6_list": {
+  "text": "You opened his trunk, so he's yours to look after. That's cost you the roof over your head. He'll be wanting it.",
+  "score": 1.0,
+  "heard": "You opened his trunk, so he's yours to look after. That's cost you the roof over your head. He'll be wanting it.",
+  "item": "ZPYwUzGmCySfvfwtVgsH"
+ },
+ "r2_l7_breath": {
+  "text": "You held up your hands, and you asked him in. That's your next breath, on the list.",
+  "score": 1.0,
+  "heard": "You held up your hands and you asked him in? That's your next breath on the list.",
+  "item": "iZABxsJkSbKhYLkDeWru"
+ },
+ "r2_l7_after": {
+  "text": "And I've put down everything after this. It saves me getting the list out again.",
+  "score": 1.0,
+  "heard": "And I've put down everything after this. It saves me getting the list out again.",
+  "item": "10QtzNeOQxtBgH3LXm6s"
+ },
+ "r2_l8_word": {
+  "text": "Six hurt feelings. They only wanted to play for you. They'll be thinking about that, all night, right beside you.",
+  "score": 1.0,
+  "heard": "Six hurt feelings. They only wanted to play for you. They'll be thinking about that all night right beside you.",
+  "item": "2cYzt0BjJ7tVR1pyspES"
+ },
+ "r2_l8_roof": {
+  "text": "The roof over your head, for opening the trunk. He's been measuring it.",
+  "score": 1.0,
+  "heard": "The roof over your head, for opening the trunk. He's been measuring it.",
+  "item": "MzVksIw8XyKkBUlhjX83"
+ },
+ "r4_l6_doll": {
+  "text": "The doll got down off your chair. It's all right. It's found somebody to be.",
+  "score": 1.0,
+  "heard": "The doll got down off your chair. It's all right. It's found somebody to be.",
+  "item": "1j7NFHaWFyjTcTs8mdAt"
+ },
+ "r4_l6_floor": {
+  "text": "Look at your floor. You'll never get those marks out.",
+  "score": 1.0,
+  "heard": "Look at your floor. You'll never get those marks out.",
+  "item": "zQLrCoS731YqSKs6LayJ"
+ },
+ "r2_l5_down": {
+  "text": "Put them down, everybody. Gently! We don't play for people who don't want us to.",
+  "score": 1.0,
+  "heard": "Put them down, everybody, gently. We don't play for people who don't want us to.",
+  "item": "stK1piGlPTBcTfy5Pnpy"
+ },
+ "r2_l6_why": {
+  "text": "So why would anybody want him in the house? Because everything else is afraid of him. They hung him over the door, and nothing worse ever dared come in.",
+  "score": 1.0,
+  "heard": "So why would anybody want him in the house? Because everything else is afraid of him. They hung him over the door, and nothing worse ever dared come in.",
+  "item": "4ZsjY0rvbSC5hzKPanif"
+ },
+ "r2_l7_stake": {
+  "text": "While he's small, he's only a statue, and he has to guard the door. When he's big enough, he's a demon again. Then he doesn't have to do anything he's told.",
+  "score": 1.0,
+  "heard": "While he's small, he's only a statue, and he has to guard the door. When he's big enough, he's a demon again. Then he doesn't have to do anything he's told.",
+  "item": "iynNYHXnnJpyf5gcYMgL"
+ },
+ "l5_kiss": {
+  "text": "Your first kiss. You'll still know there was one. That's how it works.",
+  "score": 1.0,
+  "heard": "Your first kiss, you'll still know there was one. That's how it works.",
+  "item": "zD8rBgFemVIbeCWg9Ahd"
+ },
+ "r3_l4_song": {
+  "text": "And the words to your favorite song. You said her name six times. Something had to come out, to make room.",
+  "score": 1.0,
+  "heard": "And the words to your favorite song, you said her name six times. Something had to come out to make room.",
+  "item": "AnwJKFJZCVp7P8lDZwnw"
+ },
+ "r4_l6_cold": {
+  "text": "It's cold, isn't it? That's the warmth of a fire, gone on your list. Not this fire. Every fire.",
+  "score": 1.0,
+  "heard": "It's cold, isn't it? That's the warmth of a fire gone on your list. Not this fire, every fire.",
+  "item": "60QM8uTkM7HWfXTJVvDX"
+ },
+ "l5_candy": {
+  "text": "The taste of candy. You did say you liked it. I always listen.",
+  "score": 1.0,
+  "heard": "The taste of candy. You did say you liked it. I always listen.",
+  "item": "9YfxzbaKqbnCVp3xX6ms"
+ },
+ "l8_candy": {
+  "text": "The taste of candy. You said you liked it. You did, didn't you? Now it will be like chewing a candle.",
+  "score": 1.0,
+  "heard": "The taste of candy. You said you liked it. You did, didn't you? Now it will be like chewing a candle.",
+  "item": "cnvPyOKMUWWg2W7jO51L"
+ },
+ "l8_kiss": {
+  "text": "Your first kiss. You'll remember there was one. I have the rest.",
+  "score": 1.0,
+  "heard": "Your first kiss. You'll remember there was one. I have the rest.",
+  "item": "Tm8XYBXU9K8dGfKEyN6B"
+ },
+ "r3_l8_b5": {
+  "text": "Your oldest friend. They won't be angry with you. They'll just take longer to write back. And then longer.",
+  "score": 1.0,
+  "heard": "Your oldest friend, they won't be angry with you. They'll just take longer to write back, and then longer.",
+  "item": "uAVQrPNvlaL0UmAHxlqg"
+ },
+ "r4_l7_green": {
+  "text": "He knows all about plants. So he's having yours. Nothing green you touch will grow.",
+  "score": 0.938,
+  "heard": "He knows all about plants, so he's having yours. Anything green you ever tried to keep.",
+  "item": "94vMs5Wv03mq7DjSZ0nz"
+ },
+ "r4_l8_green": {
+  "text": "Nothing green you touch will grow. Water it all you like.",
+  "score": 0.929,
+  "heard": "Anything green, every plant you ever tried to keep, water it all you like.",
+  "item": "IeVTfSG01arEALjUpsCc"
+ },
+ "r5_l7_dog": {
+  "text": "No dog will ever like you again. They can smell him on you.",
+  "score": 1.0,
+  "heard": "No dog will ever like you again. They can smell him on you.",
+  "item": "AEuL5RiOz9mtRB3Mjglj"
+ },
+ "r3_l4_where": {
+  "text": "That's your room in there. It's all there, except you. Somebody else is standing in your place.",
+  "item": "UWC50X25XC29pWcx05mB"
+ },
+ "r3_l4_step": {
+  "text": "Bloody Mary. Three. She took a step. You didn't. That's how you can tell it isn't you.",
+  "item": "MiYErubgPdTBSii4chsF"
+ },
+ "r3_l5_there": {
+  "text": "She's only in the glass. Turn around, if you want to. There's nobody there. She's just standing where you'd be, if it showed you.",
+  "item": "Zb5lrCxpNr4MbA2O4Q2d"
+ },
+ "r3_l5_bones": {
+  "text": "There are your hands! They're only a little further along than you are.",
+  "item": "tPsBFWmhqAAbv4XVHshl"
+ },
+ "r3_l6_glue": {
+  "text": "The rest of it, I stuck back together. It came out bigger. They do that.",
+  "item": "RmYXeZfXIulx9TgHXYlz"
+ },
+ "r3_l6_yours": {
+  "text": "That's your room, in every piece. Your wall, and your light. I was ever so careful.",
+  "item": "MPJOgB79p4wQiLfeCDCm"
+ },
+ "r3_l6_find": {
+  "text": "But there's one piece that isn't right. Look for it. Go on, she won't mind.",
+  "item": "PoBpp4kHd4gzIor0bpp1"
+ },
+ "r3_l6_found": {
+  "text": "There. She's got your whole room to herself. She only had to wait until you weren't in it.",
+  "item": "mqxcw42Q9t2UexUUnfVR"
+ },
+ "r3_l6_houses": {
+  "text": "She's been in every mirror there ever was. It's always somebody's house. It's never hers.",
+  "item": "6g4xVwJHc3RJchsd5yFR"
+ },
+ "r3_l7_cover": {
+  "text": "You didn't cover it up. I would have. She's been looking at your things all night.",
+  "item": "WFsVEuBTmr7B4jeSeFGP"
+ },
+ "r3_l7_trade": {
+  "text": "Oh. So that's what she wants. She doesn't want to hurt you. She'd only like to trade.",
+  "item": "HwS2AtI5JDmjDDhShXMQ"
+ },
+ "r3_l7_place": {
+  "text": "I've put down your place in the room, since she's waited so nicely. And your oldest friend. She'll need somebody to talk to.",
+  "item": "jran4L3NapGQVFWBaoWu"
+ },
+ "r3_l8_true": {
+  "text": "Everything she told you was true. That's how she gets in.",
+  "item": "a73QKg06GDEw8n6NgbAt"
+ },
+ "r3_l8_back": {
+  "text": "Or I trade you back, and you forget there was ever another side. You know what I want for it. Somebody else.",
+  "item": "4NaITMJmot99uz4tcBfc"
+ },
+ "r3_l5_still": {
+  "text": "Oh. That's still on your list. I said you could have your reflection back. I never said it'd be your good side.",
+  "score": 1.0,
+  "heard": "Oh, that's still on your list? I said you could have your reflection back. I never said it'd be your good side.",
+  "item": "FcKIyDXYfZ8T1tLvCQMU"
  }
 }

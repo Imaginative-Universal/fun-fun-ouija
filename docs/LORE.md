@@ -22,14 +22,18 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
 
 - **Kitsunebi**, fox fire: lights seen at night without a source, said to go before foxes. They open the game.
 - **Pazuzu** (playthrough 2): a wind demon of Mesopotamia, hung up in houses because he frightened worse things away. Ours
-  follows the ancient bronzes (dog's face, wings, raised hand), not any film.
+  follows the ancient bronzes (dog's face, four wings, raised hand, a ring on the head to hang him by), not any film.
 - **Lilith** (playthrough 3): a night figure of Jewish folklore, said in some tales to live in mirrors. Joined here to the
   children's game of saying a name to a mirror. Robed, with an owl's feet; never sexualised.
+  Her story here, and all of it: she has been in every mirror, and it is always somebody else's house. The glass shows the player's room
+  without the player, and her in their place. She wants to trade.
 - **What sits in the attic** (playthrough 2): ours, and unnamed. The idea of something ancient, folded up, barely lit and
-  humming owes a debt to *The Empty Man* (2020); the figure, the place and what it does are not from it.
+  humming owes a debt to *The Empty Man* (2020); the figure, its eight arms, the place and what it does are not from it.
 - **Buer** (playthrough 4): from the Lesser Key of Solomon, a healer who appears when the Sun is in Sagittarius. The
   wheel of legs round a lion's face is from the 19th-century engraving in the *Dictionnaire Infernal*.
 - **The Inugami** (playthrough 5): a dog spirit of western Japan, made by burying a dog to the neck with food out of reach.
+  Koko tells this in lesson 3, and only tells it: the making is never shown. She held the spade, kept his name for the middle of hers, and is
+  held together by it, so if he takes it back there is no Koko. He is the only one of the four she never opened a door for.
   It is the middle of Kokkuri's own name (fox, dog, tanuki). The making is told in two sentences and never shown.
 - **Film scares** (the room's sounds in playthroughs 2 to 5, core's `Haunt`): two claps in the dark (*The Conjuring*);
   a tongue click (*Hereditary*); a ball that rolls up to the feet (*The Changeling*); steps overhead and a door that
@@ -46,6 +50,12 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
   answered (*The Changeling*); someone nearer each time the light goes (*Lights Out*); one wrong step (*Pulse*); a voice from the wrong place
   (*The Exorcist*); something holding on under the ceiling (*Hereditary*). The boy, his picture and his sounds are ours.
 - **The gardener** (playthrough 3) is ours: an old woman in a straw hat with garden shears. Who she is, and whose garden it was, is never said.
+
+- **The woman on her haunches** (playthrough 4, lesson 6): the idea is from *Trilogy of Terror* (1975), whose last story ends with what was in the doll in
+  the woman now, squatting and stabbing a knife into the floor. Ours is an invented woman; no likeness is used.
+- **Knocks, and instruments that play by themselves** (playthrough 2, lesson 5): spirit rapping, one for no and two for yes, and the floating trumpets,
+  tambourines and violins of the Victorian dark seance.
+- **The southwest wind**: Pazuzu was king of the wind demons, who brought storm, drought and locusts. The attic's window goes through them in turn.
 
 ## Ours
 

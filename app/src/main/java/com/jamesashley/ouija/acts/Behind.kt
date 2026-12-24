@@ -12,24 +12,25 @@ import com.jamesashley.ouija.kit.SceneContext
 import com.jamesashley.ouija.kit.scene.Dimmer
 import com.jamesashley.ouija.kit.scene.Motes
 import com.jamesashley.ouija.kit.scene.PARKED
+import com.jamesashley.ouija.kit.scene.Pane
 import com.jamesashley.ouija.kit.scene.Ribbons
 import com.jamesashley.ouija.kit.scene.Shaders
 import com.jamesashley.ouija.kit.scene.TAU
-import com.jamesashley.ouija.kit.scene.card
 import com.jamesashley.ouija.kit.scene.ease
 import com.jamesashley.ouija.kit.scene.flat
 import com.jamesashley.ouija.kit.scene.meshEntity
 import com.jamesashley.ouija.kit.scene.move
 import com.jamesashley.ouija.kit.scene.place
+import com.jamesashley.ouija.kit.scene.roomBehind
+import com.jamesashley.ouija.kit.scene.silver
 import com.jamesashley.ouija.kit.scene.smooth
 import com.jamesashley.ouija.kit.scene.yawQuat
 import com.jamesashley.ouija.unseen.Ghosts
 import com.pico.spatial.core.ecs.Entity
-import com.pico.spatial.core.ecs.LoadType
+import com.pico.spatial.core.ecs.EnvironmentLightingSettingsComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.PhysicallyBasedMaterial
-import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
@@ -40,14 +41,14 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.sin
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
- * The third playthrough's other place: behind the glass. A tall mirror stands in the room; then the player is on its far
- * side, where their own walls stand the wrong way round, grey, and the ash falls upward; what is left of the real room is
- * small and warm in the mirror. She is only ever in the glass: the mirror itself comes nearer, and never while it is
+ * The third playthrough's mirror, stuck together again and grown tall. Its pieces show the player's own room, each a little
+ * crooked ([Pane]); some show the same room with her in it, where the player ought to be. In the last lesson the two change
+ * places: the room goes dark, the walls stand the wrong way round and the ash falls upward, and the light is in the glass.
+ * She is only ever in the glass, in more of its pieces as she comes; neither she nor the mirror moves while it is
  * watched. [angle]: degrees of a point from the line of sight. [alone]: nobody else should be here but her.
  */
 class Behind(private val ctx: SceneContext, private val table: BoardSet, private val sounds: Sounds, private val around: Around, ghosts: Ghosts,
@@ -55,8 +56,12 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
     private val ghosts = ghosts
     private val edge = FloatArray(72) { i -> outline(TAU * i / 72) }
     private val mirror = Breach(ctx.root, PARKED, Quat.identity(), 1f, 0, edge)
-    private val grey = Entity().also { mirror.world.addChild(it.place(Vector3(0f, 0f, 0f))) }
-    private val warm = Entity().also { mirror.world.addChild(it.place(PARKED)) }
+    private val room = roomBehind("behind-room", LIGHT).also { mirror.world.addChild(it.place(Vector3(0f, 0f, 0f))) }
+    private val pane = Pane(FloatArray(edge.size * 2) { i -> edge[i / 2].let { r -> val a = TAU * (i / 2) / edge.size; if (i % 2 == 0) cos(a) * r else sin(a) * r } }, PIECES, 12)
+    private val glass = ArrayList<Entity>()
+    /** For what it was last settled in which pieces she is. */
+    private var settled = ""
+    private var bright = LIGHT
     private val her = ghosts.film(TALL, -28f)?.also { mirror.world.addChild(it.entity) }
     private val shroud = Shroud(ctx, "behind", -28.5f, -27.5f, mirror.world)
     private val dark = Dimmer(ctx.root, 1.6f, Color4(0.030f, 0.036f, 0.042f, 1f))
@@ -74,6 +79,7 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
     private var awayGoal = FAR
     /** How near the glass she stands, 0 the far wall .. 1 against it. */
     private var near = 0f
+    private var robes = 0
     private var nearGoal = 0f
     private var heading = 0f
     private var seat = Vector3(0f, 0f, 0f)
@@ -101,35 +107,70 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
     }
 
     private var hung = false
-    /** What is seen in the glass: the same room twice, as the player left it and as it is on this side. */
+    /** The pieces, each of its own: where one is taken away, what is behind the glass is seen. */
     private suspend fun hang() {
         if (hung) return
         hung = true
-        for ((into, n) in listOf(warm to "parlour", grey to "parlour_grey")) {
-            val t = withContext(Dispatchers.IO) { runCatching { TextureResource.load("breach/$n.jpg", LoadType.FROM_ASSETS).also { it.toGlobal() } } }
-                .onFailure { Log.w(Kit.TAG, "behind: no $n ($it)") }.getOrNull() ?: continue
-            into.addChild(meshEntity("behind-$n", flat().apply { setBaseColorTexture(t) }) { card(6.6f, 4.8f, 0f, 0.1f, -3.2f) })
+        val skin = silver()
+        mirror.root.addChild(meshEntity("behind-seams", flat().apply { setBaseColor(Color4(0.010f, 0.011f, 0.013f, 1f)) }) { for (p in pane.pieces) p.seam(this) }.place(Vector3(0f, 0f, 0f)))
+        for ((i, p) in pane.pieces.withIndex()) {
+            val e = meshEntity("behind-piece$i", skin, p.glass()); e.components.set(EnvironmentLightingSettingsComponent(bright))
+            mirror.root.addChild(e.place(Vector3(0f, 0f, 0f))); glass += e
+            delay(8)
         }
+    }
+
+    /** She is in the pieces the player would see her through from the chair: her face first, and more of her the nearer she is. */
+    private fun settle() {
+        val key = "$near $away $awake ${glass.size}"
+        if (key == settled || glass.size < pane.pieces.size) return
+        settled = key
+        val most = when { awake || near > 0.88f -> 99; near > 0.63f -> 6; near > 0.38f -> 3; near > 0.13f -> 1; else -> 0 }
+        val at = stands(); val ey = ctx.eye.y - ctx.floor - MID; val k = away / (away - at.z); val seen = LinkedHashSet<Int>()
+        for (h in floatArrayOf(0.92f, 0.84f, 0.76f, 0.66f, 0.55f, 0.42f, 0.28f, 0.14f)) for (x in floatArrayOf(0f, -0.13f, 0.13f)) {
+            val px = (at.x + x) * k; val py = ey + (at.y + TALL * h - ey) * k
+            pane.pieces.indexOfFirst { it.has(px, py) }.let { if (it >= 0) seen += it }
+        }
+        val open = seen.take(most).toSet()
+        for ((i, e) in glass.withIndex()) e.move(if (i in open) PARKED else Vector3(0f, 0f, 0f))
+        Log.i(Kit.TAG, "behind: she is in ${open.size} of ${glass.size} pieces")
+    }
+
+    /** Where her feet are, in the mirror's frame. Round the table and not through it; only at the glass does she stoop. */
+    private fun stands(): Vector3 {
+        val q = near * 4f; val i = q.toInt().coerceIn(0, 3); val u = q - i
+        return Vector3(STANDS[i].x + (STANDS[i + 1].x - STANDS[i].x) * u, -MID + (ctx.eye.y - ctx.floor - TALL * 0.92f).coerceIn(-0.6f, 0f) * smooth((near - 0.6f) / 0.4f), STANDS[i].z + (STANDS[i + 1].z - STANDS[i].z) * u)
     }
 
     override suspend fun ahead(run: Int, lesson: Int) { if (run == 3 && lesson >= 4) { hang() } }
 
     override val mouth: Vector3? get() = if (!awake) null else mid().let { m -> Vector3(m.x + (ctx.eye.x - m.x) * 0.06f, m.y + 0.35f, m.z + (ctx.eye.z - m.z) * 0.06f) }
+    override val reversed get() = taken > 0.5f
     override val within get() = if (taken > 0.5f) 2.2f else null
 
     private fun mid() = Vector3(seat.x - sin(heading) * away, ctx.floor + MID, seat.z - cos(heading) * away)
+
+    /** The mirror comes to 0.9 m: her words, as wide as they are, stay a hand's breadth before the glass and its frame. */
+    override fun clear(p: Vector3): Float {
+        if (!out) return 1f
+        val m = mid(); val nx = ctx.eye.x - m.x; val nz = ctx.eye.z - m.z; val d = kotlin.math.hypot(nx, nz).coerceAtLeast(0.01f)
+        // How far the words come out of the eye toward the mirror's plane, their far edge included; they face the player, and lean against it when they are aside.
+        val dx = p.x - ctx.eye.x; val dz = p.z - ctx.eye.z; val deep = -(dx * nx + dz * nz) / d; val aside = abs(dx * nz - dz * nx) / d
+        val far = deep + WORDS * aside / kotlin.math.hypot(dx, dz).coerceAtLeast(0.01f)
+        return if (far <= d - ROOM) 1f else ((d - ROOM) / far).coerceIn(0.45f, 1f)
+    }
 
     override fun began(l: Lesson) {
         val through = l.beats.any { it.what == "behind" }
         forgetting = -1f
         if (!through && l.beats.none { it.what == "tall_glass" }) { clear(); return }
         seat = ctx.eye; heading = table.yaw - 0.42f; awake = false; bills = 0; held = 0f
-        if (through) { stand(); taken = maxOf(taken, 0.98f); goal = 1f }
+        if (through) stand()
     }
 
     private fun stand() {
         ctx.scope.launch { hang() }
-        out = true; away = FAR; awayGoal = FAR; near = 0f; nearGoal = 0f
+        out = true; away = FAR; awayGoal = FAR; near = 0.25f; nearGoal = 0.25f; settled = ""
         her?.let { it.gain = 0.52f; it.soft = gentle() }
         mirror.open()
     }
@@ -139,7 +180,7 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
             "tall_glass" -> { stand(); rise = 0f; sounds.play("creak", 0.8f, mid()) }
             "behind" -> {}
             "through" -> { goal = b.num("to", 1f); sounds.play("breath", if (gentle()) 0.4f else 0.8f); around.play("voices", mid(), 0.4f) }
-            "her_near" -> { nearGoal = b.num("to", 0.5f); waited = 0f }
+            "her_near" -> { nearGoal = b.num("to", 0.5f); waited = 0f; if (rise < 0.2f) near = nearGoal }
             "her_wake" -> { awake = true; nearGoal = 1f; waited = 0f; alone(); sounds.play("breath", if (gentle()) 0.5f else 1f, mid()) }
             // The game does its own part of these as well.
             "collect" -> { if (awake) { bills++; awayGoal = (FAR - 0.24f * bills).coerceAtLeast(if (gentle()) 1.25f else 0.98f); waited = 0f }; return false }
@@ -167,10 +208,12 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
         held = if (on) held + dt else (held - dt * 0.5f).coerceAtLeast(0f)
         if (held < b.num("seconds", 4f)) return false
         held = 0f; fake = 0f
-        if (b.what == "look_away") { nearGoal = (nearGoal + 0.25f).coerceAtMost(1f); near = nearGoal; around.play("steps", mid(), if (gentle()) 0.25f else 0.5f) }
+        if (b.what == "look_away") { nearGoal = (nearGoal + 0.25f).coerceAtMost(1f); near = nearGoal; sweep() }
         Log.i(Kit.TAG, "behind: ${b.what} done, she is at $near")
         return true
     }
+    /** She has come a step nearer: her hem over the floor. */
+    private fun sweep() = around.play("robe${1 + robes++ % 2}", mid(), if (gentle()) 0.35f else 0.8f)
     override fun auto(b: Beat, dt: Float): Boolean { if (b.what != "look_away" && b.what != "look_at") return false; fake += dt; return true }
     override val atWork get() = held > 0.2f
 
@@ -195,23 +238,24 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
         // Like everything else here, neither she nor the mirror is ever seen to move.
         waited += dt
         if (angle(mid()) > 40f && waited > 0.4f || waited > PATIENCE) {
-            if (near != nearGoal || away != awayGoal) Log.i(Kit.TAG, "behind: she is at $nearGoal, the mirror %.2f m away".format(awayGoal))
+            if (near != nearGoal || away != awayGoal) { sweep(); Log.i(Kit.TAG, "behind: she is at $nearGoal, the mirror %.2f m away".format(awayGoal)) }
             near = nearGoal; away = awayGoal; waited = 0f
         }
         val m = mid()
         mirror.root.move(m, yawQuat(atan2(ctx.eye.x - m.x, ctx.eye.z - m.z)), smooth(rise).coerceAtLeast(0.001f))
-        // Once the player is through it, the glass shows what they left.
-        val over = taken > 0.6f && !awake && near < 0.2f
-        grey.move(if (over) PARKED else Vector3(0f, 0f, 0f)); warm.move(if (over) Vector3(0f, 0f, 0f) else PARKED)
+        settle()
+        // Once the two have changed places, the light is on her side.
+        val light = if (taken > 0.5f) 1.25f else LIGHT
+        if (light != bright) { bright = light; for (e in glass + room) e.components.set(EnvironmentLightingSettingsComponent(light)) }
         her?.let { h ->
-            // Her pictures may come after the lesson has begun. Until then there is nobody, and never somebody else; nor is
-            // she in the room the player has left, which is empty.
+            // Her pictures may come after the lesson has begun. Until then there is nobody, and never somebody else.
             if (h.name != HER && ghosts.has(HER)) h.wear(HER)
-            h.opacity = if (h.name == HER && !over) 1f else 0f
-            val z = -3.0f + 2.72f * near
-            h.entity.move(Vector3(0.45f * (1f - near) + 0.008f * sin(clock * 0.5f), -MID + (ctx.eye.y - ctx.floor - TALL * 0.92f).coerceIn(-0.6f, 0f) * near, z)); h.update(dt)
-            val at = Vector3(0.45f * (1f - near), -MID + (ctx.eye.y - ctx.floor - TALL * 0.92f).coerceIn(-0.6f, 0f) * near, z)
+            h.opacity = if (h.name == HER) 1f else 0f
+            val at = stands()
+            h.entity.move(Vector3(at.x + 0.008f * sin(clock * 0.5f), at.y, at.z)); h.update(dt)
             shroud.draw(dt, Vector3(0f, 0.4f, 1.6f), at, TALL, h.opacity)
+            // She hums and clicks her tongue in there; the nearer, the louder.
+            if (h.opacity > 0f && rise > 0.6f) around.presence("lilith", dt, listOf("hum", "click"), 6.5f, 0.45f + 0.5f * near) { mid() }
         }
         draw()
     }
@@ -259,7 +303,15 @@ class Behind(private val ctx: SceneContext, private val table: BoardSet, private
         const val SEG = 7
         const val ASH = 150
         const val PATIENCE = 12f
+        /** Half as wide as her words are, metres, and how far before the glass they stay. */
+        const val WORDS = 0.22f
+        const val ROOM = 0.13f
         const val HER = "lilith"
+        const val PIECES = 24
+        /** How light the room is in the glass. */
+        const val LIGHT = 0.8f
+        /** Where she stands in that room at each quarter of the way to the glass. */
+        val STANDS = listOf(Vector3(0.42f, 0f, -2.15f), Vector3(0.36f, 0f, -1.55f), Vector3(0.28f, 0f, -0.95f), Vector3(0.16f, 0f, -0.55f), Vector3(0f, 0f, -0.28f))
 
         fun outline(a: Float): Float {
             val n = if (sin(a) > 0f) 2.4f else 10f

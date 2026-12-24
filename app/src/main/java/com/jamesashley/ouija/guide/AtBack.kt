@@ -66,6 +66,7 @@ class AtBack(private val ctx: SceneContext, private val around: Around, private 
     private var out = 0f
     private var shy = 3f
     private var fled = false
+    private val linger = com.jamesashley.ouija.core.Linger()
     private var seat = Vector3(0f, 0f, 0f)
 
     /** How dark it is, 0..1: the room's own light goes down with it. */
@@ -197,7 +198,8 @@ class AtBack(private val ctx: SceneContext, private val around: Around, private 
         }
         fingers.end()
         blank = out <= 0f
-        if (seen && !fled) { fled = true; around.play("nails", behind(0.4f, -0.2f * side), if (gentle) 0.3f else 0.7f); Log.i(Kit.TAG, "at back: the hand on the ${if (side > 0f) "right" else "left"} is gone, %.0f%% round".format(out * 100)) }
+        if (!seen) linger.clear()
+        if (!fled && linger.goes(dt, seen, ctx.slow)) { fled = true; linger.clear(); around.play("nails", behind(0.4f, -0.2f * side), if (gentle) 0.3f else 0.7f); Log.i(Kit.TAG, "at back: the hand on the ${if (side > 0f) "right" else "left"} is gone, %.0f%% round".format(out * 100)) }
     }
 
     /** Lays finger [i] in [pts], over the edge of the chair's back and bent at each joint, and gives its tip. */

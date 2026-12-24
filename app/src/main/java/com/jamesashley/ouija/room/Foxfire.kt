@@ -35,8 +35,9 @@ import kotlin.random.Random
 
 /**
  * The opening. The room goes dim round one small still light, and stays so while the game is being made ([go]); then foxfires (kitsune-bi, the lights that go before a fox) come one by one out of the
- * player's own floor, walls or ceiling, drift round the chair, lean to a hand held out, and run together ahead into the
- * game's name; then the light comes back. One of them stays at the side of the room, and goes out when it is looked at.
+ * player's own floor, walls or ceiling, gather in a ring low before the player, lean to a hand held out, and rise together into the
+ * game's name at the height of the eyes; then the light comes back. One of them stays at the side of the room, and goes out when it is looked at.
+ * The first light and the ring are low on purpose: whoever looks at them looks toward their table, and the headset, which is scanning by then, sees it.
  */
 class Foxfire(private val ctx: SceneContext, private val sounds: Sounds, private val angle: (Vector3) -> Float) {
     private val c = Vector3(0f, 1.2f, 0f)
@@ -148,8 +149,8 @@ class Foxfire(private val ctx: SceneContext, private val sounds: Sounds, private
     private fun wander(i: Int): Vector3 {
         val start = from[i]
         val bob = Vector3(0.05f * sin(t * 0.9f + i * 2.1f), 0.06f * sin(t * 1.3f + i) + 0.30f * smooth((t - 0.7f - i * GAP) / 3f) * (if (start.y > ctx.eye.y) -1f else 1f), 0.05f * cos(t * 0.8f + i * 1.7f))
-        val a = TAU * i / FIRES + (t - 3.6f) * 0.95f; val r = 1.15f + 0.22f * sin(i * 2.4f)
-        val round = Vector3(ctx.eye.x - sin(a) * r, ctx.eye.y - 0.12f + 0.28f * sin(a * 2f + i), ctx.eye.z - cos(a) * r)
+        val a = TAU * i / FIRES + (t - 3.6f) * 0.95f; val r = 0.34f + 0.06f * sin(i * 2.4f)
+        val round = Vector3(emberAt.x - sin(a) * r, emberAt.y + 0.05f + 0.05f * sin(a * 2f + i), emberAt.z - cos(a) * r)
         val ahead = ctx.ahead(1.3f, ctx.eyeHeight + 0.05f) + Vector3(0.45f * sin(i * 1.9f), 0.12f * cos(i * 2.7f), 0f)
         var p = lerp(lerp(start + bob, round, smooth((t - 3.6f - i * 0.06f) / 1.8f)), ahead, smooth((t - 7.0f - i * 0.05f) / 1.5f))
         // They lean to a hand held out to them.
@@ -164,7 +165,7 @@ class Foxfire(private val ctx: SceneContext, private val sounds: Sounds, private
 
     fun update(dt: Float) {
         if (t < 0f) return
-        if (dusk == 0f) { emberAt = ctx.ahead(1.3f, ctx.eyeHeight - 0.02f); sounds.play("flame", 0.18f) }
+        if (dusk == 0f) { emberAt = ctx.ahead(LOW_AT, ctx.eyeHeight - LOW); sounds.play("flame", 0.18f) }
         dusk += dt
         dark.follow(ctx.eye)
         dark.level = 0.80f * smooth(dusk / 1.8f) * (1f - smooth((t - 9.6f) / 2.2f))
@@ -266,6 +267,9 @@ class Foxfire(private val ctx: SceneContext, private val sounds: Sounds, private
         const val TRAIL = 14
         const val GAP = 0.24f
         const val END = 11.2f
+        /** Where the first light stands and the fires gather: metres ahead, and below the eyes. Thirty degrees down. */
+        const val LOW_AT = 0.9f
+        const val LOW = 0.52f
         /** How fast the opening runs: the times above are for 1. */
         const val PACE = 1.35f
         /** Aqua, lantern, wisteria. */

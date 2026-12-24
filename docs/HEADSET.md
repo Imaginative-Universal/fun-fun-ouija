@@ -101,16 +101,19 @@ To go straight to one: an empty file `run2` to `run5`, and `lesson1` to `lesson9
 `tools/emu/check_app.sh`). With `autoplay` the hands play by themselves, so for a real try play it through.
 
 1. **Menu and Quit** lie flat on the table, to the left. Easy to read and to press? Ever in the way of a hand?
-2. **Who is playing**: names in the list, and New game. Two names, each with its own progress. Restart empties the list.
+2. **Who is playing**: names in the list, and New game. Two names, each with its own progress. Past lesson 1, a name asks: Continue, Start this card over, or That isn't me. "Erase all saves" in the menu says whose they are, asks, and empties the list.
 3. **Seance** (2, lessons 4 and 5): a fingertip to each wick; both hands flat on the table; both hands raised to the face.
 4. **Attic** (2, lessons 6 to 8): lift the trunk's lid with a hand. Is the sloping roof too close?
 5. **Mirror** (3, lessons 4 and 5): a hand on the glass, six times. When it bursts, do pieces come too near the face?
-6. **Behind the glass** (3, lessons 6 to 8): look away from the tall mirror, then back at it.
+6. **Behind the glass** (3, lessons 6 to 8): one tall mirror, stuck back together out of its pieces. Find the piece she is in; she is in more of them each time.
 7. **Birth chart** (4, lessons 4 and 5): turn the wheel with a hand; touch a star. Is the far side in reach?
 8. **Paper door** (4, lesson 6): touch each heap of leaves. When the walls go, is the plain comfortable?
 9. **Buer** (4, lessons 7 and 8) climbs round you, a foot at a time. Does following him make you dizzy? Is he still comic?
    **The slow flashes** (4, lesson 3, third time the light goes; 4, lesson 8, when he comes; 2, lesson 8, when Pazuzu wakes):
    does the veil cover everything, hands too? Is it comfortable? Can Quit still be pressed? Gentle must have none.
+   **Pazuzu grows in black smoke** (2, end of lesson 6; twice in lesson 7): it closes over him, pours over the rim of the trunk and
+   across the floor, and thins about him where he is now, taller. No cut and no blackout. Is he ever seen to jump? Too slow? (`Pour`.)
+   Awake (lesson 8) he comes nearer slowly, in plain sight. The last time in lesson 7, do his eyes rise well?
    **What sits under the rafters** (2, lesson 6): is it only just seen? Is the hum felt more than heard? Look away and back.
 10. **Ward** (5, lesson 4): one flat palm held out. Too strict? `Arms.hands`: 0.62 for the way it faces, 0.24 m from the head.
 11. **Bolt**: palms facing each other for a second, then push. Does it go off by itself, or not at all? (0.45 m/s, 5 cm)
@@ -177,6 +180,8 @@ From the first version, still worth a look:
 - **The seal's beat** (lessons 7 and 8): a double thud from the middle of the table, quicker and louder under your hands.
   Does it come from the seal? Is it too much under her voice? `Mandala.throb`.
 - **The door**: the blows are heavier and sound as if the door were half as far away (`Door.NEAR`). Loud enough now?
+- **The eye in the mouth** (lesson 7, 23 December) is the eye from the wall in lesson 3 (`breach/Eye.kt`): asleep, then looking about, and it finds you at
+  "It's seen you". Do you know it again? Is it big enough from your chair? `Throat.FILL`, `EYE_AT`.
 - **The mouth in the ceiling** moans from inside itself. Does it come from above? It is new inside: broken boards, then a
   red gullet with rings of teeth, and the eye at the far end. Can you see all the way up from your chair?
 - **Drawing** (your name in lesson 5, the seal in lesson 7): the line burns itself in. Where it has got to is an ember with a thread
@@ -214,12 +219,18 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 
 - **Menu tab** (everywhere): one small tab on the table, left. Look at it, or bring a finger near, and it unfolds. Does it open when you want it
   and stay shut when you do not? Quit is inside. `Game.wantMenu`: 13 degrees, 17 cm, 2.5 s.
-- **Hide and clap** (2, lesson 2): the coin lies on the board, on the little gate at the top edge; the planchette goes out of its way. A hand flat over it for 2.5 s; after 45 s it goes on alone. Two claps answer from a real wall behind you.
+- **The headset's own hands** (23 December): `Visible` was asked for everywhere from 22 December, for the coin's sake, and showed a cut-out of
+  the real hand over the board; it did not hide the coin. Now `Default` again (`hands: as the system shows them`). Are the ghost hands back at the
+  board, and does a hand still hide the coin?
+- **Your hand hides the coin** (2, lesson 2; 1, where the coin is called): asking the system for the real hands was not enough (22 December: the coin
+  showed through a hand laid over it). While a hand is low over the coin and not quick we keep a window of our own open, the shape of the hand (`HandWindow`); anywhere else, as in the wave at the window, there is only the system's own picture (23 December: ours trailed a quick hand). Does the coin
+  vanish under the palm? Is there a rim of bare table round the fingers? Then `HandWindow.FLESH` is too thick, or the 3 cm it is pulled to the eye too much.
+- **Hide and clap** (2, lesson 2): the coin lies on the board, on the little gate at the top edge; the planchette goes out of its way. A hand flat over it for 2.5 s; after 45 s it goes on alone. At the claps the coin is gone for good: lift your hand and there is nothing. Three sets of two claps, 1.8 s apart: close behind on the left, at the right ear, in front of the face (23 December: louder, and three in place of one). Loud enough? Can you tell where each is?
 - **Arms out of the ceiling** (2, lesson 3): over the table, glowing green, dripping, out of a hole full of green mist. One comes to 46 cm from your face (`Tentacles.NEAR`) and stops.
   Too near, too long? Is the hole on your real ceiling? Gentle: three arms, none near.
 - **The poppet** (2, lesson 5): pinch a pin, push it into the doll. Does a pin come to the fingers at once, and go in where you put it? Can you
   leave the last one (25 s)? Then lesson 6: a red mark on the back of your hand for each pin. On the skin?
-- **The corner** (2, lesson 7): somebody with their back to you, to the right behind Koko. Gone with the candles.
+- **The corner** (2, lesson 7): somebody with their back to you, to the right behind Koko. The corner darkens first; when the candles go the dark closes over them, and thins to an empty corner.
 - **The gardener** (3, lesson 2): after LOOK BEHIND HER she stands behind Koko with a pair of shears, six snips, and is gone with the last. Does
   the snip land as the blades meet, and come from her? Then lesson 5, after "There's nobody behind you": the same shears, close behind your head,
   three snips, and three more nearer. Loud enough? Behind you, and not in front? `Frights.snipBehind`.
@@ -231,7 +242,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **The sheet** (3, lesson 6): to the left. It is lower each time you look away and back.
 - **The boy** (3, lesson 7): a bell under the table. LOOK DOWN between your knees. Too near, too loud? Gentle has the bell only.
 - **Knocking** (4, lesson 2): knock on the real table, three times. Heard at the first knock? Does a hand that only lies down set it off?
-  `Frights.rap`.
+  `Frights.rap`; a knock is now known by its movement (`Knocks`: it falls 1.3 cm or more, quickly, and stops within 8.5 cm of the table).
 - **The light going** (4, lesson 3): slow, three times, somebody nearer each time. Comfortable?
 - **The box again, and the walker** (4, lesson 5); **the poppet on a chair** (4): on your real chair or sofa, facing you?
 - **Spiders** (5, lesson 2): out of a crack in a real wall, over it and down to the floor. On the wall, not in front of it? Do they reach you?
@@ -240,3 +251,86 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **Under the ceiling** (5, lesson 6): one click, behind and above. Look up.
 - **Koko's last fight** (5, lesson 8): the fox stands up behind her. Can you see her, and still see the fight? `Battle` dims the room more now.
 - **After it all** (5, lesson 9): an empty table, and the planchette goes to GOODBYE with nobody touching it.
+
+## After the second card's play notes (new, 22 December; seen on the emulator only, its sounds heard by nobody)
+
+- **Slow turn**: turn the head very slowly toward something at the edge of sight. It should stay about a second in full view; a quick turn still ends it.
+  `Stealth.SLOW` (18 degrees a second) is a guess.
+- **Second playthrough's ghosts**: different figures, and never the same crawler twice running.
+- **Knocks** (lesson 5): knock on the real table with a fist or fingers, once for no, twice for yes. Is each knock counted once? On 22 December only one in many was: the log now says how each hand fell (`parlor: a hand fell`), `Knocks.FALL`, `FAST`, `NEAR`. The knocks are wood now, not a pan (`tools/art/raps.py`).
+- **The instruments**: tambourine, violin and trumpet are heard each from its own place, and stop dead before they fall. They land flat, lie still about two seconds and fade. Knock once: they come up, do not play, and are put down.
+  One knock was taken for two on 22 December: a hand that hovers first, a bounce and both fists at once now count as one. The log gives the count (`parlor: music NO, 1 knocks`).
+- **Souls and sitters**: loud enough now? Each soul is heard from where it is; a breath beside the head with mist from it every 6 to 12 seconds.
+- **Tentacles**: a gurgle from the hole, slime that follows the arms, a slurp when they go.
+- **The coin** (lesson 2): three sets of claps, from three sides (above).
+- **Pins**: in the head or the groin, Koko remarks on it, after the cry.
+- **A table in the attic and the basement**: they hide the real one, so a wooden one of the same outline and height grows over it. Is it where your hands meet the
+  real top? Too large or crooked means the scan's outline is. The log says `table: hidden, so ours stands there`.
+- **The hands at the seance** are new, shaped from photographs. Do they still look real close to, and beside your own?
+- **The dialog box** no longer flashes when its words change, and lies over her tails. Does it hold everywhere, the board's answers too?
+- **Pazuzu between lessons** (6 to 7, 7 to 8): he stays where he stands; he used to go for a second. What sat in the corner in lesson 6 is taken back by the dark at the start of 7.
+- **The ladder** (2, lesson 6): the hatch is at the scanned ceiling's height (2.40 m without one; the log says `the hatch is`), and the ladder goes up through it. Does it meet your ceiling and your floor?
+- **Attic**: what sits in the corner is a model now, with too many arms, and should still be barely a shape. The corner goes dark first (5 s), and it shows out of the dark over the next 16: is it ever seen to arrive? Its arms take turns, slowly, and each is heard
+  from where it is: joints as it goes, fingertips as they come down. Are they loud enough, and not too loud? Look away for a while: its head goes further over. The window: a moon (lesson 6), cloud, storm, then dust and locusts when he wakes.
+- **Playthrough 4, lesson 6**: a knife tapping the floor to the right. Look for her. Gentle: she only fades.
+
+## After the third card's play notes (new, 23 December; seen on the emulator only)
+
+- **The fogged glass** (3, lesson 3, after IN THE GLASS): a piece of your wall is dark glass. Three breaths fog it, a hand comes down it, an eye looks out
+  of the streak, blinks and is breathed over. Is the eye on your line, wherever you sit? Can you hear the breaths, the palm and the squeak, and from there?
+  Its times are at the end of `Fogged.kt`; the sounds are made by `tools/art/cold.py`.
+- **The pieces of the mirror** (3, lesson 5): the small ones reflect your own room, as the headset knows it: light and color, not a sharp picture. Pinch one
+  and twist, or move the hand: does it turn as you mean it to, and come near enough? The limits in `Glass.hands` are guesses. Gaze and pinch turns it by itself.
+- **The tall mirror** (3, lessons 6 to 8; 23 December): the drawn room and the man at his board are gone. Every piece is a mirror and reflects your own room, as the headset
+  knows it: light and color, not a sharp picture. Lilith is in one piece in lesson 6, three, then six in lesson 7, and in all of it in lesson 8. Can you tell it is
+  your room? Is the piece she is in easy to find, but not at once? `Behind.settle`; the breaks are `kit/.../Pane.kt`.
+- **Your hands in the piece of mirror** (3, lesson 5, after the button; 23 December): only the bones are left of them, a third of a second late. Do they follow your
+  fingers, with the backs of the hands the right way round? The joints are only known for real hands, so nobody has seen them move. `Button.mirror`; the bones are `props.py bones`.
+- **Pazuzu has four wings** (2, lessons 6 to 8, and his ghost afterwards): the same bronze as before, with a second pair up and out. Does he still fit in the trunk?
+- **The opening is low** (23 December): the first flame and the ring of fires are 30 degrees under the eyes, over where the table is likely to be, and rise into the title.
+  Do you look down by yourself? Is the neck comfortable? Is the table found sooner after Play (`table:` in the log)? `Foxfire.LOW`, `LOW_AT`.
+- **The table's edges** (23 December): the line round the table was some 9 cm short and up to 5 degrees askew, because the
+  fit cut into the scan's rounded corners. Now a rectangle is fitted at any angle (`TableFit.tidy`), and an older reading under
+  the table is passed over. Do all four sides lie on the real edges? Every outline is in the log: `table: scanned ...; taken as ...`.
+- **The thing in the attic's corner** (2, lesson 6; 23 December) sits still: it no longer turns after your head. Lean from side to side. Its head still goes further over while you look away.
+- **The breath beside you** (2, lessons 4 and 5; 23 December): the mist hung before the eyes for good if the hands withdrew in the middle of it. Now it thins away, and stays where it was breathed.
+- **The credits** (all cards; 23 December) are a page of a sticker book now: flags, a paw for every game, and a little face for each of the cast, that says the same grim things. As the last line comes they all stop blinking and look at you. Is it funnier? Can every line be read from the chair?
+- **The bill** (all cards): it takes ordinary things now: candy (if you were asked, and said you like it) or a first kiss; sleep, and an itch for each pin;
+  a song's words, the oldest friend; fire's warmth, anything green; every dog. Twenty new lines, heard by nobody yet. A card begun before has them in place of the old ones.
+- **They linger** (3, 4 and 5; 23 December): what is at the edge of sight stays a quarter of a second longer for each stamp once you look at it, 1.75 s with a full card. `Haunt.linger`.
+- **Each ghost has its own sound** (all cards; 23 December), from where it stands, to make you look: a croak for the wet-haired woman, cracking joints when she crawls, sobs for the widow, chattering teeth for the old man on all fours, an owl for Lilith, and so on; every 5 to 7 seconds while Koko is not speaking, but once only before the Sight. Nobody has listened to them yet: is each one right for its ghost, loud enough, and does it come from the right place?
+- **Pazuzu** (3 on; 23 December) came fifteen times in seven lessons, five times as often as anybody else. A demon that followed you now comes once a lesson at most (`Haunt.due`).
+- **Her words and the near mirror** (3, lesson 8; 23 December): the box comes forward along your line of sight, and stays before the glass (`Behind.clear`).
+- **She says it again** (all cards; 23 December): when a thing for the hands is not done she says her line about waiting and then the instruction once more; a question, from her second time on.
+  Hands that move, or try the wrong thing, put her off for 28 seconds now, not 40, and no longer start the clock again. Too soon for you? `Patience.MOST`. `"again"` in a script names the line, where it is not the last one said.
+- **Days left** (4, lesson 2; 23 December): the board spelled SLEEPS, which only some children count in.
+- **The paper door on the plain** (4, lessons 6 to 8; 23 December): its opening had a picture of the plain of its own, and Buer went out of sight behind it. Once the walls are gone the
+  door is an empty frame, and he is seen through it. Does the change show, as the last of the room goes?
+- **"The clock wound"** (4, lesson 8; 23 December) is read to rhyme with "sound" now, not as an injury.
+- **Eyes of their own in the wall** (4 and 5; 23 December): a goat's in playthrough 4 (Buer), the buried dog's in playthrough 5. Playthrough 3 keeps its fogged glass. Does the bar of the goat's pupil read?
+- **Who the dog is** (5, lessons 3 to 7; 23 December): Koko tells what was done to him, what he is to her, and what he has come for. Six new lines. Is it enough, and early enough? Too grim?
+- **The fights have stakes** (5, lessons 7 and 8; 23 December). Four candles are your life: every blow that gets through puts one out, the room darkens and your heart is heard. He comes in three rounds, worse in
+  each: thrown off, back from another side, cracks burning wider, growl and bark lower and bigger. Against him the bolt is red; against her it is blue and splits in five. Her blows pull gold threads out of
+  your hands. Is it hard enough? Too long? Is the bark too loud, close by? `Duel`, `Battle.LAIRS`.
+- **The sign is fire** (5, lesson 5), and burns on whoever it lands on.
+- **It all comes back** (5, lesson 8; 23 December): nine seconds of light pulled out of her into your hands, with a wind that sucks at the room. Do the threads end in your palms? Too bright?
+- **Koko at the end** (5, lesson 8; 23 December): she kneels with her ears down once she is beaten, then stands with her hands clasped, and hugs her book as she crosses you out. She is small, and blinks again.
+- **Salt** (5; 23 December): the bowl is a real one, and each pinch and throw has a short sound of its own. They used a hiss of over six seconds, and a dozen quick ones piled up. Scoop fast: is it quiet as soon as you stop?
+- **The boy under the table** (3, lesson 7; 23 December) was easily missed. The bell rings, Koko says not to look under the table, and it rings again; he waits 36 seconds for you to look down. Turning either the head or the eyes down finds him now; if he is missed again, the log says how far off both were (`the boy waits`).
+- **"I could be clever about it"** (3, lesson 8; 23 December): Koko lets slip how she could fool you. Does it come back to you at the end of playthrough 5?
+
+- **What comes nearer has its own sound** (23 December): the bronze scrape (`drag`) is Pazuzu's alone now. Bare feet, one of them dragged, for the one who walks across the room (4, lesson 5);
+  damp cloth on the table for the hands beside yours at the seance (2); a rush of cloth and breath for the veiled one who charges (4, lesson 3); a hem over the floor for Lilith (3, lessons 6 to 8).
+  Made by `tools/art/nearer.py`; nobody has listened to them yet.
+
+- **The other side is back to front** (3, lesson 8; 23 December): from when Lilith and the player change places until they are traded back, the board (YES is on the right), the letters it spells,
+  the list and the stamp card are reversed, and the list and the card change sides. Her captions and Quit are not: they have to be read. Can you still find YES and a letter? The list now hangs on the mirror's side and draws in to keep clear of it: does it ever cut into the glass?
+- **Buer is heard, and is never cut** (4, lessons 6 to 8, and going by in 5; 23 December): two growls and a snarl from his face, every 7 to 10 s; a growl at each flash of light as he comes, a roar once he stands before the player, and another at each step nearer as the bill is read (growls when gentle);
+  a thud on the dirt where each foot comes down, louder as he comes nearer. He fades out and in, goes on round from one lesson to the next, and jumps only in the dark. Are the thuds in time with his feet, and can you tell where he is with your eyes shut?
+- **The two fights have their own music** (5, lessons 7 and 8; 23 December): the owner's two tracks, `fight_dog` and `fight_koko`, each played from its first note, from when the fight can be fought until it is won,
+  then 16 s of none, and the lesson's own again. Can you still hear his growl before a strike, and Koko calling out which spell? Too loud? Do you hear where it goes round (every 2 min 36 s)? `Battle.tune`, `tools/art/fight.py` (`LOUD`).
+- **Your good side** (3, lesson 5): after "All better!" Koko owns up that it is still on the list. What is owed has a dash on the list now, not a check mark; what is paid is struck through.
+- **The dog's barks** (5, lesson 7; 24 December) are about twice as loud, and the music dips for each. Loud enough over it, and not too loud at your face? `Battle.dog`, `tools/art/battle.py`.
+- **Buer's song** (4, lesson 6; 23 December): the owner's track, from when the paper door opens to the end of the lesson. It is low for 25 s and swells as the walls go. Does it cover Koko? `Beyond.tune`.
+- **Koko fights as something wilder** (5, lesson 8; 23 December): with the first spell the paper folds down and gets up as `f1`, wide on her feet with her claws out; before the last round as `f2`, on one knee, in rags and still snarling.
+  She winces when she is hurt. Beaten, she is the paper child with her ears down, as before. Can you tell the last round by her? Is she too dark to see by then? `Battle.feral`, `tools/art/feral.py`.

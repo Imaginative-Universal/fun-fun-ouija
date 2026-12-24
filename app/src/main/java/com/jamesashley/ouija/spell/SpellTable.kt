@@ -3,9 +3,12 @@ package com.jamesashley.ouija.spell
 import com.jamesashley.ouija.core.Poke
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.board.BoardSet
+import android.util.Log
+import com.jamesashley.ouija.breach.HandWindow
 import com.jamesashley.ouija.core.P2
 import com.jamesashley.ouija.core.Sigil
 import com.jamesashley.ouija.core.Trace
+import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.kit.SceneContext
 import com.jamesashley.ouija.kit.platform.Joint
 import com.jamesashley.ouija.kit.scene.DynLines
@@ -91,6 +94,12 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     }
     private var coinAt: Vector3? = null
     private var coinSpeed = 0f
+    /** The coin is out: the real hand is to be seen over it, and over the board round it, whatever the system's own cut-out does. */
+    private var covering = false
+    /** Where the coin lies or lay, and which hands are over it: only those have a window, and only while they are not quick. */
+    private var spot = COIN
+    private val over = BooleanArray(2)
+    private val hands = HandWindow(ctx, "coin-hands", 0.03f, arm = false)
 
     /** Each palm's place last frame and its smoothed velocity, in the table's frame. */
     private val palm = arrayOfNulls<Vector3>(2)
@@ -132,7 +141,9 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
     }
 
     fun candleIn() { lit = false; taper.out(); candle.move(CANDLE) }
-    fun coinIn() { coinAt = COIN; coinSpeed = 0f }
+    fun coinIn() { coinAt = COIN; coinSpeed = 0f; covering = true }
+    /** It is gone from under the hand, for good. The window for the hand stays until [clear]: the hand still lies there. */
+    fun coinGone() { coinAt = null }
 
     /** Puts back what [what] had left when the lesson was left; for "seal", the great one, drawn. */
     fun redo(what: String, name: String) {
@@ -140,7 +151,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
             "candle" -> candleIn()
             "light" -> lit = true
             "coin" -> coinIn()
-            "pull" -> coinAt = Vector3(COIN.x, COIN.y, HOME_Z)
+            "pull" -> { coinAt = Vector3(COIN.x, COIN.y, HOME_Z); covering = true }
             "seal" -> { draw("seal", name); sealed = line; trace = null; line = emptyList(); pad.move(PARKED) }
         }
     }
@@ -204,7 +215,7 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
 
     fun clear() {
         trace = null; line = emptyList(); salted = emptyList(); sealed = emptyList(); heat = 0f; cursor = null; sparks.clear()
-        pad.move(PARKED); candle.move(PARKED); lit = false; taper.out(); coinAt = null
+        pad.move(PARKED); candle.move(PARKED); lit = false; taper.out(); coinAt = null; covering = false
     }
 
     fun update(dt: Float) {
@@ -233,6 +244,15 @@ class SpellTable(private val ctx: SceneContext, private val table: BoardSet, pri
         // With the board out it lies on the board: under it nobody would see it.
         val on = if (table.shown) BoardSet.THICK + 0.0008f else 0f
         coin.move(coinAt?.let { Vector3(it.x, it.y + on + tilt * Coin.R, it.z) } ?: PARKED, Quat(Vector3(cos(clock * 24f), 0f, sin(clock * 24f)), tilt))
+        coinAt?.let { spot = it }
+        for (k in 0..1) {
+            val p = palm[k]; val was = over[k]
+            val off = if (p == null) 9f else kotlin.math.hypot(p.x - spot.x, p.z - spot.z)
+            // A little further out and quicker to lose it than to get it, so that it does not come and go at the edge.
+            over[k] = covering && p != null && off < (if (was) 0.20f else 0.16f) && p.y < (if (was) 0.17f else 0.13f) && drift[k].len() < (if (was) 0.60f else 0.35f)
+            if (over[k] != was) Log.i(Kit.TAG, "coin: hand $k ${if (over[k]) "over it" else "off it"}")
+        }
+        hands.draw(over[0], over[1])
         taper.light(lit); taper.update(dt, CANDLE, table.local(ctx.eye))
         smoulder(dt)
         paint()

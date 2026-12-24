@@ -265,6 +265,15 @@ class CoreTest {
         assertEquals("board", Haunt.Deck(Random(1)).let { it.draw(listOf("board")); it.draw(listOf("board")) })
     }
 
+    /** A card begun before the list changed is billed for what is on it now, and for nothing twice. */
+    @Test fun anOldListIsReadAsTheNewOne() {
+        val p = Pact(); p.facts["plays"] = "2"; p.facts["tally"] = "seven years|your reflection|your good side"
+        p.owe("the words to your favorite song"); p.owe("your oldest friend")
+        assertEquals(listOf("seven years", "the words to your favorite song", "your good side", "your oldest friend"), p.tally)
+        val q = Pact(); q.facts["tally"] = "your reflection"
+        assertEquals("the first card still takes it", listOf("your reflection"), q.tally)
+    }
+
     @Test fun sigilsStrikeVowelsAndRepeats() {
         assertEquals("JMS", Sigil.reduce("James"))
         assertEquals("HN", Sigil.reduce("Hannah"))
@@ -320,7 +329,7 @@ class CoreTest {
         assertEquals(Greeting.FIRST, p.greeting(now))
         p.lastSeen = now - 600
         assertEquals("nobody new is welcomed back, however long the game has been saving them", Greeting.FIRST, p.greeting(now))
-        p.name = "MAY"
+        p.name = "MAY"; p.beat = 37 // Where the board has asked for it.
         assertEquals(Greeting.WELCOME, p.greeting(now))
         p.open = true
         assertEquals(Greeting.LEFT_OPEN, p.greeting(now))
@@ -376,6 +385,39 @@ class CoreTest {
         }
         val round = List(24) { i -> val a = i * kotlin.math.PI.toFloat() / 12; P2(0.5f * kotlin.math.cos(a), 0.5f * kotlin.math.sin(a)) }
         assertEquals("a round table stays round", round, TableFit.tidy(round))
+    }
+
+    /** Ten scans of one table, about 1.03 m by 0.6 m, from the headset's log. */
+    @Test fun theSameTableComesOutTheSameFromEveryScan() {
+        val scans = listOf(
+            "-0.31,-0.42 -0.31,-0.70 -0.31,-0.75 -0.30,-0.79 -0.23,-0.82 -0.09,-0.83 0.57,-0.87 0.68,-0.83 0.70,-0.79 0.70,-0.78 0.70,-0.72 0.63,-0.50 0.59,-0.42 0.49,-0.30 0.42,-0.29 0.27,-0.27 -0.01,-0.26 -0.26,-0.25 -0.28,-0.27 -0.29,-0.28 -0.29,-0.29",
+            "-0.31,-0.55 -0.29,-0.66 -0.28,-0.71 -0.27,-0.76 -0.26,-0.78 -0.22,-0.81 0.71,-0.76 0.76,-0.71 0.77,-0.67 0.78,-0.66 0.77,-0.60 0.74,-0.43 0.63,-0.31 0.51,-0.21 0.44,-0.20 0.29,-0.21 0.06,-0.22 -0.24,-0.25 -0.27,-0.27 -0.30,-0.32 -0.31,-0.40",
+            "-0.32,-0.26 -0.32,-0.58 -0.31,-0.73 -0.27,-0.76 -0.19,-0.78 0.07,-0.81 0.28,-0.82 0.55,-0.83 0.72,-0.82 0.73,-0.79 0.75,-0.31 0.70,-0.24 0.67,-0.22 -0.08,-0.16 -0.23,-0.18 -0.30,-0.23",
+            "-0.40,-0.56 -0.30,-0.89 -0.27,-0.90 -0.16,-0.92 0.12,-0.92 0.53,-0.92 0.62,-0.92 0.67,-0.84 0.68,-0.81 0.67,-0.54 0.65,-0.40 0.63,-0.34 0.56,-0.31 0.16,-0.30 -0.32,-0.29 -0.39,-0.35",
+            "-0.41,-0.45 -0.37,-0.85 -0.33,-0.91 -0.10,-0.93 0.20,-0.93 0.40,-0.93 0.49,-0.93 0.64,-0.91 0.68,-0.80 0.67,-0.37 0.62,-0.31 0.31,-0.29 0.22,-0.29 -0.24,-0.31 -0.35,-0.33",
+            "-0.41,-0.80 -0.40,-0.84 -0.39,-0.87 -0.31,-0.90 -0.28,-0.90 -0.02,-0.93 0.12,-0.94 0.52,-0.96 0.61,-0.94 0.63,-0.91 0.65,-0.89 0.65,-0.80 0.65,-0.39 0.22,-0.19 -0.14,-0.17 -0.36,-0.32 -0.38,-0.35",
+            "-0.47,-0.66 -0.44,-0.78 -0.43,-0.81 -0.40,-0.82 -0.29,-0.83 -0.20,-0.84 0.36,-0.91 0.55,-0.92 0.57,-0.89 0.59,-0.87 0.63,-0.51 0.63,-0.37 0.20,-0.14 -0.15,-0.10 -0.39,-0.24 -0.43,-0.30",
+            "-0.58,-0.57 -0.51,-0.91 -0.48,-0.92 -0.37,-0.95 -0.09,-0.97 0.33,-1.00 0.42,-1.01 0.47,-0.93 0.48,-0.90 0.49,-0.63 0.48,-0.49 0.38,-0.43 0.01,-0.36 -0.48,-0.31 -0.55,-0.36",
+            "-0.67,-0.46 -0.60,-0.89 -0.58,-0.94 -0.54,-0.95 -0.50,-0.96 -0.04,-0.92 0.40,-0.83 0.45,-0.80 0.44,-0.68 0.40,-0.37 0.36,-0.27 0.35,-0.26 0.32,-0.25 0.05,-0.28 -0.60,-0.38 -0.62,-0.39 -0.63,-0.40 -0.64,-0.41 -0.64,-0.42",
+            "-0.77,-0.38 -0.75,-0.82 -0.74,-0.87 -0.70,-0.88 -0.66,-0.89 -0.45,-0.90 -0.23,-0.90 -0.02,-0.90 0.25,-0.88 0.30,-0.86 0.32,-0.82 0.30,-0.65 0.27,-0.32 0.26,-0.31 0.24,-0.30 0.05,-0.30 -0.51,-0.31 -0.69,-0.32 -0.72,-0.33 -0.73,-0.34 -0.74,-0.35"
+        ).map { l -> l.split(" ").map { p -> p.split(",").let { P2(it[0].toFloat(), it[1].toFloat()) } } }
+        fun turn(r: List<P2>): Double { val e = if (r[0].dist(r[1]) > r[1].dist(r[2])) r[1] - r[0] else r[2] - r[1]; return Math.toDegrees(kotlin.math.atan((e.y / e.x).toDouble())) }
+        val found = scans.map { TableFit.tidy(it) }
+        for ((i, r) in found.withIndex()) {
+            assertEquals(4, r.size)
+            val a = r[0].dist(r[1]); val b = r[1].dist(r[2])
+            // The first scan has one end cut off aslant, and comes out 0.88 m long; the others are within 9 cm.
+            assertEquals("length of $i", 1.0f, maxOf(a, b), if (i == 0) 0.13f else 0.09f); assertEquals("breadth of $i", 0.6f, minOf(a, b), 0.07f)
+        }
+        // The room's axes lay 4.4 degrees otherwise in the second of these, by the points themselves.
+        val before = scans.indexOfFirst { it[0] == P2(-0.40f, -0.56f) }; val after = scans.indexOfFirst { it[0] == P2(-0.58f, -0.57f) }
+        assertEquals(-4.4, turn(found[after]) - turn(found[before]), 1.5)
+    }
+
+    @Test fun anOldReadingUnderTheTableIsNotTheTable() {
+        fun top(near: Float, y: Float) = TableFit.Top(listOf(P2(-0.5f, near - 0.6f), P2(0.5f, near - 0.6f), P2(0.5f, near), P2(-0.5f, near)), y, false)
+        val c = TableFit.choose(listOf(top(-0.30f, 0.42f), top(-0.36f, 0.57f)), P2(0f, 0f), 1.17f, P2(0f, -1f), 0f)!!
+        assertEquals(1, c.top)
     }
 
     @Test fun theBoardGoesWhereTheHandShows() {
@@ -504,6 +546,55 @@ class CoreTest {
         held.take("S"); assertEquals("S", run(held, 15) { away })
     }
 
+    /** In the third playthrough one that is looked at stays half a second for each stamp, in full view; elsewhere it goes at once. */
+    /** She who hangs above: once a lesson at most, never two lessons running, and a playthrough or a card begun again forgets it. */
+    @Test fun sheAboveComesSeldom() {
+        assertTrue(Haunt.overhead(3, null)); assertFalse(Haunt.overhead(3, 3)); assertFalse(Haunt.overhead(4, 3)); assertTrue(Haunt.overhead(5, 3)); assertTrue(Haunt.overhead(1, 3))
+        for (anew in listOf<(Pact) -> Unit>({ it.again(Random(1)) }, { it.over() })) { val p = Pact(); p.name = "ANN"; p.facts[Haunt.CAME] = "3"; anew(p); assertNull(p.facts[Haunt.CAME]) }
+    }
+
+    private fun lessonOf(run: Int, n: Int) = Lesson.parse(File("../app/src/main/assets/script/${if (run > 1) "r$run/" else ""}lesson_$n.json").readText())
+
+    /** What she says again when nothing happens: a line there is, of this lesson or one before it in the same playthrough. */
+    @Test fun whatIsAskedCanBeAskedAgain() {
+        for (run in 1..Pact.RUNS) {
+            val said = HashSet<String>()
+            for (n in 1..9) {
+                val l = lessonOf(run, n); said += l.lines.map { it.what }
+                for (b in l.beats) if (b.has("again")) { assertTrue("$run.$n $b", b.kind == "rite" || b.kind == "steer"); val a = b.text("again"); assertTrue("$run.$n: no line $a", a.isEmpty() || a in said) }
+            }
+        }
+        val l = lessonOf(3, 7); val at = l.beats.indexOfFirst { it.kind == "rite" && it.what == "kindle" }
+        assertEquals("r3_l5_light", Runner(l, HashMap(), at).asked())
+        val away = lessonOf(3, 6); assertEquals("r3_l6_away", Runner(away, HashMap(), away.beats.indexOfFirst { it.what == "look_away" }).asked())
+    }
+
+    /** A demon that followed the player: once a lesson at most, however often something comes. */
+    @Test fun aFollowerComesOnceALesson() {
+        for ((run, followed) in listOf(2 to emptyList(), 3 to listOf("pazuzu"), 4 to listOf("pazuzu", "lilith"))) for (seed in 1..20) {
+            val random = Random(seed); val came = HashSet<String>(); val seen = ArrayList<String>(); var last: String? = null
+            repeat(40) { val k = Haunt.next(run, last, Haunt.due(followed, came), random); last = k; seen += k; if (k in followed) came += k }
+            for (f in followed) assertTrue("run $run: $f", seen.count { it == f } <= 1)
+        }
+    }
+
+    @Test fun eachOfThemHasItsOwnSound() {
+        val heard = Haunt.CALLS.flatMap { f -> listOf(0, 1).map { Haunt.voice(f, it) } }
+        assertEquals("no two alike", heard.size, heard.toSet().size); assertTrue(Haunt.ALL.containsAll(heard))
+        for (f in Haunt.WOMEN + Haunt.LOW + Haunt.HERS + listOf(Haunt.ABOVE, "veil", "bent", "old", "sit", "lilith", "pazuzu")) assertTrue(f, f in Haunt.CALLS)
+        assertEquals(Haunt.voice("tall", 1), Haunt.voice("steps", 1)); assertEquals(1, Haunt.calls(true))
+    }
+
+    @Test fun theyLingerLongerWithEachStamp() {
+        assertEquals(0f, Haunt.linger(2, 6)); assertEquals(0f, Haunt.linger(3, 0)); for (run in 3..5) { assertEquals(1f, Haunt.linger(run, 4)); assertEquals(1.75f, Haunt.linger(run, 7)) }
+        for (stamps in listOf(0, 1, 4)) {
+            val a = Apparition("figure", SightRule.SHY, stay = Haunt.linger(3, stamps)); repeat(180) { a.update(1f / 60, 70f) }
+            var n = 0; while (!a.caught) { a.update(1f / 60, 10f); n++; if (!a.caught) assertTrue(a.opacity > 0.9f) }
+            assertEquals(0.25f * stamps, n / 60f, 0.05f)
+            repeat(30) { a.update(1f / 60, 10f) }; assertTrue(a.gone)
+        }
+    }
+
     /** The shipped script: every lesson parses, and line ids are unique across the game. */
     @Test fun shippedScriptIsSound() {
         val files = File("../app/src/main/assets/script").walk().filter { it.extension == "json" }.toList()
@@ -624,7 +715,7 @@ class CoreTest {
         assertEquals(listOf("board", "steps", "voices", "scratch", "steps", "weep", "voices", "rattle", "scratch"), Haunt.sounds(1).map { it.name } - Haunt.BEHIND)
         for (r in 1..Pact.RUNS) assertTrue("run $r has somebody go by behind", Haunt.sounds(r).map { it.name }.containsAll(Haunt.BEHIND))
         for (r in 2..Pact.RUNS) {
-            assertTrue("run $r sees nothing of the first", Haunt.creatures(r).none { it in Haunt.FIRST })
+            assertTrue("run $r sees nothing of the first", Haunt.creatures(r).none { it == "shade" } && Haunt.creatures(r).contains(Haunt.FIGURE))
             val first = Haunt.sounds(1).map { it.name }.toSet() - Haunt.BEHIND
             assertTrue("run $r sounds mostly of its own", Haunt.sounds(r).count { it.name !in first } >= Haunt.sounds(r).size - 2)
             assertTrue("run $r harder than the one before", Haunt.pace(r) < Haunt.pace(r - 1) && Haunt.loud(r) > Haunt.loud(r - 1) && Haunt.dread(r, 0.3f) > Haunt.dread(r - 1, 0.3f))
@@ -632,6 +723,92 @@ class CoreTest {
         assertEquals("a quiet lesson stays quiet", 0f, Haunt.dread(5, 0f))
         val files = java.io.File("../app/src/main/assets/sfx3d").list()!!.map { it.removeSuffix(".ogg") }.toSet()
         assertTrue("every sound has its file: ${Haunt.ALL - files}", files.containsAll(Haunt.ALL))
+    }
+
+    @Test fun whatIsBesideThePlayerVaries() {
+        for (r in 2..Pact.RUNS) {
+            val random = kotlin.random.Random(r); var last: String? = null; val seen = HashMap<String, Int>()
+            repeat(300) {
+                val k = Haunt.next(r, last, emptyList(), random)
+                assertTrue("run $r: $k twice running", k != last || k == Haunt.FIGURE)
+                seen[k] = (seen[k] ?: 0) + 1; last = k
+            }
+            assertTrue("run $r: figures too few in $seen", seen.getValue(Haunt.FIGURE) > 60)
+        }
+    }
+
+    @Test fun aSlowTurnIsNotNoticedForASecond() {
+        fun turn(degrees: Float): Stealth { val s = Stealth(); var a = 0f; repeat(80) { a += degrees / 60f; val r = Math.toRadians(a.toDouble()); s.update(1f / 60, kotlin.math.sin(r).toFloat(), 0f, kotlin.math.cos(r).toFloat()) }; return s }
+        assertTrue("ten degrees a second is stealth", turn(10f).slow)
+        assertTrue("sixty is not", !turn(60f).slow)
+        fun lasts(slow: Boolean): Int {
+            val a = Apparition("figure", SightRule.SHY)
+            repeat(180) { a.update(1f / 60, 50f, slow) }
+            assertTrue("it was there", a.opacity > 0.3f)
+            var n = 0; while (!a.caught && n < 600) { a.update(1f / 60, 5f, slow); n++ }
+            return n
+        }
+        assertEquals("a quick look ends it at once", 1, lasts(false))
+        assertEquals("a slow one a second later", 60f, lasts(true).toFloat(), 2f)
+        assertTrue("and then it goes", Linger().run { repeat(70) { goes(1f / 60, true, true) }; goes(1f / 60, true, true) })
+    }
+
+    @Test fun onceIsNoAndTwiceIsYes() {
+        val dt = 1f / 60
+        // A hand [high] over a table laid [off] metres wrong, that comes down at each of [at] in [quick] seconds and goes up as fast;
+        // [stay]: left down at the end. [slow]: the tracker gives a new place only every so many frames, and trembles.
+        fun knock(vararg at: Float, high: Float = 0.10f, off: Float = 0f, quick: Float = 0.10f, stay: Boolean = false, both: Boolean = false, slow: Int = 1): String? {
+            val k = Knocks(); var t = 0f; var h = 0f; var n = 0
+            while (t < 6f && k.answer == null) {
+                if (n % slow == 0) {
+                    var y = high
+                    for (a in at) { val u = (t - a) / quick; if (u > -1f && u < 1f) y = minOf(y, high * abs(u)) ; if (stay && a == at.last() && u >= 0f) y = 0f }
+                    h = 0.008f + y + off + 0.0005f * (n / slow % 3 - 1)
+                }
+                k.update(dt, if (both) h else null, h); t += dt; n++
+            }
+            return k.answer
+        }
+        assertEquals("NO", knock(1f)); assertEquals("YES", knock(1f, 1.5f)); assertEquals("YES", knock(1f, 1.4f, 1.8f))
+        assertEquals("small quick ones", "YES", knock(1f, 1.25f, high = 0.025f, quick = 0.08f))
+        assertEquals("one of those", "NO", knock(1f, high = 0.025f, quick = 0.08f))
+        assertEquals("a table laid too low", "YES", knock(1f, 1.4f, high = 0.04f, off = 0.04f))
+        assertEquals("a table laid too high", "YES", knock(1f, 1.4f, high = 0.04f, off = -0.04f))
+        assertEquals("a tracker at 30 a second", "YES", knock(1f, 1.4f, high = 0.05f, slow = 2))
+        assertEquals("the hand left lying there", "NO", knock(1f, stay = true))
+        assertEquals("and after the second", "YES", knock(1f, 1.5f, stay = true))
+        assertEquals("a hand put down to rest is no answer", null, knock(2f, quick = 0.9f, stay = true))
+        assertEquals("a hand waved over the table", null, knock(1f, 1.5f, off = 0.12f))
+        assertEquals("nobody knocked", null, knock(99f))
+        // One knock as hands really make it, from heights at given seconds: straight lines between them.
+        fun path(vararg at: Pair<Float, Float>, other: (Float) -> Float? = { null }): String? {
+            val k = Knocks(); var t = 0f
+            while (t < 6f && k.answer == null) {
+                val i = at.indexOfLast { it.first <= t }.coerceAtLeast(0); val a = at[i]; val b = at.getOrNull(i + 1)
+                val y = if (b == null) a.second else a.second + (b.second - a.second) * ((t - a.first) / (b.first - a.first)).coerceIn(0f, 1f)
+                k.update(dt, other(y), y); t += dt
+            }
+            return k.answer
+        }
+        assertEquals("it hovers first, then knocks once", "NO", path(0f to 0.25f, 0.5f to 0.25f, 0.8f to 0.06f, 1.2f to 0.08f, 1.3f to 0.01f, 1.5f to 0.10f))
+        assertEquals("it hovers first, then knocks twice", "YES", path(0f to 0.25f, 0.5f to 0.25f, 0.8f to 0.06f, 1.2f to 0.08f, 1.3f to 0.01f, 1.45f to 0.05f, 1.6f to 0.01f, 1.8f to 0.10f))
+        assertEquals("it bounces", "NO", path(0f to 0.08f, 1f to 0.08f, 1.12f to 0.01f, 1.2f to 0.03f, 1.3f to 0.01f, 3f to 0.01f))
+        assertEquals("both fists, once", "NO", path(0f to 0.08f, 1f to 0.08f, 1.12f to 0.01f, 1.3f to 0.09f, other = { it + 0.004f }))
+        val c = Knocks(); c.click(); repeat(120) { c.update(dt, null, null) }; assertEquals("NO", c.answer)
+    }
+
+    @Test fun theWeatherTurnsAndNeverFlickers() {
+        val w = Weather(); var was = w.now; val bolts = ArrayList<Float>(); var t = 0f
+        w.toward(Weather.DUST)
+        while (t < 120f) { w.update(0.02f, false); t += 0.02f; assertTrue("it jumped at $t", abs(w.now - was) < 0.01f); was = w.now; if (w.struck) bolts += t }
+        assertEquals(Weather.DUST, w.now, 0.001f)
+        assertTrue("dust and no rain: ${w.dust} ${w.rain}", w.dust > 0.99f && w.rain < 0.01f && w.moon < 0.01f)
+        assertTrue("lightning: $bolts", bolts.size >= 3 && bolts.zipWithNext().all { (a, b) -> b - a >= Flashes.LEAST })
+        val g = Weather(); g.set(Weather.STORM); repeat(5000) { g.update(0.02f, true); assertTrue("no flash in the gentle setting", g.flash == 0f) }
+        // A lesson taken up again has the sky it had, and only the last.
+        val l = Lesson.parse(java.io.File("../app/src/main/assets/script/r2/lesson_7.json").readText())
+        val skies = SetOut.before(l, l.beats.size, emptyMap()).filter { it.what == "sky" }
+        assertEquals(1, skies.size); assertEquals(2f, skies[0].num("to"), 0f)
     }
 
     @Test fun sheIsNotInTheHouseBeforeTheStairs() {
@@ -681,6 +858,8 @@ class CoreTest {
         assertEquals(Patience.RITE, wait(p, true, false), 0.5f)
         assertEquals("the second time longer", Patience.RITE + 10f, wait(p, true, false), 0.5f)
         p.begin(); assertEquals("moving", Patience.MOST, wait(p, true, true), 0.5f)
+        // Trying and leaving off, over and over, puts it off but does not put it away.
+        p.begin(); var t = 0f; while (t < 90f && !p.due(0.1f, (t % 4f) > 3f, true)) { t += 0.1f; if (t % 2f < 0.1f) p.stir(0, t, 0f, 0f) }; assertTrue("tried in vain: $t", t < 45f)
         p.begin(); assertEquals("the heart", Patience.HEART, wait(p, false, true), 0.5f)
         // What was waited at the last thing does not count against the next.
         repeat(170) { p.due(0.1f, false, true) }; p.begin(); assertFalse(p.due(2f, false, true))
@@ -691,6 +870,12 @@ class CoreTest {
         assertEquals(10, heard(1, 1))
         for (n in listOf(0, 2, 3, 7)) assertEquals("with $n stamps", 20, heard(1, n))
         for (r in 2..Pact.RUNS) assertEquals("playthrough $r", 20, heard(r, 1))
+    }
+
+    @Test fun theCoinIsGoneOnceTheClapIsHeard() {
+        val l = Lesson.parse(File("../app/src/main/assets/script/r2/lesson_2.json").readText()); val clap = l.beats.indexOfFirst { it.what == "clap" }
+        assertTrue("there to be covered", SetOut.before(l, clap, emptyMap()).any { it.what == "coin" })
+        assertTrue("gone at the clap", SetOut.before(l, clap + 1, emptyMap()).none { it.what == "coin" })
     }
 
     @Test fun aLessonTakenUpPartWayIsSetOutAsItWas() {
@@ -750,6 +935,26 @@ class CoreTest {
         assertTrue("$was ${p.pos}", was.dist(Board.HOME) > 0.05f && p.pos.dist(Board.HOME) < 0.005f)
         p.spell("GOODBYE"); val at = p.pos; repeat(120) { p.update(1f / 60, null, 1f) }
         assertTrue("it moved with no hand", p.pos.dist(at) < 0.005f)
+    }
+
+    /** A card started over begins at its first lesson; the cards before it, the name and everybody else stay. */
+    @Test fun aCardIsStartedOver() {
+        val b = Book(); val kim = b.fresh(); kim.lastSeen = 50; b.enter(kim, "KIM"); kim.lesson = 3; kim.stamp(3)
+        val p = b.fresh(); p.lastSeen = 100; b.enter(p, "MAY"); p.facts["promise"] = "K"; p.ended = Pact.PROMISED; p.again()
+        assertTrue("nothing to start over", !p.midway)
+        val dealt = Deal.SLOTS.keys.associateWith { p.facts[it] }
+        p.lesson = 4; p.beat = 12; p.stamp(4); p.open = true; p.owe("a"); p.facts["choice"] = "NO"
+        assertTrue(p.midway); p.over()
+        assertEquals(listOf(2, 0, 0, 0), listOf(p.run, p.lesson, p.beat, p.stamps))
+        assertEquals("MAY", p.name); assertEquals("K", p.facts["promise"]); assertEquals("1", p.facts["known"])
+        assertEquals(dealt, Deal.SLOTS.keys.associateWith { p.facts[it] })
+        assertTrue(!p.midway && !p.open && p.tally.isEmpty() && "choice" !in p.facts)
+        assertEquals(Greeting.FIRST, p.greeting(200))
+        val back = Book.read(b.write())
+        assertEquals(listOf(2, 0), back["MAY"]!!.let { listOf(it.run, it.lesson) }); assertEquals(listOf(1, 3, 3), back["KIM"]!!.let { listOf(it.run, it.lesson, it.stamps) })
+        // The first card too: she has not met them, and asks their name again, which may be another.
+        kim.over(); assertEquals(Greeting.FIRST, kim.greeting(200)); assertEquals("KIM", kim.name)
+        b.enter(kim, "TOM"); assertEquals(setOf("MAY", "TOM"), b.names.toSet())
     }
 
     /** There is one way out of a playthrough: whatever is answered, it comes to a name; and no line of it is heard twice. */

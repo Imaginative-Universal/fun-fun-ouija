@@ -10,7 +10,7 @@ object SetOut {
     private val LASTING = setOf(
         "deck_in", "spread", "draw", "turn", "sight", "candle", "light", "coin", "pull", "mirror", "mark", "breach", "flick",
         "trapdoor", "punch", "book", "open", "leaf", "points", "wake", "trace", "call", "small_turn", "climb", "ceiling", "circle", "triangle", "collect",
-        "hatch", "rise", "trunk", "unlid", "statue", "grow", "wake_him",
+        "hatch", "rise", "trunk", "unlid", "statue", "grow", "gutter", "wake_him", "sky",
         "seance", "kindle", "souls", "souls_near", "lift",
         "glass_in", "glass", "glass_crack", "glass_burst", "tall_glass", "through", "look_away", "her_near", "her_wake",
         "leaves", "lay", "door_open", "plain", "wheel", "wake_buer",
@@ -21,12 +21,12 @@ object SetOut {
     /** What each of these does away with, of all that came before it. */
     private val ENDS = mapOf(
         "cards_out" to setOf("deck_in", "spread", "draw", "turn"), "spread" to setOf("spread", "draw", "turn"),
-        "mirror_out" to setOf("mirror"), "spells_out" to setOf("candle", "light", "coin", "pull"),
+        "mirror_out" to setOf("mirror"), "spells_out" to setOf("candle", "light", "coin", "pull"), "clap" to setOf("coin"),
         "breach_close" to setOf("breach", "flick"), "ceiling_close" to setOf("ceiling"), "climb" to setOf("breach", "flick"),
         "snuff" to setOf("points", "wake"), "punch" to setOf("trapdoor", "punch"), "book_away" to setOf("book", "open", "leaf"),
         "strike" to setOf("circle", "triangle", "collect"),
-        "rise" to setOf("hatch", "rise"), "grow" to setOf("grow"),
-        "seance" to setOf("kindle"), "puff_out" to setOf("kindle"), "settle" to setOf("lift"), "souls_up" to setOf("souls", "souls_near"),
+        "rise" to setOf("hatch", "rise"), "grow" to setOf("grow"), "gutter" to setOf("grow", "gutter"),
+        "sky" to setOf("sky"), "seance" to setOf("kindle"), "puff_out" to setOf("kindle"), "settle" to setOf("lift"), "souls_up" to setOf("souls", "souls_near"),
         "seance_out" to setOf("seance", "kindle", "souls", "souls_near", "lift"),
         "through" to setOf("through"), "plain" to setOf("plain"), "wheel" to setOf("wheel"),
         "chart_out" to setOf("chart_in", "star", "house", "wrong_star", "star_near"),

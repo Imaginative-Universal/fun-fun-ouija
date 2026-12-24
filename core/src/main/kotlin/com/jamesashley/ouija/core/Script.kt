@@ -18,6 +18,7 @@ class Beat(val kind: String, private val args: Map<String, Any?>) {
     fun text(key: String, default: String = "") = args[key] as? String ?: default
     fun num(key: String, default: Float = 0f) = (args[key] as? Double)?.toFloat() ?: default
     fun flag(key: String) = args[key] == true
+    fun has(key: String) = key in args
     override fun toString() = args.toString()
 }
 
@@ -85,6 +86,16 @@ class Runner(val lesson: Lesson, val facts: MutableMap<String, String>, start: I
             check(++hops < 100) { "${lesson.id}: goto never ends" }
             index = lesson.beats.indexOfFirst { it.kind == "label" && it.what == b.what }
         }
+    }
+
+    /**
+     * The line that told the player what to do now, for her to say again when nothing happens: the one the current beat names
+     * ("again", "" for none), or else the last one before it. Its id; null where there is none.
+     */
+    fun asked(): String? {
+        val b = lesson.beats.getOrNull(index) ?: return null
+        if (b.has("again")) return b.text("again").ifEmpty { null }
+        return lesson.beats.take(index).lastOrNull { it.kind == "say" && holds(it.text("if")) }?.what
     }
 
     private fun holds(c: String) = holds(c, facts)

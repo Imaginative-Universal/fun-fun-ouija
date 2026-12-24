@@ -35,13 +35,25 @@ abstract class Act {
     open val mouth: Vector3? get() = null
     /** Metres to the nearest walls, if this act has put its own round the player. */
     open val within: Float? get() = null
+    /** What this act has put round the player hides the real room, and the real table with it: one of ours stands in its place. */
+    open val hides: Boolean get() = within != null
+    /** Something of this act's stands so near that her words, at [p], would be cut by it: what share of the way from the eye to [p] they may be at. */
+    open fun clear(p: Vector3): Float = 1f
     /** Something of this act's stands on the table where her words would be: they go above it. */
     open val tall: Boolean get() = false
     /** Lesson [lesson] (0 first) of playthrough [run] is not far off: fetch what it will need, and return when it is here. */
     open suspend fun ahead(run: Int, lesson: Int) {}
     /** Something of this act's lies where Menu and Quit are: they move aside. */
     open val crowded: Boolean get() = false
+    /** Something of this act's stands along the table's sides, where the list and the stamp card hang: they hang further out. */
+    open val lined: Boolean get() = false
     open fun update(dt: Float) {}
+    /** What plays in place of the lesson's own music; "": nothing does. */
+    open val tune: String? get() = null
+    /** Something is to be heard over the music, as speech is. */
+    open val over: Boolean get() = false
     open fun pinch(e: Entity): Boolean = false
+    /** The player is on the other side of a mirror: what is written there is back to front. */
+    open val reversed: Boolean get() = false
     open fun clear() {}
 }

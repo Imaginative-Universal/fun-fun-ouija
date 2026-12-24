@@ -5,12 +5,14 @@ import android.content.Context
 import android.os.Process
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +44,7 @@ import com.jamesashley.ouija.kit.ui.Display
 import com.jamesashley.ouija.kit.ui.Ink
 import com.jamesashley.ouija.kit.ui.KitTheme
 import com.jamesashley.ouija.kit.ui.Plate
+import com.pico.spatial.core.ecs.AttachmentPanelComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.math.Quat
@@ -66,8 +69,12 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** A flat SpatialUI panel the scene shows: [id], its size in dp (keep [hDp] at or under 700), and its content. */
-class Panel(val id: String, val wDp: Int, val hDp: Int?, val content: @Composable () -> Unit)
+/**
+ * A flat SpatialUI panel the scene shows: [id], its size in dp (keep [hDp] at or under 700), and its content. A panel hides
+ * what is behind the whole of it, the clear part too: with [hDp] null it is only as big as what it shows, at most [wDp]
+ * wide, and [foot] says it is placed by the middle of its lower edge.
+ */
+class Panel(val id: String, val wDp: Int, val hDp: Int?, val foot: Boolean = false, val content: @Composable () -> Unit)
 
 /** English or Chinese, by the menu's language setting. */
 fun t(en: String, zh: String) = if (Kit.chinese) zh else en
@@ -94,6 +101,8 @@ abstract class FuiScene {
     /** One more button between Menu and Quit, if the scene has a use for it now, and what it does. */
     open val extraLabel: String? get() = null
     open fun extra() {}
+    /** Whose games are saved, as the player knows them: said before they are all erased. */
+    open val savedNames: List<String> get() = emptyList()
     /** The scene's own panels. The host adds the menu's two. */
     open val panels: List<Panel> = emptyList()
     lateinit var ctx: SceneContext
@@ -140,6 +149,8 @@ class SceneContext(val context: Context, val root: Entity, val sfx: Sfx, val wal
     var face = Vector3(0f, 0f, -1f)
     /** Heading of the face, radians, 0 = -z. */
     var yaw = 0f
+    /** The head is being turned so slowly that what hides from the eyes has not noticed yet: set by the scene, for all its parts. */
+    var slow = false
     /** The floor's height in the root's frame (the scan's floor when found, else 0). */
     var floor = 0f
     /** Seconds since the scene was built. */
@@ -192,8 +203,10 @@ class SceneContext(val context: Context, val root: Entity, val sfx: Sfx, val wal
     /** A point [dist] metres ahead of where the player faced at launch, at height [y]. */
     fun ahead(dist: Float, y: Float = eyeHeight, side: Float = 0f) = Vector3(side, y, -dist)
 
-    /** What the menu's Restart does: empties the save and begins again. */
+    /** What the menu's "Erase all saves" does once it is confirmed: empties the save and begins again. */
     var restart: () -> Unit = {}
+    /** Opens the menu at that question, for a run with no player. */
+    var askErase: () -> Unit = {}
 
     /** Whether the flag file [name] is in the app's external files dir (adb shell touch …/files/<name>). */
     fun flag(name: String): Boolean = File(context.getExternalFilesDir(null), name).exists()
@@ -228,9 +241,11 @@ private fun Host(make: () -> FuiScene) {
     val hands = remember { Hands(context) }
     val stageYaw = remember { floatArrayOf(0f) }
     val limbs = LocalStageUpperLimbRenderModelManager.current
-    val limbsOwn = remember { booleanArrayOf(false) }
+    val limbsOwn = remember { arrayOf<Boolean?>(null) }
     val dragging = remember { booleanArrayOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+    /** The menu is asking whether everybody's save is really to be erased. */
+    var erasing by remember { mutableStateOf(false) }
     var ready by remember { mutableStateOf(false) }
     val ctxHolder = remember { arrayOfNulls<SceneContext>(1) }
     val fakeJoints = remember { arrayOfNulls<Vector3>(52) }
@@ -270,11 +285,15 @@ private fun Host(make: () -> FuiScene) {
             },
         attachments = {
             // A scene's panels draw only once its context exists (they may read ctx while composing).
-            for (p in scene.panels) AttachmentPanel(p.id, size = p.hDp?.let { px(p.wDp, it) }) { KitTheme { if (ready) p.content() } }
+            for (p in scene.panels) AttachmentPanel(p.id, size = p.hDp?.let { px(p.wDp, it) },
+                alignment = if (p.foot) AttachmentPanelComponent.Alignment.BOTTOM_CENTER else AttachmentPanelComponent.Alignment.UNSPECIFIED) {
+                KitTheme { if (ready) { if (p.hDp == null) Box(Modifier.widthIn(max = p.wDp.dp)) { p.content() } else p.content() } }
+            }
             AttachmentPanel(MENU_BTN, size = px(310, 198)) { KitTheme { if (!menuOpen && ready && scene.menuFolded) MenuTab { menuOpen = true } else if (!menuOpen) MenuButton({ menuOpen = true }, if (ready) scene.extraLabel else null, { scene.extra() }, if (ready) scene.quitLabel else t("Quit", "退出"), ::quit) } }
-            AttachmentPanel(MENU, size = px(560, 420)) {
+            AttachmentPanel(MENU, size = px(560, 470)) {
                 KitTheme {
-                    if (menuOpen) MenuPanel(scene, close = { menuOpen = false }, restart = ::restart, quit = ::quit)
+                    if (menuOpen && erasing) ErasePanel(if (ready) scene.savedNames else emptyList(), keep = { erasing = false }, erase = { erasing = false; menuOpen = false; restart() }, quit = ::quit)
+                    else if (menuOpen) MenuPanel(scene, close = { menuOpen = false }, erase = { erasing = true }, quit = ::quit)
                 }
             }
         },
@@ -288,6 +307,7 @@ private fun Host(make: () -> FuiScene) {
             ctxHolder[0] = ctx
             ctx.scope = scope
             ctx.restart = ::restart
+            ctx.askErase = { erasing = true; menuOpen = true }
             scene.ctx = ctx
             scope.launch {
                 ctx.mPerDp = lengths.dpToLength(1000.dp, LengthUnit.Meters) / 1000f
@@ -405,7 +425,7 @@ private fun MenuTab(open: () -> Unit) {
     }
 }
 
-/** Always there: the menu and, under it, Quit, one press each. Restart wipes the save, so it is inside the menu. */
+/** Always there: the menu and, under it, Quit, one press each. What erases the saves is inside the menu, and asks first. */
 @Composable
 private fun MenuButton(open: () -> Unit, extraLabel: String?, extra: () -> Unit, quitLabel: String, quit: () -> Unit) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
@@ -423,10 +443,10 @@ private fun MenuButton(open: () -> Unit, extraLabel: String?, extra: () -> Unit,
 }
 
 @Composable
-private fun MenuPanel(scene: FuiScene, close: () -> Unit, restart: () -> Unit, quit: () -> Unit) {
+private fun MenuPanel(scene: FuiScene, close: () -> Unit, erase: () -> Unit, quit: () -> Unit) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
     Plate(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
             Text(t(scene.title, scene.titleZh).uppercase(), fontSize = 30.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = 4.sp)
             Choice(t("Resume", "继续"), true, Modifier.width(480.dp)) { close() }
             Row(Modifier.width(480.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -434,9 +454,29 @@ private fun MenuPanel(scene: FuiScene, close: () -> Unit, restart: () -> Unit, q
                 Choice("简体中文", Kit.chinese, Modifier.weight(1f)) { Kit.chinese = true; Save.put("set.zh", true) }
             }
             Row(Modifier.width(480.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Choice(t("Restart", "重新开始"), false, Modifier.weight(1f)) { close(); restart() }
+                Choice(t("Erase all saves", "清除所有存档"), false, Modifier.weight(1f)) { erase() }
                 Choice(t("Quit", "退出"), false, Modifier.weight(1f), tone = Ink.Red) { quit() }
             }
+        }
+    }
+}
+
+/** Before everybody's save goes: whose they are. Keeping them is the big button, and Quit is here too. */
+@Composable
+private fun ErasePanel(saved: List<String>, keep: () -> Unit, erase: () -> Unit, quit: () -> Unit) {
+    @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
+    val few = saved.take(5).joinToString(", ") + if (saved.size > 5) t(" and ${saved.size - 5} more", " 等${saved.size}人") else ""
+    Plate(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
+            Text(t("Erase all saves?", "清除所有存档？"), fontSize = 32.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
+            Text(
+                if (saved.isEmpty()) t("Nobody's game is saved yet. The game will begin again from the title.", "还没有存档。游戏将从标题重新开始。")
+                else t("This erases every player's game, for good: $few.", "这将永久清除所有玩家的游戏：$few。"),
+                fontSize = 21.sp, lineHeight = 28.sp, maxLines = 4, color = Ink.Text, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Choice(t("No, keep them", "不，保留"), true, Modifier.width(480.dp)) { keep() }
+            Choice(t("Yes, erase them all", "是，全部清除"), false, Modifier.width(480.dp), tone = Ink.Red) { erase() }
+            Choice(t("Quit the game", "退出游戏"), false, Modifier.width(240.dp)) { quit() }
         }
     }
 }

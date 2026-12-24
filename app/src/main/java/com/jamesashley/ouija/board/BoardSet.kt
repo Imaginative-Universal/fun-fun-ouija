@@ -27,6 +27,7 @@ import com.jamesashley.ouija.kit.scene.yawQuat
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.LoadType
 import com.pico.spatial.core.ecs.ModelEntity
+import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.MeshResource
@@ -102,6 +103,17 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     /** 0 put away, 1 out. */
     private var out = 0f
     var shown = false
+    /** The board seen from the other side of a mirror: its left is on its right. Only the wood and the hands know; the [planchette] does not. */
+    var reversed = false
+        set(v) {
+            if (v == field) return
+            field = v; dragged = null
+            plain.move(if (v) PARKED else Vector3(0f, 0f, 0f)); turned.move(if (v) Vector3(0f, 0f, 0f) else PARKED)
+            Log.i(Kit.TAG, "table: the board is ${if (v) "back to front" else "the right way round"}")
+        }
+    private val hand get() = if (reversed) -1f else 1f
+    private val plain: Entity
+    private val turned: Entity
     /** Where a gaze-and-pinch drag holds the planchette, for players without hand tracking. */
     private var dragged: P2? = null
 
@@ -110,10 +122,11 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         board.addChild(ModelEntity(MeshResource.createBox(Vector3(Board.W + 0.012f, THICK, Board.H + 0.012f), 0.004f), dark).place(Vector3(0f, THICK / 2, 0f)))
         val face = pbr(Color4(1f, 1f, 1f, 1f), 0.42f)
         picture?.let { face.setBaseColorTexture(it) }
-        board.addChild(meshEntity("board-face", face) {
-            val w = Board.W / 2; val h = Board.H / 2; val y = THICK + 0.0006f
-            quadUv(Vector3(-w, y, h), Vector3(w, y, h), Vector3(w, y, -h), Vector3(-w, y, -h), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
-        })
+        fun print(name: String, l: Float) = meshEntity(name, face) {
+            val w = Board.W / 2; val h = Board.H / 2; val y = THICK + 0.0006f; val r = 1f - l
+            quadUv(Vector3(-w, y, h), Vector3(w, y, h), Vector3(w, y, -h), Vector3(-w, y, -h), Vector2(l, 0f), Vector2(r, 0f), Vector2(r, 1f), Vector2(l, 1f))
+        }.also { board.addChild(it) }
+        plain = print("board-face", 0f); turned = print("board-face-reversed", 1f).also { it.move(PARKED) }
         buildHeart()
         board.addChild(heart.place(spot(Board.HOME)))
         standIn = buildStandIn()
@@ -169,6 +182,46 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
             standIn.move(if (real || v <= 0.02f) PARKED else Vector3(0f, 0f, 0f))
         }
 
+    private var over: Entity? = null
+    private var overK = 0f
+
+    /**
+     * [on]: another place has been put round the player, and it hides the real table, on which everything still stands and the
+     * hands still lie. So one of ours grows over it, of the same shape and height, down to the floor there.
+     */
+    fun cover(on: Boolean, dt: Float) {
+        val want = on && real
+        if (!want && overK <= 0f) return
+        if (want && over == null) over = buildOver().also { root.addChild(it); Log.i(Kit.TAG, "table: hidden, so ours stands there") }
+        overK = (overK + (if (want) dt / 2.5f else -dt / 1.2f)).coerceIn(0f, 1f)
+        val e = over ?: return
+        if (overK <= 0f) { e.removeFromParent(); over = null; return }
+        val k = smooth(overK).coerceAtLeast(0.001f)
+        e.move(if (light <= 0.02f) PARKED else Vector3(0f, 0f, 0f)); e.components[TransformComponent::class.java]?.setScaleVector(Vector3(k, 1f, k))
+    }
+
+    private fun buildOver(): Entity {
+        val e = Entity().place(PARKED)
+        // Of a very long table, as much as there is room for.
+        var o = outline.map { local(it) }.map { Vector3(it.x.coerceIn(-0.85f, 0.85f), 0f, it.z.coerceIn(-0.60f, 0.42f)) }
+        var area = 0f
+        for (i in o.indices) { val a = o[i]; val b = o[(i + 1) % o.size]; area += a.z * b.x - a.x * b.z }
+        if (area < 0f) o = o.reversed()
+        val x0 = o.minOf { it.x }; val x1 = o.maxOf { it.x }; val z0 = o.minOf { it.z }; val z1 = o.maxOf { it.z }
+        fun at(p: Vector3, y: Float) = Vector3(p.x, y, p.z)
+        fun uv(p: Vector3) = Vector2((p.x - x0) / (x1 - x0), (z1 - p.z) / (z1 - z0))
+        e.addChild(meshEntity("table-over", planks) {
+            for (i in 1 until o.size - 1) { val c = o[i + 1]; quadUv(at(o[0], -0.001f), at(o[i], -0.001f), at(c, -0.001f), at(c, -0.001f), uv(o[0]), uv(o[i]), uv(c), uv(c)) }
+        })
+        e.addChild(meshEntity("table-edge", wood) {
+            for (i in o.indices) { val a = o[i]; val b = o[(i + 1) % o.size]; quad(at(a, -0.035f), at(b, -0.035f), at(b, -0.001f), at(a, -0.001f)) }
+        })
+        val down = (at.y - ctx.floor - 0.03f).coerceAtLeast(0.05f)
+        for (x in listOf(x0 + 0.07f, x1 - 0.07f)) for (z in listOf(z0 + 0.07f, z1 - 0.07f))
+            e.addChild(ModelEntity(MeshResource.createBox(Vector3(0.05f, down, 0.05f), 0.004f), wood).place(Vector3(x, -0.03f - down / 2f, z)))
+        return e
+    }
+
     /** A low table of our own, for a room where no real one is in reach. */
     private fun buildStandIn(): Entity {
         val e = Entity().place(PARKED)
@@ -195,6 +248,8 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
 
     /** What each outline came to: the same one is asked about again and again. */
     private val tidied = HashMap<List<P2>, List<P2>>()
+    /** The outline last written in the log. */
+    private var told = emptyList<P2>()
 
     /** Looks for a real table ([TableFit.choose]) and goes to it. False if there is none yet. */
     fun seek(): Boolean {
@@ -211,9 +266,9 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         val (top, p) = tops[pick.top]
         // While the scan is followed the board stays where it was put, as long as that is still on the table.
         val was = TableFit.Spot(P2(at.x, at.z), yaw)
-        val spot = if (real && abs(was.yaw - pick.spot.yaw) < 0.06f && abs(at.y - lift - p.at(was.at)) < 0.03f && TableFit.fits(edge, was)) was else pick.spot
-        if (!real) Log.i(Kit.TAG, "table: scanned " + raw[pick.top].outline.joinToString(" ") { "%.2f,%.2f".format(it.x, it.y) } + "; taken as " + edge.joinToString(" ") { "%.2f,%.2f".format(it.x, it.y) })
-        real = true
+        val spot = if (real && abs(was.yaw - pick.spot.yaw) < 0.02f && abs(at.y - lift - p.at(was.at)) < 0.03f && TableFit.fits(edge, was)) was else pick.spot
+        if (edge != told) Log.i(Kit.TAG, "table: scanned " + raw[pick.top].outline.joinToString(" ") { "%.2f,%.2f".format(it.x, it.y) } + "; taken as " + edge.joinToString(" ") { "%.2f,%.2f".format(it.x, it.y) })
+        real = true; told = edge
         // As high as the table is just there.
         at = Vector3(spot.at.x, p.at(spot.at) + lift, spot.at.y); yaw = spot.yaw
         outline = edge.map { Vector3(it.x, p.at(it) + lift, it.y) }
@@ -223,7 +278,8 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
 
     /** There is no table: the stand-in, in front of the player. */
     fun own() {
-        real = false
+        // "desk": as if the scan had found one there, for a check on the emulator, where there is none.
+        real = ctx.flag("desk")
         val f = Vector3(-sin(ctx.yaw), 0f, -cos(ctx.yaw))
         at = Vector3(ctx.eye.x + f.x * 0.62f, ctx.eye.y - 0.46f, ctx.eye.z + f.z * 0.62f); yaw = ctx.yaw
         outline = listOf(-0.5f to 0.30f, 0.5f to 0.30f, 0.5f to -0.42f, -0.5f to -0.42f).map { (x, z) -> world(Vector3(x, 0f, z)) }
@@ -271,6 +327,12 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         return Vector3(at.x + p.x * c + p.z * s, at.y + p.y, at.z - p.x * s + p.z * c)
     }
 
+    /** Metres over the table of the lowest knuckle or fingertip of hand [k]; null: it is not there. */
+    fun knuckles(k: Int): Float? {
+        var low: Float? = null
+        for (f in 0 until 4) for (n in 0..3) { val p = local(ctx.jointPos[k * Joint.N + Joint.prox(f) + n] ?: continue); if (kotlin.math.abs(p.x) < 0.75f && kotlin.math.abs(p.z) < 0.55f && p.y > -0.10f) low = minOf(low ?: 9f, p.y) }
+        return low
+    }
     fun local(p: Vector3): Vector3 {
         val c = cos(yaw); val s = sin(yaw); val x = p.x - at.x; val z = p.z - at.z
         return Vector3(x * c - z * s, p.y - at.y, x * s + z * c)
@@ -292,7 +354,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         return far
     }
 
-    private fun spot(p: P2) = Vector3(p.x, THICK + 0.001f, -p.y)
+    private fun spot(p: P2) = Vector3(p.x * hand, THICK + 0.001f, -p.y)
 
     /** Moves everything one frame. Returns the glyph the planchette named, or null. */
     fun update(dt: Float): String? {
@@ -302,16 +364,16 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         // It is laid down on the table from a hand's height.
         board.move(Vector3(0f, 0.18f * (1f - smooth(out)), 0f), null, 0.6f + 0.4f * smooth(out))
         if (out < 1f) return null
-        val (hand, height) = resting()
+        val (rest, height) = resting()
         val from = planchette.pos
-        val g = planchette.update(dt, hand, height)
+        val g = planchette.update(dt, rest, height)
         if (dt > 0f) speed = planchette.pos.dist(from) / dt
         clock += dt
         touch += ((if (planchette.touching) 1f else 0f) - touch) * (dt * 7f).coerceAtMost(1f)
         halo?.set("Gain", touch * (0.62f + 0.08f * sin(clock * 3f)), 0.005f)
         val lit = kotlin.math.round((0.16f + 0.44f * touch) * 50f) / 50f
         if (lit != glassNow) { glassNow = lit; glass.setOpacity(lit) }
-        heart.move(spot(planchette.pos), yawQuat(atan2(-planchette.pos.x, 0.9f)))
+        heart.move(spot(planchette.pos), yawQuat(atan2(-planchette.pos.x * hand, 0.9f)))
         return g
     }
 
@@ -329,7 +391,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
             ctx.jointPos[j + Joint.PALM]?.let { spots += Vector3(it.x, it.y - 0.02f, it.z) }
             for (s in spots) {
                 val l = local(s)
-                val p = P2(l.x, -l.z); val h = l.y - THICK - TOP
+                val p = P2(l.x * hand, -l.z); val h = l.y - THICK - TOP
                 val c = p.dist(planchette.pos) + kotlin.math.abs(h)
                 if (c < cost) { cost = c; best = p; height = h }
             }
@@ -345,7 +407,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     fun dragBy(d: Vector3) {
         val c = cos(yaw); val s = sin(yaw)
         // A hand seen from the player's eyes moves up to push away.
-        dragged = dragged?.plus(P2(d.x * c - d.z * s, d.y - (d.x * s + d.z * c)))
+        dragged = dragged?.plus(P2((d.x * c - d.z * s) * hand, d.y - (d.x * s + d.z * c)))
     }
     fun dragEnd() { dragged = null }
 
@@ -356,7 +418,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         val from = planchette.pos
         val lead = to?.let { it - from }?.let { if (it.len > 0.035f) it * (0.035f / it.len) else it } ?: P2(0f, 0f)
         val p = from + lead
-        fakeHandAt(Vector3(p.x - 0.011f, THICK + TOP + 0.006f, -p.y))
+        fakeHandAt(Vector3(p.x * hand - 0.011f, THICK + TOP + 0.006f, -p.y))
     }
 
     /** A stand-in right hand with its first fingertip at [tip], in the table's frame. */

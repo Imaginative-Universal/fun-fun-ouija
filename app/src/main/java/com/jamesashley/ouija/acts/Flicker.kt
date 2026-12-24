@@ -66,12 +66,37 @@ class Flicker(private val ctx: SceneContext, private val onFlash: (Int) -> Unit 
 }
 
 /**
+ * How a thing that is looked at gets from one place to another: black smoke closes over it, goes across with it, and thins
+ * again. Nothing is cut and the light stays on. Times only; [Shroud] draws it, with [cover].
+ */
+class Pour(private val gentle: () -> Boolean) {
+    private var way = 0f
+    private var t = -1f
+
+    val on get() = t >= 0f
+    /** Seconds since it was quite covered; negative: not yet. */
+    val since get() = t - GATHER
+    /** 0..1 of the smoke there is over it. */
+    val cover get() = if (!on) 0f else if (t < GATHER + way) smooth((t / GATHER).coerceIn(0f, 1f)) else 1f - smooth(((t - GATHER - way) / THIN).coerceIn(0f, 1f))
+    /** It is still gathering or going across. */
+    val going get() = on && t < GATHER + way + 1f
+
+    /** It takes [seconds] to go across. */
+    fun start(seconds: Float) { way = seconds * (if (gentle()) 1.3f else 1f); t = 0f }
+    val span get() = way
+    fun clear() { t = -1f }
+    fun update(dt: Float) { if (on) { t += dt; if (t >= GATHER + way + THIN) t = -1f } }
+
+    private companion object { const val GATHER = 1.8f; const val THIN = 3.2f }
+}
+
+/**
  * What stands about anything that is shown straight on and stays: a darkness at its back, mist about its feet, and shreds of
  * the dark drawn across it, so that it is never quite seen. [parent]: whose frame it is drawn in, a mirror's own, or the root's.
  */
 class Shroud(private val ctx: SceneContext, name: String, back: Float, front: Float, parent: Entity = ctx.root) {
     private val behind = Puffs(BEHIND, Vector3(0f, 1.2f, 0f), Vector3(5f, 4f, 5f), "$name-behind")
-    private val before = Puffs(LOW + SHREDS, Vector3(0f, 1.2f, 0f), Vector3(5f, 4f, 5f), "$name-before")
+    private val before = Puffs(LOW + SHREDS + COVER, Vector3(0f, 1.2f, 0f), Vector3(5f, 4f, 5f), "$name-before")
     private var clock = 0f
     private var blank = true
 
@@ -81,8 +106,8 @@ class Shroud(private val ctx: SceneContext, name: String, back: Float, front: Fl
         }
     }
 
-    /** One frame of it, [k] 0..1 of it, about what stands at [foot], [tall] metres high, its face at [face] of that. */
-    fun draw(dt: Float, eye: Vector3, foot: Vector3, tall: Float, k: Float, face: Float = 0.88f) {
+    /** One frame of it, [k] 0..1 of it and up to [gloom] 1 darker in front, about what stands at [foot], [tall] metres high, its face at [face] of that; [cover] 0..1: the dark closes over the front of it. */
+    fun draw(dt: Float, eye: Vector3, foot: Vector3, tall: Float, k: Float, face: Float = 0.88f, gloom: Float = 0f, cover: Float = 0f) {
         clock += dt
         if (k < 0.01f) { if (!blank) { behind.begin(); behind.end(); before.begin(); before.end(); blank = true }; return }
         blank = false
@@ -99,18 +124,23 @@ class Shroud(private val ctx: SceneContext, name: String, back: Float, front: Fl
         }
         for (i in 0 until LOW) {
             val t = (clock * 0.07f + i * 0.618f) % 1f
-            before.color(0.075f, 0.082f, 0.088f, 0.62f * k * swell(t))
+            before.color(0.075f - 0.055f * gloom, 0.082f - 0.060f * gloom, 0.088f - 0.064f * gloom, (0.62f + 0.2f * gloom) * k * swell(t))
             before.at(tall * 0.42f * sin(i * 2.4f + 0.12f * clock), tall * (0.02f + 0.20f * ((i * 0.27f) % 1f)), -0.10f - 0.05f * cos(i * 1.7f), tall * (0.30f + 0.18f * t), i, 0.5f * t)
         }
         for (i in 0 until SHREDS) {
             val t = (clock * 0.045f + i / SHREDS.toFloat()) % 1f; val h = 0.25f + 0.70f * ((i * 0.618f) % 1f)
             // Thinner where the face is: it is dim, not hidden.
-            val thin = if (abs(h - face) < 0.16f) 0.22f else 0.50f
+            val thin = if (abs(h - face) < 0.16f) 0.22f + 0.38f * gloom else 0.50f + 0.35f * gloom
             before.color(0.010f, 0.011f, 0.013f, thin * k * smooth(swell(t)))
             before.at(tall * 0.55f * (2f * t - 1f) * (if (i % 2 == 0) 1f else -1f), tall * h, -0.12f, tall * 0.38f, i + 40, 0.3f + 0.4f * t)
+        }
+        if (cover > 0.01f) for (i in 0 until COVER) {
+            val h = (i + 0.5f) / COVER; val sway = 0.05f * sin(clock * 0.7f + i * 2.1f)
+            before.color(0.008f, 0.009f, 0.011f, 0.97f * cover)
+            before.at(tall * (0.27f * sin(i * 2.4f) + sway), tall * (0.04f + 0.94f * h), -0.30f * tall, tall * (0.62f + sway), i + 60, 0.25f + 0.1f * sin(clock * 0.3f + i))
         }
         behind.end(); before.end()
     }
 
-    private companion object { const val BEHIND = 18; const val LOW = 11; const val SHREDS = 7 }
+    private companion object { const val BEHIND = 18; const val LOW = 11; const val SHREDS = 7; const val COVER = 16 }
 }

@@ -65,6 +65,8 @@ private fun Press(label: String, strong: Boolean, modifier: Modifier = Modifier,
 fun TitlePanel(game: Ouija) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
     if (game.asking) { WhoPanel(game); return }
+    if (game.overAsked) { OverPanel(game); return }
+    if (game.chosen != null) { BackPanel(game); return }
     Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
             Text("Fun Fun Ouija!", fontSize = 52.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
@@ -95,6 +97,37 @@ fun TitlePanel(game: Ouija) {
     }
 }
 
+/** The player has said who they are, and is part way through a card: on with it, or from its beginning. */
+@Composable
+private fun BackPanel(game: Ouija) {
+    val p = game.chosen ?: return
+    Plate(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)) {
+            Text("Hello again, ${p.name}!", fontSize = 40.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, textAlign = TextAlign.Center)
+            Text("You are on card ${p.run}, lesson ${p.lesson + 1}.", fontSize = 24.sp, color = Ink.Text, textAlign = TextAlign.Center)
+            Press("Continue", true, Modifier.width(360.dp)) { game.pick(p.name) }
+            Press("Start this card over", false, Modifier.width(360.dp)) { game.askOver(true) }
+            Press("That isn't me", false, Modifier.width(360.dp)) { game.notMe() }
+        }
+    }
+}
+
+/** Before a card is started over: whose, and what is lost and what is not. */
+@Composable
+private fun OverPanel(game: Ouija) {
+    val p = game.chosen ?: return
+    Plate(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)) {
+            Text("Start card ${p.run} over?", fontSize = 40.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
+            Text("${p.name} is on lesson ${p.lesson + 1} of card ${p.run}. It will begin again from lesson 1." +
+                (if (p.plays > 0) " The cards already filled stay filled." else "") + " Nobody else's place changes.",
+                fontSize = 22.sp, lineHeight = 30.sp, color = Ink.Text, textAlign = TextAlign.Center)
+            Press("Yes, start it over", false, Modifier.width(320.dp)) { game.startOver() }
+            Press("No, keep my place", true, Modifier.width(320.dp)) { game.askOver(false) }
+        }
+    }
+}
+
 /** She asks whether they have played before. Everyone in her book is there to be chosen, [PAGE] at a time. */
 @Composable
 private fun WhoPanel(game: Ouija) {
@@ -106,7 +139,7 @@ private fun WhoPanel(game: Ouija) {
             Text("Have you played before?", fontSize = 40.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
             Text("If you have, I kept your place. Which one is you?", fontSize = 21.sp, color = Ink.Text2, textAlign = TextAlign.Center)
             for (row in shown.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                for (n in row) Press(if (n == Book.NAMELESS) "No name yet" else if (game.cardOf(n) > 1) "$n, card ${game.cardOf(n)}" else n, false, Modifier.width(280.dp)) { game.pick(n) }
+                for (n in row) Press(if (n == Book.NAMELESS) "No name yet" else if (game.cardOf(n) > 1) "$n, card ${game.cardOf(n)}" else n, false, Modifier.width(280.dp)) { game.iAm(n) }
             }
             if (all.size > PAGE) Press("More names", false, Modifier.width(280.dp)) { from = if (from + PAGE < all.size) from + PAGE else 0 }
             Press("No. New game", true, Modifier.width(320.dp)) { game.pick(null) }
@@ -172,30 +205,30 @@ fun HeightPanel(game: Ouija) {
 
 /** What is being said. */
 @Composable
-fun CaptionPanel(game: Ouija) {
+fun CaptionPanel(said: Turns, i: Int) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
-    val line = game.caption ?: return
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Plate(corner = 22.dp, opens = false) {
-            Text(line, fontSize = 25.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium, color = Ink.Text, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 26.dp, vertical = 14.dp))
-        }
+    val line = said.text[i]
+    if (line.isEmpty()) return
+    Plate(corner = 22.dp, opens = false) {
+        Text(line, fontSize = 25.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium, color = Ink.Text, textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 26.dp, vertical = 14.dp))
     }
 }
 
+/** Back to front, on the other side of the mirror ([Ouija.reversed]). Never what she says, nor anything that is pressed. */
+private fun Modifier.written(game: Ouija) = if (game.reversed) scale(-1f, 1f) else this
+
 /** The letters the planchette has named. */
 @Composable
-fun AnswerPanel(game: Ouija) {
+fun AnswerPanel(game: Ouija, spelt: Turns, i: Int) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
-    val a = game.answer
+    val a = spelt.text[i]
     if (a.isEmpty()) return
     // A long answer is written smaller from its first letter, so that all of it fits on the one line.
     val fit = (14f / game.answerLength).coerceAtMost(1f)
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Plate(corner = 18.dp, opens = false) {
-            Text(a, fontSize = (40 * fit).sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = (8 * fit).sp, maxLines = 1, softWrap = false,
+    Plate(Modifier.written(game), corner = 18.dp, opens = false) {
+        Text(a, fontSize = (40 * fit).sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = (8 * fit).sp, maxLines = 1, softWrap = false,
                 modifier = Modifier.padding(horizontal = 26.dp, vertical = 8.dp))
-        }
     }
 }
 
@@ -204,7 +237,7 @@ fun AnswerPanel(game: Ouija) {
 fun CardPanel(game: Ouija) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
     if (!game.card && game.struckAge < 0f && game.signedAge < 0f) return
-    Plate(Modifier.fillMaxSize()) {
+    Plate(Modifier.fillMaxSize().written(game)) {
         Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
             Text("STAMP CARD", fontSize = 24.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = 4.sp)
             Text("card ${game.playthrough} of ${Pact.RUNS}", fontSize = 19.sp, color = Ink.Text2)
@@ -266,51 +299,20 @@ private fun Signatures(game: Ouija) {
     }
 }
 
-/** The thanks at the end, a line at a time, each less of a joke than the last. */
-@Composable
-fun CreditsPanel(game: Ouija) {
-    @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
-    val t = game.credits
-    if (t < 0f) return
-    // The place and the guest are this playthrough's own. Set free, there is nobody next.
-    val rows = if (game.free) listOf(
-        "Koko" to "not found", "The Dog" to "fed", "The Guests" to "gone home", "The Room" to "yours", "The Next Player" to "nobody",
-    ) else listOf(
-        "Koko" to "played by herself", "The Player" to game.player.ifEmpty { "you" },
-        when (game.playthrough) { 2 -> "The Attic" to "yours"; 3 -> "The Other Room" to "yours, the wrong way round"; 4 -> "The Plain" to "nobody's"; else -> "The Basement" to "yours too" },
-        when (game.playthrough) { 2 -> "Special Guest" to "Pazuzu"; 3 -> "Special Guest" to "Lilith"; 4 -> "Special Guest" to "Buer"; else -> "The Room" to "yours" },
-        "The Next Player" to "${game.promised}…",
-    )
-    Plate(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
-            Text("Thanks for playing!", fontSize = 44.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan)
-            // Said at once: many take the headset off before Koko comes back to say it.
-            if (!game.free && game.playthrough < Pact.RUNS) Text(
-                "That was game ${game.playthrough} of ${Pact.RUNS}. Game ${game.playthrough + 1} is a different one: ${when (game.playthrough) { 1 -> "The Attic"; 2 -> "The Other Room"; 3 -> "The Plain"; else -> "The Last One" }}.",
-                fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ink.Text,
-            )
-            for ((i, r) in rows.withIndex()) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                val on = t > 2f + 2.4f * i
-                Text(if (on) r.first else " ", fontSize = 17.sp, color = Ink.Text2)
-                Text(if (on) r.second else " ", fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Ink.Text)
-            }
-            Text(if (t > 14f) "Nothing here can touch the real world." else " ", fontSize = 18.sp, color = Ink.Text2)
-        }
-    }
-}
-
 /** What every little magic cost. */
 @Composable
 fun TallyPanel(game: Ouija) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
     val owed = game.tally
     if (owed.isEmpty()) return
-    Plate(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    // A long list is written smaller.
+    val long = owed.size > 5
+    Plate(Modifier.fillMaxSize().written(game)) {
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(if (long) 7.dp else 14.dp)) {
             Text("KOKO'S LIST", fontSize = 24.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = 3.sp)
             for ((i, o) in owed.withIndex()) {
                 val paid = i < game.paid
-                Text(if (paid) "paid  $o" else "✓ $o", fontSize = 22.sp, color = if (paid) Ink.Cyan else Ink.Text, textDecoration = if (paid) TextDecoration.LineThrough else null)
+                Text(if (paid) "paid  $o" else "– $o", fontSize = if (long) 19.sp else 22.sp, color = if (paid) Ink.Cyan else Ink.Text, textDecoration = if (paid) TextDecoration.LineThrough else null)
             }
         }
     }

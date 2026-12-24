@@ -1,6 +1,6 @@
 """The candles, the window and the book (Blender 5.1, background), with their light baked into their pictures.
 
-    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- candle|window|book|case [--draft]
+    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- candle|window|book|case|parlor|salt|bones [--draft]
 
 Writes app/src/main/assets/props/<name>.glb and <name>.jpg (candle_lit.jpg too: the same candles with the flame inside the
 wax) and shots/prop_<name>_*.png, the baked thing as the game shows it. App axes: x right, y up, z toward the player.
@@ -9,6 +9,11 @@ wax) and shots/prop_<name>_*.png, the baked thing as the game shows it. App axes
   hole and the panes, set 0.10 m back in the wall), facing +z round an opening 0.68 by 0.92 m.
 - case: objects "case" (a wooden box, its foot at the origin), "lid" (shut; it turns about its own origin, the hinge at the
   back) and "knob" (the red button, up; it goes down 9 mm).
+- parlor: what plays by itself at the seance: "tambourine" (its skin up, its middle at the origin), "trumpet" (tin, for spirits to
+  speak through; its mouthpiece at the origin, opening toward +y) and "bow" (along x, its middle at the origin, the hair down).
+- salt: object "salt", a stoneware bowl of coarse salt that hands have been in, its foot at the origin, 0.066 m to the rim.
+- bones: a person's right hand to the elbow, every bone by itself, its near end at the origin, along +y, the back of the hand toward +z:
+  "f<finger>_<n>" (0 first finger .. 3 little; n 0 in the palm .. 3 the tip), "t_<n>" the thumb, "carpus" and "arm".
 - book: objects "right" and "left", a cover with its half of the leaves, the spine at x = 0, lying open.
 """
 import math
@@ -231,6 +236,9 @@ def finish(objs, name, img, views, extra=None):
         bpy.ops.render.render(write_still=True)
     for o in SHUT:
         o.rotation_euler.x = 0
+    if name in ("parlor", "bones"):
+        for o in objs:
+            o.location = o.rotation_euler = (0, 0, 0)
     for o in objs:
         o.data.materials.clear()
     bpy.ops.object.select_all(action="DESELECT")
@@ -676,4 +684,255 @@ def case():
     finish([body, cover, knob], "case", img, [((0.10, 0.30, 0.32), (0, 0.06, 0), 40, img), ((-0.26, 0.10, 0.24), (0, 0.05, 0), 40, img)])
 
 
-{"candle": candles, "window": window, "book": book, "case": case}[what]()
+def parlor():
+    def old(lo, mid, hi, scale=22, stretch=(1, 1, 1), rough=0.5, metal=0.0, dent=0.4):
+        def build(n, l, b):
+            g = tex(n, l, scale, stretch, 10, 0.7)
+            l.new(ramp(n, l, g, [(0.30, lo), (0.52, mid), (0.76, hi)]), b.inputs["Base Color"])
+            b.inputs["Roughness"].default_value, b.inputs["Metallic"].default_value = rough, metal
+            bump(n, l, b, g, dent, 0.0012)
+        return build
+    hoopm = mat("hoop", old((0.030, 0.012, 0.006), (0.12, 0.050, 0.022), (0.23, 0.11, 0.050), 16, (1, 1, 6)))
+    skin = mat("skin", old((0.20, 0.13, 0.065), (0.47, 0.36, 0.22), (0.62, 0.52, 0.36), 9, rough=0.75, dent=0.2))
+    brass = mat("brass", old((0.06, 0.042, 0.018), (0.34, 0.22, 0.075), (0.62, 0.43, 0.17), 80, rough=0.35))
+    tin = mat("tin", old((0.050, 0.042, 0.036), (0.21, 0.205, 0.20), (0.42, 0.42, 0.41), 13, rough=0.38, dent=0.7))
+    ebony = mat("ebony", old((0.006, 0.005, 0.005), (0.016, 0.013, 0.012), (0.045, 0.035, 0.03), 40, rough=0.35))
+    hair = mat("hair", old((0.30, 0.27, 0.21), (0.55, 0.51, 0.42), (0.72, 0.68, 0.58), 40, (1, 40, 40), rough=0.7))
+    R, H, W = 0.125, 0.050, 0.0065
+
+    def ring(y, h, m, r=R):
+        return lathe("ring", [(r - W, y - h / 2), (r, y - h / 2), (r + 0.0005, y), (r, y + h / 2), (r - W, y + h / 2), (r - W, y - h / 2 + 0.0001)], m, 96)
+    # Two hoops with posts between them, and the jingles in the gaps.
+    parts = []
+    for o in (ring(0.0175, 0.015, hoopm), ring(-0.0175, 0.015, hoopm)):
+        me = o.data
+        # An open band, not a drum with two lids.
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(me)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 4], context="FACES")
+        bm.to_mesh(me); bm.free()
+        parts.append(o)
+    N = 7
+    for i in range(N):
+        a0 = 2 * math.pi * i / N
+        for k in range(5):
+            a = a0 + (k - 2) * 0.075
+            parts.append(box((R - W / 2) * math.cos(a), 0, (R - W / 2) * math.sin(a), 0.0125, 0.022, W, hoopm, 0.0008, 2))
+            parts[-1].rotation_euler = (0, 0, -a + math.pi / 2)
+        a = a0 + math.pi / N
+        for s in (-1, 1):
+            j = lathe("jingle", [(0.0005, 0.0030), (0.006, 0.0032), (0.009, 0.0012), (0.0215, 0.0006), (0.0225, 0.0), (0.009, 0.0002), (0.006, 0.0022), (0.0005, 0.0020)], brass, 28)
+            j.scale.z = s
+            j.rotation_euler = (rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12), 0)
+            j.location = app((R - W / 2) * math.cos(a), s * 0.0030, (R - W / 2) * math.sin(a))
+            parts.append(j)
+        parts.append(lathe("pin", [(0.0011, -0.012), (0.0011, 0.012)], brass, 8))
+        parts[-1].location = app((R - W / 2) * math.cos(a), 0, (R - W / 2) * math.sin(a))
+    parts.append(lathe("head", [(0.0005, 0.0252), (R * 0.6, 0.0254), (R + 0.0005, 0.0256), (R + 0.0022, 0.0235), (R + 0.0022, 0.0165), (R + 0.0008, 0.0160), (R - W - 0.001, 0.0235), (0.0005, 0.0238)], skin, 96))
+    for i in range(28):
+        a = 2 * math.pi * i / 28
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0024, segments=8, ring_count=6, location=app((R + 0.0022) * math.cos(a), 0.0185, (R + 0.0022) * math.sin(a)))
+        bpy.context.object.data.materials.append(brass); parts.append(bpy.context.object)
+    tambourine = join(parts, "tambourine")
+
+    # A cone of three joints that slide into each other, rolled at the lip, a little knocked about.
+    dent = lambda a, y: 0.028 * mn.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, y * 14)))
+    L = 0.46
+    r = lambda y: 0.0105 + 0.066 * (y / L) ** 1.45
+    out = [(0.0100, 0.0), (0.0150, 0.0015), (0.0152, 0.0055), (0.0112, 0.0090)]
+    for y in [0.02 * i for i in range(1, 23)]:
+        out.append((r(y), y))
+        if y in (0.14, 0.02 * 15):
+            out += [(r(y) + 0.0024, y + 0.001), (r(y) + 0.0026, y + 0.006), (r(y + 0.007), y + 0.007)]
+    out += [(r(L) - 0.001, L - 0.004), (r(L) + 0.0032, L - 0.002), (r(L) + 0.0040, L + 0.001), (r(L) + 0.0020, L + 0.0032), (r(L) - 0.0015, L)]
+    out += [(r(y) - 0.0015, y) for y in [0.02 * i for i in range(22, 1, -1)]] + [(0.0085, 0.02), (0.0082, 0.0)]
+    trumpet = lathe("trumpet", out, tin, 72, dent)
+    me = trumpet.data
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 4], context="FACES")
+    bm.to_mesh(me); bm.free()
+    trumpet = join([trumpet], "trumpet")
+
+    # The bow: a stick that bends in toward the hair, its frog and its tip.
+    B = 0.60
+    v, f = [], []
+    M, K = 24, 10
+    for i in range(M + 1):
+        u = i / M
+        x, y, rr = (u - 0.5) * B, 0.020 - 0.010 * math.sin(math.pi * u), 0.0042 - 0.0014 * u
+        for k in range(K):
+            a = 2 * math.pi * k / K
+            v.append((x, y + rr * math.cos(a), rr * math.sin(a)))
+    for i in range(M):
+        for k in range(K):
+            q = (k + 1) % K
+            f.append((i * K + k, i * K + q, (i + 1) * K + q, (i + 1) * K + k))
+    f += [tuple(range(K)), tuple(M * K + k for k in reversed(range(K)))]
+    bow = join([mesh("stick", v, f, hoopm), box(0, 0.0004, 0, B - 0.05, 0.0009, 0.0095, hair, 0.0002, 1), box(-B / 2 + 0.045, 0.0085, 0, 0.044, 0.018, 0.0125, ebony, 0.003),
+                box(B / 2 - 0.012, 0.0095, 0, 0.010, 0.022, 0.0085, ebony, 0.003), box(-B / 2 + 0.004, 0.020, 0, 0.016, 0.0095, 0.0095, brass, 0.003)], "bow")
+    all_ = [tambourine, trumpet, bow]
+    atlas(all_, 60, 0.012)
+    # Apart while they are lit, by candles from below and in front.
+    trumpet.location, bow.location = app(0.5, -0.2, 0), app(0, -0.35, 0)
+    sky((1.0, 0.84, 0.66), 0.35)
+    for x in (-0.5, 0.15, 0.8):
+        lamp(x, -0.45, 0.6, 5, (1, 0.72, 0.45), 0.06)
+    lamp(0.2, 0.8, 0.5, 9, (0.75, 0.85, 1.0), 0.2)
+    img = bake(all_, "parlor", 1024)
+    save(img, "parlor", 1.3)
+    trumpet.location = bow.location = (0, 0, 0)
+    trumpet.location, bow.location = app(0.24, -0.2, 0), app(0.05, -0.28, 0.05)
+    finish(all_, "parlor", img, [((0.10, 0.28, 0.70), (0.08, -0.06, 0), 46, img), ((0.45, 0.62, 0.22), (0.18, 0.0, 0), 46, img)], extra=None)
+
+
+# ---------------------------------------------------------------- the salt
+def salt():
+    """Thrown by hand and dipped in a dark glaze that ran thin on the lip and stopped short of the foot; salt that has been dug into."""
+    def ware(n, l, b):
+        c, sep = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeSeparateXYZ")
+        l.new(c.outputs["Object"], sep.inputs[0])
+        h = n.new("ShaderNodeMath"); h.operation = "MULTIPLY_ADD"
+        l.new(sep.outputs[2], h.inputs[0]); h.inputs[1].default_value = 1 / 0.052
+        run = n.new("ShaderNodeMath"); run.operation = "MULTIPLY_ADD"
+        l.new(tex(n, l, 28, (1, 1, 0.5)), run.inputs[0]); run.inputs[1].default_value, run.inputs[2].default_value = 0.22, -0.11
+        l.new(run.outputs[0], h.inputs[2])
+        l.new(ramp(n, l, h.outputs[0], [(0.15, (0.17, 0.105, 0.062)), (0.18, (0.020, 0.012, 0.009)), (0.55, (0.040, 0.022, 0.014)), (0.84, (0.085, 0.036, 0.015)), (0.95, (0.30, 0.145, 0.055))]), b.inputs["Base Color"])
+        l.new(ramp(n, l, h.outputs[0], [(0.15, (0.9, 0.9, 0.9)), (0.19, (0.24, 0.24, 0.24))]), b.inputs["Roughness"])
+        # The rings the fingers left as it turned, and the grit of the clay.
+        ring = tex(n, l, 60, (0.15, 0.15, 5), 3)
+        bump(n, l, b, ring, 0.5, 0.0012)
+
+    def white(n, l, b):
+        l.new(ramp(n, l, tex(n, l, 420, detail=3), [(0.30, (0.42, 0.41, 0.39)), (0.52, (0.74, 0.73, 0.70)), (0.72, (0.90, 0.89, 0.87))]), b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.55
+        b.inputs["Subsurface Weight"].default_value, b.inputs["Subsurface Scale"].default_value = 0.3, 0.002
+        bump(n, l, b, tex(n, l, 650, detail=2), 0.9, 0.0010)
+    W1, W2 = mat("ware", ware), mat("white", white)
+    W3 = mat("grain", lambda n, l, b: (setattr(b.inputs["Base Color"], "default_value", (0.93, 0.92, 0.90, 1)), setattr(b.inputs["Roughness"], "default_value", 0.3)))
+    lop = lambda a, y: 0.018 * math.sin(a + 0.6) * y / 0.05 + 0.010 * math.sin(3 * a + 2) * y / 0.05
+    parts = [lathe("bowl", [(0.026, 0.0015), (0.030, 0.0), (0.033, 0.0008), (0.0335, 0.0050), (0.0375, 0.0085), (0.0475, 0.0160), (0.0555, 0.0250), (0.0610, 0.0350), (0.0645, 0.0440), (0.0660, 0.0485),
+                            (0.0657, 0.0503), (0.0642, 0.0510), (0.0626, 0.0503), (0.0615, 0.0480), (0.0590, 0.0400), (0.0540, 0.0300)], W1, 96, lop)]
+
+    def top(x, z):
+        r = math.hypot(x, z) / 0.060
+        y = 0.0405 + 0.0150 * (1 - r * r) + 0.0022 * mn.noise(Vector((x * 60, z * 60, 3))) + 0.0010 * mn.noise(Vector((x * 190, z * 190, 8)))
+        # Where fingers have been in: a scoop toward whoever sits there, its edge pushed up, and a lesser one beside it.
+        for cx, cz, w, d in ((0.012, 0.018, 0.021, 0.0125), (-0.021, -0.006, 0.013, 0.0055)):
+            q = math.hypot(x - cx, (z - cz) * 0.8) / w
+            y += -d * math.exp(-q * q * 1.6) + d * 0.28 * math.exp(-((q - 1.35) / 0.35) ** 2)
+        return y
+    seg, rings, v, f = 96, 34, [(0, top(0, 0), 0)], []
+    for j in range(1, rings + 1):
+        for i in range(seg):
+            a = math.tau * i / seg; r = 0.0612 * j / rings * (1 + lop(a, 0.042))
+            v.append((r * math.cos(a), top(r * math.cos(a), r * math.sin(a)), r * math.sin(a)))
+    f += [(0, 1 + (i + 1) % seg, 1 + i) for i in range(seg)]
+    for j in range(rings - 1):
+        for i in range(seg):
+            p, q = 1 + j * seg, (i + 1) % seg
+            f.append((p + i, p + q, p + seg + q, p + seg + i))
+    parts.append(mesh("heap", v, f, W2))
+    q = random.Random(11)
+    for k in range(150):
+        # Coarse grains: on the heap, a few caught on the lip, the rest dropped round the foot on the side the hand goes.
+        s = q.uniform(0.0007, 0.0015)
+        if k < 95:
+            a, r = q.random() * math.tau, 0.056 * math.sqrt(q.random()); x, z = r * math.cos(a), r * math.sin(a); y = top(x, z) + s * 0.25
+        elif k < 105:
+            a = q.random() * math.tau; r = 0.0642 * (1 + lop(a, 0.05)); x, z, y = r * math.cos(a), r * math.sin(a), 0.0510 + s * 0.3
+        else:
+            a, r = q.gauss(1.2, 0.9), 0.040 + abs(q.gauss(0, 0.026)); x, z, y = r * math.cos(a), r * math.sin(a), s * 0.42
+        bpy.ops.mesh.primitive_cube_add(size=s, location=app(x, y, z), rotation=(q.random() * 3, q.random() * 3, q.random() * 3) if k < 105 else (0, 0, q.random() * 3))
+        o = bpy.context.object; o.scale = (1, q.uniform(0.7, 1), q.uniform(0.7, 1)); o.data.materials.append(W3); parts.append(o)
+    o = join(parts, "salt")
+    atlas([o], 66, 0.0015)
+    floor = box(0, -0.0205, 0, 3, 0.04, 3, mat("table", lambda n, l, b: setattr(b.inputs["Base Color"], "default_value", (0.10, 0.06, 0.035, 1))))
+    sky((0.80, 0.86, 1.0), 0.30)
+    lamp(-0.35, 0.38, -0.12, 3.6, (1, 0.72, 0.44), 0.03); lamp(0.45, 0.55, 0.50, 1.6, (0.75, 0.85, 1.0), 0.12)
+    img = bake([o], "salt", 2048)
+    save(img, "salt", 1.25)
+    floor.hide_render = True
+    finish([o], "salt", img, [((0.0, 0.30, 0.34), (0, 0.025, 0), 26, img), ((0.10, 0.10, 0.22), (0, 0.025, 0), 34, img)])
+
+
+# ---------------------------------------------------------------- the bones of a hand
+# Lengths in metres, from the palm to the tip; the game stretches them to the player's own.
+LONG = {"f0": (0.068, 0.040, 0.024, 0.020), "f1": (0.066, 0.044, 0.028, 0.021), "f2": (0.060, 0.041, 0.027, 0.021), "f3": (0.055, 0.032, 0.020, 0.018), "t": (0.045, 0.032, 0.025)}
+
+
+def bones():
+    """Old and dry: ivory gone brown where the flesh held on, darker in the pits and at the joints."""
+    def dry(n, l, b):
+        c = ramp(n, l, tex(n, l, 55, (1, 1, 0.35)), [(0.30, (0.20, 0.120, 0.060)), (0.45, (0.42, 0.31, 0.19)), (0.62, (0.62, 0.52, 0.37)), (0.8, (0.71, 0.63, 0.49))])
+        geo = n.new("ShaderNodeNewGeometry"); pit = ramp(n, l, geo.outputs["Pointiness"], [(0.43, (0.22, 0.16, 0.11)), (0.50, (0.9, 0.88, 0.84)), (0.58, (1, 1, 1))])
+        m = n.new("ShaderNodeMix"); m.data_type = "RGBA"; m.blend_type = "MULTIPLY"; m.inputs["Factor"].default_value = 1
+        l.new(c, m.inputs["A"]); l.new(pit, m.inputs["B"]); l.new(m.outputs["Result"], b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.62
+        # The grain runs along the shaft; small holes at the ends come with it.
+        bump(n, l, b, tex(n, l, 420, (1, 1, 0.22), 5), 0.55, 0.0006)
+    M = mat("bone", dry)
+
+    def long(name, size, w0, w1, w2, tip=False, seed=0.0, rings=30, seg=22):
+        """w0 the near end, w1 the shaft, w2 the far end: half widths. The far end has two knuckles with a groove between."""
+        v, f = [], []
+        for j in range(rings + 1):
+            t = 0.5 - 0.5 * math.cos(math.pi * j / rings); y = size * t      # closer together at the ends, which are round
+            near, far = math.exp(-((t - 0.05) / 0.13) ** 2), math.exp(-((t - 0.93) / 0.10) ** 2)
+            w = w1 + (w0 - w1) * near + (w2 - w1) * far
+            d = min(1.0, min(y, size - y) / (0.95 * (w0 if t < 0.5 else w2))); end = max(0.03, math.sqrt(1 - (1 - d) ** 2))
+            for i in range(seg):
+                a = math.tau * i / seg; c, s = math.cos(a), math.sin(a)
+                flat = 0.80 - (0.22 * smoothstep(0.55, 0.95, t) if tip else 0.0)
+                x, z = w * end * c * (1 + 0.10 * near), w * end * s * flat
+                if not tip:
+                    x *= 1 + 0.10 * far; z += 0.24 * w2 * far * (abs(c) ** 1.5) * (1 if s > 0 else -1) * abs(s) * end
+                    z -= 0.16 * w2 * far * math.exp(-(c / 0.33) ** 2) * s * end
+                # Hollow on the palm's side, and bowed a little.
+                if s < 0: z *= 1 - 0.30 * math.sin(math.pi * t)
+                z += 0.045 * size * math.sin(math.pi * t) * (0.6 if tip else 1)
+                k = 1 + 0.07 * mn.noise(Vector((c * 1.3 + seed, s * 1.3, t * 5 + seed)))
+                v.append((x * k, y, z * k))
+        for j in range(rings):
+            for i in range(seg):
+                q = (i + 1) % seg; f.append((j * seg + i, (j + 1) * seg + i, (j + 1) * seg + q, j * seg + q))
+        f.append(tuple(range(seg))); f.append(tuple(rings * seg + i for i in reversed(range(seg))))
+        return mesh(name, v, f, M)
+
+    def smoothstep(a, b, t): t = min(1, max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t)
+    parts = []
+    for d, (name, sizes) in enumerate(LONG.items()):
+        g = (1.0, 1.05, 0.98, 0.86, 1.15)[d]
+        for k, size in enumerate(sizes):
+            last = k == len(sizes) - 1; q = k if name != "t" else k + (1 if k else 0)
+            w = ((0.0070, 0.0040, 0.0072), (0.0070, 0.0040, 0.0056), (0.0058, 0.0034, 0.0047), (0.0050, 0.0024, 0.0040))[min(q, 3)]
+            parts.append(join([long(f"{name}_{k}", size, *(e * g for e in w), tip=last, seed=d * 3.1 + k)], f"{name}_{k}"))
+    # Eight pebbles in two rows.
+    peb = []
+    for i, (x, y, z, r) in enumerate(((-0.018, 0.010, 0.0, 0.0088), (-0.005, 0.007, 0.002, 0.0095), (0.009, 0.009, 0.0, 0.0084), (0.019, 0.013, -0.005, 0.0065),
+                                      (-0.021, 0.026, 0.0, 0.0084), (-0.008, 0.025, 0.002, 0.0082), (0.005, 0.026, 0.003, 0.0098), (0.018, 0.027, 0.0, 0.0086))):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=r, location=app(x, y, z)); o = bpy.context.object
+        for u in o.data.vertices:
+            u.co *= 1 + 0.24 * mn.noise(u.co * 95 + Vector((i * 7, 0, 0))) + 0.07 * mn.noise(u.co * 260 + Vector((0, i * 5, 0)))
+        for p in o.data.polygons: p.use_smooth = True
+        o.data.materials.append(M); peb.append(o)
+    parts.append(join(peb, "carpus"))
+    two = [long("radius", 0.20, 0.0125, 0.0066, 0.0090, seed=21, rings=44), long("ulna", 0.20, 0.0085, 0.0055, 0.0110, seed=33, rings=44)]
+    two[0].location, two[1].location = app(-0.013, 0, 0), app(0.014, 0.003, -0.002)
+    parts.append(join(two, "arm"))
+    # Baked apart from each other, or they would shade each other where they do not lie.
+    for i, o in enumerate(parts): o.location = app(0.09 * (i % 7) - 0.27, 0.0, 0.0) + app(0, 0, 0) + Vector((0, 0, 0.28 * (i // 7)))
+    atlas(parts, 66, 0.004)
+    sky((0.80, 0.88, 1.0), 0.55); lamp(-0.5, 0.9, 1.1, 14, (1, 0.90, 0.78), 0.25); lamp(0.8, 0.5, -0.7, 5, (0.72, 0.84, 1.0), 0.2)
+    img = bake(parts, "bones", 2048); save(img, "bones", 1.2)
+    # For the picture alone they are laid out as a hand; exported each at its own origin.
+    for o in parts:
+        n = o.name
+        if n == "carpus": o.location = app(0, -0.032, 0)
+        elif n == "arm": o.location, o.rotation_euler = app(0, -0.036, 0), (math.pi, 0, 0)
+        elif n[0] == "f": d, k = int(n[1]), int(n[3]); o.location = app(-0.024 + 0.0165 * d, 0.006 + sum(LONG[f"f{d}"][:k]) * 1.03, 0)
+        else: o.location, o.rotation_euler = app(-0.030 - 0.030 * int(n[2]), -0.018 + 0.032 * int(n[2]), 0), (0, -0.75, 0)
+    finish(parts, "bones", img, [((0.0, 0.05, 0.62), (0, 0.03, 0), 30, img), ((-0.05, 0.09, 0.26), (0, 0.06, 0), 30, img)])
+
+
+{"bones": bones, "candle": candles, "window": window, "book": book, "case": case, "parlor": parlor, "salt": salt}[what]()

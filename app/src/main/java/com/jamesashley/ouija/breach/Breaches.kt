@@ -3,7 +3,6 @@ package com.jamesashley.ouija.breach
 import android.util.Log
 import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.kit.SceneContext
-import com.jamesashley.ouija.kit.scene.Dyn
 import com.jamesashley.ouija.kit.scene.Params
 import com.jamesashley.ouija.kit.scene.Shaders
 import com.jamesashley.ouija.kit.scene.TAU
@@ -34,13 +33,14 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
  * Holes in the player's own walls, and what looks through them: "eye" is a ragged hole with a great [Eye] behind it,
- * "window" a window the house never had, with someone at it, "static" a dead channel with someone behind the snow. Made closed, before they are needed.
+ * "window" a window the house never had, with someone at it, "fog" cold glass that is breathed on from inside ([Fogged]). Made closed, before they are needed.
  * The face at the window is one of [ghosts].
  */
 class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
@@ -76,6 +76,7 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
 
     private class Hole(val kind: String, val breach: Breach, val at: Vector3, val yaw: Float, val frame: Entity?, val film: Ghosts.Film? = null) {
         var eye: Eye? = null
+        var fog: Fogged? = null
         var size = 1f
         var age = 0f
         var opened = false
@@ -92,9 +93,13 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
     var fixed: Pair<Vector3, Float>? = null
     /** Who is at the next window, if it is not her with the wet hair: [BOY]. */
     var guest: String? = null
+    /** Whose the next eye is. */
+    var whose = Eye.Whose.HERS
     /** The boy's nails on the glass: played where the window is. */
     var scratches: (Vector3) -> Unit = {}
     private var scratch = 0f
+    /** What is heard at the fogged glass, as it happens there. */
+    var cold: (String, Vector3) -> Unit = { _, _ -> }
     /** Seconds since he was asked in, or turned away. Negative: he waits. */
     private var asked = -1f
     private var turned = -1f
@@ -111,8 +116,8 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         clear(); asked = -1f; turned = -1f; scratch = 3f
         for (kind in kinds.distinct()) {
             // A hole far off is a bigger one: the eye has to be met, not looked for.
-            val size = if (kind != "eye" || fixed != null) 1f else floatArrayOf(1.8f, 1.5f, 1.25f).firstOrNull { k -> wall(HOLE * k)?.let { (q, _) -> hypot(q.x - ctx.eye.x, q.z - ctx.eye.z) > 2.1f * k } == true } ?: 1f
-            val half = if (kind == "window") 0.52f else HOLE * size
+            val size = if (kind == "fog") floatArrayOf(1.7f, 1.45f, 1.2f).firstOrNull { k -> wall(Fogged.H * k)?.let { (q, _) -> hypot(q.x - ctx.eye.x, q.z - ctx.eye.z) > 1.9f * k } == true } ?: 1f else if (kind != "eye" || fixed != null) 1f else floatArrayOf(1.8f, 1.5f, 1.25f).firstOrNull { k -> wall(HOLE * k)?.let { (q, _) -> hypot(q.x - ctx.eye.x, q.z - ctx.eye.z) > 2.1f * k } == true } ?: 1f
+            val half = if (kind == "window") 0.52f else if (kind == "fog") Fogged.H * size else HOLE * size
             val spot = fixed ?: wall(half)
             val (p, yaw) = spot ?: run {
                 val h = ctx.yaw + if (holes.isEmpty()) -0.6f else 0.6f
@@ -120,8 +125,8 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
                 q to atan2(ctx.eye.x - q.x, ctx.eye.z - q.z)
             }
             Log.i(Kit.TAG, "breach: $kind ${if (spot != null) "on a real wall" else "in the air, no wall"} at (%.2f, %.2f, %.2f)".format(p.x, p.y, p.z))
-            holes += if (kind == "window") window(p, yaw) else if (kind == "static") channel(p, yaw) else {
-                val eye = Eye()
+            holes += if (kind == "window") window(p, yaw) else if (kind == "fog") fogged(p, yaw, size) else {
+                val eye = Eye(whose); whose.let { w -> ctx.scope.launch { Eye.load(w) } }
                 val b = Breach(ctx.root, p, yawQuat(yaw), half, 11, Breach.broken(11), eye.plaster)
                 b.fringe(eye.cracks, 0.55f)
                 b.world.addChild(eye.root.place(Vector3(0f, 0f, DEPTH * size), scale = size * FILL))
@@ -184,37 +189,12 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         }.also { it.components.set(SortAsUIElementComponent(-39f)) }
     }
 
-    /** A sheet of the Phosphor graph: uv0 in metres, uv1 0..1 over it. A mesh of this kind must be sent every frame to show. */
-    private class Snow(val w: Float, val h: Float) : Dyn(1, 1, Vector3(0f, 0f, 0f), Vector3(w, h, 0.1f), "snow") {
-        fun draw() {
-            begin()
-            put(0, -w, -h, 0f); uv(0, 0f, 0f, 0f, 0f); put(1, w, -h, 0f); uv(1, 2 * w, 0f, 1f, 0f)
-            put(2, w, h, 0f); uv(2, 2 * w, 2 * h, 1f, 1f); put(3, -w, h, 0f); uv(3, 0f, 2 * h, 0f, 1f)
-            n = 1; end()
-        }
-    }
-    private var snow: Snow? = null
-    private val signal: Params? = Shaders.params("Phosphor") { set("Color", Color4(0.62f, 0.72f, 0.70f, 1f)); set("Second", Color4(0.20f, 0.34f, 0.40f, 1f)); set("Dot", 0.009f); set("Panel", 0.21f); set("Distress", 0.05f); set("Gain", 0f) }
-
-    private fun channel(p: Vector3, yaw: Float): Hole {
-        val w = 0.44f; val h = 0.33f
-        val b = Breach(ctx.root, p, yawQuat(yaw), 1f, 0, Breach.rect(w, h))
-        val someone = film?.also { it.hide(); it.gain = 0.55f; b.world.addChild(it.entity.place(Vector3(0f, -5f, -0.7f))) }
-        snow = Snow(w * 1.1f, h * 1.1f).also { s -> signal?.let { b.world.addChild(ModelEntity(s.mesh, it.material).place(Vector3(0f, 0f, -0.03f)).also { e -> e.components.set(SortAsUIElementComponent(-27f)) }) } }
-        return Hole("static", b, p, yaw, null, someone)
-    }
-
-    /** Snow; then, slowly, somebody in it, who has been standing there with their face to the glass. */
-    private fun tuned(h: Hole, dt: Float, lx: Float, lz: Float) {
-        snow?.draw()
-        val come = smooth((h.age - 2.5f) / 5f)
-        signal?.set("Gain", 1.15f - 0.55f * come); signal?.set("Distress", if (gentle) 0.03f else 0.05f + 0.10f * come)
-        val f = h.film ?: return
-        if (f.name.isEmpty() || h.age < 0.1f) { f.wear(ghosts.names.filter { it in FACES }.randomOrNull() ?: return); f.others = FACES; f.broken = true; f.soft = gentle; f.flickers = { other -> if (other && f.opacity > 0.1f) flickers(h.at) } }
-        f.opacity = come
-        val x = (lx / lz * -0.5f).coerceIn(-0.3f, 0.3f)
-        f.entity.move(Vector3(x, -1.70f, -0.75f + 0.25f * smooth((h.age - 6f) / 6f)), yawQuat(atan2(lx - x, lz + 0.7f)))
-        f.update(dt)
+    private fun fogged(p: Vector3, yaw: Float, size: Float): Hole {
+        val b = Breach(ctx.root, p, yawQuat(yaw), 1f, 0, Fogged.outline())
+        b.root.place(p, yawQuat(yaw), size)
+        val f = Fogged(ctx, b.world).also { it.gentle = gentle; it.heard = { n -> cold(n, p) } }
+        ctx.scope.launch { f.load() }
+        return Hole("fog", b, p, yaw, null).also { it.fog = f; it.size = size }
     }
 
     fun open(kind: String) { for (h in holes) if (h.kind == kind) { h.breach.open(); h.opened = true } }
@@ -237,7 +217,8 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         return true
     }
     /** The basement's window is hers alone until she has left it for the stairs. */
-    val staged get() = fixed != null && holes.any { it.kind == "window" && it.opened && !it.gone }
+    /** Something at a hole is to be watched, and nothing else comes to stand in front of it. */
+    val staged get() = holes.any { it.kind == "fog" && it.opened && it.age < Fogged.LONG } || fixed != null && holes.any { it.kind == "window" && it.opened && !it.gone }
     val passing get() = holes.any { it.past in 0f..PASS && !it.gone }
     /** A place [x] metres to the right of the window's middle, for the sound of her. */
     fun beside(x: Float): Vector3? = holes.firstOrNull { it.kind == "window" }?.let { Vector3(it.at.x + cos(it.yaw) * x, it.at.y - 1.2f, it.at.z - sin(it.yaw) * x) }
@@ -259,7 +240,7 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
             val dx = ctx.eye.x - h.at.x; val dy = ctx.eye.y - h.at.y; val dz = ctx.eye.z - h.at.z
             val c = cos(h.yaw); val s = sin(h.yaw)
             val lx = dx * c - dz * s; val lz = (dx * s + dz * c).coerceAtLeast(0.2f)
-            when (h.kind) { "window" -> if (guest == BOY) floater(h, dt, lx, dy, lz) else watcher(h, dt, lx, lz); "static" -> tuned(h, dt, lx, lz); else -> gaze(h, dt, lx, dy, lz) }
+            when (h.kind) { "window" -> if (guest == BOY) floater(h, dt, lx, dy, lz) else watcher(h, dt, lx, lz); "fog" -> h.fog?.update(dt, h.age, lx / h.size, dy / h.size, lz / h.size); else -> gaze(h, dt, lx, dy, lz) }
         }
     }
 
@@ -319,7 +300,7 @@ class Breaches(private val ctx: SceneContext, private val ghosts: Ghosts) {
         f.update(dt)
     }
 
-    fun clear() { film?.entity?.removeFromParent(); for (h in holes) h.breach.root.removeFromParent(); holes.clear(); snow = null }
+    fun clear() { film?.entity?.removeFromParent(); for (h in holes) h.breach.root.removeFromParent(); holes.clear() }
 
     companion object {
         /** Seconds she takes to leave the glass for the door. */

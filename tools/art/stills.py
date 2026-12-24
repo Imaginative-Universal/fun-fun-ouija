@@ -3,7 +3,7 @@
     python tools/art/stills.py            all of them
     python tools/art/stills.py dog plain  only those
 
-parlour: the room in the mirror, and the same room reversed and grey.  plain: the empty side of the painting, its horizon
+plain: the empty side of the painting, its horizon
 moved to where acts/Beyond.kt wants it.  dog: the head alone; the neck is left to the smoke, and what was red is not.
 """
 import sys
@@ -15,13 +15,6 @@ from atlas import key
 from ghosts import OUT, ROOT
 ASSETS = ROOT / "app/src/main/assets"
 step = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1)
-
-
-def parlour():
-    p = Image.open(OUT / "parlour.png").convert("RGB")
-    p.save(ASSETS / "breach/parlour.jpg", quality=90)
-    g = ImageOps.colorize(ImageOps.grayscale(ImageOps.mirror(p)), (0, 0, 0), (120, 128, 138))
-    ImageEnhance.Brightness(g).enhance(.55).save(ASSETS / "breach/parlour_grey.jpg", quality=90)
 
 
 def plain():
@@ -79,5 +72,5 @@ def boards():
 
 
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ("parlour", "plain", "dog", "boards"):
+    for n in sys.argv[1:] or ("plain", "dog", "boards"):
         globals()[n]()

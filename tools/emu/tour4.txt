@@ -4,7 +4,7 @@
 7 log:story: l7/21 |0|rec|14|v_seal
 7 do:ceiling|10|0|40|7ceiling
 8 do:herself|4|-12|0|8a
-8 say:l8_b1|1|-12|0|8b
+8 say:l8_kiss|1|-12|0|8b
 8 say:l8_b2|1|-12|0|8c
 8 say:l8_b3|1|-12|0|8d
 8 say:l8_b4|1|-12|0|8e

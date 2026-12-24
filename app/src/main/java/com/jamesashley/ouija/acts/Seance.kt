@@ -54,12 +54,12 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     private var looks = 0
     private val c = Vector3(0f, 1.2f, 0f)
     private val half = Vector3(4f, 3f, 4f)
-    private val smoke = Puffs(SOULS * 7 + 2 * Sitters.SMOKE, c, half, "seance-smoke")
+    private val smoke = Puffs(SOULS * 7 + 2 * Sitters.SMOKE + Sitters.MIST, c, half, "seance-smoke")
     private val veils = Ribbons(SOULS * (3 * (TRAIL - 1) + 2 * (HEM - 1)), c, half, "seance-veils")
     private val dark = Dimmer(ctx.root, 1.6f)
 
     private inner class Light(val k: Int, val taper: Candles.Taper) {
-        val at: Vector3 = (-1.15f + 2.3f * k / (LIGHTS - 1)).let { Vector3(0.40f * sin(it), 0f, -0.04f - 0.30f * cos(it)) }
+        val at: Vector3 = PLACES[k]
         var near = 0f
     }
     private val lights = List(LIGHTS) { k -> Light(k, tapers.taper("ivory", TALL, k * 1.3f)) }
@@ -81,6 +81,9 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     private val pts = FloatArray(TRAIL * 3)
 
     private var out = false
+    /** Those the wind has blown out, that will light again, and the seconds since. */
+    private var blown: List<Light> = emptyList()
+    private var back = 0f
     private var dim = 0f
     private var lift = 0f
     private var lifting = false
@@ -102,6 +105,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     }
 
     override val crowded get() = sitters.seated
+    override val lined get() = out
     override val atWork get() = working > 0f
 
     override fun began(l: Lesson) {
@@ -120,14 +124,16 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
                     s.here = true; s.leaving = -1f; s.t = -0.5f * s.i; s.kept = 0; s.seen = 0f; s.v = Vector3(0f, 0f, 0f)
                     s.at = table.world(Vector3(0.16f * sin(s.turn), -0.25f, -0.12f + 0.12f * cos(s.turn)))
                 }
-                sounds.play("breath", 0.6f, table.at); around.play("voices", table.world(Vector3(0f, 0.3f, -0.3f)), 0.5f)
+                sounds.play("breath", 0.6f, table.at); around.play("voices", table.world(Vector3(0f, 0.3f, -0.3f)), if (around.gentle) 0.5f else 1f)
             }
             "lift" -> { lifting = true; sounds.play("whisper", 0.4f, table.at) }
             "settle" -> { lifting = false; sitters.leave(); sounds.play("thump", 0.5f, table.at) }
-            "souls_near" -> { nearer = 1f; around.play("weep", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.2f), 0.5f) }
+            "souls_near" -> { nearer = 1f; around.play("weep", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.2f), if (around.gentle) 0.45f else 1f) }
             // Every one of them goes the same way.
             "souls_up" -> { for (s in souls) if (s.here && s.leaving < 0f) s.leaving = -0.001f - 0.25f * s.i + 0.25f * SOULS; sounds.play("breath", 0.9f) }
-            "puff_out" -> { sitters.leave(true); for (l in lights) l.taper.light(false); sounds.play("breath", 0.8f, table.at) }
+            // Attic's: the wind takes the flames as well, and they creep back.
+            "gutter" -> { if (out) { blown = lights.filter { it.taper.lit }; for (l in blown) l.taper.light(false); back = 0f }; return false }
+            "puff_out" -> { blown = emptyList(); sitters.leave(true); for (l in lights) l.taper.light(false); sounds.play("breath", 0.8f, table.at) }
             "seance_out" -> { out = false; sitters.leave(); lifting = false; for (s in souls) s.here = false; for (l in lights) l.taper.light(false) }
             else -> return false
         }
@@ -190,13 +196,14 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
     }
 
     override fun clear() {
-        sitters.leave(true); out = false; lifting = false; lift = 0f; dim = 0f; dark.level = 0f; held = 0f; near = 0f; nearer = 0f; faked = 0f
+        sitters.leave(true); out = false; blown = emptyList(); lifting = false; lift = 0f; dim = 0f; dark.level = 0f; held = 0f; near = 0f; nearer = 0f; faked = 0f
         for (s in souls) { s.here = false; s.seen = 0f }
         for (l in lights) { l.taper.out(); l.taper.root.move(PARKED) }
     }
 
     override fun update(dt: Float) {
         clock += dt; working -= dt
+        if (blown.isNotEmpty()) { back += dt; blown.firstOrNull()?.let { if (back > 2.3f) { it.taper.light(true); blown = blown.drop(1); back -= 0.18f } } }
         if (both > 0f) { both -= dt; if (both <= 0f) ctx.fake[0] = null }
         dim = ease(dim, if (out) 0.62f else 0f, dt, 1.6f)
         dark.level = if (dim < 0.01f) 0f else dim
@@ -238,6 +245,8 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
             val dx = p.x - ctx.eye.x; val dz = p.z - ctx.eye.z; val d = hypot(dx, dz)
             if (d < CLEAR && p.y > ctx.eye.y - 0.35f) { val k = CLEAR / d.coerceAtLeast(0.01f); p = Vector3(ctx.eye.x + dx * k, p.y, ctx.eye.z + dz * k) }
             s.at = p
+            // Each of them is heard, from where it is, all the way round: one murmurs, one moans, one weeps.
+            if (s.seen > 0.4f) around.presence("soul${s.i}", dt, VOICES[s.i % VOICES.size], 7.5f, 0.75f + 0.25f * near, 0.4f + 1.3f * s.i) { s.at }
             s.seen = ease(s.seen, if (up && p.y > ctx.floor + 2.2f) 0f else 1f, dt, 0.9f)
             if (keep || s.kept == 0) { System.arraycopy(s.trail, 0, s.trail, 3, (TRAIL - 1) * 3); s.kept = minOf(TRAIL, s.kept + 1) }
             s.trail[0] = p.x; s.trail[1] = p.y; s.trail[2] = p.z
@@ -248,7 +257,7 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
         smoke.begin(); veils.begin()
         smoke.eye(ctx.eye); veils.eye(ctx.eye)
         for (s in souls) if (s.seen > 0.02f && s.kept > 0) soul(s)
-        sitters.shoulders(smoke, clock)
+        sitters.shoulders(smoke, clock); sitters.mist(smoke)
         smoke.end(); veils.end()
     }
 
@@ -289,8 +298,12 @@ class Seance(private val ctx: SceneContext, private val table: BoardSet, private
 
     private companion object {
         const val SOULS = 6
+        /** What each is heard by. */
+        val VOICES = listOf(listOf("moan", "voices"), listOf("voices", "wheeze"), listOf("weep"))
         /** Nothing where it leaves the smoke, full soon after, and thinning to the end. */
         val STRAND = Ribbons.Along { k -> smooth(k / 0.22f) * kotlin.math.sqrt(1f - k) }
+        /** Two to the left of Koko and four to the right: where she stands, and sways, none of them does (she is up to 0.46 wide round x -0.17). */
+        val PLACES = listOf(Vector3(-0.42f, 0f, -0.19f), Vector3(-0.43f, 0f, -0.31f), Vector3(0.09f, 0f, -0.33f), Vector3(0.21f, 0f, -0.32f), Vector3(0.32f, 0f, -0.26f), Vector3(0.39f, 0f, -0.16f))
         const val LIGHTS = 6
         const val TRAIL = 16
         const val HEM = 11

@@ -43,6 +43,7 @@ class Skitter(private val ctx: SceneContext, private val around: Around, private
     private val pts = FloatArray(9)
     private var age = -1f
     private var fleeing = false
+    private val linger = com.jamesashley.ouija.core.Linger()
     private var blank = true
     var gentle = false
     val busy get() = age >= 0f
@@ -51,7 +52,7 @@ class Skitter(private val ctx: SceneContext, private val around: Around, private
 
     /** They come out at [heading] (radians, as the player's yaw has it) off to the side, round the feet. */
     fun bring(heading: Float) {
-        things.clear(); fleeing = false; age = 0f
+        things.clear(); fleeing = false; linger.clear(); age = 0f
         val n = if (gentle) 3 else 4 + rnd.nextInt(MOST - 3)
         val fx = ctx.eye.x; val fz = ctx.eye.z
         repeat(n) {
@@ -70,7 +71,7 @@ class Skitter(private val ctx: SceneContext, private val around: Around, private
         age += dt
         val ex = ctx.eye.x; val ez = ctx.eye.z
         // Looked at, every one of them goes at once. Left alone long enough, they go anyway.
-        if (!fleeing && (things.any { angle(Vector3(it.x, ctx.floor + 0.03f, it.z)) < SEEN } || age > STAY)) {
+        if (!fleeing && (linger.goes(dt, things.any { angle(Vector3(it.x, ctx.floor + 0.03f, it.z)) < SEEN }, ctx.slow) || age > STAY)) {
             fleeing = true
             for (t in things) { t.heading = atan2(-(t.x - ex), -(t.z - ez)) + PI.toFloat() + (rnd.nextFloat() - 0.5f) * 0.6f; t.run = 9f; t.rest = 0f }
             around.haunt("skitter")
@@ -151,6 +152,7 @@ class Reach(private val ctx: SceneContext, private val around: Around, private v
     private val pts = FloatArray(SEGS * 3)
     private var age = -1f
     private var back = false
+    private val linger = com.jamesashley.ouija.core.Linger()
     private var clock = 0f
     private var blank = true
     var gentle = false
@@ -160,7 +162,7 @@ class Reach(private val ctx: SceneContext, private val around: Around, private v
 
     /** They come up at [heading] (radians, as the player's yaw has it) beside or behind the chair. */
     fun bring(heading: Float) {
-        list.clear(); back = false; age = 0f
+        list.clear(); back = false; linger.clear(); age = 0f
         val n = if (gentle) 2 else 3 + rnd.nextInt(MOST - 2)
         repeat(n) {
             val h = heading + (rnd.nextFloat() - 0.5f) * 0.8f; val d = 0.45f + 0.35f * rnd.nextFloat()
@@ -194,7 +196,7 @@ class Reach(private val ctx: SceneContext, private val around: Around, private v
         age += dt; clock += dt
         if (!back) {
             val seen = list.any { a -> shape(a, a.out); angle(Vector3(pts[(SEGS / 2) * 3], pts[(SEGS / 2) * 3 + 1], pts[(SEGS / 2) * 3 + 2])) < SEEN || angle(Vector3(a.x, ctx.floor, a.z)) < SEEN }
-            if (seen || age > STAY) {
+            if (linger.goes(dt, seen, ctx.slow) || age > STAY) {
                 back = true
                 around.haunt("slither", if (gentle) 0.35f else 0.7f)
                 Log.i(Kit.TAG, "unseen: reach pulled back after %.1f s%s".format(age, if (seen) ", looked at" else ""))

@@ -12,9 +12,7 @@ object Deal {
         "ask" to "ab",      // lesson 2: what the board asks the player
         "behind" to "abc",  // lesson 2: what is behind them
         "want" to "abc",    // lesson 3: what it wants
-        "hole" to "ab",     // lesson 3: the eye in the wall, or the dead channel
         "past" to "abc",    // lesson 4: the first card
-        "memory" to "abc",  // lesson 5: what the candle costs
         "fire" to "abc",    // the opening: where the foxfires come from, and their colour
     )
 

@@ -26,12 +26,13 @@ class Patience {
 
     /** True when it is time to say something. [busy]: at it already, or being spoken to. [rite]: a thing for the hands. */
     fun due(dt: Float, busy: Boolean, rite: Boolean): Boolean {
-        if (busy) { still = 0f; since = 0f; return false }
+        // A thing half done and left again only stops the clock: a player who keeps trying the wrong way still hears from her.
+        if (busy) { still = 0f; if (!rite) since = 0f; return false }
         still += dt; since += dt
         val now = if (rite) still >= RITE + 10f * said || since >= MOST + 10f * said else since >= HEART + 5f * said
         if (now) { still = 0f; since = 0f; said++ }
         return now
     }
 
-    companion object { const val HEART = 6f; const val RITE = 18f; const val MOST = 40f; const val FAR = 0.05f }
+    companion object { const val HEART = 6f; const val RITE = 18f; const val MOST = 28f; const val FAR = 0.05f }
 }

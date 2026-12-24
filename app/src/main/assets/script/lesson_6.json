@@ -22,7 +22,7 @@
     {"say": "l6_wall", "text": "There go your walls. They were only ever there to hide this.", "face": "happy"},
     {"do": "punch", "to": 0.75},
     {"wait": 6},
-    {"say": "l6_room", "text": "Say bye-bye to your room. Wave, if you like. It can't see you any more.", "face": "joy"},
+    {"say": "l6_room", "text": "Say bye-bye to your room. Wave, if you like. It can't see you anymore.", "face": "joy"},
     {"do": "punch", "to": 1},
     {"wait": 7},
     {"say": "l6_gap", "text": "I left you a little piece of it, up above the stairs. I'm not a monster.", "face": "happy"},

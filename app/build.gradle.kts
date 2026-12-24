@@ -14,7 +14,7 @@ android {
         minSdk = 35
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         ndk { abiFilters.add("arm64-v8a") }
     }
     // The release key lives outside the repo; its path and passwords are in keystore.properties (git-ignored).

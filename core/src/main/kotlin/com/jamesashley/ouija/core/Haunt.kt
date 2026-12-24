@@ -14,7 +14,9 @@ object Haunt {
     data class Sound(val name: String, val from: Float, val shares: Int = 1)
 
     /** The figures, the crawling shade and the soot of the first playthrough. */
-    val FIRST = listOf("ghost", "shade")
+    val FIRST = listOf(FIGURE, "shade")
+    /** Any of the filmed figures. */
+    const val FIGURE = "ghost"
     /** What crawls about the floor at the player's feet, and what reaches up from under the chair. */
     const val SKITTER = "skitter"
     const val REACH = "reach"
@@ -32,7 +34,7 @@ object Haunt {
     /** Who stands there when the Sight is given: three, two of them never met before, in any order. */
     fun three(random: kotlin.random.Random): List<String> = WOMEN.shuffled(random).let { it.take(2) + (it.drop(2) + listOf("veil", "bent")).random(random) }.shuffled(random)
     /** Pictures made for one moment only: never met about the room. */
-    val STAGED = listOf("steps", "sit", "boy", "back", "floats", "sheet1", "sheet2", "sheet3")
+    val STAGED = listOf("squat", "shears", "pace", "steps", "sit", "boy", "back", "floats", "sheet1", "sheet2", "sheet3")
 
     /**
      * Whether she may be met in the room, in [lesson] (from 0). In the first playthrough she is outside: at the window, at the
@@ -40,15 +42,12 @@ object Haunt {
      */
     fun indoors(run: Int, lesson: Int): Boolean = run > 1 || lesson >= 7
 
-    /** What each figure is heard by, from where it stands: the [n]th time. */
-    fun voice(figure: String, n: Int): String = when (figure) {
-        "tall", "steps" -> if (n % 2 == 0) "tick" else "wet"
-        "bent" -> "tick"
-        "old", ABOVE -> "wheeze"
-        "veil" -> "moan"
-        "crawl", "creep", "shroud" -> "drag"
-        else -> "rattle"
-    }
+    /** Who has a sound of their own, made for their picture (tools/art/calls.py): two takes of each. */
+    val CALLS = listOf("tall", "crawl", "bent", "old", "veil", "widow", "bride", "hands", "sewn", "creep", "shroud", ABOVE, "sit", "lilith", "pazuzu")
+    /** What each figure is heard by, from where it stands: the [n]th time. She on the stairs is the tall one. */
+    fun voice(figure: String, n: Int): String = (if (figure == "steps") "tall" else figure).let { if (it in CALLS) "call_$it${1 + n % 2}" else "rattle" }
+    /** How often one at the edge of sight calls before it is looked at: until the Sight is given once only, and then as long as it stands there. */
+    fun calls(early: Boolean): Int = if (early) 1 else Int.MAX_VALUE
     /** One figure becoming another. */
     const val FLICKER = "flicker"
 
@@ -72,11 +71,28 @@ object Haunt {
     /** What may come at the edge of sight unbidden. Demons that followed the player are added to it elsewhere. */
     fun creatures(run: Int): List<String> = when (run.coerceIn(1, Pact.RUNS)) {
         1 -> FIRST
-        2 -> listOf(SKITTER)
-        3 -> listOf(REACH, SKITTER)
-        4 -> listOf(SKITTER, SKITTER, REACH)
-        else -> listOf(REACH, REACH, SKITTER)
+        2 -> listOf(FIGURE, FIGURE, FIGURE, SKITTER)
+        3 -> listOf(FIGURE, FIGURE, REACH, SKITTER)
+        4 -> listOf(FIGURE, FIGURE, FIGURE, SKITTER, SKITTER, REACH)
+        else -> listOf(FIGURE, FIGURE, REACH, REACH, SKITTER)
     }
+
+    /** What comes next in [run], after [last]: what crawls or reaches is never followed by the same again. */
+    fun next(run: Int, last: String?, followers: List<String>, random: kotlin.random.Random): String =
+        (creatures(run) + followers).let { all -> all.filter { it != last || it == FIGURE }.ifEmpty { all } }.random(random)
+
+    /**
+     * Which of the demons that [followed] the player may still come unbidden in this lesson, after those that [came]: each once a
+     * lesson at most. In the third playthrough Pazuzu was one draw in three, and came fifteen times in seven lessons.
+     */
+    fun due(followed: List<String>, came: Set<String>): List<String> = followed.filter { it !in came }
+
+    /** The one [ABOVE] does not come again until this many others have. */
+    const val APART = 4
+    /** Where a player's facts keep the lesson she last came in. */
+    const val CAME = "witch"
+    /** Whether she may come in [lesson], having [last] come in that one (null: not in this playthrough): once a lesson at most, never two lessons running. */
+    fun overhead(lesson: Int, last: Int?): Boolean = last == null || lesson !in last..last + 1
 
     /** The sounds' dread in [run], from the lesson's own [dread]: later playthroughs start sooner and come on stronger. */
     fun dread(run: Int, dread: Float): Float = if (dread <= 0f) 0f else (dread + 0.07f * (run.coerceIn(1, Pact.RUNS) - 1)).coerceAtMost(1f)
@@ -86,6 +102,12 @@ object Haunt {
 
     /** Of the sounds the room would make, what share is heard: a new player has half of them between the first stamp and the second. */
     fun share(run: Int, stamps: Int): Float = if (run <= 1 && stamps == 1) 0.5f else 1f
+
+    /**
+     * Seconds that a figure at the edge of sight goes on standing there once it is looked at. From the third playthrough on a
+     * quarter of a second for each stamp on the card; before that it is gone at a glance.
+     */
+    fun linger(run: Int, stamps: Int): Float = if (run >= 3) 0.25f * stamps else 0f
 
     /**
      * Until the Sight is given a new player should wonder whether there was anything at all. How many may come unbidden in the
@@ -116,5 +138,5 @@ object Haunt {
     fun loud(run: Int): Float = 1f + 0.08f * (run.coerceIn(1, Pact.RUNS) - 1)
 
     /** Every sound any playthrough may make: each must be a file in assets/sfx3d. */
-    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet() + listOf("tick", "wet", "wheeze", "moan", "drag", "rattle", FLICKER, "pound", "bend", "riser", "shock1", "shock2", "shock3", "shock4", "shock5", "whirl")
+    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet() + CALLS.flatMap { listOf(voice(it, 0), voice(it, 1)) } + listOf("tick", "wet", "wheeze", "moan", "drag", "tread1", "tread2", "sleeve1", "sleeve2", "rush1", "rush2", "rush3", "robe1", "robe2", "lion1", "lion2", "lion3", "lion_roar", "lion_roar2", "lion_roar3", "hoof1", "hoof2", "hoof3", "hoof4", "rattle", FLICKER, "pound", "bend", "riser", "shock1", "shock2", "shock3", "shock4", "shock5", "whirl")
 }

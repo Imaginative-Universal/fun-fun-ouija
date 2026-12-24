@@ -19,6 +19,7 @@ import com.jamesashley.ouija.kit.scene.flat
 import com.jamesashley.ouija.kit.scene.meshEntity
 import com.jamesashley.ouija.kit.scene.move
 import com.jamesashley.ouija.kit.scene.place
+import com.jamesashley.ouija.kit.scene.roomBehind
 import com.jamesashley.ouija.kit.scene.smooth
 import com.jamesashley.ouija.kit.scene.yawQuat
 import com.jamesashley.ouija.unseen.Ghosts
@@ -54,6 +55,8 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
     private var bird: Ghosts.Film? = null
     private var her: Ghosts.Film? = null
     private var here = 0f
+    /** How much light there is on those who look on, 0 to 1: in a fight they are only shapes in the dark. */
+    var shade = 1f
     private var watching = false
     private var fleeing = -1f
     private var clock = 0f
@@ -117,9 +120,7 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
         val oval = FloatArray(64) { i -> val a = TAU * i / 64; 1f / hypot(cos(a) / 0.40f, sin(a) / 0.86f) }
         val glass = Vector3(-1.45f, 1.02f, -1.05f); val door = Vector3(1.45f, 0.95f, -1.10f)
         val m = hole(glass, turned(glass), 1f, 0, oval)
-        ctx.scope.launch {
-            picture("parlour_grey")?.let { t -> m.world.addChild(meshEntity("openings-grey", flat().apply { setBaseColorTexture(t) }) { card(6.6f, 4.8f, 0f, 0.1f, -3.2f) }) }
-        }
+        m.world.addChild(roomBehind("openings-room", 0.6f).place(Vector3(0f, 0f, 0f)))
         val w = hole(door, turned(door), 1f, 0, Breach.rect(0.39f, 0.92f)).world
         ctx.scope.launch { Beyond.picture()?.let { Beyond.strips(w, it) } }
         bird = ghosts.film(2.0f, -31f)?.also { it.stand() }
@@ -144,12 +145,15 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
     /** [laps]: he is about, though they have not come to look on yet. */
     fun began(laps: Boolean) { this.laps = laps; lap = 25f; if (laps) ctx.scope.launch { buer.load() } }
     fun clear() {
-        watching = false; laps = false; fleeing = -1f; here = 0f; buer.clear()
+        watching = false; laps = false; fleeing = -1f; here = 0f; buer.leave()
         for (f in listOfNotNull(bird, her)) { f.hide(); f.update(0f); f.entity.removeFromParent() }
         bird = null; her = null
         for (h in holes) h.breach.root.removeFromParent()
         holes.clear()
     }
+
+    private val linger = com.jamesashley.ouija.core.Linger()
+    private fun slow() = ctx.slow
 
     fun update(dt: Float) {
         clock += dt
@@ -160,7 +164,7 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
         if (laps && !watching) {
             lap -= dt
             if (lap < 0f) { lap = 45f; buer.lap(2.35f, table.yaw, SMALL); Log.i(Kit.TAG, "openings: he rolls by") }
-            buer.at?.let { if (angle(it) < 20f || lap < 33f) buer.banish() }
+            buer.at?.let { if (linger.goes(dt, angle(it) < 20f, slow()) || lap < 33f) { linger.clear(); buer.banish() } }
         }
         buer.update(dt)
         if (fleeing >= 0f) { fleeing += dt; if (fleeing > 4.5f) watching = false }
@@ -171,11 +175,13 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
             // Back under the hatch, and up.
             val p = table.world(Vector3(-0.95f + 1.25f * away, ctx.floor - table.at.y + 2.2f * away * away, -1.95f + 0.5f * away))
             look(f, f.name == "pazuzu") { f.entity.move(p, ctx.facing(p)) }
+            if (f.opacity > 0.3f) around.presence("bird", dt, listOf("wings", "wheeze"), 8f, 0.6f, 1f) { table.world(Vector3(-0.95f, 0f, -1.95f)).let { Vector3(it.x, ctx.floor + 1.5f, it.z) } }
             f.update(dt)
         }
         her?.let { f ->
             if (f.name != "lilith" && ghosts.has("lilith")) f.wear("lilith")
             look(f, f.name == "lilith") { f.entity.move(Vector3(0.05f, -1.0f, -0.65f - 2.2f * away)) }
+            if (f.opacity > 0.3f) around.presence("her", dt, listOf("hum", "click"), 9f, 0.6f, 4f) { table.world(Vector3(-1.45f, 0f, -1.05f)).let { Vector3(it.x, ctx.floor + 1.5f, it.z) } }
             f.update(dt)
         }
         val any = holes.any { it.breach.open > 0.02f }
@@ -191,7 +197,7 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
     }
 
     private fun look(f: Ghosts.Film, ready: Boolean, put: () -> Unit) {
-        f.soft = gentle(); f.gain = 0.7f
+        f.soft = gentle(); f.gain = 0.7f * shade
         if (ready && here > 0.01f) { f.opacity = here; put() } else f.hide()
     }
 

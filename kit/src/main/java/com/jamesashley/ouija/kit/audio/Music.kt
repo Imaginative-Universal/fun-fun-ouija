@@ -21,7 +21,8 @@ class Music(private val context: Context) {
      */
     fun update(dt: Float, track: String?, speaking: Boolean, hold: Boolean) {
         if (track != null && decks.none { it.name == track }) start(track)
-        val k = (dt / FADE_S).coerceAtMost(1f)
+        // A fight does not steal in.
+        val k = (dt / if (track?.startsWith("fight") == true) 0.8f else FADE_S).coerceAtMost(1f)
         duck += ((if (speaking) DUCK else 1f) * (if (hold) 0.6f else 1f) - duck) * (dt * 4f).coerceAtMost(1f)
         val it = decks.iterator()
         while (it.hasNext()) {

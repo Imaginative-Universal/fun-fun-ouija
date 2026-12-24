@@ -91,6 +91,8 @@ class Breach(parent: Entity, at: Vector3, facing: Quat, private val radius: Floa
 
     fun open() { target = 1f }
     fun close() { target = 0f }
+    /** Gone at once, for one that has the same behind it as in it: closing, its edge would be seen. */
+    fun vanish() { target = 0f; if (open > 0f) { open = 0.0001f; update(1f) } }
 
     fun update(dt: Float) {
         if (open == target) return

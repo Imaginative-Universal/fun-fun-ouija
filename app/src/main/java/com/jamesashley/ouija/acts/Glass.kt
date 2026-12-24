@@ -2,13 +2,8 @@ package com.jamesashley.ouija.acts
 
 import com.jamesashley.ouija.core.Poke
 import android.util.Log
-import com.jamesashley.ouija.kit.scene.card
-import com.jamesashley.ouija.kit.scene.flat
-import com.pico.spatial.core.ecs.LoadType
-import com.pico.spatial.core.ecs.resource.TextureResource
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import com.pico.spatial.core.math.Vector2
+import com.jamesashley.ouija.kit.scene.roomBehind
+import com.jamesashley.ouija.kit.scene.silver
 import com.jamesashley.ouija.audio.Around
 import com.jamesashley.ouija.audio.Sounds
 import com.jamesashley.ouija.board.BoardSet
@@ -18,6 +13,8 @@ import com.jamesashley.ouija.core.Beat
 import com.jamesashley.ouija.core.Lesson
 import com.jamesashley.ouija.kit.Kit
 import com.jamesashley.ouija.kit.SceneContext
+import com.jamesashley.ouija.kit.platform.FakePose
+import com.jamesashley.ouija.kit.platform.HandPose
 import com.jamesashley.ouija.kit.platform.Joint
 import com.jamesashley.ouija.kit.scene.Facets
 import com.jamesashley.ouija.kit.scene.Fracture
@@ -30,6 +27,12 @@ import com.jamesashley.ouija.kit.scene.Shaders
 import com.jamesashley.ouija.kit.scene.Shard
 import com.jamesashley.ouija.kit.scene.TAU
 import com.jamesashley.ouija.kit.scene.X_AXIS
+import com.jamesashley.ouija.kit.scene.Z_AXIS
+import com.jamesashley.ouija.kit.scene.len
+import com.jamesashley.ouija.kit.scene.minus
+import com.jamesashley.ouija.kit.scene.normalized
+import com.jamesashley.ouija.kit.scene.pickableSphere
+import com.jamesashley.ouija.kit.scene.times
 import com.jamesashley.ouija.kit.scene.ease
 import com.jamesashley.ouija.kit.scene.glow
 import com.jamesashley.ouija.kit.scene.meshEntity
@@ -45,7 +48,6 @@ import com.pico.spatial.core.ecs.EnvironmentLightingSettingsComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.PhysicallyBasedMaterial
-import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
@@ -53,15 +55,18 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 
 /**
- * The third playthrough's mirror: it stands on the table and shows a room with somebody in it, and no player. Each time
+ * The third playthrough's mirror: it stands on the table and shows the player's own room, with somebody in their place. Each time
  * a hand is laid on the glass she has come nearer, but she is never seen to move. At the sixth it cracks; later it
- * bursts, and she is in the pieces. The way glass breaks is Arcana Lab's (its mirrors); the rest is ours.
+ * bursts, and she is in two of the pieces. The small ones are chrome, which shows the player's own room, and they can be taken
+ * between finger and thumb and turned. The way glass breaks is Arcana Lab's (its mirrors); the rest is ours.
  * [angle]: degrees of a point from the line of sight.
  */
 class Glass(private val ctx: SceneContext, private val table: BoardSet, private val sounds: Sounds, private val around: Around, private val ghosts: Ghosts,
@@ -79,12 +84,26 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     private inner class Piece(seed: Int, val a: Float, val up: Float, val away: Float) {
         val hole = Breach(ctx.root, PARKED, Quat.identity(), 0.15f, seed)
         val film = ghosts.film(TALL, -27f)?.also { hole.world.addChild(it.entity) }
-        init { dress(hole.world, 1.2f) }
+        init { hole.world.addChild(roomBehind("glass-piece-room", 0.8f).place(Vector3(0f, 0f, 0f))) }
     }
     private val pieces = ArrayList<Piece>()
 
     private val broken = Fracture(33)
-    private class Bit(val s: Shard, val body: Entity) { var from = PARKED; val a = TAU * s.phase / TAU; val r = 0.95f + 1.6f * abs(s.drift) * 5f }
+    private class Bit(val s: Shard, val body: Entity) {
+        var from = PARKED; val r = 0.95f + 1.6f * abs(s.drift) * 5f
+        var at = PARKED
+        /** How it has been turned, about its own face, upright and level, and how it is asked to be; [held]: brought nearer. */
+        var turn = 0f; var turnTo = 0f; var yaw = 0f; var yawTo = 0f; var pitch = 0f; var pitchTo = 0f; var held = 0f
+    }
+    /** What each hand has hold of, or -1. */
+    private val grab = intArrayOf(-1, -1)
+    private val twist = FloatArray(2)
+    private val palm = arrayOf(PARKED, PARKED)
+    private val loose = FloatArray(2)
+    private var chime = 0f
+    /** Radians turned since it was asked for, and seconds. */
+    private var turned = 0f
+    private var asked = 0f
     private val bits = ArrayList<Bit>()
     private val glitter = Glitter()
     private val rnd = Random(31)
@@ -115,7 +134,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     private var fake = 0f
 
     init {
-        dress(glass.world, 1.4f)
+        glass.world.addChild(roomBehind("glass-room", 0.8f).place(Vector3(0f, 0f, 0f)))
         her?.let { glass.world.addChild(it.entity) }
         shroud = Shroud(ctx, "glass", -28.5f, -27.5f, glass.world)
         glass.root.addChild(meshEntity("glass-frame", PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
@@ -134,45 +153,16 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
         ctx.wear(dust.mesh, Shaders.params("Mote")?.material, -22f)
     }
 
-    /** A room nobody has tidied: grey walls, a floor, and a door standing a little open on something lighter. */
-    private fun dress(world: Entity, wide: Float) {
-        fun skin(k: Float) = UnlitMaterial.create().apply { setBaseColor(Color4(0.060f * k, 0.068f * k, 0.078f * k, 1f)); setCullingMode(MaterialCullingMode.NONE) }
-        val lo = -1.62f; val hi = 0.95f; val far = -3.2f
-        world.addChild(meshEntity("glass-back", skin(0.8f)) { quad(Vector3(-wide, lo, far), Vector3(wide, lo, far), Vector3(wide, hi, far), Vector3(-wide, hi, far)) })
-        world.addChild(meshEntity("glass-sides", skin(0.5f)) { for (s in floatArrayOf(-wide, wide)) quad(Vector3(s, lo, 0f), Vector3(s, lo, far), Vector3(s, hi, far), Vector3(s, hi, 0f)) })
-        world.addChild(meshEntity("glass-floor", skin(0.32f)) { quad(Vector3(-wide, lo, 0f), Vector3(wide, lo, 0f), Vector3(wide, lo, far), Vector3(-wide, lo, far)) })
-        world.addChild(meshEntity("glass-ceiling", skin(0.22f)) { quad(Vector3(-wide, hi, 0f), Vector3(wide, hi, 0f), Vector3(wide, hi, far), Vector3(-wide, hi, far)) })
-        world.addChild(meshEntity("glass-door", skin(0.18f)) { quad(Vector3(-0.95f, lo, far + 0.01f), Vector3(-0.25f, lo, far + 0.01f), Vector3(-0.25f, 0.38f, far + 0.01f), Vector3(-0.95f, 0.38f, far + 0.01f)) })
-        world.addChild(meshEntity("glass-gap", skin(3.2f)) { quad(Vector3(-0.29f, lo, far + 0.02f), Vector3(-0.25f, lo, far + 0.02f), Vector3(-0.25f, 0.38f, far + 0.02f), Vector3(-0.29f, 0.38f, far + 0.02f)) })
-    }
-
     override val atWork get() = working > 0f
     override val tall get() = shown && burst < 0f
-
-    private suspend fun picture(name: String): TextureResource? = withContext(Dispatchers.IO) { runCatching { TextureResource.load("breach/$name.jpg", LoadType.FROM_ASSETS).also { it.toGlobal() } } }
-        .onFailure { Log.w(Kit.TAG, "glass: no $name ($it)") }.getOrNull()
 
     override suspend fun make() {
         pieces += Piece(5, 0.95f, 0.02f, 1.05f); delay(20)
         pieces += Piece(9, -1.10f, 0.12f, 1.15f); delay(20)
-        val room = picture("parlour")
-        picture("parlour_grey")?.let { t -> for (p in pieces) p.hole.world.addChild(meshEntity("glass-grey", flat().apply { setBaseColorTexture(t) }) { card(6.6f, 4.8f, 0f, 0.1f, -3.15f) }) }
-        val chrome = PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color4(0.80f, 0.86f, 0.92f, 1f)); setMetallic(1f); setRoughness(0.06f) }
+        val chrome = silver()
         for ((i, s) in broken.shards.sortedByDescending { it.area }.take(BITS).withIndex()) {
-            val e = meshEntity("glass-bit$i", chrome, s.solid(false)); e.components.set(EnvironmentLightingSettingsComponent(0.6f))
-            // Each still has its own part of a room in it: the player's, and not as it is.
-            room?.let { t ->
-                val u = 0.22f + 0.56f * ((i * 0.618f) % 1f); val v = 0.30f + 0.40f * ((i * 0.377f) % 1f)
-                e.addChild(meshEntity("glass-bit-face$i", flat().apply { setBaseColorTexture(t); setBaseColor(Color4(0.62f, 0.72f, 0.80f, 1f)) }) {
-                    val q = 1f - s.bevel; val h = s.thick / 2 + 0.0004f
-                    fun at(k: Int, z: Float) = Vector3(s.px[k] * q, s.py[k] * q, z)
-                    fun uv(k: Int, way: Float) = Vector2(u + way * s.px[k] * 1.5f, v + s.py[k] * 2f)
-                    for (k in 1 until s.n - 1) {
-                        quadUv(at(0, h), at(k, h), at(k + 1, h), at(0, h), uv(0, 1f), uv(k, 1f), uv(k + 1, 1f), uv(0, 1f))
-                        quadUv(at(0, -h), at(k + 1, -h), at(k, -h), at(0, -h), uv(0, -1f), uv(k + 1, -1f), uv(k, -1f), uv(0, -1f))
-                    }
-                })
-            }
+            val e = meshEntity("glass-bit$i", chrome, s.solid(false)); e.components.set(EnvironmentLightingSettingsComponent(1f))
+            pickableSphere(e, (s.reach * 1.2f).coerceAtLeast(0.05f))
             ctx.root.addChild(e.place(PARKED)); bits += Bit(s, e)
             delay(12)
         }
@@ -208,6 +198,8 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     }
 
     override fun rite(b: Beat, dt: Float): Boolean? {
+        // As long as they like, up to a point: it is there to be played with, not to be passed.
+        if (b.what == "shards") { asked += dt; return burst < 0f || turned > b.num("turn", 5f) && grab.all { it < 0 } || asked > b.num("seconds", 30f) }
         if (b.what != "glass") return null
         if (pinched.take()) { laid(null); return true }
         val on = (0..1).firstOrNull { k -> listOf(Joint.PALM, Joint.tip(0), Joint.tip(1)).any { j -> ctx.jointPos[k * Joint.N + j]?.let { p -> on(local(p)) } == true } }
@@ -233,6 +225,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     }
 
     override fun auto(b: Beat, dt: Float): Boolean {
+        if (b.what == "shards") { fakeTurn(dt); return true }
         if (b.what != "glass") return false
         fake += dt
         // Away first, then on it.
@@ -241,11 +234,62 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
         return true
     }
 
-    override fun pinch(e: Entity): Boolean { if (e != touch || !shown) return false; pinched.set(); return true }
+    /** The piece nearest the line from the eye along [dir], within [limit] radians, or -1. */
+    private fun pointed(dir: Vector3, limit: Float): Int {
+        var best = -1; var least = limit
+        for ((i, b) in bits.withIndex()) { val a = HandPose.angle(b.at - ctx.eye, dir); if (a < least) { least = a; best = i } }
+        return best
+    }
+
+    /** Pinch, and it comes nearer; twist the wrist and it turns in the hand, move the hand and it turns that way. Arcana Lab's. */
+    private fun hands(dt: Float) {
+        for (k in 0..1) {
+            val p = ctx.poses[k]
+            if (!p.tracked || burst < 2.6f) { grab[k] = -1; continue }
+            val pinched = max(p.pinch[0], p.pinch[1])
+            if (grab[k] < 0) {
+                if (pinched < 0.75f) continue
+                val i = pointed((p.indexTip ?: p.palm) - ctx.eye, 0.30f); if (i < 0 || i == grab[1 - k]) continue
+                grab[k] = i; twist[k] = p.twistTotal; palm[k] = p.palm; loose[k] = 0f; sounds.glint()
+                Log.i(Kit.TAG, "glass: hand $k has piece $i")
+            }
+            loose[k] = if (pinched < 0.5f) loose[k] + dt else 0f
+            val b = bits[grab[k]]
+            if (loose[k] > 0.15f) { Log.i(Kit.TAG, "glass: hand $k lets it go, turned %.1f in all".format(turned)); grab[k] = -1; continue }
+            working = 0.3f
+            val by = p.twistTotal - twist[k]; twist[k] = p.twistTotal; val d = p.palm - palm[k]; palm[k] = p.palm
+            if (abs(by) > 0.6f || d.len() > 0.2f) continue            // the tracker jumped
+            val f = b.at - ctx.eye; val l = hypot(f.x, f.z).coerceAtLeast(0.01f); val right = (d.x * -f.z + d.z * f.x) / l
+            spin(b, (if (k == 1) -by else by) * 1.7f, right * 7f, -d.y * 7f)
+        }
+    }
+
+    private fun spin(b: Bit, a: Float, yaw: Float, pitch: Float) {
+        b.turnTo += a; b.yawTo += yaw; b.pitchTo = (b.pitchTo + pitch).coerceIn(-1.3f, 1.3f)
+        val by = abs(a) + abs(yaw) + abs(pitch); turned += by; chime += by
+        if (chime > 0.45f) { chime = 0f; sounds.glint() }
+    }
+
+    /** For a run with no player: takes the piece nearest straight ahead, twists it, and draws it aside. */
+    private fun fakeTurn(dt: Float) {
+        fake += dt
+        val b = bits.getOrNull(pointed(ctx.look, 9f)) ?: return
+        val d = (b.at - ctx.eye).normalized(); val s = smooth((fake - 2.5f) / 2f)
+        val p = FakePose.pinch(ctx.eye + d * 0.45f + Vector3(0.10f * s, -0.05f, 0.16f)).also { it.touchK = if (fake in 0.8f..7f) 1f else 0f; it.yaw = atan2(-d.x, -d.z); it.roll = 0.9f * sin((fake - 0.8f).coerceAtLeast(0f) * 1.4f) }
+        ctx.fake[1] = p
+        if (fake > 9f) fake = 0f
+    }
+
+    override fun pinch(e: Entity): Boolean {
+        val b = bits.firstOrNull { it.body == e }
+        // By the eyes and a pinch, with no hand to follow: it turns by itself.
+        if (b != null) { if (burst > 2.6f && ctx.poses.none { it.tracked }) spin(b, 0.6f, 1.5f, 0f); return burst > 2.6f }
+        if (e != touch || !shown) return false; pinched.set(); return true }
 
     private fun shatter() {
         if (burst >= 0f) return
-        burst = 0f; glass.close()
+        burst = 0f; glass.close(); turned = 0f; asked = 0f; fake = 0f; grab.fill(-1)
+        for (b in bits) { b.turn = 0f; b.turnTo = 0f; b.yaw = 0f; b.yawTo = 0f; b.pitch = 0f; b.pitchTo = 0f; b.held = 0f }
         sounds.play("crack", if (gentle()) 0.5f else 1f, table.world(AT)); sounds.play("tear", 0.4f, table.world(AT))
         for (b in bits) b.from = room(Vector3(b.s.cx * SX, b.s.cy * SY, 0f))
         repeat(if (gentle()) 160 else 420) {
@@ -291,6 +335,7 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
     /** The pieces hang round the player and turn; she is in the two that are large enough, and only there. */
     private fun hang(dt: Float) {
         val k = smooth(burst / 2.4f)
+        hands(dt)
         for ((i, b) in bits.withIndex()) {
             // All round but for straight ahead, where the table is.
             val a = table.yaw + 0.65f + (TAU - 1.3f) * i / bits.size + 0.04f * sin(clock * 0.2f + i)
@@ -298,7 +343,13 @@ class Glass(private val ctx: SceneContext, private val table: BoardSet, private 
             val to = Vector3(ctx.eye.x - sin(a) * b.r, y, ctx.eye.z - cos(a) * b.r)
             val bow = 0.25f * sin(PI.toFloat() * k)
             val p = Vector3(b.from.x + (to.x - b.from.x) * k, b.from.y + (to.y - b.from.y) * k + bow, b.from.z + (to.z - b.from.z) * k)
-            b.body.move(p, yawQuat(atan2(ctx.eye.x - p.x, ctx.eye.z - p.z) + 0.5f * sin(clock * 0.3f + b.s.phase)) * Quat(b.s.tiltAxis, b.s.tilt + 2.5f * (1f - k)), 1.1f)
+            // In the hand it is near, square to the eye and larger; let go, it drifts back and keeps the turn it was given.
+            b.held = ease(b.held, if (i == grab[0] || i == grab[1]) 1f else 0f, dt, if (i == grab[0] || i == grab[1]) 0.25f else 0.9f)
+            val h = b.held; val far = (p - ctx.eye).len().coerceAtLeast(0.01f)
+            b.at = ctx.eye + (p - ctx.eye) * ((far + (0.62f.coerceAtMost(far) - far) * h) / far)
+            b.turn = ease(b.turn, b.turnTo, dt, 0.12f); b.yaw = ease(b.yaw, b.yawTo, dt, 0.12f); b.pitch = ease(b.pitch, b.pitchTo, dt, 0.12f)
+            b.body.move(b.at, yawQuat(atan2(ctx.eye.x - b.at.x, ctx.eye.z - b.at.z) + 0.5f * (1f - h) * sin(clock * 0.3f + b.s.phase) + b.yaw) * Quat(X_AXIS, b.pitch) * Quat(Z_AXIS, b.turn) *
+                Quat(b.s.tiltAxis, b.s.tilt * (1f - 0.6f * h) + 2.5f * (1f - k)), 1.1f + 0.5f * h)
         }
         for ((i, p) in pieces.withIndex()) {
             if (burst > 1.2f && p.hole.open == 0f) p.hole.open()

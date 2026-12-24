@@ -20,7 +20,7 @@
     {"say": "r3_l2_friend", "text": "Let's try a nice one. Friend!", "face": "happy"},
     {"spell": "MIRROR"},
     {"say": "r3_l2_mirror", "text": "It isn't even trying. Somebody's got the other side of the heart, and they won't let go.", "face": "stern"},
-    {"say": "r3_l2_q", "text": "You try. When you go past a mirror at night, do you look in it? Slide to yes or no.", "face": "happy"},
+    {"say": "r3_l2_q", "text": "You try. When you go past a mirror at night, do you look in it? Slide to yes or no.", "spoken": "YOU try. When you go past a mirror at night, do you look in it? Slide to yes or no.", "face": "happy"},
     {"steer": "looks", "answers": "YES|NO"},
     {"say": "r3_l2_looks_yes", "text": "So does she. I mean, so does everybody.", "face": "stern", "if": "looks=YES"},
     {"say": "r3_l2_looks_no", "text": "That's clever. You always walk past with your head down. I've noticed.", "face": "happy", "if": "looks=NO"},

@@ -8,7 +8,7 @@
   "beats": [
     {"do": "koko_enter"},
     {"say": "r5_l1_hello", "text": "Oh, it's you! Good. Did you shut the door behind you? All the way?", "face": "joy"},
-    {"say": "r5_l1_game", "text": "It's only a game, the same as always. We'll play it quite quickly today.", "face": "happy"},
+    {"say": "r5_l1_game", "text": "It's only a game, the same as always. We'll play it pretty fast today.", "face": "happy"},
     {"do": "board_in"},
     {"say": "r5_l1_hand", "text": "Hand on the little heart. You know how. You've done it four times.", "face": "happy"},
     {"rite": "touch"},
@@ -23,7 +23,7 @@
     {"do": "knock"},
     {"wait": 2},
     {"say": "r5_l1_knock", "text": "That isn't one of mine.", "face": "stern"},
-    {"say": "r5_l1_ask", "text": "You've got ears. Have you got a dog? Slide to yes or no. It's only for the form.", "face": "stern"},
+    {"say": "r5_l1_ask", "text": "You've got ears. Do you have a dog? I'm just asking. Slide to yes or no.", "face": "stern"},
     {"steer": "dog", "answers": "YES|NO"},
     {"say": "r5_l1_dog_yes", "text": "Oh. Is it in the house? Is it in this room?", "face": "stern", "if": "dog=YES"},
     {"say": "r5_l1_dog_no", "text": "Good. That's good. Then what did I hear?", "face": "stern", "if": "dog=NO"},

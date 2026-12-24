@@ -11,7 +11,7 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[2]
 SRC, OUT = ROOT / "media/ghost", ROOT / "app/src/main/assets/ghost"
 OUT.mkdir(parents=True, exist_ok=True)
-SHEETS = {"tall": (6, 4), "near": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6), "creep": (4, 6), "shroud": (4, 6), "boy": (4, 6), "pace": (6, 4), "sit": (6, 4), "shears": (6, 4), "witch": (4, 6), "floats": (4, 6), "widow": (6, 4), "bride": (6, 4), "hands": (6, 4), "sewn": (6, 4)}
+SHEETS = {"tall": (6, 4), "near": (6, 4), "walk": (6, 4), "old": (6, 4), "veil": (6, 4), "bent": (6, 4), "lilith": (6, 4), "pazuzu": (6, 4), "crawl": (4, 6), "creep": (4, 6), "shroud": (4, 6), "boy": (4, 6), "squat": (4, 6), "pace": (6, 4), "sit": (6, 4), "shears": (6, 4), "witch": (4, 6), "floats": (4, 6), "widow": (6, 4), "bride": (6, 4), "hands": (6, 4), "sewn": (6, 4)}
 # Pictures that hold still: one cell, made straight from media/ghost/<name>.png. The chair under a dust sheet, three times
 # (sheet1 and sheet3 are edits of sheet2: "cover the head", "the sheet has slipped into the lap"), and a man seen from behind.
 STILLS = ("back", "sheet1", "sheet2", "sheet3")
