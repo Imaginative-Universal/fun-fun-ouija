@@ -878,6 +878,23 @@ class CoreTest {
         assertTrue("gone at the clap", SetOut.before(l, clap + 1, emptyMap()).none { it.what == "coin" })
     }
 
+    /** Quit during her goodbye and come back: whoever fled is gone, the doors are shut, and nobody has to be beaten twice. */
+    @Test fun aWonFightStaysWon() {
+        val dir = java.io.File("../app/src/main/assets/script/r5")
+        fun at(n: Int, id: String): List<String> {
+            val l = Lesson.parse(dir.resolve("lesson_$n.json").readText()); val i = l.beats.indexOfFirst { it.what == id }
+            assertTrue(id, i > 0); return SetOut.before(l, i, emptyMap()).map { it.what }
+        }
+        assertEquals(listOf("openings", "attend", "arms", "foe"), at(7, "r5_l7_him"))
+        assertEquals(listOf("openings", "attend", "arms", "foe", "fight"), at(7, "r5_l7_eat"))
+        assertEquals(listOf("openings", "attend", "arms"), at(7, "r5_l7_gone"))
+        assertEquals(listOf("openings", "attend", "arms", "foe"), at(8, "r5_l8_taught"))
+        assertEquals(listOf("openings", "attend", "arms", "foe", "fight"), at(8, "r5_l8_held"))
+        assertEquals(listOf("openings", "arms", "foe", "fight", "give_back"), at(8, "r5_l8_flee"))
+        assertEquals(listOf("arms", "foe", "fight", "give_back"), at(8, "r5_l8_word"))
+        assertTrue(Duel.beaten(Duel.KOKO).let { it.won && it.left == 0f && it.update(1f) == null })
+    }
+
     @Test fun aLessonTakenUpPartWayIsSetOutAsItWas() {
         val l = lesson("""{"do":"board_out"},{"say":"a","text":"x"},{"do":"board_in","if":"seen"},{"say":"b","text":"y"}""")
         assertEquals(null, Runner.last(l, 0, emptyMap(), "board_in", "board_out"))

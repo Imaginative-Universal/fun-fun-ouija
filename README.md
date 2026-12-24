@@ -83,7 +83,7 @@ The PICO emulator (PICO OS 6 Spatial) runs the game, but it has no hands, no eye
 
 ## How it was made
 
-Built with Claude Code (Anthropic, Claude Opus models) as the coding agent, to the owner's direction and after rounds
+Built with Claude Code (Anthropic; Claude Fable 5.2 for the first plan, Claude Opus 5.5 and 5.6 for the build) as the coding agent, to the owner's direction and after rounds
 of play by the owner and testers. AI tools used:
 
 - **Claude Code**: the code, drafts of the script, the shader graphs, the Blender scripts, testing on the emulator.
