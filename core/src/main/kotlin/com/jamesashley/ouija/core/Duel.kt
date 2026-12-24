@@ -117,6 +117,8 @@ class Duel(private val needs: List<Spell>, private val gentle: Boolean = false, 
         const val TURN = 4.2f
         /** How much of its strength for the round it has back once a player is spent. */
         const val MENDS = 0.4f
+        /** One that was won before the player went away. */
+        fun beaten(needs: List<Spell>) = Duel(needs).also { it.round = needs.size; it.foe = 0f; it.go(Mood.BEATEN) }
         /** The Inugami, and then Koko, who taught them. */
         val DOG = listOf(Spell.BOLT, Spell.SIGIL, Spell.SALT)
         val KOKO = listOf(Spell.BOLT, Spell.SALT, Spell.WARD, Spell.SIGIL)

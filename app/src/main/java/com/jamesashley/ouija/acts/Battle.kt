@@ -117,8 +117,16 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
         if (l.beats.any { it.what == "foe" }) ctx.scope.launch { beast.load() }
         arms.salt = l.beats.any { it.text("with") == "salt" || it.what == "fight" }
         if (l.beats.any { it.what == "openings" }) openings.make()
-        // Taken up part way through, the doors already stand open.
-        if (l.beats.any { it.what == "foe" }) { openings.open(4); openings.attend() }
+    }
+
+    /** Taken up after a fight, it is won, and what she gave back is given: the foe does not get up again. */
+    override fun redo(b: Beat): Boolean {
+        when (b.what) {
+            "fight" -> { come(b.text("who")); duel = Duel.beaten(if (foe == "koko") Duel.KOKO else Duel.DOG); fell = HUSH + 1f }
+            "give_back" -> { given = true; herself(false) }
+            else -> return super.redo(b)
+        }
+        return true
     }
 
     override fun perform(b: Beat): Boolean {

@@ -15,7 +15,7 @@ object SetOut {
         "glass_in", "glass", "glass_crack", "glass_burst", "tall_glass", "through", "look_away", "her_near", "her_wake",
         "leaves", "lay", "door_open", "plain", "wheel", "wake_buer",
         "chart_in", "star", "house", "wrong_star", "star_near",
-        "arms", "practice", "openings", "attend", "foe", "koko_burn",
+        "arms", "practice", "openings", "attend", "foe", "fight", "give_back", "koko_burn",
         "box_in", "reflect", "doll_in", "doll_face", "pin", "doll_turn",
     )
     /** What each of these does away with, of all that came before it. */
@@ -30,9 +30,9 @@ object SetOut {
         "seance_out" to setOf("seance", "kindle", "souls", "souls_near", "lift"),
         "through" to setOf("through"), "plain" to setOf("plain"), "wheel" to setOf("wheel"),
         "chart_out" to setOf("chart_in", "star", "house", "wrong_star", "star_near"),
-        "arms_out" to setOf("arms"), "practice_out" to setOf("practice"), "foe_out" to setOf("foe"),
+        "arms_out" to setOf("arms"), "practice_out" to setOf("practice"), "foe_out" to setOf("foe", "fight"),
         "doll_out" to setOf("doll_in", "doll_face", "pin", "doll_turn"), "box_out" to setOf("box_in", "reflect"),
-        "openings" to setOf("openings"), "openings_close" to setOf("openings", "attend"), "flee" to setOf("attend"), "koko_burn" to setOf("foe"),
+        "openings" to setOf("openings"), "openings_close" to setOf("openings", "attend"), "flee" to setOf("attend"), "koko_burn" to setOf("foe", "fight", "give_back"),
         // All of it undone: only the toy is left.
         "forget" to LASTING,
     )
