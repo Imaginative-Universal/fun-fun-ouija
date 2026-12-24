@@ -3691,10 +3691,11 @@
   "item": "p45ILyYCLmtk5uf5aBeg"
  },
  "r4_l5_game": {
-  "text": "You know this is just a game, right? He doesn't.",
+  "text": "You know this is just a game, right? HE doesn't.",
   "score": 1.0,
-  "heard": "You know, this is just a game, right? He doesn't-",
-  "item": "tRoZipjO2IQPOGKUgsac"
+  "heard": "You know this is just a game, right? He doesn't-",
+  "item": "BkshEO1KueUnrq9dFZ8v",
+  "edit": "from 2.19 s: pitch x0.76, level x0.72, so that the weight is on He"
  },
  "r4_l6_game": {
   "text": "You know this is just a game, right? So you won't be needing the walls.",

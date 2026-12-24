@@ -28,7 +28,7 @@
     {"do": "star_near"},
     {"wait": 5},
     {"say": "r4_l5_big", "text": "It's not as small as a pea, is it?", "face": "joy"},
-    {"say": "r4_l5_game", "text": "You know this is just a game, right? He doesn't.", "face": "stern"},
+    {"say": "r4_l5_game", "text": "You know this is just a game, right? He doesn't.", "spoken": "You know this is just a game, right? Heee doesn't!", "face": "stern"},
     {"do": "chart_out"},
     {"wait": 1.5},
     {"do": "box_in", "by": "itself"},
