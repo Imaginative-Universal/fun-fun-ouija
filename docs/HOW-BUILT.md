@@ -1,6 +1,6 @@
 # How it was built
 
-Fun Fun Ouija! was made in December 2026 by one person directing a coding agent, Claude Code (Claude Opus models). The
+Fun Fun Ouija! was made in December 2026 by one person directing a coding agent, Claude Code (Claude Fable 5.2 for the first plan, Claude Opus 5.5 and 5.6 for the build). The
 owner chose the story, played on the headset and said what was wrong. The agent wrote the code, scripts, shaders and
 model scripts, tested on the PICO emulator, and changed what the play notes asked for. The git history follows it in order.
 
@@ -34,11 +34,12 @@ model scripts, tested on the PICO emulator, and changed what the play notes aske
 
 | Work | Tool |
 |---|---|
-| Code, script drafts, shaders, testing | Claude Code (Claude Opus models), PICO CLI and emulator |
-| Voices | ElevenLabs |
-| Pictures, filmed figures, sound effects, lesson music | ComfyUI with open models (Qwen-Image and Wan 2.2 among them), on our own computer |
+| The first plan | Claude Code (Claude Fable 5.2) |
+| Code, script drafts, shaders, testing | Claude Code (Claude Opus 5.5 and 5.6), PICO CLI and emulator |
+| Voices | ElevenLabs, by its API and its MCP server |
+| Pictures, filmed figures, sound effects, lesson music | ComfyUI with open models (Qwen-Image and Wan 2.2 among them), on our own computer, through an MCP server the owner made |
 | Three music tracks | Google Lyria |
-| Models | Blender 5.1, by Python script; MPFB (CC0) for the arms at the seance |
+| Models | Blender 5.1, by Python script and a Blender MCP server; MPFB (CC0) for the arms at the seance |
 
 Some building blocks (hands, walls, audio, effects) come from the owner's own prototypes, FUI Lab and Arcana Lab, both
 begun in December 2026.

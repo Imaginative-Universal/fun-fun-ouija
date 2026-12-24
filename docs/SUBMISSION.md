@@ -8,9 +8,9 @@
 
 ## Inspiration
 
-Kokkuri-san is a Japanese schoolroom game: a coin, a sheet of letters, and a spirit you must always send home. Mixed
-reality seemed the right place for it. On a flat screen a ghost stays behind the glass. A headset looks at your room and
-draws on it. Koko says so herself: "A screen was only ever a wall, and we are no good at walls."
+It started as an idea around how a game on rails can make a player feel in control. The second inspiration was the idea
+that ghosts can only be seen out of the corner of your eye. A spirit board joins the two: your hand is on the planchette,
+and you are never quite sure who is moving it.
 
 ## What it does
 
@@ -24,12 +24,21 @@ Only the fifth lets you say goodbye.
 
 It is a horror game for adults. It has a gentle setting, no strobing, and a Quit that always works.
 
-## How we built it
+## How I built it
 
-Kotlin and the PICO Spatial SDK 6.2.8, with Claude Code (Claude Opus models) as the coding agent. The owner played and
-sent notes. The agent changed the game, ran the tests, and watched the game play itself on the PICO emulator through the
-PICO CLI. `docs/HOW-BUILT.md` has the details. Other AI tools: ElevenLabs (voices), ComfyUI with open models (pictures,
-figures, sound effects, music) and Google Lyria (three tracks).
+I made this game with Claude Code. I developed a story around those two ideas and used Claude Fable 5.2 to plan the first
+draft of the game.
+
+I built a workflow for images, music and short movies using an MCP I created for ComfyUI. I used Google Lyria for
+additional music, a Blender MCP for any 3D modeling I needed, and an MCP for ElevenLabs for generated voices. I gave all
+of these tools to Claude Opus 5.5, and later Opus 5.6, to build the actual app in Kotlin with the PICO Spatial SDK 6.2.8.
+
+I then played the game on the headset and said what was wrong, in plain words. The agent changed the code, the script or
+the sound, then ran the tests. It started the PICO emulator with the PICO CLI, let the game play itself with pretend
+hands, and looked at the pictures. What it couldn't judge, like loudness, comfort and real hands, it put on a list for me.
+Then I put the headset on again, and we iterated for several days until the game felt complete.
+
+`docs/HOW-BUILT.md` has the details.
 
 ## Challenges
 
@@ -37,12 +46,12 @@ figures, sound effects, music) and Google Lyria (three tracks).
 - **What frightens is what you nearly see.** Figures leave at a direct look, but stay a moment for a head turned slowly.
 - **Real rooms.** The game fits the board to the real table, opens the real walls, and brings its own table if there is none.
 
-## What we are proud of
+## What I am proud of
 
 Sound comes from where a thing is, so you turn before you see it. The real room takes part: you knock on your own table to
 answer the dead.
 
-## What we learned
+## What I learned
 
 A coding agent goes much further when it can see its own work, and when it says plainly what it could not check.
 
