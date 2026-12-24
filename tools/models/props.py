@@ -1,6 +1,6 @@
 """The candles, the window and the book (Blender 5.1, background), with their light baked into their pictures.
 
-    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- candle|window|book|case|parlor|salt [--draft]
+    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- candle|window|book|case|parlor|salt|bones [--draft]
 
 Writes app/src/main/assets/props/<name>.glb and <name>.jpg (candle_lit.jpg too: the same candles with the flame inside the
 wax) and shots/prop_<name>_*.png, the baked thing as the game shows it. App axes: x right, y up, z toward the player.
@@ -12,6 +12,8 @@ wax) and shots/prop_<name>_*.png, the baked thing as the game shows it. App axes
 - parlor: what plays by itself at the seance: "tambourine" (its skin up, its middle at the origin), "trumpet" (tin, for spirits to
   speak through; its mouthpiece at the origin, opening toward +y) and "bow" (along x, its middle at the origin, the hair down).
 - salt: object "salt", a stoneware bowl of coarse salt that hands have been in, its foot at the origin, 0.066 m to the rim.
+- bones: a person's right hand to the elbow, every bone by itself, its near end at the origin, along +y, the back of the hand toward +z:
+  "f<finger>_<n>" (0 first finger .. 3 little; n 0 in the palm .. 3 the tip), "t_<n>" the thumb, "carpus" and "arm".
 - book: objects "right" and "left", a cover with its half of the leaves, the spine at x = 0, lying open.
 """
 import math
@@ -234,9 +236,9 @@ def finish(objs, name, img, views, extra=None):
         bpy.ops.render.render(write_still=True)
     for o in SHUT:
         o.rotation_euler.x = 0
-    if name == "parlor":
+    if name in ("parlor", "bones"):
         for o in objs:
-            o.location = (0, 0, 0)
+            o.location = o.rotation_euler = (0, 0, 0)
     for o in objs:
         o.data.materials.clear()
     bpy.ops.object.select_all(action="DESELECT")
@@ -854,4 +856,83 @@ def salt():
     finish([o], "salt", img, [((0.0, 0.30, 0.34), (0, 0.025, 0), 26, img), ((0.10, 0.10, 0.22), (0, 0.025, 0), 34, img)])
 
 
-{"candle": candles, "window": window, "book": book, "case": case, "parlor": parlor, "salt": salt}[what]()
+# ---------------------------------------------------------------- the bones of a hand
+# Lengths in metres, from the palm to the tip; the game stretches them to the player's own.
+LONG = {"f0": (0.068, 0.040, 0.024, 0.020), "f1": (0.066, 0.044, 0.028, 0.021), "f2": (0.060, 0.041, 0.027, 0.021), "f3": (0.055, 0.032, 0.020, 0.018), "t": (0.045, 0.032, 0.025)}
+
+
+def bones():
+    """Old and dry: ivory gone brown where the flesh held on, darker in the pits and at the joints."""
+    def dry(n, l, b):
+        c = ramp(n, l, tex(n, l, 55, (1, 1, 0.35)), [(0.30, (0.20, 0.120, 0.060)), (0.45, (0.42, 0.31, 0.19)), (0.62, (0.62, 0.52, 0.37)), (0.8, (0.71, 0.63, 0.49))])
+        geo = n.new("ShaderNodeNewGeometry"); pit = ramp(n, l, geo.outputs["Pointiness"], [(0.43, (0.22, 0.16, 0.11)), (0.50, (0.9, 0.88, 0.84)), (0.58, (1, 1, 1))])
+        m = n.new("ShaderNodeMix"); m.data_type = "RGBA"; m.blend_type = "MULTIPLY"; m.inputs["Factor"].default_value = 1
+        l.new(c, m.inputs["A"]); l.new(pit, m.inputs["B"]); l.new(m.outputs["Result"], b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.62
+        # The grain runs along the shaft; small holes at the ends come with it.
+        bump(n, l, b, tex(n, l, 420, (1, 1, 0.22), 5), 0.55, 0.0006)
+    M = mat("bone", dry)
+
+    def long(name, size, w0, w1, w2, tip=False, seed=0.0, rings=30, seg=22):
+        """w0 the near end, w1 the shaft, w2 the far end: half widths. The far end has two knuckles with a groove between."""
+        v, f = [], []
+        for j in range(rings + 1):
+            t = 0.5 - 0.5 * math.cos(math.pi * j / rings); y = size * t      # closer together at the ends, which are round
+            near, far = math.exp(-((t - 0.05) / 0.13) ** 2), math.exp(-((t - 0.93) / 0.10) ** 2)
+            w = w1 + (w0 - w1) * near + (w2 - w1) * far
+            d = min(1.0, min(y, size - y) / (0.95 * (w0 if t < 0.5 else w2))); end = max(0.03, math.sqrt(1 - (1 - d) ** 2))
+            for i in range(seg):
+                a = math.tau * i / seg; c, s = math.cos(a), math.sin(a)
+                flat = 0.80 - (0.22 * smoothstep(0.55, 0.95, t) if tip else 0.0)
+                x, z = w * end * c * (1 + 0.10 * near), w * end * s * flat
+                if not tip:
+                    x *= 1 + 0.10 * far; z += 0.24 * w2 * far * (abs(c) ** 1.5) * (1 if s > 0 else -1) * abs(s) * end
+                    z -= 0.16 * w2 * far * math.exp(-(c / 0.33) ** 2) * s * end
+                # Hollow on the palm's side, and bowed a little.
+                if s < 0: z *= 1 - 0.30 * math.sin(math.pi * t)
+                z += 0.045 * size * math.sin(math.pi * t) * (0.6 if tip else 1)
+                k = 1 + 0.07 * mn.noise(Vector((c * 1.3 + seed, s * 1.3, t * 5 + seed)))
+                v.append((x * k, y, z * k))
+        for j in range(rings):
+            for i in range(seg):
+                q = (i + 1) % seg; f.append((j * seg + i, (j + 1) * seg + i, (j + 1) * seg + q, j * seg + q))
+        f.append(tuple(range(seg))); f.append(tuple(rings * seg + i for i in reversed(range(seg))))
+        return mesh(name, v, f, M)
+
+    def smoothstep(a, b, t): t = min(1, max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t)
+    parts = []
+    for d, (name, sizes) in enumerate(LONG.items()):
+        g = (1.0, 1.05, 0.98, 0.86, 1.15)[d]
+        for k, size in enumerate(sizes):
+            last = k == len(sizes) - 1; q = k if name != "t" else k + (1 if k else 0)
+            w = ((0.0070, 0.0040, 0.0072), (0.0070, 0.0040, 0.0056), (0.0058, 0.0034, 0.0047), (0.0050, 0.0024, 0.0040))[min(q, 3)]
+            parts.append(join([long(f"{name}_{k}", size, *(e * g for e in w), tip=last, seed=d * 3.1 + k)], f"{name}_{k}"))
+    # Eight pebbles in two rows.
+    peb = []
+    for i, (x, y, z, r) in enumerate(((-0.018, 0.010, 0.0, 0.0088), (-0.005, 0.007, 0.002, 0.0095), (0.009, 0.009, 0.0, 0.0084), (0.019, 0.013, -0.005, 0.0065),
+                                      (-0.021, 0.026, 0.0, 0.0084), (-0.008, 0.025, 0.002, 0.0082), (0.005, 0.026, 0.003, 0.0098), (0.018, 0.027, 0.0, 0.0086))):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=r, location=app(x, y, z)); o = bpy.context.object
+        for u in o.data.vertices:
+            u.co *= 1 + 0.24 * mn.noise(u.co * 95 + Vector((i * 7, 0, 0))) + 0.07 * mn.noise(u.co * 260 + Vector((0, i * 5, 0)))
+        for p in o.data.polygons: p.use_smooth = True
+        o.data.materials.append(M); peb.append(o)
+    parts.append(join(peb, "carpus"))
+    two = [long("radius", 0.20, 0.0125, 0.0066, 0.0090, seed=21, rings=44), long("ulna", 0.20, 0.0085, 0.0055, 0.0110, seed=33, rings=44)]
+    two[0].location, two[1].location = app(-0.013, 0, 0), app(0.014, 0.003, -0.002)
+    parts.append(join(two, "arm"))
+    # Baked apart from each other, or they would shade each other where they do not lie.
+    for i, o in enumerate(parts): o.location = app(0.09 * (i % 7) - 0.27, 0.0, 0.0) + app(0, 0, 0) + Vector((0, 0, 0.28 * (i // 7)))
+    atlas(parts, 66, 0.004)
+    sky((0.80, 0.88, 1.0), 0.55); lamp(-0.5, 0.9, 1.1, 14, (1, 0.90, 0.78), 0.25); lamp(0.8, 0.5, -0.7, 5, (0.72, 0.84, 1.0), 0.2)
+    img = bake(parts, "bones", 2048); save(img, "bones", 1.2)
+    # For the picture alone they are laid out as a hand; exported each at its own origin.
+    for o in parts:
+        n = o.name
+        if n == "carpus": o.location = app(0, -0.032, 0)
+        elif n == "arm": o.location, o.rotation_euler = app(0, -0.036, 0), (math.pi, 0, 0)
+        elif n[0] == "f": d, k = int(n[1]), int(n[3]); o.location = app(-0.024 + 0.0165 * d, 0.006 + sum(LONG[f"f{d}"][:k]) * 1.03, 0)
+        else: o.location, o.rotation_euler = app(-0.030 - 0.030 * int(n[2]), -0.018 + 0.032 * int(n[2]), 0), (0, -0.75, 0)
+    finish(parts, "bones", img, [((0.0, 0.05, 0.62), (0, 0.03, 0), 30, img), ((-0.05, 0.09, 0.26), (0, 0.06, 0), 30, img)])
+
+
+{"bones": bones, "candle": candles, "window": window, "book": book, "case": case, "parlor": parlor, "salt": salt}[what]()

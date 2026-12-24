@@ -37,8 +37,6 @@ CLIPS = {
     "sit": ("sit", 576, 736, 49, "The dead old woman sits perfectly upright and still with her skeletal hands in her lap, her head turns very slowly a little to one side and back to stare straight into the camera, her bony fingers twitch, her black veil stirs in a faint draught, her chest does not move." + STILL),
     # Asked for after Trilogy of Terror (1975): an invented woman, what was in the poppet in her now.
     "squat": ("squat", 768, 768, 49, "The possessed woman squats and never gets up. Only her right arm moves: her fist lifts the big knife straight up a hand's breadth and stabs its point straight down into the floor, and again, slowly and evenly, like a clock. Her stare and her fixed grin never change, her head tips slowly to one side with a small jerk and back." + STILL),
-    # Not a cut-out: a piece of the room's own picture (tools/art/sitter.py), with him in it.
-    "sitter": ("sitter", 512, 768, 49, "The dead old man sits at the table with his head bowed. Only his hands move: his fingertips slowly slide across the board to one side and slowly back, his head follows them down with one small stiff jerk, his shoulders lift with one slow breath. The chair in front of him, the table, the lamp and the room stay perfectly still. The camera is locked off and does not move. Photorealistic horror film."),
     "face": ("face", 720, 720, 81, "The dead woman stares straight into the camera without blinking, then her head tilts slowly, her black mouth opens far too wide in a silent scream, and closes again. Wet hair moves. The camera does not move. The background stays black. Photorealistic horror film."),
 }
 

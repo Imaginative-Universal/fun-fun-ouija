@@ -48,7 +48,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
 
     private var on = ""
     private var chase = -1
-    private val flicker = Flicker(ctx) { n -> around.play(if (n == CHASE.size - 1) "gasp" else "pound", Vector3(at.x, ctx.eye.y - 0.2f, at.z), if (n == CHASE.size - 1) 1f else 0.3f + 0.12f * n) }
+    private val flicker = Flicker(ctx) { n -> around.play(if (n == CHASE.size - 1) "gasp" else "rush${1 + n % 3}", Vector3(at.x, ctx.eye.y - 0.2f, at.z), if (n == CHASE.size - 1) 1f else 0.4f + 0.12f * n) }
     private var t = 0f
     private var stage = 0
     private var at = PARKED
@@ -329,7 +329,7 @@ class Frights(private val ctx: SceneContext, private val table: BoardSet, privat
         val o = off(0f, 3.0f); val c = cos(table.yaw); val s = sin(table.yaw)
         val p = Vector3(o.x + c * x, o.y, o.z - s * x)
         f.entity.move(p, yawQuat(facing(p)))
-        around.presence("walker", dt, listOf("drag", "steps"), 3.4f, 0.8f, 0.2f) { f.entity.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.position ?: p }
+        around.presence("walker", dt, listOf("tread1", "tread2"), 4.0f, 0.9f, 0.2f) { f.entity.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.position ?: p }
     }
 
     private var stabs = 0

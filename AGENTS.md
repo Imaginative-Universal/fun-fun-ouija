@@ -36,7 +36,7 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   |---|---|---|---|---|
   | 1 | tarot, table spells | the basement | Koko herself | (in `Game.kt`) |
   | 2 | a seance | the attic | Pazuzu | `Seance`, `Attic`, `Pazuzu` |
-  | 3 | a mirror, six times | behind the glass | Lilith | `Glass`, `Behind` |
+  | 3 | a mirror, six times | one tall mirror, mended: your room without you | Lilith | `Glass`, `Behind` |
   | 4 | a birth chart | a paper door onto a plain | Buer | `Chart`, `Beyond`, `Buer` |
   | 5 | battle spells | every door at once | the Inugami, then Koko | `Battle`, `Arms`, `Openings`, `Inugami` |
 
@@ -67,7 +67,7 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 - `tools/art/`: `board.py`, `cards.py`, `pages.py`, `last.py` (pictures from ComfyUI), `cutout.py` (figure off a green
   ground), `ghosts.py` -> `footage.py` -> `atlas.py` (the filmed figures: stills, loops, sheets of frames), `veins.py`,
   `fangs.py` (Koko's look as a monster, k5), `humble.py` (her last ones, h1 to h3: ears laid down, after the last fight; `"do": "koko_as"`), `battle.py` (the sounds of the fights, and of the salt), `sfx_fetch.py`, `faces.py` (Koko's eyes and mouths), `scorch.py` (her later stage, from the earlier one), `fetch.py` (sounds), `claps.py`.
-- `tools/art/stills.py` and `buer.py`: the single pictures of playthroughs 3 to 5, out of `ghosts.py`'s stills. `tools/models/attic.py`: the attic and Pazuzu.
+- `tools/art/stills.py` and `buer.py`: the single pictures of playthroughs 3 to 5, out of `ghosts.py`'s stills. `tools/models/attic.py`: the attic and Pazuzu. `props.py bones`: the bones of a hand, one object each, which `Button.mirror` lays along the joints.
 - `tools/shaders/`: the Shader Graph materials (`make_shaders.py`, then `pack.ps1`); the route is in
   `D:/Source/Repos/PICO-SHADER-GRAPH.md`.
 - `tools/models/`: `basement.py`, `props.py` (candles, window, book, salt) and `herself.py` (Blender, light baked in, shown unlit). `media/`: sources, not in git.

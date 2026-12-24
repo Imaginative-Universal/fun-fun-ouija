@@ -105,7 +105,7 @@ To go straight to one: an empty file `run2` to `run5`, and `lesson1` to `lesson9
 3. **Seance** (2, lessons 4 and 5): a fingertip to each wick; both hands flat on the table; both hands raised to the face.
 4. **Attic** (2, lessons 6 to 8): lift the trunk's lid with a hand. Is the sloping roof too close?
 5. **Mirror** (3, lessons 4 and 5): a hand on the glass, six times. When it bursts, do pieces come too near the face?
-6. **Behind the glass** (3, lessons 6 to 8): look away from the tall mirror, then back at it.
+6. **Behind the glass** (3, lessons 6 to 8): one tall mirror, stuck back together out of its pieces. Find the piece she is in; she is in more of them each time.
 7. **Birth chart** (4, lessons 4 and 5): turn the wheel with a hand; touch a star. Is the far side in reach?
 8. **Paper door** (4, lesson 6): touch each heap of leaves. When the walls go, is the plain comfortable?
 9. **Buer** (4, lessons 7 and 8) climbs round you, a foot at a time. Does following him make you dizzy? Is he still comic?
@@ -281,8 +281,11 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
   Its times are at the end of `Fogged.kt`; the sounds are made by `tools/art/cold.py`.
 - **The pieces of the mirror** (3, lesson 5): the small ones reflect your own room, as the headset knows it: light and color, not a sharp picture. Pinch one
   and twist, or move the hand: does it turn as you mean it to, and come near enough? The limits in `Glass.hands` are guesses. Gaze and pinch turns it by itself.
-- **The other room** (3, lessons 6 to 8): one of the last ones sits behind the table with his board. Does he keep his seat when you lean? Lilith stands on that
-  room's floor, beside him and then before the table, and no longer hangs in front of it.
+- **The tall mirror** (3, lessons 6 to 8; 23 December): the drawn room and the man at his board are gone. Every piece is a mirror and reflects your own room, as the headset
+  knows it: light and color, not a sharp picture. Lilith is in one piece in lesson 6, three, then six in lesson 7, and in all of it in lesson 8. Can you tell it is
+  your room? Is the piece she is in easy to find, but not at once? `Behind.settle`; the breaks are `kit/.../Pane.kt`.
+- **Your hands in the piece of mirror** (3, lesson 5, after the button; 23 December): only the bones are left of them, a third of a second late. Do they follow your
+  fingers, with the backs of the hands the right way round? The joints are only known for real hands, so nobody has seen them move. `Button.mirror`; the bones are `props.py bones`.
 - **Pazuzu has four wings** (2, lessons 6 to 8, and his ghost afterwards): the same bronze as before, with a second pair up and out. Does he still fit in the trunk?
 - **The opening is low** (23 December): the first flame and the ring of fires are 30 degrees under the eyes, over where the table is likely to be, and rise into the title.
   Do you look down by yourself? Is the neck comfortable? Is the table found sooner after Play (`table:` in the log)? `Foxfire.LOW`, `LOW_AT`.
@@ -315,3 +318,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **Salt** (5; 23 December): the bowl is a real one, and each pinch and throw has a short sound of its own. They used a hiss of over six seconds, and a dozen quick ones piled up. Scoop fast: is it quiet as soon as you stop?
 - **The boy under the table** (3, lesson 7; 23 December) was easily missed. The bell rings, Koko says not to look under the table, and it rings again; he waits 36 seconds for you to look down. Turning either the head or the eyes down finds him now; if he is missed again, the log says how far off both were (`the boy waits`).
 - **"I could be clever about it"** (3, lesson 8; 23 December): Koko lets slip how she could fool you. Does it come back to you at the end of playthrough 5?
+
+- **What comes nearer has its own sound** (23 December): the bronze scrape (`drag`) is Pazuzu's alone now. Bare feet, one of them dragged, for the one who walks across the room (4, lesson 5);
+  damp cloth on the table for the hands beside yours at the seance (2); a rush of cloth and breath for the veiled one who charges (4, lesson 3); a hem over the floor for Lilith (3, lessons 6 to 8).
+  Made by `tools/art/nearer.py`; nobody has listened to them yet.

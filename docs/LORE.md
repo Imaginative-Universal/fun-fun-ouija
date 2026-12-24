@@ -25,6 +25,8 @@ What the script borrows, and what it changes. Keep new lines consistent with thi
   follows the ancient bronzes (dog's face, four wings, raised hand, a ring on the head to hang him by), not any film.
 - **Lilith** (playthrough 3): a night figure of Jewish folklore, said in some tales to live in mirrors. Joined here to the
   children's game of saying a name to a mirror. Robed, with an owl's feet; never sexualised.
+  Her story here, and all of it: she has been in every mirror, and it is always somebody else's house. The glass shows the player's room
+  without the player, and her in their place. She wants to trade.
 - **What sits in the attic** (playthrough 2): ours, and unnamed. The idea of something ancient, folded up, barely lit and
   humming owes a debt to *The Empty Man* (2020); the figure, its eight arms, the place and what it does are not from it.
 - **Buer** (playthrough 4): from the Lesser Key of Solomon, a healer who appears when the Sun is in Sagittarius. The

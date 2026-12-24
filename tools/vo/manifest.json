@@ -1449,10 +1449,8 @@
   "heard": "There, look up. They even left the ladder down for you. Weren't they kind?"
  },
  "r2_l6_sit": {
-  "text": "No, stay sitting. You never have to go anywhere. Last time the cellar came to you, remember? It was only pretend. So is this.",
-  "score": 0.958,
-  "heard": "No, stay sitting. You never have to go anywhere. Last time, the seller came to you, remember? It was only pretend. So is this.",
-  "item": "GFpoGfU79kA7HCwXsnbY"
+  "text": "No, stay sitting. You never have to go anywhere. Last time the basement came to you, remember? It was only pretend. So is this.",
+  "item": "X5B2umYcRDsPSYoDNOt3"
  },
  "r2_l6_roof": {
   "text": "Mind your head. The roof's coming down to say hello.",
@@ -1974,12 +1972,6 @@
   "heard": "It was in your house already. It's always been in your house. I only stood it up.",
   "item": "M7uSScGCU3Q6ZPhlrz3O"
  },
- "r3_l4_you": {
-  "text": "You can't see yourself in it. That's normal. It hasn't noticed you yet.",
-  "score": 1.0,
-  "heard": "You can't see yourself in it. That's normal. It hasn't noticed you yet.",
-  "item": "En4wg2bTtSwN4L2ZQyem"
- },
  "r3_l4_game": {
   "text": "There's a game for mirrors. Every child knows it. You say her name, and she comes. Six times. Other people say three, but they never finished.",
   "score": 1.0,
@@ -2003,12 +1995,6 @@
   "score": 1.0,
   "heard": "Bloody Mary. Two, don't worry about the mark. It's on the other side.",
   "item": "tmeNOsUgvEFjQw8WwW0F"
- },
- "r3_l4_three": {
-  "text": "Bloody Mary. Three. There! Did you see? No. It was only a door.",
-  "score": 1.0,
-  "heard": "Bloody Mary, three there. Did you see? No, it was only a door.",
-  "item": "T3cgcnHjlj3b1vNfu5XP"
  },
  "r3_l4_look": {
   "text": "Look at me a moment. Good. Now look back.",
@@ -2076,12 +2062,6 @@
   "heard": "Let's have some light on it. Touch the wicks.",
   "item": "zeDHdXD7HkR00DEQXi9W"
  },
- "r3_l5_only": {
-  "text": "She's only in the glass. Turn around, if you want to. There's nobody behind you. There's only somebody behind you in there.",
-  "score": 1.0,
-  "heard": "She's only in the glass. Turn around if you want to. There's nobody behind you. There's only somebody behind you in there.",
-  "item": "5I9l9yPKwPSf2CxLljfL"
- },
  "r3_l5_hand": {
   "text": "She'd like to see your hand again. She's got hers up already. Go on, it's rude not to.",
   "score": 1.0,
@@ -2130,48 +2110,6 @@
   "heard": "I swept up, mostly. If you find a bin in your foot, don't look in it.",
   "item": "IhmR9m1XAaiEV6erkHAC"
  },
- "r3_l6_tall": {
-  "text": "Look what was behind the little one. Every mirror's got a bigger one behind it. That's how deep they go.",
-  "score": 1.0,
-  "heard": "Look what was behind the little one. Every mirror's got a bigger one behind it. That's how deep they go.",
-  "item": "tE2KAJ02PfvKCwqOfWLs"
- },
- "r3_l6_chair": {
-  "text": "That isn't your room in there. It belongs to one of the last ones. See the table? See the empty chair? Keep looking. Somebody's still playing.",
-  "score": 1.0,
-  "heard": "That isn't your room in there. It belongs to one of the last ones. See the table? See the empty chair? Keep looking. Somebody's still playing.",
-  "item": "ldbRCDUgIrYn6ke18VAE"
- },
- "r3_l6_still": {
-  "text": "There he is. He only sat down for one game. Nobody ever told him he could stop.",
-  "score": 1.0,
-  "heard": "There he is. He only sat down for one game. Nobody ever told him he could stop.",
-  "item": "FWuiQuGmKvJRhqZEPJa6"
- },
- "r3_l6_grey": {
-  "text": "It's only the color going. You won't need it. She hasn't got any.",
-  "score": 0.923,
-  "heard": "It's only the collar going. You won't need it. She hasn't got any.",
-  "item": "KMCLIJ8kh4vQaTbHT20H"
- },
- "r3_l6_side": {
-  "text": "There. Now his lamp's on, and yours has gone out. That's your light he's got. You're the one behind the glass now.",
-  "score": 1.0,
-  "heard": "There, now his lamp's on, and yours has gone out. That's your light he's got. You're the one behind the glass now.",
-  "item": "D86PSM7h1gwsrZoCNTyV"
- },
- "r3_l6_wrong": {
-  "text": "This is still your own room, all around you. It's only the wrong way around. Your left's on your right.",
-  "score": 1.0,
-  "heard": "This is still your own room, all around you. It's only the wrong way around. Your left's on your right.",
-  "item": "VdP09lkX4FHfyxc0rjl5"
- },
- "r3_l6_hers": {
-  "text": "This is where she lives. It's always somebody's house. She never had one that was hers.",
-  "score": 1.0,
-  "heard": "This is where she lives. It's always somebody's house. She never had one that was hers.",
-  "item": "7OLaqjAtY8xFmKZy5zHJ"
- },
  "r3_l6_away": {
   "text": "Now, manners. She doesn't like to be stared at. Look away from the mirror. Right away, over your shoulder. I'll tell you when.",
   "score": 1.0,
@@ -2201,12 +2139,6 @@
   "score": 1.0,
   "heard": "Six stamps, six times, six stamps. It's almost as if somebody planned it.",
   "item": "Ood1G0ZJTED1YML4waeZ"
- },
- "r3_l7_hello": {
-  "text": "You're still here. Of course you are. Where would you go? It's all this side.",
-  "score": 1.0,
-  "heard": "You're still here. Of course you are. Where would you go? It's all this side.",
-  "item": "0fsLpnpSekYhVf75Ac3v"
  },
  "r3_l7_story": {
   "text": "Do you want to know her name? She had a husband, and a garden. The board tells it better than I do.",
@@ -2356,12 +2288,6 @@
   "heard": "And then I had you put your hand on the glass six times, and now you're on her side of it, and she's on yours.",
   "item": "l2gZUUUjWlgMv58ntf02"
  },
- "r3_l8_angry": {
-  "text": "She isn't on your side anymore, though. She was asked in like a dog. She'd have come if you'd only said please.",
-  "score": 0.933,
-  "heard": "She isn't on your side anymore, though. She was asked in like a dog. She'd have come if you'd only said please.",
-  "item": "KTvAOlZciZHKDyOLoyB0"
- },
  "r3_l8_bill": {
   "text": "Here's the bill. She'll hold the pen.",
   "score": 1.0,
@@ -2397,12 +2323,6 @@
   "score": 1.0,
   "heard": "She goes home with you. Any dark window will do. She'll stand where you'd be.",
   "item": "ceVp7JKjxUDk655fIz7L"
- },
- "r3_l8_trade": {
-  "text": "Or I turn the mirror round, and you forget there was ever another side. You know what I want for it. Somebody else, in that chair.",
-  "score": 1.0,
-  "heard": "Or I turn the mirror round, and you forget there was ever another side. You know what I want for it, somebody else in that chair.",
-  "item": "Wdfq7RiYDxa1qI7DWJ5n"
  },
  "r3_l8_clever": {
   "text": "Or I could be clever about it. I could let you think you'd beaten me. You'd work out the trick, and say goodbye properly, and get every single thing back.",
@@ -3561,10 +3481,8 @@
   "item": "9BH2MsvP0qNknOwRa5Py"
  },
  "r5_l6_floor": {
-  "text": "There's the cellar. You won't remember the cellar.",
-  "score": 1.0,
-  "heard": "There's the cellar. You won't remember the cellar.",
-  "item": "sqtrqJw6tdknraeEjKvG"
+  "text": "There's the basement. You won't remember the basement.",
+  "item": "zNmjbn5zsE3z75CvWCb7"
  },
  "r5_l6_roof": {
   "text": "And the hatch. I shut that. I shut all of these, every time, after you'd gone to sleep.",
@@ -3759,12 +3677,6 @@
   "score": 1.0,
   "heard": "That's two cards full. The next one's a different game again. It's the one with the mirror.",
   "item": "Q0KW5yVYrYEJZtLYXuYZ"
- },
- "r3_l4_game2": {
-  "text": "You know this is just a game, right? You've gone ever so quiet.",
-  "score": 1.0,
-  "heard": "You know this is just a game, right? You've gone ever so quiet.",
-  "item": "RAPIvhIXqBR4lb5MdFNh"
  },
  "r3_l6_game": {
   "text": "You know this is just a game, right? So it doesn't matter which side you're on.",
@@ -4414,12 +4326,6 @@
   "heard": "Your first kiss. You'll remember there was one. I have the rest.",
   "item": "Tm8XYBXU9K8dGfKEyN6B"
  },
- "r3_l7_friend": {
-  "text": "There's nobody sitting in your place now. So I've put down your oldest friend, too. They'll need somebody to talk to.",
-  "score": 1.0,
-  "heard": "There's nobody sitting in your place now, so I've put down your oldest friend too. They'll need somebody to talk to.",
-  "item": "7obypU7DuDs9rjymy3MF"
- },
  "r3_l8_b5": {
   "text": "Your oldest friend. They won't be angry with you. They'll just take longer to write back. And then longer.",
   "score": 1.0,
@@ -4443,5 +4349,61 @@
   "score": 1.0,
   "heard": "No dog will ever like you again. They can smell him on you.",
   "item": "AEuL5RiOz9mtRB3Mjglj"
+ },
+ "r3_l4_where": {
+  "text": "That's your room in there. It's all there, except you. Somebody else is standing in your place.",
+  "item": "UWC50X25XC29pWcx05mB"
+ },
+ "r3_l4_step": {
+  "text": "Bloody Mary. Three. She took a step. You didn't. That's how you can tell it isn't you.",
+  "item": "MiYErubgPdTBSii4chsF"
+ },
+ "r3_l5_there": {
+  "text": "She's only in the glass. Turn around, if you want to. There's nobody there. She's just standing where you'd be, if it showed you.",
+  "item": "Zb5lrCxpNr4MbA2O4Q2d"
+ },
+ "r3_l5_bones": {
+  "text": "There are your hands! They're only a little further along than you are.",
+  "item": "tPsBFWmhqAAbv4XVHshl"
+ },
+ "r3_l6_glue": {
+  "text": "The rest of it, I stuck back together. It came out bigger. They do that.",
+  "item": "RmYXeZfXIulx9TgHXYlz"
+ },
+ "r3_l6_yours": {
+  "text": "That's your room, in every piece. Your wall, and your light. I was ever so careful.",
+  "item": "MPJOgB79p4wQiLfeCDCm"
+ },
+ "r3_l6_find": {
+  "text": "But there's one piece that isn't right. Look for it. Go on, she won't mind.",
+  "item": "PoBpp4kHd4gzIor0bpp1"
+ },
+ "r3_l6_found": {
+  "text": "There. She's got your whole room to herself. She only had to wait until you weren't in it.",
+  "item": "mqxcw42Q9t2UexUUnfVR"
+ },
+ "r3_l6_houses": {
+  "text": "She's been in every mirror there ever was. It's always somebody's house. It's never hers.",
+  "item": "6g4xVwJHc3RJchsd5yFR"
+ },
+ "r3_l7_cover": {
+  "text": "You didn't cover it up. I would have. She's been looking at your things all night.",
+  "item": "WFsVEuBTmr7B4jeSeFGP"
+ },
+ "r3_l7_trade": {
+  "text": "Oh. So that's what she wants. She doesn't want to hurt you. She'd only like to trade.",
+  "item": "HwS2AtI5JDmjDDhShXMQ"
+ },
+ "r3_l7_place": {
+  "text": "I've put down your place in the room, since she's waited so nicely. And your oldest friend. She'll need somebody to talk to.",
+  "item": "jran4L3NapGQVFWBaoWu"
+ },
+ "r3_l8_true": {
+  "text": "Everything she told you was true. That's how she gets in.",
+  "item": "a73QKg06GDEw8n6NgbAt"
+ },
+ "r3_l8_back": {
+  "text": "Or I trade you back, and you forget there was ever another side. You know what I want for it. Somebody else.",
+  "item": "4NaITMJmot99uz4tcBfc"
  }
 }

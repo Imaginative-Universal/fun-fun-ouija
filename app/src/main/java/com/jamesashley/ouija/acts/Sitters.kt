@@ -107,7 +107,7 @@ class Sitters(private val ctx: SceneContext, private val table: BoardSet, privat
         // What was breathed out thins away also when they who breathed are gone: left as it was, it hung before the eyes for good.
         if (breath >= 0f) { breath += dt; if (breath > LASTS[whose] + 2.5f) { breath = -1f; Log.i(Kit.TAG, "seance: the breath is gone") } }
         if (!ready || !here && out <= 0f) { watched = 0f; return false }
-        if (here && !told) { told = true; for (s in both) around.play("drag", s.at(ELBOW), 1f, s.at(HAND)); Log.i(Kit.TAG, "seance: a hand on either side") }
+        if (here && !told) { told = true; for ((i, s) in both.withIndex()) around.play("sleeve${1 + i}", s.at(ELBOW), 1f, s.at(HAND)); Log.i(Kit.TAG, "seance: a hand on either side") }
         clock += dt; quiet += dt; breathing(dt)
         out = (out + if (here) dt / 3.2f else -dt / 1.1f).coerceIn(0f, 1f)
         val seen = here && out > 0.5f && both.any { s -> off(s.at(HAND)) < 9f || off(s.at(ELBOW)) < 17f || off(s.at(SHOULDER)) < 22f }

@@ -19,6 +19,7 @@ import com.jamesashley.ouija.kit.scene.flat
 import com.jamesashley.ouija.kit.scene.meshEntity
 import com.jamesashley.ouija.kit.scene.move
 import com.jamesashley.ouija.kit.scene.place
+import com.jamesashley.ouija.kit.scene.roomBehind
 import com.jamesashley.ouija.kit.scene.smooth
 import com.jamesashley.ouija.kit.scene.yawQuat
 import com.jamesashley.ouija.unseen.Ghosts
@@ -119,9 +120,7 @@ class Openings(private val ctx: SceneContext, private val table: BoardSet, priva
         val oval = FloatArray(64) { i -> val a = TAU * i / 64; 1f / hypot(cos(a) / 0.40f, sin(a) / 0.86f) }
         val glass = Vector3(-1.45f, 1.02f, -1.05f); val door = Vector3(1.45f, 0.95f, -1.10f)
         val m = hole(glass, turned(glass), 1f, 0, oval)
-        ctx.scope.launch {
-            picture("parlour_grey")?.let { t -> m.world.addChild(meshEntity("openings-grey", flat().apply { setBaseColorTexture(t) }) { card(6.6f, 4.8f, 0f, 0.1f, -3.2f) }) }
-        }
+        m.world.addChild(roomBehind("openings-room", 0.6f).place(Vector3(0f, 0f, 0f)))
         val w = hole(door, turned(door), 1f, 0, Breach.rect(0.39f, 0.92f)).world
         ctx.scope.launch { Beyond.picture()?.let { Beyond.strips(w, it) } }
         bird = ghosts.film(2.0f, -31f)?.also { it.stand() }

@@ -13,7 +13,7 @@
     {"say": "r5_l6_through", "text": "That means he's through.", "face": "stern"},
     {"do": "openings", "n": 1},
     {"wait": 4},
-    {"say": "r5_l6_floor", "text": "There's the cellar. You won't remember the cellar.", "face": "stern"},
+    {"say": "r5_l6_floor", "text": "There's the basement. You won't remember the basement.", "face": "stern"},
     {"do": "openings", "n": 2},
     {"wait": 4},
     {"say": "r5_l6_roof", "text": "And the hatch. I shut that. I shut all of these, every time, after you'd gone to sleep.", "face": "stern"},

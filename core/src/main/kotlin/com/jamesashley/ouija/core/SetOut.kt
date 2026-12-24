@@ -12,7 +12,7 @@ object SetOut {
         "trapdoor", "punch", "book", "open", "leaf", "points", "wake", "trace", "call", "small_turn", "climb", "ceiling", "circle", "triangle", "collect",
         "hatch", "rise", "trunk", "unlid", "statue", "grow", "gutter", "wake_him", "sky",
         "seance", "kindle", "souls", "souls_near", "lift",
-        "glass_in", "glass", "glass_crack", "glass_burst", "tall_glass", "last_one", "through", "look_away", "her_near", "her_wake",
+        "glass_in", "glass", "glass_crack", "glass_burst", "tall_glass", "through", "look_away", "her_near", "her_wake",
         "leaves", "lay", "door_open", "plain", "wheel", "wake_buer",
         "chart_in", "star", "house", "wrong_star", "star_near",
         "arms", "practice", "openings", "attend", "foe", "koko_burn",
