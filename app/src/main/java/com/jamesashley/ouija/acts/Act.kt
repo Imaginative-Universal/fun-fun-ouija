@@ -49,5 +49,7 @@ abstract class Act {
     open val lined: Boolean get() = false
     open fun update(dt: Float) {}
     open fun pinch(e: Entity): Boolean = false
+    /** The player is on the other side of a mirror: what is written there is back to front. */
+    open val reversed: Boolean get() = false
     open fun clear() {}
 }

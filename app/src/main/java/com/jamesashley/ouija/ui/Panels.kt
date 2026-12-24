@@ -215,6 +215,9 @@ fun CaptionPanel(said: Turns, i: Int) {
     }
 }
 
+/** Back to front, on the other side of the mirror ([Ouija.reversed]). Never what she says, nor anything that is pressed. */
+private fun Modifier.written(game: Ouija) = if (game.reversed) scale(-1f, 1f) else this
+
 /** The letters the planchette has named. */
 @Composable
 fun AnswerPanel(game: Ouija, spelt: Turns, i: Int) {
@@ -223,7 +226,7 @@ fun AnswerPanel(game: Ouija, spelt: Turns, i: Int) {
     if (a.isEmpty()) return
     // A long answer is written smaller from its first letter, so that all of it fits on the one line.
     val fit = (14f / game.answerLength).coerceAtMost(1f)
-    Plate(corner = 18.dp, opens = false) {
+    Plate(Modifier.written(game), corner = 18.dp, opens = false) {
         Text(a, fontSize = (40 * fit).sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = (8 * fit).sp, maxLines = 1, softWrap = false,
                 modifier = Modifier.padding(horizontal = 26.dp, vertical = 8.dp))
     }
@@ -234,7 +237,7 @@ fun AnswerPanel(game: Ouija, spelt: Turns, i: Int) {
 fun CardPanel(game: Ouija) {
     @Suppress("UNUSED_VARIABLE") val tick = Kit.tick
     if (!game.card && game.struckAge < 0f && game.signedAge < 0f) return
-    Plate(Modifier.fillMaxSize()) {
+    Plate(Modifier.fillMaxSize().written(game)) {
         Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
             Text("STAMP CARD", fontSize = 24.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = 4.sp)
             Text("card ${game.playthrough} of ${Pact.RUNS}", fontSize = 19.sp, color = Ink.Text2)
@@ -304,7 +307,7 @@ fun TallyPanel(game: Ouija) {
     if (owed.isEmpty()) return
     // A long list is written smaller.
     val long = owed.size > 5
-    Plate(Modifier.fillMaxSize()) {
+    Plate(Modifier.fillMaxSize().written(game)) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(if (long) 7.dp else 14.dp)) {
             Text("KOKO'S LIST", fontSize = 24.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = 3.sp)
             for ((i, o) in owed.withIndex()) {

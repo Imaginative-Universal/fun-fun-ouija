@@ -322,3 +322,6 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **What comes nearer has its own sound** (23 December): the bronze scrape (`drag`) is Pazuzu's alone now. Bare feet, one of them dragged, for the one who walks across the room (4, lesson 5);
   damp cloth on the table for the hands beside yours at the seance (2); a rush of cloth and breath for the veiled one who charges (4, lesson 3); a hem over the floor for Lilith (3, lessons 6 to 8).
   Made by `tools/art/nearer.py`; nobody has listened to them yet.
+
+- **The other side is back to front** (3, lesson 8; 23 December): from when Lilith and the player change places until they are traded back, the board (YES is on the right), the letters it spells,
+  the list and the stamp card are reversed, and the list and the card change sides. Her captions and Quit are not: they have to be read. Can you still find YES and a letter? The list now hangs on the mirror's side and draws in to keep clear of it: does it ever cut into the glass?

@@ -100,7 +100,12 @@ class Ouija : FuiScene() {
     private val said = Turns(CAPTION)
     /** How much nearer than usual her words are, for something that stands close ([com.jamesashley.ouija.acts.Act.clear]). */
     private var nearer = 1f
+    /** The same, for the list. */
+    private var listed = 1f
     private val spelt = Turns(ANSWER)
+    /** The player is on the other side of a mirror. */
+    var reversed = false
+        private set
     override val panels = listOf(
         Panel(TITLE, 680, 720) { TitlePanel(this) },
         Panel(CAPTION + 0, 640, null, foot = true) { CaptionPanel(said, 0) },
@@ -856,9 +861,14 @@ class Ouija : FuiScene() {
         }
         spelt.show(ctx, dt, answer, if (answer.isNotEmpty()) table.world(Vector3(0.10f, 0.12f, -0.27f)) else null)
         ctx.show(CREDITS, if (credits >= 0f) ctx.ahead(1.15f, ctx.eyeHeight - 0.03f) else null)
+        reversed = !onTitle && acts.any { it.reversed }; table.reversed = reversed
         apart = ease(apart, if (acts.any { it.lined }) 0.12f else 0f, dt, 0.4f)
-        ctx.show(TALLY, if (tally.isNotEmpty() && !onTitle && !over && !basement.trapOut) table.world(Vector3(-0.50f - apart, 0.20f, -0.14f)) else null, 0.7f)
-        ctx.show(CARD, if ((card && !over || signedAge >= 0f || struckAge >= 0f && !over) && !onTitle) table.world(Vector3(0.48f + apart, 0.20f, -0.16f)) else null, 0.7f)
+        // On the mirror's own side it keeps clear of the glass, as her words do.
+        val list = table.world(Vector3((-0.50f - apart) * (if (reversed) -1f else 1f), 0.20f, -0.14f))
+        listed = ease(listed, if (reversed) acts.minOfOrNull { it.clear(list) } ?: 1f else 1f, dt, 0.25f)
+        val from = ctx.eye
+        ctx.show(TALLY, if (tally.isNotEmpty() && !onTitle && !over && !basement.trapOut) Vector3(from.x + (list.x - from.x) * listed, from.y + (list.y - from.y) * listed, from.z + (list.z - from.z) * listed) else null, 0.7f * listed)
+        ctx.show(CARD, if ((card && !over || signedAge >= 0f || struckAge >= 0f && !over) && !onTitle) table.world(Vector3((0.48f + apart) * (if (reversed) -1f else 1f), 0.20f, -0.16f)) else null, 0.7f)
     }
 
     override fun dragStart(e: Entity) = !adjusting && !refinding && (seal.pinch(e) || acts.any { it.pinch(e) } || cards.pinch(e) || spells.pinch(e) || ritual.pinch(e) || book.pinch(e) || table.dragStart(e))

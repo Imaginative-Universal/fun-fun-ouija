@@ -103,6 +103,17 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     /** 0 put away, 1 out. */
     private var out = 0f
     var shown = false
+    /** The board seen from the other side of a mirror: its left is on its right. Only the wood and the hands know; the [planchette] does not. */
+    var reversed = false
+        set(v) {
+            if (v == field) return
+            field = v; dragged = null
+            plain.move(if (v) PARKED else Vector3(0f, 0f, 0f)); turned.move(if (v) Vector3(0f, 0f, 0f) else PARKED)
+            Log.i(Kit.TAG, "table: the board is ${if (v) "back to front" else "the right way round"}")
+        }
+    private val hand get() = if (reversed) -1f else 1f
+    private val plain: Entity
+    private val turned: Entity
     /** Where a gaze-and-pinch drag holds the planchette, for players without hand tracking. */
     private var dragged: P2? = null
 
@@ -111,10 +122,11 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         board.addChild(ModelEntity(MeshResource.createBox(Vector3(Board.W + 0.012f, THICK, Board.H + 0.012f), 0.004f), dark).place(Vector3(0f, THICK / 2, 0f)))
         val face = pbr(Color4(1f, 1f, 1f, 1f), 0.42f)
         picture?.let { face.setBaseColorTexture(it) }
-        board.addChild(meshEntity("board-face", face) {
-            val w = Board.W / 2; val h = Board.H / 2; val y = THICK + 0.0006f
-            quadUv(Vector3(-w, y, h), Vector3(w, y, h), Vector3(w, y, -h), Vector3(-w, y, -h), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
-        })
+        fun print(name: String, l: Float) = meshEntity(name, face) {
+            val w = Board.W / 2; val h = Board.H / 2; val y = THICK + 0.0006f; val r = 1f - l
+            quadUv(Vector3(-w, y, h), Vector3(w, y, h), Vector3(w, y, -h), Vector3(-w, y, -h), Vector2(l, 0f), Vector2(r, 0f), Vector2(r, 1f), Vector2(l, 1f))
+        }.also { board.addChild(it) }
+        plain = print("board-face", 0f); turned = print("board-face-reversed", 1f).also { it.move(PARKED) }
         buildHeart()
         board.addChild(heart.place(spot(Board.HOME)))
         standIn = buildStandIn()
@@ -342,7 +354,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         return far
     }
 
-    private fun spot(p: P2) = Vector3(p.x, THICK + 0.001f, -p.y)
+    private fun spot(p: P2) = Vector3(p.x * hand, THICK + 0.001f, -p.y)
 
     /** Moves everything one frame. Returns the glyph the planchette named, or null. */
     fun update(dt: Float): String? {
@@ -352,16 +364,16 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         // It is laid down on the table from a hand's height.
         board.move(Vector3(0f, 0.18f * (1f - smooth(out)), 0f), null, 0.6f + 0.4f * smooth(out))
         if (out < 1f) return null
-        val (hand, height) = resting()
+        val (rest, height) = resting()
         val from = planchette.pos
-        val g = planchette.update(dt, hand, height)
+        val g = planchette.update(dt, rest, height)
         if (dt > 0f) speed = planchette.pos.dist(from) / dt
         clock += dt
         touch += ((if (planchette.touching) 1f else 0f) - touch) * (dt * 7f).coerceAtMost(1f)
         halo?.set("Gain", touch * (0.62f + 0.08f * sin(clock * 3f)), 0.005f)
         val lit = kotlin.math.round((0.16f + 0.44f * touch) * 50f) / 50f
         if (lit != glassNow) { glassNow = lit; glass.setOpacity(lit) }
-        heart.move(spot(planchette.pos), yawQuat(atan2(-planchette.pos.x, 0.9f)))
+        heart.move(spot(planchette.pos), yawQuat(atan2(-planchette.pos.x * hand, 0.9f)))
         return g
     }
 
@@ -379,7 +391,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
             ctx.jointPos[j + Joint.PALM]?.let { spots += Vector3(it.x, it.y - 0.02f, it.z) }
             for (s in spots) {
                 val l = local(s)
-                val p = P2(l.x, -l.z); val h = l.y - THICK - TOP
+                val p = P2(l.x * hand, -l.z); val h = l.y - THICK - TOP
                 val c = p.dist(planchette.pos) + kotlin.math.abs(h)
                 if (c < cost) { cost = c; best = p; height = h }
             }
@@ -395,7 +407,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
     fun dragBy(d: Vector3) {
         val c = cos(yaw); val s = sin(yaw)
         // A hand seen from the player's eyes moves up to push away.
-        dragged = dragged?.plus(P2(d.x * c - d.z * s, d.y - (d.x * s + d.z * c)))
+        dragged = dragged?.plus(P2((d.x * c - d.z * s) * hand, d.y - (d.x * s + d.z * c)))
     }
     fun dragEnd() { dragged = null }
 
@@ -406,7 +418,7 @@ class BoardSet(private val ctx: SceneContext, picture: TextureResource?) {
         val from = planchette.pos
         val lead = to?.let { it - from }?.let { if (it.len > 0.035f) it * (0.035f / it.len) else it } ?: P2(0f, 0f)
         val p = from + lead
-        fakeHandAt(Vector3(p.x - 0.011f, THICK + TOP + 0.006f, -p.y))
+        fakeHandAt(Vector3(p.x * hand - 0.011f, THICK + TOP + 0.006f, -p.y))
     }
 
     /** A stand-in right hand with its first fingertip at [tip], in the table's frame. */
