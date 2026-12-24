@@ -87,6 +87,12 @@ object Haunt {
      */
     fun due(followed: List<String>, came: Set<String>): List<String> = followed.filter { it !in came }
 
+    /**
+     * Which of the [followers] may come unbidden in a lesson of these [beats]: none where they are called to look on ("attend"),
+     * before it or after it. Pazuzu stood in the room and at the edge of sight at once.
+     */
+    fun unbidden(followers: List<String>, beats: List<Beat>): List<String> = if (beats.any { it.what == "attend" }) emptyList() else followers
+
     /** The one [ABOVE] does not come again until this many others have. */
     const val APART = 4
     /** Where a player's facts keep the lesson she last came in. */

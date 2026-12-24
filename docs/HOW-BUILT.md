@@ -1,12 +1,12 @@
 # How it was built
 
 Fun Fun Ouija! was made in December 2026 by one person directing a coding agent, Claude Code (Claude Fable 5.2 for the first plan, Claude Opus 5.5 and 5.6 for the build). The
-owner chose the story, played on the headset and said what was wrong. The agent wrote the code, scripts, shaders and
+owner chose the story, played the game and said what was wrong. The agent wrote the code, scripts, shaders and
 model scripts, tested on the PICO emulator, and changed what the play notes asked for. The git history follows it in order.
 
 ## The loop
 
-1. **Play.** The owner plays a card on the headset and sends notes in plain words: "it is using the same audio that Pazuzu does".
+1. **Play.** The owner plays a card and sends notes in plain words: "it is using the same audio that Pazuzu does".
 2. **Find.** The agent finds the cause in the code, the scripts or the logs.
 3. **Change.** Code, a line of dialogue, a sound or a picture.
 4. **Test.** Unit tests read every lesson of all five playthroughs and check the rules: no strobing, no dead ends, no

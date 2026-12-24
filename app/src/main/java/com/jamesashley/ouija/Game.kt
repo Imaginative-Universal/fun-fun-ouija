@@ -350,7 +350,7 @@ class Ouija : FuiScene() {
         story = Story(ctx, table, koko, speech, sounds, saved)
         story.began = { l ->
             struckAge = -1f
-            unseen.followers = story.pact.followers; unseen.lesson(); unseen.rule = l.rule
+            unseen.followers = Haunt.unbidden(story.pact.followers, l.beats); unseen.lesson(); unseen.rule = l.rule
             // Each playthrough after the first comes on harder, with its own sounds and things (core's Haunt).
             val run = story.pact.run; unseen.run = run; around.run = run
             unseen.linger = Haunt.linger(run, story.pact.stamps)
