@@ -578,6 +578,13 @@ class CoreTest {
         }
     }
 
+    /** Where the demons stand and look on, none of them is met at the edge of sight as well. */
+    @Test fun noDemonIsInTwoPlacesAtOnce() {
+        val all = listOf("pazuzu", "lilith", "buer")
+        for (n in 6..8) assertEquals("5/$n", emptyList<String>(), Haunt.unbidden(all, lessonOf(5, n).beats))
+        for (n in 1..5) assertEquals("5/$n", all, Haunt.unbidden(all, lessonOf(5, n).beats))
+    }
+
     @Test fun eachOfThemHasItsOwnSound() {
         val heard = Haunt.CALLS.flatMap { f -> listOf(0, 1).map { Haunt.voice(f, it) } }
         assertEquals("no two alike", heard.size, heard.toSet().size); assertTrue(Haunt.ALL.containsAll(heard))
