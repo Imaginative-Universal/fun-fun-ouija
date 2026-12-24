@@ -2832,10 +2832,11 @@
   "item": "ztkl3D70JOleWVGng7X0"
  },
  "r4_l6_knock": {
-  "text": "You don't knock on this sort. It knocks.",
+  "text": "You don't knock on this kind. <break time=\"1.0s\" /> Iiit knocks!",
   "score": 1.0,
-  "heard": "You don't knock on this sort, it knocks.",
-  "item": "2VdAlYPoyFYTtSDHVDvC"
+  "heard": "You don't knock on this kind. It knocks.",
+  "item": "jZZhXZdvKqzctseAV7DN",
+  "edit": "from 2.59 s: level x0.68, so that the weight is on It"
  },
  "r4_l6_look": {
   "text": "Look at all that outside. There isn't any of that where you live.",
