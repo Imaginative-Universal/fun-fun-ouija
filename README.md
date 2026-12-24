@@ -34,6 +34,26 @@ game with its own rites, place and visitor. (Spoilers.)
 The released APK is signed with the release key. A debug build, or one built without that key, must be uninstalled
 first; its saved progress goes with it.
 
+## For the judges
+
+**With a headset.** Install as above, sit at a table, allow the permissions, choose **New game** and follow Koko. The first
+lesson takes a few minutes; the game turns in lesson 4. Quit and Menu are on the tab at the left of the table.
+
+**On the emulator.** It has no hands, so the game can play itself with pretend ones:
+
+```
+adb install -r -g <the APK>
+adb shell mkdir -p /sdcard/Android/data/com.jamesashley.ouija/files
+adb shell touch /sdcard/Android/data/com.jamesashley.ouija/files/autoplay
+```
+
+Then launch the game. Turn the view down to see the table. To go straight to a part, add two more files in the same way
+and launch again: `run2` to `run5` for the playthrough (none for the first) and `lesson1` to `lesson9` for the lesson. Good
+ones are `lesson4` (tarot), `run2` with `lesson4` (the seance), `run4` with `lesson6` (the paper door) and `run5` with
+`lesson7` (the first fight). Delete the files to play by hand.
+
+How the coding agent worked is in [docs/HOW-BUILT.md](docs/HOW-BUILT.md).
+
 ## How to play
 
 - **Sit at a table or desk** with a clear space about the size of a big book, press **Play**, and look down at the
