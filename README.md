@@ -68,8 +68,9 @@ of play by the owner and testers. AI tools used:
 
 - **Claude Code**: the code, drafts of the script, the shader graphs, the Blender scripts, testing on the emulator.
 - **ElevenLabs**: the voices, Koko's and the fox's (`tools/vo`).
-- **ComfyUI** with open models (Qwen-Image and Wan 2.2 among them), on our own computer: pictures, filmed figures, music
-  and sound effects (`tools/art`).
+- **ComfyUI** with open models (Qwen-Image and Wan 2.2 among them), on our own computer: pictures, filmed figures, the
+  lessons' music and sound effects (`tools/art`).
+- **Google Lyria**: the music of the two fights in the fifth playthrough, and Buer's song in the fourth.
 - **Blender 5.1**: models made by script, with their light baked in (`tools/models`). The arms at the seance start from
   MPFB, whose bodies and skins are CC0.
 
