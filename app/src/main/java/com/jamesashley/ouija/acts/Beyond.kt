@@ -128,6 +128,10 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
 
     override val mouth get() = if (awake) him.mouth else null
 
+    /** His song: it begins low as the paper door opens, and has grown by when the walls are gone. It is for going through; the later lessons have their own. */
+    private var song = false
+    override val tune get() = if (song) "song_buer" else null
+
     private var hung = false
     private suspend fun load() {
         him.load()
@@ -142,7 +146,7 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
 
     override fun began(l: Lesson) {
         val there = l.beats.any { it.what == "beyond" }
-        forgetting = -1f; awake = false
+        forgetting = -1f; awake = false; song = false
         if (!there && l.beats.none { it.what == "leaves" }) { clear(); return }
         ctx.scope.launch { load() }
         if (there) him.carry() else him.clear()
@@ -154,8 +158,8 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
     override fun perform(b: Beat): Boolean {
         when (b.what) {
             "leaves" -> { out = true; rise = 0f; sounds.play("page", 0.8f, table.at) }
-            "door_open" -> { alone(); door.open(); sounds.play("creak", 0.9f, middle()); around.play("blow", middle(), 0.5f) }
-            "plain" -> { goal = b.num("to", 1f); sounds.play("stone", 0.6f); around.play("blow", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.5f), if (gentle()) 0.3f else 0.6f) }
+            "door_open" -> { song = true; alone(); door.open(); sounds.play("creak", 0.9f, middle()); around.play("blow", middle(), 0.5f) }
+            "plain" -> { song = true; goal = b.num("to", 1f); sounds.play("stone", 0.6f); around.play("blow", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.5f), if (gentle()) 0.3f else 0.6f) }
             "beyond" -> {}
             "wheel" -> him.circle(b.num("to"), table.yaw)
             "wake_buer" -> { awake = true; him.wake(); alone(); sounds.play("breath", if (gentle()) 0.5f else 1f, middle()) }
@@ -192,7 +196,7 @@ class Beyond(private val ctx: SceneContext, private val table: BoardSet, private
     override fun pinch(e: Entity): Boolean { val n = stacks.indexOf(e); if (n < 0 || !out || laid[n]) return false; pinched = n; poke.set(); return true }
 
     override fun clear() {
-        out = false; rise = 0f; taken = 0f; goal = 0f; drawn = -1f; awake = false; forgetting = -1f; laid.fill(false); flown.fill(0f); pinched = -1; near = 0f
+        out = false; rise = 0f; taken = 0f; goal = 0f; drawn = -1f; awake = false; song = false; forgetting = -1f; laid.fill(false); flown.fill(0f); pinched = -1; near = 0f
         him.clear(); door.close(); door.root.move(PARKED); shellAt.move(PARKED); field.move(PARKED); for (s in stacks) s.move(PARKED)
     }
 

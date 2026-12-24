@@ -1,7 +1,7 @@
 """What is heard of Buer: a lion's throat, and his feet coming down on the dirt.
 
     lion1..3     two growls and a snarl (acts/Buer.kt)
-    lion_roar    once, when he has come before the player
+    lion_roar    and 2, 3: when he has come before the player, and at each step nearer
     hoof1..4     one foot each, by turns
 
     python tools/art/lion.py    media/sfx/buer_*.mp3 (Stable Audio 3, ComfyUI) -> app/src/main/assets/sfx3d, and a line on each
@@ -35,6 +35,7 @@ def throat(n, src, a, b, level=0.30):
 
 if __name__ == "__main__":
     throat("lion1", "growlA", 0.05, 2.45); throat("lion2", "growlA", 2.75, 4.55); throat("lion3", "snarlA", 0.2, 2.35); throat("lion_roar", "roarA", 0.65, 3.6, 0.42)
+    throat("lion_roar2", "roarB", 0.2, 3.1, 0.42); throat("lion_roar3", "roarC", 1.1, 4.3, 0.42)
     x = raw("hoofA"); e = np.sqrt(np.convolve(x ** 2, np.ones(960) / 960, "same")); hits = []
     for i in np.argsort(-e):
         if e[i] < 0.12 * e.max() or len(hits) == 4: break

@@ -40,6 +40,8 @@
     {"wait": 7},
     {"say": "r3_l5_bones", "text": "There are your hands! They're only a little further along than you are.", "face": "joy"},
     {"say": "r3_l5_better", "text": "All better!", "face": "joy"},
+    {"wait": 1},
+    {"say": "r3_l5_still", "text": "Oh. That's still on your list. I said you could have your reflection back. I never said it'd be your good side.", "face": "happy"},
     {"goto": "boxed"},
     {"label": "shut"},
     {"do": "box_shut"},

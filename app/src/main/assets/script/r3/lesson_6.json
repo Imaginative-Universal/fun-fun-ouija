@@ -8,7 +8,7 @@
   "beats": [
     {"do": "board_out"},
     {"do": "koko_enter"},
-    {"say": "r3_l6_hello", "text": "I swept up. Mostly. If you find a bit in your foot, don't look in it.", "face": "happy"},
+    {"say": "r3_l6_hello", "text": "I swept up. Mostly. If you find a piece in your foot, don't look in it.", "face": "happy"},
     {"do": "tall_glass"},
     {"wait": 4},
     {"say": "r3_l6_glue", "text": "The rest of it, I stuck back together. It came out bigger. They do that.", "face": "joy"},

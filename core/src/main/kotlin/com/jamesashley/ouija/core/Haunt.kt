@@ -138,5 +138,5 @@ object Haunt {
     fun loud(run: Int): Float = 1f + 0.08f * (run.coerceIn(1, Pact.RUNS) - 1)
 
     /** Every sound any playthrough may make: each must be a file in assets/sfx3d. */
-    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet() + CALLS.flatMap { listOf(voice(it, 0), voice(it, 1)) } + listOf("tick", "wet", "wheeze", "moan", "drag", "tread1", "tread2", "sleeve1", "sleeve2", "rush1", "rush2", "rush3", "robe1", "robe2", "lion1", "lion2", "lion3", "lion_roar", "hoof1", "hoof2", "hoof3", "hoof4", "rattle", FLICKER, "pound", "bend", "riser", "shock1", "shock2", "shock3", "shock4", "shock5", "whirl")
+    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet() + CALLS.flatMap { listOf(voice(it, 0), voice(it, 1)) } + listOf("tick", "wet", "wheeze", "moan", "drag", "tread1", "tread2", "sleeve1", "sleeve2", "rush1", "rush2", "rush3", "robe1", "robe2", "lion1", "lion2", "lion3", "lion_roar", "lion_roar2", "lion_roar3", "hoof1", "hoof2", "hoof3", "hoof4", "rattle", FLICKER, "pound", "bend", "riser", "shock1", "shock2", "shock3", "shock4", "shock5", "whirl")
 }

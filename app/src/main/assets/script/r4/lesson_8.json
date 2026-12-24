@@ -29,7 +29,7 @@
     {"do": "collect", "n": 9},
     {"say": "r4_l8_b4", "text": "And what's wrong with you. It was most of you, in the end.", "face": "stern"},
     {"wait": 2},
-    {"say": "r4_l8_stay", "text": "He goes home with you, round the bottom of the walls. If you drop something and it doesn't stop rolling, that's him.", "face": "stern"},
+    {"say": "r4_l8_stay", "text": "He goes home with you, around the bottom of the walls. If you drop something and it doesn't stop rolling, that's him.", "face": "stern"},
     {"say": "r4_l8_trade", "text": "Or I wind it all back to nine, and you never counted. Somebody else can sit here at one.", "face": "happy"},
     {"do": "board_in"},
     {"say": "r4_l8_choose", "text": "Yes, and I'll wind it. No, and it strikes.", "face": "stern"},

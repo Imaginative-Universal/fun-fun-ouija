@@ -41,7 +41,7 @@
     {"say": "l5_window", "text": "Oh, you have a new window. And somebody's at it already. Wave your hand, quick and hard. Send it away.", "face": "happy"},
     {"rite": "flick"},
     {"say": "l5_flicked", "text": "Strong! It'll be back. They always come back to a house where somebody can see them.", "face": "joy"},
-    {"say": "l5_ring", "text": "We'd better be careful. Hold your hand out over the floor and pour a ring of salt, all the way round your chair. That keeps them out.", "face": "stern"},
+    {"say": "l5_ring", "text": "We'd better be careful. Hold your hand out over the floor and pour a ring of salt, all the way around your chair. That keeps them out.", "face": "stern"},
     {"rite": "trace", "shape": "salt"},
     {"say": "l5_safe", "text": "There. Everything outside stays outside. You're inside it, and so am I.", "face": "happy"},
     {"do": "owe", "what": "your name"},

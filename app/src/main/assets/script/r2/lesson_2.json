@@ -34,7 +34,7 @@
     {"do": "clap"},
     {"wait": 6},
     {"do": "spells_out"},
-    {"say": "r2_l2_clap", "text": "I haven't got my hands out. Have you?", "face": "happy"},
+    {"say": "r2_l2_clap", "text": "I don't have my hands out. Do you?", "face": "happy"},
     {"say": "r2_l2_bye", "text": "That's enough guessing. Say goodbye nicely.", "face": "happy"},
     {"spell": "GOODBYE"},
     {"do": "close_board"},

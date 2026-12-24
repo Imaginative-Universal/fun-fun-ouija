@@ -50,7 +50,7 @@ class Buer(private val ctx: SceneContext, private val around: Around, private va
     private val dust = Puffs(DUST, Vector3(0f, 1f, 0f), Vector3(4f, 3f, 4f), "buer-dust")
     private val shroud = Shroud(ctx, "buer", -34.5f, -31f)
     private val limbs = ArrayList<Entity>()
-    private val flicker = Flicker(ctx) { n -> around.play("pound", mouthless(), 0.35f + 0.10f * n) }
+    private val flicker = Flicker(ctx) { n -> around.play(GROWLS[n % 3], mouthless(), 0.45f + 0.11f * n) }
     private var pose = -1
     private var skins: List<UnlitMaterial> = emptyList()
     private var loaded = false
@@ -113,8 +113,17 @@ class Buer(private val ctx: SceneContext, private val around: Around, private va
     fun wake() { if (!here) circle(0.8f, ahead); awake = 0f; roared = false; stopAt = FRONT; awayGoal = if (gentle()) 2.5f else 2.2f; if (!gentle()) { pose = -1; flicker.start(POSES.size, 4) } }
     private fun mouthless() = near(ctx.eye, Vector3(ctx.eye.x - sin(ahead + heading) * away, ctx.floor + size, ctx.eye.z - cos(ahead + heading) * away)).first
     /** One thing more is his. */
-    fun haul() { if (awake >= 0f) { taken++; awayGoal = minOf(awayGoal, Approach.metres(taken, gentle()) + 0.45f) } }
-    fun nearer() { if (awake >= 0f) awayGoal = (awayGoal * 0.82f).coerceAtLeast(if (gentle()) 1.6f else 1.3f) }
+    fun haul() { if (awake >= 0f) { taken++; awayGoal = minOf(awayGoal, Approach.metres(taken, gentle()) + 0.45f); roar(0.55f + 0.07f * taken) } }
+    fun nearer() { if (awake >= 0f) awayGoal = (awayGoal * 0.82f).coerceAtLeast(if (gentle()) 1.6f else 1.3f).also { roar(1f) } }
+    /** Every step nearer to the player he roars, never twice running in the same way; when gentle he only growls. */
+    private fun roar(v: Float) {
+        // Not before he has come: a lesson taken up again in the middle goes through all of its steps at once.
+        if (!roared) return
+        val n = roars++
+        Log.i(Kit.TAG, "buer: roars, %.1f m off".format(away)); quiet = 3.8f
+        around.follow(if (gentle()) GROWLS[n % 3] else ROARS[n % 3], v.coerceAtMost(1f) * if (gentle()) 0.5f else 1f) { throat }
+    }
+    private var roars = 0
     fun banish() { if (here && leaving < 0f) leaving = 0f }
     fun clear() { here = false; awake = -1f; roared = true; leaving = -1f; mouth = null; shown = 0f; flicker.clear(); root.move(PARKED) }
 
@@ -195,7 +204,7 @@ class Buer(private val ctx: SceneContext, private val around: Around, private va
         dust.end()
         if (!held && leaving < 0f) {
             quiet -= dt
-            if (!roared) { roared = true; quiet = 3.5f; Log.i(Kit.TAG, "buer: roars"); around.follow(if (gentle()) "lion1" else "lion_roar", if (gentle()) 0.5f else 1f) { throat } }
+            if (!roared) { roared = true; roars = 0; roar(1f) }
             else if (quiet <= 0f) around.presence("buer", dt, GROWLS, if (stopAt != null) 7f else 10f, 0.9f * loud(), 1.8f) { throat }
         }
         throat = p
@@ -230,6 +239,7 @@ class Buer(private val ctx: SceneContext, private val around: Around, private va
 
         private const val LEGS = 5
         private val GROWLS = listOf("lion1", "lion3", "lion2")
+        private val ROARS = listOf("lion_roar", "lion_roar2", "lion_roar3")
         private const val DUST = 14
         /** Half his height. */
         private const val SIZE = 1.12f

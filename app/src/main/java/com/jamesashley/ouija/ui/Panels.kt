@@ -312,7 +312,7 @@ fun TallyPanel(game: Ouija) {
             Text("KOKO'S LIST", fontSize = 24.sp, fontFamily = Display, fontWeight = FontWeight.Bold, color = Ink.Cyan, letterSpacing = 3.sp)
             for ((i, o) in owed.withIndex()) {
                 val paid = i < game.paid
-                Text(if (paid) "paid  $o" else "✓ $o", fontSize = if (long) 19.sp else 22.sp, color = if (paid) Ink.Cyan else Ink.Text, textDecoration = if (paid) TextDecoration.LineThrough else null)
+                Text(if (paid) "paid  $o" else "– $o", fontSize = if (long) 19.sp else 22.sp, color = if (paid) Ink.Cyan else Ink.Text, textDecoration = if (paid) TextDecoration.LineThrough else null)
             }
         }
     }

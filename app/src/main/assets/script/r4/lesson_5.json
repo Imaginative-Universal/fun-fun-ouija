@@ -14,7 +14,7 @@
     {"rite": "turn_sky"},
     {"do": "wrong_star"},
     {"wait": 4},
-    {"say": "r4_l5_wrong", "text": "That one. That isn't a star. Stars don't go round the edge like that.", "face": "stern"},
+    {"say": "r4_l5_wrong", "text": "That one. That isn't a star. Stars don't go around the edge like that.", "face": "stern"},
     {"say": "r4_l5_rolls", "text": "Look at it roll. It goes past every house, and it tries every door.", "face": "happy"},
     {"say": "r4_l5_archer", "text": "There's a very old book that says when he comes. When the Sun's in the Archer. It doesn't say which year. It didn't think it had to.", "face": "stern"},
     {"do": "walker"},

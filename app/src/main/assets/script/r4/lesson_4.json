@@ -13,7 +13,7 @@
     {"do": "chart_in"},
     {"wait": 4},
     {"say": "r4_l4_stars", "text": "There! That's the sky from the night you were born. I kept it. It was only going to waste.", "face": "joy"},
-    {"say": "r4_l4_turn", "text": "It's a bit stiff. Put your hand in it and turn it round to where you came in.", "face": "happy"},
+    {"say": "r4_l4_turn", "text": "It's a little stiff. Put your hand in it and turn it around to where you came in.", "face": "happy"},
     {"rite": "turn_sky"},
     {"say": "r4_l4_stop", "text": "Stop! There. That's you. The little one, that's shaking.", "face": "joy"},
     {"say": "r4_l4_houses", "text": "Everybody's sky has twelve houses in it. I know it says houses. Nobody lives in them. Usually.", "face": "happy"},

@@ -33,7 +33,7 @@
     {"wait": 4.6},
     {"do": "at_back"},
     {"wait": 2},
-    {"say": "l9_round", "who": "fox", "text": "Don't turn round.", "face": "stern", "stage": 7},
+    {"say": "l9_round", "who": "fox", "text": "Don't turn around.", "face": "stern", "stage": 7},
     {"wait": 2.5},
     {"do": "back_off"}
   ]

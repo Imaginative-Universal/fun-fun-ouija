@@ -19,7 +19,7 @@
     {"say": "r2_l6_sit", "text": "No, stay sitting. You never have to go anywhere. Last time the basement came to you, remember? It was only pretend. So is this.", "face": "stern"},
     {"do": "rise", "to": 0.35},
     {"wait": 5},
-    {"say": "r2_l6_roof", "text": "Mind your head. The roof's coming down to say hello.", "face": "happy"},
+    {"say": "r2_l6_roof", "text": "Watch your head. The roof's coming down to say hello.", "face": "happy"},
     {"do": "rise", "to": 0.75},
     {"wait": 6},
     {"say": "r2_l6_floor", "text": "Say bye-bye to your floor. It was only ever somebody's ceiling.", "face": "joy"},

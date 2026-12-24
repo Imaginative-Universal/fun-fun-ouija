@@ -16,7 +16,7 @@
     {"say": "r5_l8_board", "text": "That wasn't me.", "face": "stern"},
     {"spell": "SHE HAS A NAME TOO"},
     {"wait": 2},
-    {"say": "r5_l8_dont", "text": "Don't listen to it. Put your hands down. Why have you got your hands up?", "face": "stern"},
+    {"say": "r5_l8_dont", "text": "Don't listen to it. Put your hands down. Why are your hands up?", "face": "stern"},
     {"do": "board_out"},
     {"do": "arms"},
     {"do": "foe", "who": "koko"},

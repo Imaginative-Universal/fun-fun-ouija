@@ -48,6 +48,8 @@ abstract class Act {
     /** Something of this act's stands along the table's sides, where the list and the stamp card hang: they hang further out. */
     open val lined: Boolean get() = false
     open fun update(dt: Float) {}
+    /** What plays in place of the lesson's own music; "": nothing does. */
+    open val tune: String? get() = null
     open fun pinch(e: Entity): Boolean = false
     /** The player is on the other side of a mirror: what is written there is back to front. */
     open val reversed: Boolean get() = false

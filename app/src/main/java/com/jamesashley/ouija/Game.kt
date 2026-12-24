@@ -241,6 +241,7 @@ class Ouija : FuiScene() {
     private var forgetting = -1f
     /** What plays in place of the lesson's own music. */
     private var tune: String? = null
+    private fun bed() = (tune ?: acts.firstNotNullOfOrNull { it.tune } ?: story.lesson?.music)?.takeIf { it in tracks }
     /** Seconds since the last frame, for the hands that play by themselves. */
     private var lastDt = 0f
     /** Seconds until the next lesson starts; 0: none waiting. */
@@ -532,7 +533,7 @@ class Ouija : FuiScene() {
         if (!adjusting && !refinding) { ctx.show(HEIGHT, null); return false }
         for (p in listOf(TALLY, CARD)) ctx.show(p, null)
         said.hide(ctx); spelt.hide(ctx)
-        music.update(dt, (tune ?: story.lesson?.music)?.takeIf { it in tracks }, true, false)
+        music.update(dt, bed(), true, false)
         if (refinding) {
             survey.update(dt)
             if (!survey.running) { refinding = false; if (table.real) story.pact.facts["table"] = "1" else story.pact.facts.remove("table") }
@@ -784,7 +785,7 @@ class Ouija : FuiScene() {
         stealth.update(dt, ctx.face.x, ctx.face.y, ctx.face.z); ctx.slow = stealth.slow
         unseen.still = loading || fetching || basement.coming || acts.any { it.fetching }
         if (onTable) wantMenu(dt)
-        music.update(dt, (tune ?: story.lesson?.music)?.takeIf { it in tracks }, speech.speaking, false)
+        music.update(dt, bed(), speech.speaking, false)
         val eye = table.local(ctx.eye)
         koko.flame = ritual.flame(koko.at) ?: if (spells.burn > 0f) spells.flame else null
         koko.flameK = maxOf(ritual.glowing, spells.burn)

@@ -106,7 +106,7 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
     /** The hands are busy all through a fight, whatever they are doing. */
     override val atWork get() = duel?.won == false || arms.idle < 0.5f
 
-    override suspend fun ahead(run: Int, lesson: Int) { if (run == 5 && lesson in 5..7) { beast.load() }; if (run == 5 && lesson == 7) for (n in 1..3) koko.prefetch("h$n") }
+    override suspend fun ahead(run: Int, lesson: Int) { if (run == 5 && lesson in 5..7) { beast.load() }; if (run == 5 && lesson == 7) for (n in listOf("f1", "f2", "h1", "h2", "h3")) koko.prefetch(n) }
 
     override fun began(l: Lesson) {
         val mine = run() == 5
@@ -173,7 +173,7 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
         "fight" -> {
             // Taken up again in the middle, the foe has to come first.
             arms.on = true; come(b.text("who")); koko.shown = true
-            if (duel == null) { duel = Duel(if (foe == "koko") Duel.KOKO else Duel.DOG, gentle(), if (foe == "koko") 0.14f else 0.07f); Log.i(Kit.TAG, "battle: begins") }
+            if (duel == null) { duel = Duel(if (foe == "koko") Duel.KOKO else Duel.DOG, gentle(), if (foe == "koko") 0.14f else 0.07f); if (foe == "koko") feral(false); Log.i(Kit.TAG, "battle: begins") }
             duel!!.won
         }
         else -> null
@@ -226,6 +226,9 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
     }
 
     override fun pinch(e: Entity) = arms.pinch(e)
+
+    /** Each fight has its own music, from the first spell to the last; and when it is won there is none for a while. */
+    override val tune get() = duel?.let { d -> if (!d.won) "fight_$foe" else if (fell in 0f..HUSH) "" else null }
 
     override fun clear() {
         arms.clear(); openings.clear(); beast.clear(); dummy = false; dummySeen = 0f; thrown = -1f; returned = -1f; landedOn = null; steady = 0f
@@ -311,17 +314,21 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
             val x = -0.17f + (if (d == null || d.won) 0f else 0.26f * sin(t * 1.2f)); val z = -0.34f + (if (lunge > 0f) 0.30f * lunge * calm else 0.35f * lunge) - (if (d?.won == true) 0f else 0.12f * reel)
             koko.at = lerp(koko.at, Vector3(x, 0f, z), (dt * if (lunge > 0f) 14f else 4f).coerceAtMost(1f))
             val turning = if (d?.mood == Duel.Mood.TURNING) d.since / Duel.TURN else -1f; val r = d?.round ?: 0
+            if (turning > 0.25f && r == Duel.KOKO.size - 1) feral(true)
             if (turning > 0.5f && back != r) { back = r; sounds.play("tear", if (gentle()) 0.3f else 0.7f, at); around.play("rattle", at, if (gentle()) 0.3f else 0.7f); arms.shower(at, 60) }
             // Between rounds she drops, all but out; then she is up again, and higher.
             val high = if (d?.won == true) 0f else back.toFloat()
-            koko.char = ease(koko.char, if (d == null) 0f else if (d.won) 0.22f else 1f - left, dt, 0.5f)
+            koko.char = ease(koko.char, if (d == null) 0f else if (d.won) 0.22f else 0.5f * (1f - left), dt, 0.5f)
             koko.lift = ease(koko.lift, if (d == null || d.won || turning in 0f..0.5f) 0f else 0.10f + 0.055f * high + 0.03f * sin(clock * 1.3f), dt, 0.5f)
-            if (d != null && !d.won) koko.face = if (reel > 0f || hurt > 0.3f) "happy" else "stern"
+            if (d != null && !d.won) koko.face = if (reel > 0f || hurt > 0.3f) "wince" else "stern"
             at = centre()
             stature = ease(stature, if (turning in 0f..0.5f) 0.40f else 0.62f + 0.09f * high, dt, 0.4f)
             beast.tails(dt, at + Vector3(0f, -0.30f, 0f), stature, if (given) 0f else if (d?.won == true && giving > 4f) seen * (1f - smooth((giving - 4f) / 2f)) else seen, rage, hurt, if (d?.won == true) 0.12f else left)
         }
     }
+
+    /** What fights is not the toy: she goes down on all fours; and for the last round she gets up again in rags, and no tamer. */
+    private fun feral(rags: Boolean) = koko.become(if (rags) "f2" else "f1", FERAL, 4)
 
     private var stature = 0.62f
 
@@ -469,6 +476,9 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
         /** Seconds it takes for everything to come back; and how long the last blow holds the dog. */
         const val GIVE = 9f
         const val HELD = 1.0f
+        /** Seconds without music after a fight is won. */
+        private const val HUSH = 16f
+        private const val FERAL = 0.50f
         /** Where the dog goes about in each round, in the table's frame. */
         val LAIRS = listOf(Vector3(0.50f, 0.58f, -1.30f), Vector3(-0.72f, 0.66f, -1.10f), Vector3(0.24f, 0.62f, -0.92f))
         /** The four candles, from the last to go out to the first. */

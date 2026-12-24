@@ -19,7 +19,7 @@
     {"do": "sky", "to": 1.5},
     {"do": "gust", "k": 0.6},
     {"wait": 3},
-    {"say": "r2_l7_stake", "text": "While he's small, he's only a statue, and he has to mind the door. When he's big enough, he's a demon again. Then he doesn't have to do anything he's told.", "face": "stern"},
+    {"say": "r2_l7_stake", "text": "While he's small, he's only a statue, and he has to guard the door. When he's big enough, he's a demon again. Then he doesn't have to do anything he's told.", "face": "stern"},
     {"say": "r2_l7_join", "text": "Hands flat on the table. Don't let the circle go, whatever blows through it.", "face": "stern"},
     {"rite": "join", "seconds": 6},
     {"say": "r2_l7_call1", "text": "Pazuzu! King of the bad winds! You who dry up the rivers, and empty the houses. Somebody has left a window open for you.", "face": "stern"},

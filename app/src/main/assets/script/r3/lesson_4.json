@@ -37,7 +37,7 @@
     {"do": "owe", "what": "seven years"},
     {"do": "owe", "what": "the words to your favorite song"},
     {"say": "r3_l4_song", "text": "And the words to your favorite song. You said her name six times. Something had to come out, to make room.", "face": "happy"},
-    {"say": "r3_l4_press", "text": "Press the wax, and mind your fingers.", "face": "happy"},
+    {"say": "r3_l4_press", "text": "Press the wax, and watch your fingers.", "face": "happy"},
     {"rite": "press"},
     {"do": "stamp", "n": 4},
     {"say": "r3_l4_end", "text": "Four stamps! I'll leave the mirror here. It isn't as if you could move it.", "face": "joy"}

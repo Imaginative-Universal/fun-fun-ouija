@@ -40,7 +40,7 @@
     {"do": "lift"},
     {"say": "r2_l4_lift", "text": "Oh, look at the candles! That's them being polite. They're lifting their hats.", "face": "joy"},
     {"wait": 6},
-    {"say": "r2_l4_raise", "text": "Lift your hands up too. High, by your face. Show them you haven't got anything of theirs.", "face": "happy"},
+    {"say": "r2_l4_raise", "text": "Lift your hands up too. High, by your face. Show them you don't have anything of theirs.", "face": "happy"},
     {"rite": "raise", "seconds": 4},
     {"do": "souls", "n": 6},
     {"wait": 6},

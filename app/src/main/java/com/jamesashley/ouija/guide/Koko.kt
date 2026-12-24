@@ -115,8 +115,10 @@ class Koko(private val context: Context, parent: Entity) {
     private var next: (() -> Unit)? = null
     /** In her last looks (h1 to h3) she has the one face, that blinks and speaks. */
     private val meek get() = stage.startsWith("h")
-    /** She folds down flat, and what gets up again is [name]: one of her last looks, and a toy again, who blinks. */
-    fun become(name: String, tall: Float) { next = { act = 0; val burnt = char; wear(name, tall); char = burnt } }
+    /** In the fight (f1, and f2 when she is nearly beaten) she glares, and winces when she is hurt; between words her teeth are bared. */
+    private val feral get() = stage.startsWith("f")
+    /** She folds down flat, and what gets up again is [name]: one of her last looks, a toy again, who blinks; or, with [then] 2 or more, one that does not. */
+    fun become(name: String, tall: Float, then: Int = 0) { if (stage != name) next = { act = then; val burnt = char; wear(name, tall); char = burnt } }
 
     /** Puts on the pictures of [name] (k0, k1, ...). Any not yet fetched are read on the main thread. */
     fun wear(name: String, tall: Float = 0.34f) {
@@ -149,7 +151,7 @@ class Koko(private val context: Context, parent: Entity) {
                     quadUv(Vector3(-w, -w, 0f), Vector3(w, -w, 0f), Vector3(w, w, 0f), Vector3(-w, w, 0f), Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
                 }.place(Vector3(x, height / 2 + y, 0.0040f)).also { it.components.set(SortAsUIElementComponent(-9f)) })
             } }
-            for (p in listOf("eyes_blink", "eyes_joy", "eyes_stern", "mouth_small", "mouth_open")) if (!meek || p != "eyes_joy" && p != "eyes_stern") texture(p)
+            for (p in listOf("eyes_blink", "eyes_joy", "eyes_stern", "mouth_small", "mouth_open")) if (!meek && !feral || p != "eyes_joy" && p != "eyes_stern") texture(p)
             old.forEach { it.removeFromParent() }
             // From the last lessons on the paper has two sides.
             skins.clear(); skins += listOf(body, eyes, mouth)
@@ -225,6 +227,7 @@ class Koko(private val context: Context, parent: Entity) {
         val blinking = clock > blinkAt && act < 2
         if (clock > blinkAt + 0.13f) blinkAt = clock + 1.8f + rnd.nextFloat() * 3.6f
         show("eyes", when {
+            feral -> if (face == "wince") "blink" else "open"
             !meek && (face == "joy" || face == "laugh") -> "joy"
             blinking -> "blink"
             !meek && face == "stern" -> "stern"
@@ -244,7 +247,7 @@ class Koko(private val context: Context, parent: Entity) {
         // Each mouth shape stays at least a twelfth of a second, as drawn animation does.
         mouthHold -= dt
         if (mouthHold <= 0f) {
-            val m = if (voice > 0.5f) "open" else if (voice > 0.16f) "small" else if (face == "laugh" && !meek) "open" else "closed"
+            val m = if (voice > 0.5f) "open" else if (voice > 0.16f) "small" else if (feral && face == "wince") "small" else if (face == "laugh" && !meek) "open" else "closed"
             if (m != mouthNow) { show("mouth", m); mouthHold = 0.083f }
         }
     }

@@ -20,7 +20,7 @@
     {"say": "r5_l3_buried", "text": "Somebody did. It wasn't my idea. I only held the spade.", "face": "stern"},
     {"say": "r5_l3_who", "text": "He's called Inugami. He was an ordinary dog. A good one. Some people buried him up to his neck, and put his dinner down just where he couldn't reach it.", "face": "stern"},
     {"say": "r5_l3_made", "text": "They left him there until there was nothing in him but hungry. That's how you make one. The dog stops. The hungry doesn't.", "face": "stern"},
-    {"say": "r5_l3_holes", "text": "And then I needed a name with a bit of bite in it. So I kept his. He's never stopped looking for it.", "face": "stern"},
+    {"say": "r5_l3_holes", "text": "And then I needed a name with a little bite in it. So I kept his. He's never stopped looking for it.", "face": "stern"},
     {"say": "r5_l3_me", "text": "It isn't only his name I kept. He's what holds me together. If he takes it back, there isn't a me.", "face": "stern"},
     {"do": "eight"},
     {"say": "r5_l3_ask", "text": "He wants to know where we are. Whatever you do, don't help. Slide to no.", "face": "stern"},
