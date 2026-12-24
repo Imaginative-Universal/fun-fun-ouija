@@ -8,9 +8,8 @@
 
 ## Inspiration
 
-It started as an idea around how a game on rails can make a player feel in control. The second inspiration was the idea
-that ghosts can only be seen out of the corner of your eye. A spirit board joins the two: your hand is on the planchette,
-and you are never quite sure who is moving it.
+It started as an idea around how a game on rails can make a player feel in control, sort of like a ouija board does. The
+second inspiration was the idea that ghosts can only be seen out of the corner of your eye.
 
 ## What it does
 
@@ -29,7 +28,7 @@ It is a horror game for adults. It has a gentle setting, no strobing, and a Quit
 I made this game with Claude Code. I developed a story around those two ideas and used Claude Fable 5.2 to plan the first
 draft of the game.
 
-I built a workflow for images, music and short movies using an MCP I created for ComfyUI. I used Google Lyria for
+I built a workflow for images, music, sound effects, and short movies using an MCP I created for ComfyUI. I used Google Lyria for
 additional music, a Blender MCP for any 3D modeling I needed, and an MCP for ElevenLabs for generated voices. I gave all
 of these tools to Claude Opus 5.5, and later Opus 5.6, to build the actual app in Kotlin with the PICO Spatial SDK 6.2.8.
 
