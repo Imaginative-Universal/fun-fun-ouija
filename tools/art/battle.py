@@ -16,8 +16,8 @@ from calls import OUT, R, RAW, ffmpeg, fetch as get
 # torn; how loud (dB by the loud parts); and another of these to lie behind it, how loud.
 HOW = {"growl1": ("growl_a", 0.5, 3.6, 0.92, 0.62, 0.5, 0.0, -14, None), "growl2": ("growl_b", 0, 4.0, 0.84, 0.54, 0.8, 0.25, -11.5, None),
        "growl3": ("growl_c", 0, 3.0, 0.78, 0.48, 1.0, 0.45, -9, None),
-       "bark1": ("bark_a", 3.10, 4.35, 0.86, 0.60, 0.4, 0.0, -10, None), "bark2": ("bark_b", 0.0, 1.62, 0.80, 0.54, 0.7, 0.2, -8.5, ("growl2", 0.35)),
-       "bark3": ("bark_b", 3.30, 4.75, 0.70, 0.45, 1.0, 0.4, -7.5, ("growl3", 0.55)),
+       "bark1": ("bark_a", 3.10, 4.35, 0.86, 0.60, 0.4, 0.0, -5, None), "bark2": ("bark_b", 0.0, 1.62, 0.80, 0.54, 0.7, 0.2, -4, ("growl2", 0.35)),
+       "bark3": ("bark_b", 3.30, 4.75, 0.70, 0.45, 1.0, 0.4, -3, ("growl3", 0.55)),
        "yelp": ("yelp", 0, 2.4, 0.88, 0, 0, 0, -11, None), "whimper1": ("whimper_a", 0.25, 3.3, 0.86, 0, 0, 0, -12, None), "whimper2": ("whimper_b", 0, 4.0, 0.88, 0, 0, 0, -12, None),
        "blaze": ("blaze", 0.5, 3.3, 1.0, 0, 0, 0, -9, None), "fireburst": ("fireburst", 0, 2.0, 1.0, 0, 0, 0, -8, None)}
 
@@ -37,6 +37,9 @@ def make(name):
         t = np.arange(len(x)) / R; x = x * (1 - torn * 0.5 * (1 + np.sin(2 * np.pi * 27 * t + 3 * np.sin(2 * np.pi * 3.1 * t))))
     on = np.where(np.abs(x) > 0.03 * np.abs(x).max())[0]; x = x[on[0]:on[-1]]
     if behind: g = make(behind[0])[:len(x)]; x = x / np.abs(x).max(); x[:len(g)] += behind[1] * g / np.abs(g).max()
+    if name.startswith("bark"):
+        # A bark has to be heard over the music: more of what an ear, and a headset, hears best.
+        f = np.fft.rfft(x); hz = np.arange(len(f)) * R / len(x); x = np.fft.irfft(f * (1 + 1.6 * np.exp(-(np.log2(np.maximum(hz, 1) / 1500) / 1.1) ** 2)), len(x))
     w = R // 10; most = max(np.sqrt((x[i:i + w] ** 2).mean()) for i in range(0, len(x) - w, w // 2))
     x = np.tanh((1 + torn) * x * 10 ** (loud / 20) / most) ; x *= min(1.0, 0.97 / np.abs(x).max())
     x[:240] *= np.linspace(0, 1, 240); n = R // 3; x[-n:] *= np.linspace(1, 0, n)

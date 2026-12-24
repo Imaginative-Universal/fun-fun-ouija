@@ -330,6 +330,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **The two fights have their own music** (5, lessons 7 and 8; 23 December): the owner's two tracks, `fight_dog` and `fight_koko`, each played from its first note, from when the fight can be fought until it is won,
   then 16 s of none, and the lesson's own again. Can you still hear his growl before a strike, and Koko calling out which spell? Too loud? Do you hear where it goes round (every 2 min 36 s)? `Battle.tune`, `tools/art/fight.py` (`LOUD`).
 - **Your good side** (3, lesson 5): after "All better!" Koko owns up that it is still on the list. What is owed has a dash on the list now, not a check mark; what is paid is struck through.
+- **The dog's barks** (5, lesson 7; 24 December) are about twice as loud, and the music dips for each. Loud enough over it, and not too loud at your face? `Battle.dog`, `tools/art/battle.py`.
 - **Buer's song** (4, lesson 6; 23 December): the owner's track, from when the paper door opens to the end of the lesson. It is low for 25 s and swells as the walls go. Does it cover Koko? `Beyond.tune`.
 - **Koko fights as something wilder** (5, lesson 8; 23 December): with the first spell the paper folds down and gets up as `f1`, wide on her feet with her claws out; before the last round as `f2`, on one knee, in rags and still snarling.
   She winces when she is hurt. Beaten, she is the paper child with her ears down, as before. Can you tell the last round by her? Is she too dark to see by then? `Battle.feral`, `tools/art/feral.py`.

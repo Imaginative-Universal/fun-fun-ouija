@@ -210,7 +210,14 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
 
     /** How far the fight with the dog has gone, 1 to 3: a round is a step up, in how he sounds. */
     private val anger get() = ((duel?.round ?: 0) + 1).coerceIn(1, 3)
-    private fun dog(what: String, v: Float) = around.follow("dog_$what$anger", v * if (gentle()) 0.5f else 1f) { at }
+    private fun dog(what: String, v: Float) {
+        around.follow("dog_$what$anger", v * if (gentle()) 0.5f else 1f) { at }
+        // No sound can be played louder than it is: a bark is played twice, in the one place.
+        if (what == "bark") { barking = 1.6f; if (!gentle()) around.follow("dog_$what$anger", 0.8f * v) { at } }
+    }
+    private var barking = 0f
+    /** The music makes room for a bark, from just before it. */
+    override val over get() = barking > 0f || foe == "dog" && duel?.let { it.mood == Duel.Mood.GATHERING && it.since > it.gather - 0.4f } == true
 
     /** A strike got through: he tears at them; she draws something out of their hands. */
     private fun struck() { from = at; if (foe == "koko") { taking = 0f; around.play("slurp", at, if (gentle()) 0.3f else 0.7f) } else slash = 0f }
@@ -336,6 +343,7 @@ class Battle(private val ctx: SceneContext, private val table: BoardSet, private
     private fun stakes(dt: Float) {
         val d = duel; val fighting = d != null && !d.won
         if (fell >= 0f) fell += dt
+        barking = (barking - dt).coerceAtLeast(0f)
         val eye = table.local(ctx.eye)
         val here = foe.isNotEmpty() && !(gone && seen < 0.05f)
         // They are lit as it comes, one after another, and all of them again once it is over.

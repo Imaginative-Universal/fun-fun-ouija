@@ -785,7 +785,7 @@ class Ouija : FuiScene() {
         stealth.update(dt, ctx.face.x, ctx.face.y, ctx.face.z); ctx.slow = stealth.slow
         unseen.still = loading || fetching || basement.coming || acts.any { it.fetching }
         if (onTable) wantMenu(dt)
-        music.update(dt, bed(), speech.speaking, false)
+        music.update(dt, bed(), speech.speaking || acts.any { it.over }, false)
         val eye = table.local(ctx.eye)
         koko.flame = ritual.flame(koko.at) ?: if (spells.burn > 0f) spells.flame else null
         koko.flameK = maxOf(ritual.glowing, spells.burn)
