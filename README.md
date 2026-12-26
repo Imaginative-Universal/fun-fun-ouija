@@ -27,7 +27,7 @@ game with its own rites, place and visitor. (Spoilers.)
 ## Install
 
 1. Enable developer mode on the PICO headset and connect it with adb (USB or `adb connect <headset-ip>:5555`).
-2. Take the APK from this repository's latest release, or build it (below).
+2. Download the APK, or build it (below). The APK link is on the contest entry page.
 3. `adb install -r <the APK>`
 4. Launch **Fun Fun Ouija!** from the app library.
 
