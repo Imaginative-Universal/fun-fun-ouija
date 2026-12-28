@@ -29,9 +29,9 @@ object Haunt {
     val LOW = listOf("crawl", "creep", "shroud")
     /** She who hangs in the air over the player and leans down: above the line of sight, where nobody looks for anything. */
     const val ABOVE = "witch"
-    /** The women of the Sight. None of them is the one with the wet hair. */
+    /** Four more women, kept back until the fifth lesson of the first playthrough. None of them is the one with the wet hair. */
     val WOMEN = listOf("widow", "bride", "hands", "sewn")
-    /** Who stands there when the Sight is given: three, two of them never met before, in any order. */
+    /** Which come in the first playthrough: three, two of them never met before, in any order. */
     fun three(random: kotlin.random.Random): List<String> = WOMEN.shuffled(random).let { it.take(2) + (it.drop(2) + listOf("veil", "bent")).random(random) }.shuffled(random)
     /** Pictures made for one moment only: never met about the room. */
     val STAGED = listOf("squat", "shears", "pace", "steps", "sit", "boy", "back", "floats", "sheet1", "sheet2", "sheet3")
@@ -46,7 +46,7 @@ object Haunt {
     val CALLS = listOf("tall", "crawl", "bent", "old", "veil", "widow", "bride", "hands", "sewn", "creep", "shroud", ABOVE, "sit", "lilith", "pazuzu")
     /** What each figure is heard by, from where it stands: the [n]th time. She on the stairs is the tall one. */
     fun voice(figure: String, n: Int): String = (if (figure == "steps") "tall" else figure).let { if (it in CALLS) "call_$it${1 + n % 2}" else "rattle" }
-    /** How often one at the edge of sight calls before it is looked at: until the Sight is given once only, and then as long as it stands there. */
+    /** How often one at the edge of sight calls before it is looked at: before the fifth lesson once only, and then as long as it stands there. */
     fun calls(early: Boolean): Int = if (early) 1 else Int.MAX_VALUE
     /** One figure becoming another. */
     const val FLICKER = "flicker"
@@ -116,7 +116,7 @@ object Haunt {
     fun linger(run: Int, stamps: Int): Float = if (run >= 3) 0.25f * stamps else 0f
 
     /**
-     * Until the Sight is given a new player should wonder whether there was anything at all. How many may come unbidden in the
+     * Until the fifth lesson a new player should wonder whether there was anything at all. How many may come unbidden in the
      * lesson with [stamps] stamps on the card (from 0), besides those the lesson itself brings; and how much longer the waits are.
      */
     fun few(stamps: Int): Int = if (stamps <= 1) 1 else 2
@@ -144,5 +144,5 @@ object Haunt {
     fun loud(run: Int): Float = 1f + 0.08f * (run.coerceIn(1, Pact.RUNS) - 1)
 
     /** Every sound any playthrough may make: each must be a file in assets/sfx3d. */
-    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet() + CALLS.flatMap { listOf(voice(it, 0), voice(it, 1)) } + listOf("tick", "wet", "wheeze", "moan", "drag", "tread1", "tread2", "sleeve1", "sleeve2", "rush1", "rush2", "rush3", "robe1", "robe2", "lion1", "lion2", "lion3", "lion_roar", "lion_roar2", "lion_roar3", "hoof1", "hoof2", "hoof3", "hoof4", "rattle", FLICKER, "pound", "bend", "riser", "shock1", "shock2", "shock3", "shock4", "shock5", "whirl")
+    val ALL: Set<String> get() = (1..Pact.RUNS).flatMap { r -> sounds(r).map { it.name } }.toSet() + CALLS.flatMap { listOf(voice(it, 0), voice(it, 1)) } + (1..3).map { "stair$it" } + listOf("tick", "wet", "wheeze", "moan", "drag", "tread1", "tread2", "sleeve1", "sleeve2", "rush1", "rush2", "rush3", "robe1", "robe2", "lion1", "lion2", "lion3", "lion_roar", "lion_roar2", "lion_roar3", "hoof1", "hoof2", "hoof3", "hoof4", "rattle", FLICKER, "pound", "bend", "riser")
 }

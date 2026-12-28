@@ -22,7 +22,7 @@ import kotlin.math.hypot
  * The woman with the wet hair, coming down the basement stairs. She stands at the top, a step sounding there now and then,
  * until the player has seen her; then she is further down each time they look, seen from the side with one foot on the next
  * tread and the other just leaving the last, another way at every step (tools/art/steps.py), and never moves while they do (core's [Descent]). At the bottom she only walks while nobody is looking, slowly, until she stands behind the
- * chair. [world]: the basement's frame to the root's; [angle]: degrees from the line of sight.
+ * chair. Every tread squeaks as she comes onto it, so that she is heard coming while she is not seen. [world]: the basement's frame to the root's; [angle]: degrees from the line of sight.
  */
 class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private val around: Around, private val world: (Vector3) -> Vector3, private val angle: (Vector3) -> Float) {
     private val film = ghosts.film(1.85f, -29f)?.also { it.stand() }
@@ -37,6 +37,9 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
     private var order = listOf(0)
     private var pose = 0
     private var looks = 0
+    /** The tread she is on, and which squeak was heard last. */
+    private var on = 0
+    private var squeak = 0
     private var arrived = false
     /** Down, and looked at: it is not there any more. It is behind the chair. */
     private var lost = false
@@ -52,7 +55,7 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         // The one she waits in at the top has no face. After that every other one, at most, looks back.
         val blind = (1 until POSES - LOOKING).shuffled(rnd); val eyed = if (gentle) emptyList() else (POSES - LOOKING until POSES).shuffled(rnd)
         order = listOf(0) + rnd.nextBoolean().let { first -> blind.zip(eyed).flatMap { (a, b) -> if (first) listOf(b, a) else listOf(a, b) } } + blind.drop(eyed.size)
-        way = Descent(); looks = 0; arrived = false; sounded = 0f; near = false; lost = false; linger.clear(); crept = 0f
+        way = Descent(); looks = 0; on = 0; arrived = false; sounded = 0f; near = false; lost = false; linger.clear(); crept = 0f
         Log.i(Kit.TAG, "stairs: it starts down")
     }
 
@@ -88,6 +91,8 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
             at = tread(i + 1).let { world(Vector3(it.x + NEARER, it.y, it.z)) }
             val left = w.update(dt, off(Vector3(at.x, at.y + 1.2f, at.z)))
             if (left) sounded = 0f
+            // Wood: each tread gives under her. The floor after the last is stone.
+            val now = w.at.toInt(); if (now > on) { on = now; if (!w.down) squeak() }
             // Another pose each time she is found, changed while she is not looked at.
             if (!w.still) pose = order[w.looks % order.size]
             f.seek(pose / POSES.toFloat())
@@ -110,6 +115,12 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         f.update(dt)
     }
 
+    /** A tread gives under her; no two running sound the same. */
+    private fun squeak() {
+        squeak = (squeak + 1 + rnd.nextInt(SQUEAKS - 1)) % SQUEAKS
+        around.play("stair${squeak + 1}", at, if (gentle) 0.5f else 1f); Log.i(Kit.TAG, "stairs: tread $on squeaks, ${squeak + 1}")
+    }
+
     /** A step, and then what comes out of her throat, by turns. */
     private fun heard(v: Float) {
         val k = v * if (gentle) 0.5f else 1f
@@ -124,6 +135,7 @@ class Stairs(private val ctx: SceneContext, private val ghosts: Ghosts, private 
         /** Pictures of her on the stairs, and how many of them, the last, look at the player. */
         const val POSES = 8
         const val LOOKING = 3
+        const val SQUEAKS = 3
         /** Metres a second it walks at the bottom while nobody looks: slow enough to be caught moving now and then. */
         const val CREEP = 0.2f
         /** Metres within which the last look finds her face. */

@@ -41,8 +41,8 @@ headset. To go straight there: files `run1` and `lesson8` (see the next section)
 3. **Her fingers** beside your shoulders: at the very edge, only just there? `Nape.reach`, `Nape.SEEN`.
 4. **Turn right round** during the bill. You should hear her go round behind you, and see nothing.
 5. **The dark**: is it really black, with no strip of your room? Can you still see and press Quit?
-6. **The face**: a shape in the dark, 1.7 m off, then it rushes up and screams. Seen at all before it moves? Too fast, too near, too loud? `Nape.lit`, `RUSH`, `Nape.away`, `LUNGE`, `GONE`; the sound is `scream` in `AtBack.strike`. Then the
-   same in the gentle setting: no lunge, no scream, dim and further off.
+6. **The face** was taken out on 27 December. The dark now holds only her eyes, coming nearer, for about 6 s; they go, the light comes back and it is
+   all undone. Long enough? Too long? Is anything seen to vanish as the light returns?
    **Say no twice** (lesson 8, playthroughs 1 to 4): asked again once, in new words, then it goes on to the name without a yes.
    **Refuse the name** (lesson 8, "Who?"): go to NO, or wait 15 seconds. Leans in; then it pulls. Can you fight it, and feel it? `Refusal`, `Planchette.tug`.
 7. **After the thanks** (lesson 9): steps up to the chair, a pause, and her last words from behind.
@@ -57,6 +57,7 @@ headset. To go straight there: files `run1` and `lesson8` (see the next section)
    with low mist over it, brightest where it falls and all round when it closes. Too bright, or too faint, in your room? Does it lie flat on your floor? Does it run under furniture oddly?
 2. **Stairs** (lesson 7): the woman with the wet hair stands at the top until you look. Look away and back: she is lower,
    standing another way, and quite still while you look. Core `Descent`: `CAUGHT`, `MOST` (treads each time), `PACE`.
+   Every tread squeaks as she comes onto it (27 December), three sounds at random, the owner's choice. Loud enough, too loud, and from the stairs? `Stairs.squeak`, `tools/art/stairs_sound.py`.
 3. **The window** (lessons 5 and 7) is always the same woman.
 4. **The ending** (lesson 8): the paper falls away from you, the light goes down, and she is in front in dark mist. Can you
    make out a shape, and no more? Eyes bright enough? `Herself.SHADOW`, `MIST`, `room`, `CLOSE`. Do the threads clearly run
@@ -189,11 +190,12 @@ From the first version, still worth a look:
 - **At the basement window**: she leaves it to the right before the first blow on the door, and after the last one goes by it from the
   door to the stairs. Does Koko stand in the way of it from your chair?
 - **The small one** (lesson 7) changes when you look away, or after 12 seconds if you never do. Before, staring at it stopped the game.
+  A tester saw through it (27 December): its cut-out had holes inside the body. Is it solid now, against the red fire too? `tools/art/small.py`.
 - **From one playthrough to the next**: about half the waiting, quicker credits, and only the end of the opening before the title.
 - **The cards** (lesson 4) no longer deal themselves. A pinch or a touch counts only when a card is due, and once. Touch the
   deck while Koko talks: nothing. Leave your hand on it: nothing until you lift it. Touch it when she asks: one card.
-- **The Sight** (lesson 4): three women standing in front of you, for 8 seconds, then they go one by one. Long enough? Too long? Are
-  they clear of Koko and of your walls? At other times one may sit on your own chair or sofa, if the scan knows one: does
+- **The Sight** (lesson 4) was taken out on 27 December. After The Guest it goes straight to the press. Does the lesson still end well?
+- **She who sits**: one may sit on your own chair or sofa, if the scan knows one: does
   she sit ON it, at the right height, facing the right way?
 - **The woman above you** (any playthrough, by chance): head down out of the ceiling, up and to one side, grinning. Do you
   notice her without looking for her? Does she go when you look up? Does her body fade into your ceiling, or stop short?
@@ -298,7 +300,7 @@ To go straight to one: files `run2` to `run5` and `lesson1` to `lesson9`, as abo
 - **The bill** (all cards): it takes ordinary things now: candy (if you were asked, and said you like it) or a first kiss; sleep, and an itch for each pin;
   a song's words, the oldest friend; fire's warmth, anything green; every dog. Twenty new lines, heard by nobody yet. A card begun before has them in place of the old ones.
 - **They linger** (3, 4 and 5; 23 December): what is at the edge of sight stays a quarter of a second longer for each stamp once you look at it, 1.75 s with a full card. `Haunt.linger`.
-- **Each ghost has its own sound** (all cards; 23 December), from where it stands, to make you look: a croak for the wet-haired woman, cracking joints when she crawls, sobs for the widow, chattering teeth for the old man on all fours, an owl for Lilith, and so on; every 5 to 7 seconds while Koko is not speaking, but once only before the Sight. Nobody has listened to them yet: is each one right for its ghost, loud enough, and does it come from the right place?
+- **Each ghost has its own sound** (all cards; 23 December), from where it stands, to make you look: a croak for the wet-haired woman, cracking joints when she crawls, sobs for the widow, chattering teeth for the old man on all fours, an owl for Lilith, and so on; every 5 to 7 seconds while Koko is not speaking, but once only before lesson 5 of playthrough 1. Nobody has listened to them yet: is each one right for its ghost, loud enough, and does it come from the right place?
 - **Pazuzu** (3 on; 23 December) came fifteen times in seven lessons, five times as often as anybody else. A demon that followed you now comes once a lesson at most (`Haunt.due`).
 - **Her words and the near mirror** (3, lesson 8; 23 December): the box comes forward along your line of sight, and stays before the glass (`Behind.clear`).
 - **She says it again** (all cards; 23 December): when a thing for the hands is not done she says her line about waiting and then the instruction once more; a question, from her second time on.

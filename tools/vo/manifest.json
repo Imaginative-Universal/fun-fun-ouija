@@ -408,16 +408,6 @@
   "score": 1.0,
   "heard": "The guest. It isn't in any other deck. It's only in yours."
  },
- "l4_gift": {
-  "text": "You finished, so you get a present. You've been so good, not looking. Now you may look.",
-  "score": 1.0,
-  "heard": "You finished, so you get a present. You've been so good not looking. Now you may look."
- },
- "l4_sight": {
-  "text": "That's the Sight. They were always there. No, I can't take it back. Why would you want me to?",
-  "score": 0.947,
-  "heard": "That's the site. They were always there. No, I can't take it back. Why would you want me to?"
- },
  "l4_end": {
   "text": "Four stamps. More than half! It would be such a waste to stop now.",
   "score": 1.0,
@@ -3645,12 +3635,6 @@
   "score": 1.0,
   "heard": "Don't turn round.",
   "item": "ak0nP0S5JPKiHVsZfURy"
- },
- "l8_look": {
-  "text": "There. Now you may look.",
-  "score": 1.0,
-  "heard": "There. Now you may look.",
-  "item": "ibzmukTKtSCS1MueoAmq"
  },
  "l9_round": {
   "text": "Don't turn around.",

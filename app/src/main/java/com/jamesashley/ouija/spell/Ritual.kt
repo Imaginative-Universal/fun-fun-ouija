@@ -84,8 +84,9 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
 
     private val pool = meshEntity("rite-pool", UnlitMaterial.create().apply { setBaseColor(Color4(0.004f, 0.002f, 0.004f, 1f)) }) { disc(Vector3(0f, 0f, 0f), UP, 1f, 48) }
         .place(PARKED).also { table.root.addChild(it) }
-    private val smallSkin = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setCullingMode(MaterialCullingMode.NONE) }
-    private val small = ModelEntity(MeshResource.createPlane(0.17f, 0.17f), smallSkin).place(PARKED).also { table.root.addChild(it) }
+    // Without depth: the clear corners of its picture cut a square out of the light round the table.
+    private val smallSkin = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply { setCullingMode(MaterialCullingMode.NONE); setDepthWrite(false) }
+    private val small = ModelEntity(MeshResource.createPlane(SMALL * 0.88f, SMALL), smallSkin).place(PARKED).also { table.root.addChild(it) }
     private var pictures: List<TextureResource?> = emptyList()
     private var smallAge = -1f
     private var turning = false
@@ -193,9 +194,11 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
         // Up through the seal, then a few hops to the corner of the table, where it stays.
         val go = smooth((smallAge - 3.2f) / 2.4f)
         val hop = abs(sin(go * PI.toFloat() * 3)) * 0.03f
-        val p = Vector3(0.30f * go, -0.10f + 0.18f * k + hop + 0.003f * sin(clock * 3f), -0.16f * go)
+        // On its feet, whatever its size.
+        val size = if (wrong) 1.18f else 1f
+        val p = Vector3(0.30f * go, -0.10f + (0.10f + SMALL / 2 * size) * k + hop + 0.0015f * (1f + sin(clock * 3f)), -0.16f * go)
         val eye = table.local(ctx.eye)
-        small.move(p, yawQuat(atan2(eye.x - p.x, eye.z - p.z)), if (wrong) 1.18f else 1f)
+        small.move(p, yawQuat(atan2(eye.x - p.x, eye.z - p.z)), size)
         if (turning) stared += dt
         // While nobody looks; but whoever will not look away is not kept waiting for ever.
         if (turning && !wrong && (stared > STARE || !watched(table.world(p)))) { wrong = true; pictures.getOrNull(1)?.let { smallSkin.setBaseColorTexture(it) }; Log.i(Kit.TAG, "ritual: the small one has changed") }
@@ -221,5 +224,5 @@ class Ritual(private val ctx: SceneContext, private val table: BoardSet, private
         ground.end()
     }
 
-    private companion object { const val TALL = 0.068f; const val STARE = 12f }
+    private companion object { /** Metres the small one is high. */ const val SMALL = 0.17f; const val TALL = 0.068f; const val STARE = 12f }
 }

@@ -133,7 +133,7 @@ class Story(private val ctx: SceneContext, private val table: BoardSet, private 
     fun behind(): Boolean = runner?.let { r -> Runner.last(r.lesson, r.index, pact.facts, "at_back", "back_off") } == true
 
     /** Whether, part way into the current lesson, she stands before the player. */
-    fun before(): Boolean = runner?.let { r -> Runner.last(r.lesson, r.index, pact.facts, "herself", "strike") } == true
+    fun before(): Boolean = runner?.let { r -> Runner.last(r.lesson, r.index, pact.facts, "herself", "forget") } == true
 
     /** What she says on seeing the player again, or null the first time. Asked once, before [save] moves the clock on. */
     fun greeting(): Beat? = if (pact.ended == Pact.FREE) null else when (pact.greeting(now())) { // Burnt, she greets nobody.

@@ -378,7 +378,7 @@ class Ouija : FuiScene() {
                 loading = true
                 if (throat == null && l.beats.any { it.what == "ceiling" }) throat = Throat(ctx, table, around).also { it.gentle = gentle }
                 ctx.scope.launch {
-                    ritual.prepare(); basement.load(); if (l.beats.any { it.what == "herself" || it.text("who") == "koko" }) herself.load(); if (l.beats.any { it.what == "strike" }) atBack.load()
+                    ritual.prepare(); basement.load(); if (l.beats.any { it.what == "herself" || it.text("who") == "koko" }) herself.load()
                     if (basement.taken < 0.9f) { basement.settle(table.at, table.yaw); basement.jump() }
                     loading = false
                 }
@@ -395,7 +395,7 @@ class Ouija : FuiScene() {
         }
         story.beneath = around::beneath
         story.lean = { herself.lean(gentle); atBack.closer(); sounds.play("breath", 1f) }
-        story.staging = { b -> when (b.what) { "deck_in" -> !cards.out; "turn" -> cards.changing; "trapdoor", "cellar" -> loading; "small_turn" -> ritual.changing; "pass" -> passDue || breaches.passing; "book", "leaf" -> book.busy; "collect" -> siphon.busy; "forget" -> forgetting >= 0f; "dark" -> atBack.darkening; "strike" -> atBack.striking; else -> acts.any { it.busy(b) } } }
+        story.staging = { b -> when (b.what) { "deck_in" -> !cards.out; "turn" -> cards.changing; "trapdoor", "cellar" -> loading; "small_turn" -> ritual.changing; "pass" -> passDue || breaches.passing; "book", "leaf" -> book.busy; "collect" -> siphon.busy; "forget" -> forgetting >= 0f; "dark" -> atBack.darkening; else -> acts.any { it.busy(b) } } }
         story.rite = ::rite
         story.autoRite = { b -> when {
             acts.any { it.auto(b, lastDt) } -> {}
@@ -472,8 +472,8 @@ class Ouija : FuiScene() {
         ghosts.fetch((if (story.pact.run == 3 && n >= 2) listOf("lilith") else emptyList()) +
             // Lesson 2 of the first playthrough calls her by name, before her turn.
             (if (story.pact.run == 1 && n == 1) listOf("bent") else emptyList()) + story.pact.plays.let { p -> FACES.drop(p % FACES.size) + FACES.take(p % FACES.size) }.take(if (story.pact.run > 1) when { n < 1 -> 2; n == 1 -> 4; n == 2 -> 6; else -> FACES.size } else when { n < 1 -> 0; n == 1 -> 2; n == 2 -> 3; else -> FACES.size }) + (if (story.pact.run == 4 && n == 1) listOf(Breaches.BOY) else emptyList()) + (if (n >= 4) listOf("near") else emptyList()) + (if (n >= 6) listOf("steps") else emptyList()) + (if (n >= 1) story.pact.followers else emptyList()) +
-            // The three of the Sight; and in each later playthrough one of the others has found the way.
-            (if (story.pact.run == 1) (if (n in 2..3) unseen.three else emptyList()) else if (n >= 1) (0..1).map { Haunt.WOMEN[(story.pact.run + it) % Haunt.WOMEN.size] } else emptyList())) } }
+            // Three of the women, from lesson 5 on; and in each later playthrough one of the others has found the way.
+            (if (story.pact.run == 1) (if (n >= 4) unseen.three else emptyList()) else if (n >= 1) (0..1).map { Haunt.WOMEN[(story.pact.run + it) % Haunt.WOMEN.size] } else emptyList())) } }
 
     /** Play was pressed. If anyone has played before, she asks whether this is one of them. */
     fun play() {
@@ -642,10 +642,13 @@ class Ouija : FuiScene() {
             "at_back" -> standBehind()
             "back_off" -> quitBack()
             "dark" -> { tune = ""; around.dread = 0f; ritual.snuff(); atBack.darken(); herself.loom(gentle) }
-            "strike" -> { koko.shown = false; reddening = false; ring.clear(); ritual.clear(); siphon.clear(); herself.clear(); atBack.strike() }
             "banish" -> { herself.banish(); ritual.clear(); ring.clear(); unseen.clear(); sounds.play("tear", if (gentle) 0.4f else 0.8f) }
             "collect" -> { val n = b.num("n").toInt(); paid = n; siphon.begin(); herself.haul(gentle); atBack.closer(); mark.growth = 1f; sounds.play("breath", 0.7f); sounds.play("whisper", 0.4f) }
-            "forget" -> { forgetting = 0f; undone = 0; siphon.undo(); sounds.play("rewind", 1f) }
+            "forget" -> {
+                // Where all light had gone (playthrough 1), what stood there is taken away before it comes back.
+                if (atBack.dark > 0.9f) { koko.shown = false; reddening = false; ring.clear(); ritual.clear(); siphon.clear(); herself.clear() }
+                forgetting = 0f; undone = 0; siphon.undo(); sounds.play("rewind", 1f)
+            }
             "signed" -> { signedAge = 0f; sounds.play("page", 0.7f) }
             "names" -> { wall.show(story.pact.name, story.pact.signatures); sounds.play("flame", 0.8f); around.play("scratch", Vector3(ctx.eye.x, ctx.eye.y, ctx.eye.z + 1.5f), if (gentle) 0.3f else 0.7f) }
             "strike_name" -> { struckAge = 0f; around.play("scratch", table.world(Vector3(0.48f + apart, 0.20f, -0.16f)), 0.8f); sounds.play("page", 0.6f) }
@@ -659,12 +662,6 @@ class Ouija : FuiScene() {
             "spread" -> cards.spread(b.text("what"))
             "turn" -> cards.turn()
             "gather" -> cards.gather()
-            "sight" -> {
-                story.pact.facts["sight"] = "1"
-                unseen.clear(); unseen.rule = SightRule.SEEN; unseen.gaze = null; unseen.director.left = null; unseen.director.slow = 1f
-                sounds.play("whisper", 0.6f)
-                unseen.sight()
-            }
             else -> Log.w(Kit.TAG, "game: nothing does $b")
         }
     }
@@ -690,7 +687,6 @@ class Ouija : FuiScene() {
     private fun redo(b: Beat) {
         when (b.what) {
             "deck_in", "spread", "draw", "turn" -> cards.redo(b.what, b.text("what", b.text("spread")).ifEmpty { "three" })
-            "sight" -> { unseen.rule = SightRule.SEEN; unseen.gaze = null; unseen.director.left = null; unseen.director.slow = 1f }
             "candle", "light", "coin", "pull" -> spells.redo(b.what, story.pact.name)
             "trace" -> when (b.text("shape")) { "salt" -> ring.recall(); "seal" -> spells.redo("seal", story.pact.name) }
             "circle" -> ring.recall()

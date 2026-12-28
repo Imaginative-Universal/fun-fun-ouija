@@ -33,7 +33,7 @@ class Around(private val ctx: SceneContext) {
     var gentle = false
     /** What share of the room's own sounds is heard ([Haunt.share]). */
     var share = 1f
-    /** Before the Sight: the room says little. */
+    /** Before the fifth lesson of the first playthrough: the room says little. */
     var early = false
     private val sparing = Haunt.Sparing()
     private class Source(val e: Entity) { var player: AudioPlayerController? = null; var left = 0f; var ear = 0f; var with: (() -> Vector3)? = null; var walk: ((Float) -> Vector3)? = null; var age = 0f; var long = 1f }
@@ -99,22 +99,6 @@ class Around(private val ctx: SceneContext) {
         circle(name, volume, side * half * 0.9f, side * half * 3.1f, { k -> away * (1f - 0.18f * sin(k * PI.toFloat())) }, { up })
         Log.i(Kit.TAG, "around: $name goes by behind, from the ${if (side > 0f) "left" else "right"}")
     }
-
-    /** What comes up to the shock, going round and in, and stops short of it. */
-    fun rise(volume: Float) = circle("riser", volume, PI.toFloat() * 0.8f, -PI.toFloat() * 1.2f, { k -> 1.9f - 1.5f * k }, { k -> ctx.eye.y - ctx.floor + 0.5f - 0.5f * k })
-
-    /** From every side at once, a different sound from each, so that there is nowhere it comes from. */
-    fun shock() {
-        val up = ctx.eye.y - ctx.floor; val half = PI.toFloat() / 2
-        start("shock1", round(0f, 0.5f, up - 0.5f), 1f, null, 0f)
-        start("shock2", round(half * 0.8f, 0.45f, up), 0.9f, null, 0f)
-        start("shock3", round(-half * 0.8f, 0.45f, up), 0.9f, null, 0f)
-        start("shock4", round(PI.toFloat(), 0.4f, up), 1f, null, 0f)
-        start("shock5", Vector3(ctx.eye.x, ctx.eye.y + 0.7f, ctx.eye.z), 0.9f, null, 0f)
-        Log.i(Kit.TAG, "around: the shock, ${sources.count { it.left > 0f }} at once")
-    }
-    /** And what is left of it, twice round and away. */
-    fun whirl() = circle("whirl", 0.9f, PI.toFloat() * 0.4f, PI.toFloat() * 4.4f, { k -> 0.4f + 2.2f * k * k }, { k -> ctx.eye.y - ctx.floor + 0.6f * k })
 
     /** A breath in the left (-1) or right (+1) ear, which goes with the head. */
     fun breathe(side: Float = if (rnd.nextBoolean()) 1f else -1f) { start("blow", ear(side), if (gentle) 0.45f else 0.9f, null, side); breathed = 0f }
@@ -284,14 +268,17 @@ class Around(private val ctx: SceneContext) {
         /** Radians a second the whisper goes round the head: once in seven seconds. */
         const val TURN = 0.9f
         /** Every sound and how long it lasts, seconds. */
-        val LONG = mapOf("joint1" to 2.2f, "joint2" to 2.2f, "joint3" to 2.2f, "tips" to 1.0f, "blow" to 2.5f, "steps" to 3.6f, "scratch" to 4.0f, "weep" to 5.7f, "rattle" to 2.4f, "voices" to 3.5f, "board" to 1.5f, "drip" to 5.5f, "scan" to 5.8f, "seal" to 1.6f, "salt" to 6.3f,
+        val LONG = mapOf("joint1" to 2.2f, "joint2" to 2.2f, "joint3" to 2.2f, "tips" to 1.0f,
+            // The basement stairs under her (tools/art/stairs_sound.py).
+            "stair1" to 1.5f, "stair2" to 1.5f, "stair3" to 1.5f,
+            "blow" to 2.5f, "steps" to 3.6f, "scratch" to 4.0f, "weep" to 5.7f, "rattle" to 2.4f, "voices" to 3.5f, "board" to 1.5f, "drip" to 5.5f, "scan" to 5.8f, "seal" to 1.6f, "salt" to 6.3f,
             "bang" to 2.0f, "walls" to 4.3f, "skitter" to 2.0f, "slither" to 1.9f, "approach" to 4.5f, "click" to 0.4f, "knock" to 2.7f, "hum" to 4.7f,
             "wings" to 1.5f, "growl" to 2.7f, "pant" to 2.1f,
             // The dog of the fifth playthrough, round by round, and beaten; and the fire of the sign and the bolt (tools/art/battle.py).
             "dog_growl1" to 3.5f, "dog_growl2" to 3.3f, "dog_growl3" to 2.6f, "dog_bark1" to 1.4f, "dog_bark2" to 2.1f, "dog_bark3" to 1.5f, "dog_yelp" to 2.7f, "dog_whimper1" to 3.7f, "dog_whimper2" to 3.0f,
             "blaze" to 3.2f, "fireburst" to 2.2f, "suck" to 8.2f, "salt_take" to 0.42f, "salt_throw" to 0.8f,
             "clap" to 1.5f, "ball" to 4.3f, "creak" to 3.8f, "above" to 4.2f, "musicbox" to 5.0f, "glass" to 1.7f,
-            "scream" to 1.6f, "jaw" to 1.3f, "nape" to 3.5f, "nails" to 1.8f, "palm" to 0.9f, "squeak" to 2.4f, "letin1" to 3.7f, "letin2" to 10.4f, "thanks" to 2.0f,
+            "nape" to 3.5f, "nails" to 1.8f, "palm" to 0.9f, "squeak" to 2.4f, "letin1" to 3.7f, "letin2" to 10.4f, "thanks" to 2.0f,
             // What the figures are heard by, and the picture breaking as one becomes another.
             "tread1" to 3.4f, "tread2" to 3.4f, "sleeve1" to 1.4f, "sleeve2" to 1.5f, "lion1" to 2.4f, "lion2" to 1.8f, "lion3" to 2.2f, "lion_roar" to 3.0f, "lion_roar2" to 3.2f, "lion_roar3" to 3.2f, "hoof1" to 0.55f, "hoof2" to 0.55f, "hoof3" to 0.55f, "hoof4" to 0.55f, "rush1" to 1.0f, "rush2" to 1.0f, "rush3" to 1.0f, "robe1" to 2.7f, "robe2" to 2.9f,
             "tick" to 2.0f, "wet" to 2.5f, "wheeze" to 2.5f, "moan" to 2.0f, "drag" to 1.9f, "flicker" to 0.8f,
@@ -306,7 +293,7 @@ class Around(private val ctx: SceneContext) {
             // The seal's own beat, the mouth in the ceiling, and hers (tools/art/deep.py).
             "throb" to 1.2f, "maw1" to 10.5f, "maw2" to 10.5f, "maw3" to 10.5f, "drool1" to 3.5f, "drool2" to 4.0f,
             // Going by behind; and the shock at the end of the basement, one for each side.
-            "pass" to 4.4f, "run" to 2.0f, "riser" to 1.8f, "shock1" to 2.4f, "shock2" to 2.4f, "shock3" to 2.4f, "shock4" to 2.4f, "shock5" to 2.4f, "whirl" to 2.6f,
+            "pass" to 4.4f, "run" to 2.0f, "riser" to 1.8f,
             // The second playthrough's seance, its tentacles, and the weather in the attic's window.
             "tambourine" to 7.7f, "violin" to 7.6f, "horn" to 4.5f, "crash" to 1.8f, "beside1" to 2.7f, "beside2" to 4.2f, "slime" to 7.3f, "gurgle" to 7.5f, "slurp" to 4.1f,
             "rain" to 9.0f, "thunder" to 9.0f, "dust" to 3.6f, "knife" to 0.9f, "teeth" to 4.0f)
