@@ -125,7 +125,8 @@ class Survey(private val ctx: SceneContext, private val table: BoardSet, private
                 quadUv(a - across[i], b - across[j], b + across[j], a + across[i], Vector2(u, 0f), Vector2(v, 0f), Vector2(v, 1f), Vector2(u, 1f))
                 u = v
             }
-        }.also { ctx.root.addChild(it) }
+        // Before the figures that stand on the table, which it would shine through.
+        }.also { it.components.set(com.pico.spatial.core.ecs.SortAsUIElementComponent(-30f)); ctx.root.addChild(it) }
     }
 
     /** The outline [o] with a small bend in place of each corner. */

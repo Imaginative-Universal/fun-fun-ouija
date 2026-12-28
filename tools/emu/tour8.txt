@@ -16,4 +16,4 @@
 8 say:l8_bill|1|0|2|8fox3
 8 say:l8_b4|0|0|0|8near
 8 do:dark|1.5|0|2|8dark
-8 do:strike|0|0|2|8face
+8 do:forget|1.5|0|2|8back

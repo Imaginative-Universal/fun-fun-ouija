@@ -125,19 +125,12 @@ class CoreTest {
         assertTrue("gone within a fifth of a second", a.gone)
     }
 
-    @Test fun sheIsSeenOnceAndBriefly() {
-        assertTrue(Nape.DIM < Nape.LUNGE && Nape.LUNGE < Nape.GONE && Nape.GONE < Nape.OVER)
-        assertTrue("about a second", Nape.GONE - Nape.LUNGE in 0.6f..1.5f)
-        assertTrue(Nape.away(false, 1f) >= 0.4f)
-        assertTrue("it starts well off, inside the dark, and unlit", Nape.away(false, 0f) in 1.4f..1.8f && Nape.lit(0f) < 0.1f)
-        assertTrue("halfway there it is still in shadow", Nape.lit(0.5f) < 0.4f)
-        assertEquals(1f, Nape.lit(Nape.rush(Nape.RUSH)), 0.001f); assertTrue(Nape.rush(Nape.RUSH / 2) < 0.5f)
-        assertEquals(Nape.away(true, 0f), Nape.away(true, 1f), 0f)
+    @Test fun nothingJumpsOutOfTheDark() {
         for (g in 0..9) { assertTrue(Nape.metres(g + 1) <= Nape.metres(g)); assertTrue(Nape.reach(g) < 0.3f) }
-        // Never shown before the dark, and the light back on after her.
+        // The dark, and then it is taken backwards: no face in between.
         val l = Lesson.parse(java.io.File("../app/src/main/assets/script/lesson_8.json").readText())
         val order = l.beats.map { it.what }.filter { it in listOf("at_back", "dark", "strike", "forget", "herself") }
-        assertEquals(listOf("herself", "dark", "strike", "forget"), order)
+        assertEquals(listOf("herself", "dark", "forget"), order)
     }
 
     @Test fun figuresInTheBasementComeNearerAndFurtherOut() {
@@ -243,7 +236,7 @@ class CoreTest {
         assertTrue(count(1f, true) < count(1f, false))
     }
 
-    @Test fun fewComeBeforeTheSight() {
+    @Test fun fewComeBeforeTheFifthLesson() {
         for (stamps in 1..3) {
             val d = UnseenDirector(Random(5), 0.5f).also { it.left = Haunt.few(stamps); it.slow = Haunt.EARLY }
             var n = 0
@@ -837,7 +830,7 @@ class CoreTest {
         p.set(); p.clear(); assertTrue(!p.take())
     }
 
-    @Test fun theSightShowsThreeWomen() {
+    @Test fun threeOfTheWomenComeInTheFirstPlaythrough() {
         val all = Haunt.WOMEN + listOf("veil", "bent")
         for (seed in 0..200) {
             val three = Haunt.three(kotlin.random.Random(seed))

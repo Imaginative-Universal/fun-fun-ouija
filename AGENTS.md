@@ -16,7 +16,8 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 - No notifications.
 - **What is not seen is what frightens** (testers' discussion, December 2026). Things at the edge of sight are never got a
   look at, in any lesson: they are gone by `Periphery.GLANCE`, and from lesson 5 the next is nearer, on the other side, with
-  its sound behind (`Closing`). Anything that is shown straight on must be horrifying, short, and shown once (core `Nape`).
+  its sound behind (`Closing`). Anything that is shown straight on must be horrifying, short, and shown once.
+  No jump scare that is not earned: the face that rushed up out of the dark at the end of playthrough 1 was taken out (owner, 27 December 2026).
   A demon that has to stay in plain sight stands in shadow and mist (`Shroud`), never fully lit; what comes nearer moves in
   the dark between flashes (`Flicker`). It may lean; the player's view never does.
 - The ghosts' tape breaks come at least 1.3 s apart (`Ghosts.LEAST`), and are fades in the gentle setting: that is how
@@ -63,10 +64,10 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
 - `app/.../`: `story/` plays the beats, `board/`, `guide/` (Koko; AtBack, what is behind the chair; and Herself, the fox who stands before the player in dark mist), `unseen/` (edge of vision: filmed figures, and Shade, after arcana-lab's Umbra),
   `breach/` (holes, windows, the black mirror, the ceiling), `tarot/`, `spell/` (table magics, ink veins, book, ritual),
   `room/` (Basement; Foxfire, the opening before the title; Survey, the scan after Play; Names, the name on the walls), `audio/` (Around: sounds with a place in the room),
-  `ui/Panels.kt`. `spell/Seal.kt` is the wax seal that ends lessons 1 to 7; `spell/Ring.kt` the salt and chalk round the chair (`Chalk.kt`: Arcana Lab's painted circle); `spell/Grimoire.kt` the book, whose letters burn while the player looks at it; `spell/Siphon.kt` collects the bill in lesson 8. In playthrough 1 the paper then falls away from the player and she stands behind it (`guide/Herself.kt`): never lit, a shape with tails in dark mist, the room's light down, only her eyes to look at. Then the dark, her eyes still in it, and one second of her face (`props/maw.*`, from `tools/art/maw.py`). The dark is a dome 1.9 m off, so Quit stays readable inside it. `guide/AtBack.kt` (core `Nape`) makes that dark and that face, and in lesson 9 the voice behind the chair; `spell/Mandala.kt` is the great seal alight (lesson 7; its light is additive, so it is drawn only once the basement has closed in). `Game.kt` joins them: `perform` is every "do", `rite` every "rite".
+  `ui/Panels.kt`. `spell/Seal.kt` is the wax seal that ends lessons 1 to 7; `spell/Ring.kt` the salt and chalk round the chair (`Chalk.kt`: Arcana Lab's painted circle); `spell/Grimoire.kt` the book, whose letters burn while the player looks at it; `spell/Siphon.kt` collects the bill in lesson 8. In playthrough 1 the paper then falls away from the player and she stands behind it (`guide/Herself.kt`): never lit, a shape with tails in dark mist, the room's light down, only her eyes to look at. Then the dark, her eyes still in it and coming nearer; then they are gone, and it is all taken backwards. The dark is a dome 1.9 m off, so Quit stays readable inside it. `guide/AtBack.kt` (core `Nape`) makes that dark, and in lesson 9 the voice behind the chair; `spell/Mandala.kt` is the great seal alight (lesson 7; its light is additive, so it is drawn only once the basement has closed in). `Game.kt` joins them: `perform` is every "do", `rite` every "rite".
 - `tools/art/`: `board.py`, `cards.py`, `pages.py`, `last.py` (pictures from ComfyUI), `cutout.py` (figure off a green
   ground), `ghosts.py` -> `footage.py` -> `atlas.py` (the filmed figures: stills, loops, sheets of frames), `veins.py`,
-  `fangs.py` (Koko's look as a monster, k5), `humble.py` (her last ones, h1 to h3: ears laid down, after the last fight; `"do": "koko_as"`), `battle.py` (the sounds of the fights, and of the salt), `sfx_fetch.py`, `faces.py` (Koko's eyes and mouths), `scorch.py` (her later stage, from the earlier one), `fetch.py` (sounds), `claps.py`.
+  `fangs.py` (Koko's look as a monster, k5), `humble.py` (her last ones, h1 to h3: ears laid down, after the last fight; `"do": "koko_as"`), `battle.py` (the sounds of the fights, and of the salt), `sfx_fetch.py`, `faces.py` (Koko's eyes and mouths), `scorch.py` (her later stage, from the earlier one), `fetch.py` (sounds), `claps.py`, `stairs_sound.py` (the treads of the basement stairs), `small.py` (the small one of lesson 7, solid inside: `cutout.py` thins what is dark or greenish within a figure).
 - `tools/art/lion.py`: Buer's growls, his roars (each step nearer) and his feet, from `media/sfx/buer_*.mp3`.
 - `tools/art/feral.py`: Koko as she fights, f1 and f2 (last round), over what `faces.py` cut.
 - `tools/art/fight.py`: the owner's own tracks made to go round: the two fights and Buer's song (`media/gen/fight_dog.mp3`, `fight_koko.mp3`, `song_buer.mp3`). An act gives its own music by `Act.tune`.
@@ -92,13 +93,13 @@ ends as cosmic horror. The guide, Koko, is a paper cut-out fox girl who grows an
   (`theOnlyWayOutIsThePromise`). A name refused after that (`"refuse": true` on the steer, core `Refusal`): she leans in, then the planchette pulls to a
   letter, then takes it. Lines with `"if": "never"` (`l8_lean`, `l8_nag_1` ...) are said only when the code calls for them. While the fox
   stands there it is the fox who hurries the player, not Koko.
-- Before the Sight (playthrough 1, lesson 4) little happens: one or two figures a lesson (`Haunt.few`), longer waits between noises
+- Before lesson 5 of playthrough 1 little happens: one or two figures a lesson (`Haunt.few`), longer waits between noises
   (`Haunt.EARLY`), and no noise twice before the others have been heard (`Haunt.Deck`). Nobody is in the room while things are fetched
   (`Unseen.still`). Hand every texture over off the main thread, or the game stands still; the log says `stood still for N ms`.
 - In playthrough 1 the woman with the wet hair, and the two like her, are never in the room before lesson 7's stairs (core
   `Haunt.indoors`); the window and the mirror may show her.
-- The Sight (lesson 4, `Unseen.sight`) brings three women (`Haunt.three`), standing in front of the player for about 8 seconds, to be
-  looked at; then they go one by one. One who sits on a real chair or sofa (kit `Walls.seats`) comes by herself at other times.
+- There is no "Sight" any more (three women standing before the player at the end of lesson 4): it did not work, and the owner had it taken out
+  (27 December 2026). Those women (`Haunt.three`) are met only at the edge of sight, from lesson 5 on. One who sits on a real chair or sofa (kit `Walls.seats`) comes by herself at other times.
 - `Haunt.ABOVE` (the witch, one unbidden arrival in five) hangs head down out of the ceiling above the line of sight (`Pose.ABOVE`), and
   is gone by a glance like the rest. The flag file `witch` makes every scripted arrival her.
 - The boy at the window (run 4, lesson 2; `Breaches.floater`): `breach` with `who`, then `plead`, a YES/NO steer, `let_in` or

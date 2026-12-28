@@ -5,8 +5,6 @@
 1 rite:press|1.6|0|-35|1press
 2 do:unseen|4|70|0|2edgeR
 2 do:unseen|2|-70|0|2edgeL
-4 do:sight|3|20|-3|4sight
-4 do:sight|2|-30|-3|4sightL
 5 rite:light|3.5|12|-32|5candle
 5 do:mirror|5|3|-22|5mirror
 5 do:breach|5|34|0|5winR
