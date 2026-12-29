@@ -6,7 +6,7 @@
 
 **Track:** Native Spatial SDK
 
-**Video:** https://www.youtube.com/watch?v=U-y2-FDQyaE
+**Video:** https://www.youtube.com/watch?v=tDIb2bN4Ttw
 
 ## Inspiration
 

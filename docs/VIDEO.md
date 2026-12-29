@@ -1,29 +1,30 @@
-# Demo video: script (2:55)
+# Demo video: script (2:18)
 
-https://www.youtube.com/watch?v=U-y2-FDQyaE
+https://www.youtube.com/watch?v=tDIb2bN4Ttw
 
-Rules: under 3:00, public on YouTube, in English, real captured footage only. Every shot is the game playing itself on the PICO emulator, captioned
+Rules: under 3:00, public on YouTube, in English, real captured footage only. All gameplay is the game playing itself on the PICO emulator, captioned
 "Captured on the PICO emulator". The emulator records no sound: the game's own sounds are laid back in at the moments its
-log gives, by the volumes and places it played them at. The game tells the story; a narrator speaks only in "How it was made".
+log gives, by the volumes and places it played them at. A narrator speaks only in "How it was made".
 
-| Time | Picture | Said |
+| Time | Picture | Caption |
 |---|---|---|
-| 0:00 | Card 1, lesson 1. The table is found, Koko pops up, the board lands, the planchette spells BOO BERRIES | "Hello, hello, hello! I'm Koko!" "It can't move at all without you." |
-| 0:28 | Title | |
-| 0:31 | Card 1, lesson 4. The Sun turns into the Moon | "It was the Moon, wasn't it? It was always the Moon." |
-| 0:40 | Card 1, lesson 7. The barred door, and what comes down the stairs | "Somebody nailed it shut. From this side." |
-| 0:57 | Card 2, lesson 4. The seance | "One knock for no. Two knocks for yes." |
-| 1:05 | Card 3, lesson 4. The mirror cracks | "Bloody Mary." |
-| 1:16 | Card 4, lesson 6. The paper door, and the walls go | "You don't knock on this kind. It knocks." |
-| 1:31 | Card 5, lesson 7. The dog | "There he is. Inugami." |
-| 1:54 | Card 5, lesson 8. Koko fights | "I taught you those! You can't use them on me." |
-| 2:08 | How it was made: the plan, the tools, a play note with its fix and test, the game playing itself, the list, the commits | Narrator, below |
-| 2:42 | Card 5, lesson 8. Koko's goodbye, and the end title | "It was only a game. It was my favorite one." |
+| 0:00 | Koko pops up | This is Koko. She wants to play. |
+| 0:06 | Koko in the last fight | This is also Koko. |
+| 0:11 | Title | |
+| 0:14 | The board | Rest your hand on the heart. The board spells to you. |
+| 0:21 | Tarot | Look away from your cards, and they change. |
+| 0:29 | The seance | Hold hands at a seance. The dead come and go. |
+| 0:37 | The mirror | Say Bloody Mary six times. |
+| 0:44 | The paper door | Your walls fall away. |
+| 0:50 | The basement | Your room becomes a basement. Someone is at the window. |
+| 0:56 | The dog | Fight the demons with the spells you learned. |
+| 1:03 | Koko fights | Then fight Koko. |
+| 1:10 | How it was made: the tools, Koko's drawings, the ghosts, the 3D models, the voices, the music, the tests and PICO CLI | Narrator, below |
+| 2:04 | Koko's goodbye, and the end title | Always say goodbye. |
 
-**Narrator (recorded, 33.6 seconds; the full version is in `docs/SUBMISSION.md`):**
+**Narrator:**
 
-> I made this game with Claude Code. It started with two ideas: that a game on rails can still make you feel in control, and
-> that ghosts can only be seen out of the corner of your eye. I planned the first draft with Claude Fable 5.2. Then I gave
-> Claude Opus my tools for pictures, music, sound effects, voices and 3D models, and it built the app. I played it and said
-> what was wrong, in plain words. The agent fixed it, ran the tests, and let the game play itself on the PICO emulator with
-> pretend hands. What it couldn't judge, it put on a list for me. We did that for days, until the game felt complete.
+> I came up with the story. Claude Code built the game, and ran every tool that made it. Through a server I made for ComfyUI,
+> it drew Koko, and drew her again as she grows up. It made pictures of the ghosts, turned them into videos, and put them in
+> your room. It turned pictures into 3D models, like this statue. ElevenLabs did her voice. ComfyUI made this music. Then it
+> tested the game, and used PICO CLI to record it playing itself.
